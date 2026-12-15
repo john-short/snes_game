@@ -35,6 +35,7 @@ script s5_init
   fadein
   text "North of Veil the seabed falls away into the Shoals, the deepest water the Lantern Sea ever had. Tonight it is a plain of black mud under a sky full of stars."
   text "A road of fitted slabs runs north across it, marked with Admiralty posts. At the far end, on a rock, a light turns. And turns."
+  cast pell osk
   text "Pell: That's not a lighthouse. Lighthouses blink. That one is looking for something."
   text "Osk[angry]: It's looking for us."
   text "Mira: It's looking for anyone. Stay off the road where you can, and keep low."
@@ -44,6 +45,7 @@ script s5_init
   text "Osk[happy]: Keep low, she says. On a floor as flat as a table."
   text "Pell[happy]: I've been flatter. I was flatter in a cider barrel last night."
 done:
+  uncast
   end
 
 script s5_back
@@ -57,16 +59,20 @@ script s5_patrol
   battle sh4
   setflag S5_PICKET
   hide self
+  cast osk
   text "Osk: Two of them out here, with a lamp. The fort knows we're coming now."
   text "Mira[angry]: The fort knew when we left Veil. That light has been on us for an hour."
 done:
+  uncast
   end
 
 script s5_kestrel
   text "A cutter lies on her side in the mud, her mast snapped and her copper green. The name across her stern is still bright: KESTREL. ADMIRALTY CUTTER. GALE ROCK."
   text "Someone has carved names into the rail by the tiller, one under another, the way a crew does on its last night together."
   text "The last name is fresh-cut and very neat: T. HALE, LT."
+  cast pell
   text "Pell: Admiralty crews don't abandon cutters. Somebody ordered this one left to dry."
+  uncast
   end
 
 # ---------------------------------------------------------------------------
@@ -75,20 +81,24 @@ script s5_kestrel
 script f5_talk_walls
   setflag TALK_WALLS
   text "The fort's wall goes up out of the mud like a cliff, black and wet. High on it, small windows show a yellow light."
+  cast osk pell
   text "Osk: Corvane built a fort on a rock in the sea. Now it's a rock in a field."
   text "Pell: Granite on granite. No mortar in the lower courses. That's old work, older than the Admiralty. They built on top of something."
   text "Mira: Then something was here first. Keep your voices down."
+  uncast
   end
 
 script f5_talk_tower
   ifnot PELL_FREED -> done
   setflag TALK_TOWER
   text "Pell stops dead in the yard and stares up at the great lens on the north wall."
+  cast pell tamsin osk
   text "Pell[surprised]: That's wrong. A lighthouse lens throws light out. That one is ground the other way. It gathers the light in."
   text "Tamsin: The Clockwrights built it to watch the sea. The Admiralty bolted a lamp in front of it and called it a searchlight."
   text "Osk: Everybody bolts something onto the Clockwrights' things. Nobody ever asks what they were for."
   text "Pell[surprised]: It's an eye. They built an eye. ...I'm going to have nightmares."
 done:
+  uncast
   end
 
 # ---------------------------------------------------------------------------
@@ -97,11 +107,16 @@ done:
 # ---------------------------------------------------------------------------
 script s5_k_nest
   text "Something clicks in the dark under the table. Then something else answers it from behind the barrels."
+  cast osk pell
   text "Osk: The sea went out and left its lodgers. Mind your ankles."
+  uncast
   battle sh2
   setflag K_NEST
+  cast osk pell
+  emote pell question 40
   text "Pell[happy]: Do you think they paid rent?"
   text "Osk[happy]: They're paying it now."
+  uncast
   end
 
 script s5_k_lamp
@@ -111,7 +126,9 @@ script s5_k_lamp
 
 script s5_k_cot
   text "A cot, slung square, the blanket folded with corners you could cut bread with. Under the pillow, a child's drawing of a cutter under full sail, signed in crayon: FOR THE LEFTENANT."
+  cast pell
   text "Pell[sad]: A crew that gives its officer drawings. That's not an Admiralty crew. That's a family."
+  uncast
   end
 
 script s5_k_chest
@@ -283,7 +300,9 @@ script f5_prisoner1
   end
 free:
   text "Salvager: The lieutenant's with you? Well. Wonders. Go on, love. I'll be here. I'm always here."
+  cast tamsin
   text "Tamsin[sad]: When this is over I'll see he's let go. I'll write the order myself, if anyone still takes orders from me."
+  uncast
   end
 
 script f5_prisoner2
@@ -299,21 +318,27 @@ script f5_rota
 
 script f5_guard
   text "Marine: Halt! The lieutenant? What are you doing with... Ma'am, step away from the prisoner!"
+  cast tamsin
   text "Tamsin[sad]: Sorry, Hoyle. Truly."
+  uncast
   battle cellguard
   hide self
   if GUARD_A -> both
   setflag GUARD_A
+  uncast
   end
 both:
   setflag GUARDS_GONE
+  uncast
   end
 
 script f5_grate
   if GRATE_OPEN -> done
   ifitem cell_key -> open
   text "Iron bars across the head of a stair going down. The grate is locked, and the lock is the size of a fist."
+  cast tamsin
   text "Tamsin: The lower cells. The oubliette is at the bottom. Vash has the key."
+  uncast
   end
 open:
   text "Mira turns the Cell Key in the lock. It is stiff, and then it isn't."
@@ -323,6 +348,7 @@ open:
   text "The grate swings back. A smell comes up the stair: wet stone, old straw, and lamp oil."
   text "Mira[surprised]: Lamp oil. He's down there. He's been keeping a light."
 done:
+  uncast
   end
 
 # ===========================================================================
@@ -344,10 +370,13 @@ script f5_hound
   end
 
 script f5_osk
+  cast osk tamsin
   text "Osk[surprised]: Mira."
   text "His ears come up. Then he sees who is behind her, and they go flat again."
+  emote osk dots 40
   text "Osk: ..."
   text "Tamsin: The hounds first. Talk after."
+  uncast
   battle kennel
   hide 2
   hide 3
@@ -360,7 +389,9 @@ script f5_osk
   setflag OSK_FREED
   text "Mira[happy]: Osk, this is Tamsin. She got me out."
   text "Osk looks at Tamsin's coat, and then at her face, and says nothing at all."
+  cast osk tamsin
   text "Tamsin[sad]: That's all right. I wouldn't talk to me either."
+  uncast
   end
 
 # ===========================================================================
@@ -371,6 +402,8 @@ script f5_pell
   text "The chart room. Lamps, charts, a great table with the whole sea on it. Pell sits at a desk by the wall with ink to his elbows and a Clockwright page in front of him."
   text "Two marines stand over him. One has a captain's stripe and a pistol."
   face 1 down
+  cast pell tamsin
+  emote pell excl 40
   text "Pell[surprised]: Mira! And... the lieutenant from the steps. Who is with Mira. Who is... I have so many questions."
   text "Captain: Stand where you are, ma'am. Scholar, finish the page."
   text "Captain: The Commodore wants the Gate passage in plain words by dawn. Finish it now, or the girl gets a musket ball. Your choice. Quick."
@@ -382,6 +415,7 @@ script f5_pell
   text "He picks up the page and holds it in the candle flame. It goes up all at once, Clockwright ink burning blue, and he doesn't let go until it's ash in his fist."
   text "Pell[surprised]: Ow. Ow. That was the only copy. Ow."
   text "Captain: You idiot boy!"
+  uncast
   battle pellguard
   hide 1
   hide 2
@@ -390,18 +424,25 @@ script f5_pell
   sfx keyitem
   text "Pell rejoined the party!"
   setflag PELL_FREED
+  cast pell tamsin
   text "Pell[happy]: My fingers are blistered right across. Spark is going to hurt for a week. Worth it."
   text "Mira[surprised]: You burned it. Pell, you burned a Clockwright page."
+  emote pell excl 40
   text "Pell[happy]: I know! I'm a terrible scholar. Solenne will have me filed."
   text "Pell[happy]: Don't worry, I remember most of it. Which I realise is the opposite of reassuring."
   text "Tamsin: You remember where the Gate is?"
+  emote pell question 40
   text "Pell: Under the deepest part of the sea, at the bottom of a trench, behind a door that wants a key. Which nobody has. So the Admiral can't open it. ...Can he?"
   text "Tamsin: He sailed from here meaning to. That's all I know."
 done:
+  uncast
   end
 
 script f5_pell_talk
+  cast pell
+  emote pell excl 40
   text "Pell[surprised]: Mira! Careful, there's a man with a pistol, and he's in a mood."
+  uncast
   end
 
 script f5_codebook
@@ -413,7 +454,9 @@ script f5_codebook
 script f5_maptable
   text "The whole Lantern Sea, painted on the table in blues that aren't true any more. Little brass ships stand on it."
   text "Five red pins mark the great towers: Skerry, Gale Rock, the Mire, Veil, and far north on the ice, the Rime Light. A black pin stands in the deepest blue, in the middle of nothing."
+  cast pell
   text "Pell[surprised]: That's the Gate. The black one. They've known where it was all along. They wanted the page for the door."
+  uncast
   end
 
 # ===========================================================================
@@ -434,10 +477,12 @@ script f5_yard_first
   text "The parade yard: wide and flat and paved, with guns along the walls and crates stacked by the doors. Above it all on its tower, the great lens turns."
   flash
   text "The beam comes over the wall and slides across the stones, slow and white. Where it has been, the shadows snap back."
+  cast tamsin
   text "Tamsin: The Argus. Clockwright glass. They found it in the abbey's crypt and ground it down to fit the tower. It sees farther than any lens on the sea."
   text "Tamsin: Keep in the shadows of the guns and crates when it passes. If the light finds you, the watch comes."
   text "Tamsin: Doors. Chart room north-west. Barracks south-west, my bunk's in there. Armoury south-east. The signal tower east. The keep is north, behind the portcullis."
 done:
+  uncast
   end
 
 script f5_beam
@@ -448,15 +493,21 @@ script f5_beam
   text "The beam stops dead on them. Up on the wall a bell starts to clang."
   text "Marine: There! In the light! Lieutenant, is that you?"
   battle fort3
+  cast tamsin
   text "Tamsin: Into the shadows when it comes round. Behind the crates, under the guns. It can't see through iron."
+  uncast
   end
 broken:
   flash
   sfx hit
   shake 10
   text "The broken beam hits her like a wave over a sea wall, white and roaring, and she goes down on the stones."
+  cast tamsin
+  emote tamsin excl 40
   text "Tamsin[surprised]: Back! Back to the west wall, and keep under the north one!"
+  uncast
   warp fort_yard 2 16 down
+  uncast
   end
 
 script f5_yard_marine
@@ -507,8 +558,11 @@ done:
 # ===========================================================================
 script f5_sleeper
   text "A marine sits on his stool by the wall, chin on his chest, snoring with great dedication."
+  cast pell tamsin
+  emote pell question 40
   text "Pell: Should we... do something about him?"
   text "Tamsin: That's Crake. He's been asleep at that post for two years. Leave him; he's the best sentry we have, for our purposes."
+  uncast
   end
 
 script f5_roster
@@ -517,44 +571,60 @@ script f5_roster
   end
 second:
   text "The roster has been taken down and posted again since you last looked, the ink still wet. SIGNAL OF THE DAY, GATE OPEN (REVISED): MERIDIAN, STORM, KESTREL."
+  cast pell
   text "Pell[happy]: They changed the code because we got it wrong. That's almost flattering."
+  uncast
   end
 
 script f5_orders
   text "Standing orders, nailed to the wall. The oldest is curling at the corners."
   text "\"Night nought. At the first hour the signal lamps will show to Skerry, Gale Rock, the Mire, Veil and the Rime. Shore parties lift the shards at the stroke and bring them to the Meridian. No keeper is to be harmed. By order, Corvane.\""
+  cast tamsin
   text "Tamsin[sad]: No keeper is to be harmed. He wrote that, and he meant it. He just didn't count a keeper's lamp as part of the keeper."
+  uncast
   end
 
 script f5_bunk_letter
   text "Under a pillow, a letter that was never sent, in a careful, crooked hand."
   text "Mam. On the night they rowed us out to the big tower and we stood by the great lamp with our hands ready, and on the whistle we all reached in at once. Nobody told us what for."
   text "The flame went blue and then it went out and the sea went with it. Corporal says it's for the best. I don't sleep good. Don't tell Da."
+  emote player dots 40
   text "Mira[sad]: ...He didn't know either."
+  cast tamsin
   text "Tamsin[sad]: None of them did. That was the point of a whistle."
+  uncast
   end
 
 script f5_bunk_dice
   text "Dice, and a tally scratched into the bunk post. Two columns: THE KEEPER and THE COMMODORE. The Commodore's column is longer."
+  cast osk
   text "Osk[happy]: They were betting on who'd crack first. Your father's three to one."
   text "Mira[happy]: Then somebody's going to lose a lot of money."
+  uncast
   end
 
 script f5_bunk_boots
   text "A pair of sea boots stood together under the bunk, still caked to the knee with grey mud from the Shoals."
+  cast tamsin pell
   text "Tamsin: Bryce's. He rowed the Skerry boat on night nought. When he came back he didn't say a word for a week. Then he asked for the Shoals picket, so he could be out of the fort at night."
+  emote pell question 40
   text "Pell: Is he out there now?"
   if S5_PICKET -> fought
   text "Tamsin: He was on the road tonight. You got past him, so he'll be on a charge in the morning. Better that than what Vash would do."
+  uncast
   end
 fought:
+  cast tamsin pell
   text "Tamsin[sad]: You fought him, on the road. He'll live. He'll hate me for it, and he'll live."
+  uncast
   end
 
 script f5_bunk_lamp
   text "On the shelf over the bunk, a little lamp whittled out of driftwood, with a wick of twine that has never been lit."
   text "Mira[surprised]: Somebody carved a lighthouse. In here."
+  cast osk
   text "Osk[sad]: Sailors miss the lights. Even the ones who put them out."
+  uncast
   end
 
 # economy r1: the Kestrel's purser stores in Tamsin's sea chest, sold for the crew (Ch5 shop)
@@ -574,6 +644,7 @@ script f5_tamsin_bunk
   ifnot OSK_FREED -> rest
   setflag OSK_TALKED
   text "A bunk made up tight enough to bounce a coin. A sea chest at its foot with T. HALE stencilled on the lid."
+  cast tamsin osk pell
   text "Tamsin: Mine. Sit, if you like. It's the only safe bed in the fort. The watch won't search an officer's bunk."
   text "Osk[angry]: You were the inspector. On the Brindle boat. You put the iron on Hob's lamp."
   text "Tamsin[sad]: Yes."
@@ -582,7 +653,9 @@ script f5_tamsin_bunk
   text "Tamsin: I'm not asking you for anything now."
   text "Osk[sad]: I know. That's the trouble."
   text "He looks at her a long while. Then he sits down on the end of her bunk, which creaks."
+  pose osk sit
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."
+  emote tamsin question 40
   text "Tamsin[surprised]: How did you know I keep a flask?"
   text "Osk[happy]: You're Admiralty."
   goto rest
@@ -591,11 +664,17 @@ camp2:
   ifnot PELL_FREED -> rest
   setflag CAMP2
   text "They end up in a row on the lieutenant's bunk, the four of them, knees drawn up, like children hiding from a storm under the stairs."
+  pose player sit
+  cast tamsin osk pell
+  pose osk sit
+  pose pell sit
+  pose tamsin sit
   text "Pell: Three days Vash had me copying the same page of Clockwright script. He kept saying I had the letters wrong."
   text "Tamsin: You didn't. He can't read them, and it makes him angry that a boy can."
   text "Pell: It was a lamp table. Five lights, five towers, the hour each one is wound. And a sixth line that nobody has filled in."
   text "Tamsin: Then somebody means to fill it in. I'd wager the Admiral already has a name for it."
   if KESTREL_LOG -> klog
+  emote tamsin question 40
   text "Tamsin: You came out by the marker road. Did you pass a cutter on the way? Beached, west of the road, with her mast gone?"
   text "Mira: We saw her. We didn't go aboard."
   text "Tamsin[sad]: Good. ...No. I don't know if it's good. She was mine. Leave it there."
@@ -603,6 +682,7 @@ camp2:
 klog:
   text "Mira[sad]: We went aboard the Kestrel."
   text "Tamsin goes very still. Pell, who notices nothing and everything, opens his notebook at the back and holds it out."
+  cast tamsin osk pell
   text "Pell: Your crew. Wick Aldous, of Gallow. Jenna Marr, of Veil. Old Pim, who signs with a fish..."
   text "Tamsin[surprised]: You copied my log."
   text "Pell[happy]: I copy everything. It's a condition."
@@ -618,11 +698,16 @@ camp3:
   setflag CAMP3
   text "Osk falls asleep sitting up, and then sideways, and then on Pell, who goes on writing underneath him. Mira and Tamsin keep the watch."
   text "Mira: What was it like? Brindle. The night you came."
+  cast tamsin osk pell
+  pose osk lie
+  emote osk zzz 90
+  pose tamsin sit
   text "Tamsin[sad]: Your father made me tea. He knew what I was there for, I think, and he made me tea anyway, and showed me the wick the way you'd show someone a sleeping baby."
   text "Tamsin[sad]: I fitted the guard while he watched. He asked my name. Nobody on the whole circuit asked my name. He said, the lamp will remember you, lieutenant. I thought it was a threat."
   text "Mira[happy]: It wasn't. That's just how he talks about lamps."
   text "Tamsin[sad]: I know that now. ...I'd like to hear him say it again. Even if it is a threat."
 rest:
+  pose player none
   text "Tamsin's bunk. Nobody will search it."
   heal
   sfx heal
@@ -631,6 +716,7 @@ rest:
   choice -> no
   save
 no:
+  uncast
   end
 
 # ===========================================================================
@@ -639,11 +725,15 @@ no:
 script f5_drone
   if DRONE_BEATEN -> done
   text "Racks of muskets and pistols, kegs of powder. And in the middle of the floor, two iron drones on clockwork legs, turning their gun-barrels toward the door."
+  cast tamsin
   text "Tamsin: Gun drones. The Admiral had them built from Clockwright drawings. They don't sleep, and they don't take bribes."
+  uncast
   battle droneguard
   setflag DRONE_BEATEN
+  cast tamsin
   text "Tamsin[happy]: There's a Naval Pistol in that chest by the wall. And an officer's coat. I'll give them back after. Probably."
 done:
+  uncast
   end
 
 # ===========================================================================
@@ -654,11 +744,14 @@ script f5_sig1_init
   setflag SIG_SEEN
   fadein
   text "The base of the signal tower. Great shuttered lamps on iron stands, aimed out through slits in the wall, toward the sea."
+  cast tamsin
   text "Tamsin: These lamps timed night nought. One long, two short, at the first hour, and out on the five great towers, five boatloads of marines put their hands into five great lamps at once."
   text "Tamsin[sad]: I stood here and counted the flashes for the Brindle boat. I was proud of how clean it went."
+  emote player question 40
   text "Mira: And then?"
   text "Tamsin[sad]: And then every light on the sea went out. All of them. I watched it from the top of this tower, like a hand closing."
 done:
+  uncast
   end
 
 script f5_sigboard
@@ -667,7 +760,9 @@ script f5_sigboard
 
 script f5_siglamps
   text "A signal lamp the size of a barrel, its shutter closed. The brass is warm."
+  cast pell
   text "Pell: These are aimed at the five towers. You could talk to the whole sea from here, if anybody were still listening."
+  uncast
   end
 
 script f5_sig2_init
@@ -680,23 +775,31 @@ script f5_sigtop_init
   fadein
   text "The top of the tower. The Argus's turret stands on the next tower over, grinding round on its rails. Below, the yard; beyond, the Shoals, grey now, not black."
   text "Out to the west, on the last channel of real water left in the Shoals, a tall ship with every sail set is moving away from the fort."
+  cast tamsin pell
   text "Tamsin: The Meridian. The Admiral's flagship. He's going for the Gate, like he said."
+  emote player question 40
   text "Mira: Father isn't on her?"
   text "Tamsin: No. He wouldn't take a keeper near the Gate. He's afraid of what a keeper would do there."
   text "Pell[happy]: He's afraid of what Hob would do there. I'm starting to understand Hob a lot better."
 done:
+  uncast
   end
 
 script f5_telescope
   text "A brass telescope on a tripod, aimed out to sea. Through it the Meridian's stern lamps are two small sparks, getting smaller."
   text "Above her, low in the west, a patch of sky with no stars in it at all. Not cloud. Just nothing, where there should be something."
+  emote player question 40
   text "Mira[surprised]: Corvane said the stars were going out. Is that what he meant?"
+  cast tamsin
   text "Tamsin[sad]: I always thought it was cloud."
+  uncast
   end
 
 script f5_argus_engine
   text "Through the window, on the turret, a steam engine the size of a cottage turns the great lens on its rail. Shutters of brass ring the glass."
+  cast tamsin
   text "Tamsin: There's no stopping it from here. The controls are on the turret itself, and the turret's ringed by the lens. Nobody walks into that light."
+  uncast
   end
 
 # ===========================================================================
@@ -731,9 +834,12 @@ script f5_portrait_keeper
   text "A smaller portrait, older than the others. A young officer in a lieutenant's coat, straight-backed, with Corvane's long face and none of his grey."
   text "Beside him stands a woman in a keeper's coat with ice on its hem, laughing at whoever was painting them. On her collar, a little lantern pin."
   text "Mira's hand goes to her own collar."
+  emote player question 40
   text "Mira[surprised]: That's my mother's pin. That's... is that my mother?"
+  cast pell
   text "Pell: There's a plaque, but someone's scratched the name off. Only the station's left. THE RIME LIGHT."
   text "Mira[sad]: The Rime Light. Father never once said that name."
+  uncast
   end
 
 script f5_vash
@@ -823,12 +929,16 @@ done:
 script f5_starchart
   text "A chart of the night sky, the stars pricked through with a pin so the lamp behind shows through them."
   text "Dozens of the pinholes have been inked over, each with a date beside it in a small, exact hand. The dates get closer together toward the bottom of the chart."
+  cast pell
   text "Pell[sad]: He's been crossing them out. For years. He's not mad, Mira. That's worse."
+  uncast
   end
 
 script f5_letter
   text "On the desk, a letter in Corvane's hand, folded and unsealed, addressed to a girl. It begins: My dear Imogen."
+  cast tamsin
   text "Tamsin[sad]: Leave it. Please. ...It isn't ours to read. Not yet."
+  uncast
   end
 
 script f5_corvane_map
@@ -898,11 +1008,14 @@ script f5_hob_walk
 w2:
   setflag HOB_W2
   text "Hob: That's Tamsin Hale, isn't it? The inspector who came to Brindle with the snuffer."
+  cast tamsin
   text "Tamsin[sad]: It is. I'm sorry, keeper. I didn't know what it was for."
   text "Hob: Nobody did. That was the point of it. ...You came back for my girl's friends, and for me. That squares a lot."
+  uncast
   end
 w3:
   text "Hob: Go on. I'm right behind you."
+  uncast
   end
 
 # ===========================================================================
@@ -984,6 +1097,8 @@ script f5_lever
   sfx thud
   shake 12
   text "It gives a hand's width and sticks. Over her head the beam stutters, goes out, comes back. The engine bangs like a heart that's missed."
+  cast pell osk tamsin
+  emote pell excl 40
   text "Pell[surprised]: Again! It's going!"
   text "(Hold A to haul.)"
   haul 2 30
@@ -1007,11 +1122,14 @@ script f5_lever
   heal
   text "Tamsin: The sea-gate, now. The stair east. Before Vash finds his feet."
   music fort
+  uncast
   warp fort_yard 22 10 down
+  uncast
   end
 no:
   text "Mira holds the rail. The engine grinds on, and the beam goes round."
 done:
+  uncast
   end
 
 script f5_seagate_init
@@ -1074,7 +1192,9 @@ codeb:
   goto wrong
 b2:
   setflag HOIST2
+  cast tamsin
   text "Tamsin: Second. One more."
+  uncast
   end
 b3:
   goto wrong
@@ -1085,18 +1205,22 @@ right:
   sfx puzzle
   sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
+  cast tamsin
   text "Tamsin[happy]: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
   sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
+  uncast
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
+  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
+  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1104,9 +1228,12 @@ wrong:
 back:
   clrflag CODE2
 changed:
+  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
+  uncast
   end
 no:
+  uncast
   end
 
 script f5_halyard1
@@ -1121,7 +1248,9 @@ script f5_halyard1
   goto wrong
 a2:
   setflag HOIST2
+  cast tamsin
   text "Tamsin: Second. One more."
+  uncast
   end
 a3:
   goto wrong
@@ -1140,18 +1269,22 @@ right:
   sfx puzzle
   sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
+  cast tamsin
   text "Tamsin[happy]: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
   sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
+  uncast
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
+  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
+  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1159,9 +1292,12 @@ wrong:
 back:
   clrflag CODE2
 changed:
+  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
+  uncast
   end
 no:
+  uncast
   end
 
 script f5_halyard2
@@ -1193,18 +1329,22 @@ right:
   sfx puzzle
   sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
+  cast tamsin
   text "Tamsin[happy]: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
   sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
+  uncast
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
+  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
+  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1212,9 +1352,12 @@ wrong:
 back:
   clrflag CODE2
 changed:
+  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
+  uncast
   end
 no:
+  uncast
   end
 
 script f5_halyard3
@@ -1235,7 +1378,9 @@ codeb:
   if HOIST2 -> b3
   if HOIST1 -> b2
   setflag HOIST1
+  cast tamsin
   text "Tamsin: That's the first. Two more."
+  uncast
   end
 b2:
   goto wrong
@@ -1248,18 +1393,22 @@ right:
   sfx puzzle
   sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
+  cast tamsin
   text "Tamsin[happy]: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
   sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
+  uncast
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
+  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
+  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1267,9 +1416,12 @@ wrong:
 back:
   clrflag CODE2
 changed:
+  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
+  uncast
   end
 no:
+  uncast
   end
 
 script f5_halyard4
@@ -1282,7 +1434,9 @@ script f5_halyard4
   if HOIST2 -> a3
   if HOIST1 -> a2
   setflag HOIST1
+  cast tamsin
   text "Tamsin: That's the first. Two more."
+  uncast
   end
 a2:
   goto wrong
@@ -1303,18 +1457,22 @@ right:
   sfx puzzle
   sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
+  cast tamsin
   text "Tamsin[happy]: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
   sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
+  uncast
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
+  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
+  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1322,7 +1480,10 @@ wrong:
 back:
   clrflag CODE2
 changed:
+  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
+  uncast
   end
 no:
+  uncast
   end

@@ -297,9 +297,9 @@ try:
         return not low(75) and d.r16('chars', 10) >= 10
     hub_heal()
     def drained():
-        f = d.sym['F_DRAINED']
-        return d.r8('flags', f // 8) & (1 << (f % 8))
-    for _try in range(6):                   # a fight that starts on arrival can eat the talk: retry until the cut drains
+        f = S['F_DRAINED']
+        return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
+    for _ in range(4):                      # a fight on the wheel's cell can eat the talk
         while not go(40, 4, careful=True):
             hub_heal()
         n.talk('up', 1, 50); n.finish()
