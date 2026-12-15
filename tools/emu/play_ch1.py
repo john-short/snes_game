@@ -306,7 +306,11 @@ if low(80) or d.r16('chars', 10) < 10:          # HP or LP short: one more shrin
 # ---- the cave ----
 ok = True
 try:
+    tries = 0
     while not go(33, 26, careful=True) or low(60):   # floor 1 to the stairs, retreating to the shrine when hurt
+        tries += 1
+        if tries > 25:
+            raise GameOver(f'cannot cross Gull Cave floor 1 at lv {lv()}')
         warp_to(4, 3, 'lh_base'); go(9, 10); shrine('up'); warp_to(3, 8, 'gull_1')
     warp_to(33, 27, 'gull_2') or warp_to(34, 27, 'gull_2')
     snap('gull 2')
@@ -320,7 +324,11 @@ try:
         f = S['F_DRAINED']
         return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
     for _ in range(4):                      # a fight on the wheel's cell can eat the talk
+        tries = 0
         while not go(40, 4, careful=True):
+            tries += 1
+            if tries > 25:                  # fail fast instead of looping forever (a no-grind run at L2)
+                raise GameOver(f'cannot reach the sluice wheel at lv {lv()}')
             hub_heal()
         n.talk('up', 1, 50); n.finish()
         if drained():
@@ -330,7 +338,11 @@ try:
         raise GameOver('sluice not turned')
     if not ready():
         hub_heal()
+    tries = 0
     while not go(30, 20, careful=True):
+        tries += 1
+        if tries > 25:
+            raise GameOver(f'cannot reach the stair down at lv {lv()}')
         hub_heal()
     if low(70):
         hub_heal(); go(30, 20)
@@ -345,7 +357,11 @@ try:
                 return
         print('  (gull 3 shrine did not heal)')
     top_heal()
+    tries = 0
     while not go(21, 27, careful=True):    # hurt: heal at the nearer shrine (top, or the last light below)
+        tries += 1
+        if tries > 25:
+            raise GameOver(f'cannot reach the den at lv {lv()}')
         up, down = n.path(22, 5), n.path(21, 27)
         if up is not None and down is not None and len(down) < min(len(up), 8):
             go(21, 27)                     # the den's light is only a few steps on
