@@ -843,7 +843,12 @@ What changed and why: docs/ECONOMY.md.
   start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
   window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
   party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
-  136 px). Open: shop per-member change, P3 list.
+  136 px). Then (Dec 15): the shop shows each joined member's change in the sum of the six stats for the
+  highlighted gear ("Mira +5", gold up, grey down, "=" same; packed left to right on row 4) and "Owned" counts
+  copies worn; HP/LP read "171/279" in battle and menus ("/max" as one VWF run, VwfPrintNum X|$8000 =
+  left-aligned); counts are "x13" in every list; the menu cursor is filled like the title/battle one; the main
+  menu clock moves while the menu is open (MnClockTick). Open (BG3 8 px grid limits): picker faces touch and
+  the location wrap has no leading; ailment icons untinted; row-152 hero shadow (battle party thread).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
