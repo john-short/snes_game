@@ -153,7 +153,11 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 - Town chatter follows the story. Towns the party revisits (Brindle, Gallow, Hask) branch each NPC on the latest
   milestone first: Brindle `C7_HOME` > `GALE_LIT` > `CH5_END`; Gallow `GALE_LIT`/`SKERRY_LIT` > `S6_TOLD`; Hask adds
   `VEIL_LIT` (water under the stilts). Labels `np0..` in the NPC script. An NPC who leaves in the story gets a map
-  condition (Wren `unless S6_TOLD`, the Gallow lieutenant `unless TAMSIN_JOINED`). Gallow stays dry until the ending.
+  condition (Wren `unless JOURNAL`: she leaves for the abbey on Ch1's day; the Gallow lieutenant `unless TAMSIN_JOINED`;
+  Teo `if TEO_INN`, set at the rescue and cleared when he sails the Gristle to Brindle; Solenne's study `unless
+  L6_SOLENNE_UP`, cleared after the square). Map conditions take one flag, so a stay that ends needs its own flag.
+  Veil: `C7_HOME` > `L6_FRIGATE` (siege over) > the Ch3/4 lines; the Tern camp adds `RIME_LIT`. Gallow stays dry
+  until the ending. No named character may stand on two maps under the same flags (sweep the map NPC lists by sprite).
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
 - Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
