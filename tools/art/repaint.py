@@ -1424,10 +1424,30 @@ SALLOW_HAND = {   # expr: list of (x, y, rows)
 }
 
 
-def sallow_hand_features(img, expr=None):
-    for x, y, rows in SALLOW_HAND.get(expr, ()):
-        stamp(img, x, y, rows)
-    return img
+# Solenne r18: redrawn head (looking down over low spectacles, a wry smile; won 2-1). Eyes behind the lenses on
+# row 18 (near x 20-23, far x 28-30), brows row 14, mouth row 26 x 24-27 with the lifted corner at (28, 25).
+SOLENNE_HAND = {
+    'happy': [(20, 18, ['lkkl']), (28, 18, ['lkk']), (23, 25, ['k____k']), (24, 26, ['kWWk']), (25, 27, ['kk'])],
+    'sad': [(23, 13, ['a']), (22, 14, ['_l']), (29, 13, ['a']), (29, 14, ['l']), (28, 25, ['l']),
+            (24, 26, ['kkkk']), (23, 27, ['k____k'])],
+    'angry': [(22, 15, ['aa']), (29, 15, ['a']), (20, 18, ['kDDk']), (28, 18, ['DDk']), (28, 25, ['l']),
+              (23, 26, ['kkkkk'])],
+    'surprised': [(20, 13, ['aaaa']), (20, 14, ['llll']), (29, 13, ['aaa']), (29, 14, ['lll']),
+                  (20, 18, ['kDWk']), (28, 18, ['DWk']), (28, 25, ['l']), (24, 26, ['lkkl']), (24, 27, ['kDDk']),
+                  (25, 28, ['kk'])],
+}
+
+
+def _hand_features(table):
+    def features(img, expr=None):
+        for x, y, rows in table.get(expr, ()):
+            stamp(img, x, y, rows)
+        return img
+    return features
+
+
+sallow_hand_features = _hand_features(SALLOW_HAND)
+solenne_hand_features = _hand_features(SOLENNE_HAND)
 
 PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow_hand_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
