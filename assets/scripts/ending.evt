@@ -349,7 +349,7 @@ out:
 
 script e8_ep_roof
   hide player
-  spawn 10 villager_f 16 13 down
+  spawn 10 imogen 16 13 down
   party tamsin 11 19 12 left
   tint night
   music corvane_box

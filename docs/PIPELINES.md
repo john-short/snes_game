@@ -730,4 +730,5 @@ no human, credit Claude (Anthropic) first and say plainly the game is AI-made (D
 ## Ending stage maps (tools/maps/ch8_end.py)
 The epilogue plays on copies of real maps (`ep_*`): ch8_end.py copies a map's tiles with no NPCs, warps, triggers,
 signs, chests or encounters and gives it its own `init:` script in ending.evt. Add a scene by adding a COPIES row
-and a script; the copy follows its source when the source map changes.
+and a script; the copy follows its source when the source map changes. `DROP_FLAGS` strips map flags from a copy
+(ep_roof = gale_gallery without `storm`, so the roof is a clear night). ep_night is a copy of `brindle_bay`.

@@ -56,7 +56,8 @@ The generator named in each heading is the source of truth: change it and the 65
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
-  RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table
+  RATE frames (`RiseTick`, water.asm, from FieldFrame; RATE + 128 also ticks it from ScriptFrame, so the tide keeps
+  rising under `text`/`wait` in a cutscene: ep_night uses `rise 6 130`); the map gets no random fights while it rises (enc_table
   cleared). `ifwet ROW -> label`: jump if the water has reached the middle of that row (Interlude A's caches).
 - Strings are latin-1 and zero-terminated. `\x0e F Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes (`$0A` line, `$0C` box).
   `F` is the **face byte**: `$80 + face id` shows that portrait (build/gfx/faces.inc, FaceTable in bank `$F7`), `$FF`
