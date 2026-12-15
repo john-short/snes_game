@@ -210,7 +210,7 @@ FONT_UI_BASE = 0x60  # tile index of first UI tile (after 96 glyphs)
 
 # ---------------------------------------------------------------------------
 # Variable-width font (dialogue): the same glyphs with blank columns trimmed.
-# vwf.bin: 96 entries x 9 bytes for $20-$7F: advance (px), 8 rows (MSB = left).
+# vwf.bin: 100 entries x 9 bytes for $20-$83: advance (px), 8 rows (MSB = left); $80-$83 = status icons.
 # ---------------------------------------------------------------------------
 SPACE_ADVANCE = 3
 
@@ -253,7 +253,17 @@ def build_vwf():
         adv, bits = vwf_glyph(chr(code))
         out.append(adv)
         out += bytes(bits)
+    # $80-$83: battle status icons (poison, sleep, swallow, KO) for the battle
+    # status canvas; same pictures as the fixed-font UI tiles, '1' = body
+    for name in VWF_ICONS:
+        rows = UI[name]
+        bits = [sum(0x80 >> x for x, c in enumerate(r) if c == '1') for r in rows]
+        out.append(9)
+        out += bytes(bits)
     return bytes(out)
+
+
+VWF_ICONS = ['ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko']   # VWF codes $80-$83
 
 
 def preview(path):

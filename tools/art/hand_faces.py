@@ -26,10 +26,10 @@ k.........bbbcbbbballhhllllllabaabk............k
 k.........bbccbbbalhhhhlllllllababk............k
 k........kbbcbbabaallllhlllllllcabk............k
 k........bbcbbaaaallllaaalllllaabak............k
-k........bbcbbaaallllammmllllmmmbak............k
-k........bcbbbaallllskkkkllllmkkbak............k
-k.......kbcbbablllllmWyWlllllmykabk............k
-k.......bbcbaabllllllmkymllhllymabk............k
+k........bbcbbaaalllkammmllllmmmbak............k
+k........bcbbbaallllmkkkkklllmkkkkk............k
+k.......kbcbbablllllkWykWllllmyykkk............k
+k.......bbcbaabllllllmssmllhllymabk............k
 k.......bbcbabbllllllllllllhmlllak.............k
 k.......bcbbabbllllllllllllhmlllak.............k
 k......kbcbbabbllllllllllllhmlllak.............k
@@ -38,8 +38,8 @@ k......bcbbabcclllllllllllllmllkk..............k
 k.....kbcbbabccllllllllllsllmllk...............k
 k.....bbcbaabccllllllllllllmlllk...............k
 k.....bcbbabbccllllllllllllllllk...............k
-k.....bcbbabbcclllllllslllllllsk...............k
-k.....bcbaabbccclllllllsssssssmk...............k
+k.....bcbbabbcclllllllsllmlmllsk...............k
+k.....bcbaabbccclllllllmsssssmmk...............k
 k.....bbbabbbcccclllllllhhhhhlsk...............k
 k.....bbaabbbcccccslllllllllllsk...............k
 k.....kbabbbccccccsssllllllllskk...............k
@@ -79,10 +79,10 @@ k.........baaaclalhhhhhlllllllllllk............k
 k.........aabbcaallllhhlllllllllllk............k
 k.........kbbbcaalllllllllllllllllk............k
 k..........bbblaalllmaaalllllmaallk............k
-k..........bbbballllammmlllllmmmlkk............k
-k..........mmmaalllskkkklllllmkkkk.............k
-k..........mmmllllllWxWlllhllmxkmk.............k
-k.........mmsmllllllmkxmllhmllxmkk.............k
+k..........bbbballllkkkklllllmmmlkk............k
+k..........mmmaalllkWxxWkllllmkkkk.............k
+k..........mmmlllllkWxkWklhllmxkkk.............k
+k.........mmsmllllllmkkmllhmllxmkk.............k
 k.........kmssllllllllllllhmllllk..............k
 k..........msmllllllllllllhmllllk..............k
 k..........kmmllllllllllllhmllllk..............k
@@ -125,24 +125,24 @@ k..........abbccbbbbbbbbbbbbak.................k
 k..........abcbbbaaaaaaaaaabbbk................k
 k.........kabcbbaalhhhhhhlllabbkbk.............k
 k.........kabbbaallhhhhhhllllllaklk............k
-k.........kaabbalaalllhhllllllllklk............k
+k.........kaabbalaalllhaaallllllklk............k
 k..........bbbclaalllllaaallllllllk............k
-k..........bbbclaalllllaaalllllaalk............k
+k..........bbbclaalllllllllllllaalk............k
 k..........bbbblaallllammmllllmmmlk............k
-k..........bbmbaallllskkkkllllmkkkk............k
-k..........bmmblllllllWbWlllllmbkk.............k
-k..........mmsmlllllllmkbmllhllbmk.............k
+k..........bbmbaallllkkkkkklllmkkkk............k
+k..........bmmbllllllmWbkWklllmbkk.............k
+k..........mmsmlllllllmsslllhmlbmk.............k
 k..........mssmlllllllllllllhmlllk.............k
 k..........kssmlllllllllllllhmlllk.............k
 k...........msmlllllllllllllhmlllk.............k
-k...........kkkllllllllllllllmlllk.............k
-k............k.llllllllllllllmllkk.............k
-k..............lllllllllllsllmllk..............k
-k..............llllllllllllsslllk..............k
+k...........kkklllllllllllllhmlllk.............k
+k............k.llllllllllllhhmllkk.............k
+k..............lllllllllllsssmllk..............k
+k..............lllllllllllllllllk..............k
 k..............klllllllllllllllkk..............k
 k...............lllllllllllllllk...............k
-k...............klllllllsssssslk...............k
-k................klllllslhhhhllk...............k
+k...............klllllllskkkkslk...............k
+k................klllllslhllhllk...............k
 k.................llllllllllllkk...............k
 k.................slllllllllllk................k
 k.................sssslllllllsk................k
@@ -179,10 +179,10 @@ k..........bbbbalhhhhhhllaabbbak...............k
 k..........bbbaalhhhhhhllllllabk...............k
 k..........bbaalllhhhhlllllllllk...............k
 k.........kbbbacbballllallallllcak.............k
-k.........bcbbabballlllmmmmllllmbak............k
-k.........bbbaabaallllmmkkmllllkkak............k
-k........kcbak.aalllllmkylklllmmyak............k
-k........kbcbk.alllllllmlllllllmbak............k
+k.........bcbbabballllkmmmmllllmbak............k
+k.........bbbaabaallllmkkkkklllkkkk............k
+k........kcbak.aalllllkWykWlllmykkk............k
+k........kbcbk.alllllllmssmllllmbak............k
 k........kabbk.blllllllllllllmllbak............k
 k........kcbak.blllllllllllllhlllmk............k
 k........kbcbk.blllllllllllllhlllkk............k
@@ -191,7 +191,7 @@ k.......kcbak..alllllllllllllllllk.............k
 k.......kbcbk..clllllllllllsllllkk.............k
 k.......kabbk..cllllllllllllssllk..............k
 k.......kcbak..cllllllllllllllllk..............k
-k......kbcbk...clllllllllllllllsk..............k
+k......kbcbk...cllllllllllllllsmk..............k
 k......kabbk...clllllllllssssssk...............k
 k......kcbak...cclllllllllhhhhlk...............k
 k......kbcbk...ccclllllllllllllk...............k
@@ -234,7 +234,7 @@ k.........kbbbaallllllllllllllllkk.............k
 k..........kbbaaalllllaaalllllaalk.............k
 k...........bbbaalll@@@@@llll@@@mk.............k
 k...........bbballll@kkkk@@@@@kk@k.............k
-k...........mmballll@WDWl@lll@Dk@k.............k
+k...........mmballll@WDkl@lll@Dk@k.............k
 k...........mmblllll@@@@@lhml@@@mk.............k
 k..........kssbllmlllllllllmllllmk.............k
 k...........sWbllllllllllllmllllkk.............k
@@ -245,8 +245,8 @@ k...............mmmllllllslmlllk...............k
 k...............mmmlllllmllllllk...............k
 k...............mmmmllllllllllkk...............k
 k...............mmmmlllmlllllls................k
-k...............kkmmllmsssssssk................k
-k.................mmmlllhhhhhlk................k
+k...............kkmmllmmsssssmk................k
+k.................mmmllmhhhhhmk................k
 k.................smmlllllllllk................k
 k.................sssllllllllsk................k
 k..............zzzssssslllllssyk...............k
@@ -285,9 +285,9 @@ k.........xyzzzxllllllhhhhlllllllk.............k
 k.........xzzzzxlllllllllalllllllkk............k
 k........xyzzzzxllllllllalllllallk.............k
 k........xyzzzzxllllllaammlllllalk.............k
-k........xyzzzzxllllllkkkkllllmmmk.............k
-k........xzxzzzxllllmlWDWkllllkkkk.............k
-k.......xyyxzzzxlllllsmkDmlllWDkmk.............k
+k........xyzzzzxllllllkkkkllllkkkk.............k
+k........xzxzzzxllllmmWDkkmlllDkkk.............k
+k.......xyyxzzzxlllllsmmsmlllWDkmk.............k
 k.......xyyzyyzxllllllllllllmlDmmk.............k
 k.......xyxzyyzxllllllllllllmllmmk.............k
 k.......xyxzyyzxlmllllllllllmllmyk.............k
@@ -337,10 +337,10 @@ k.......kbccbcccballhhhhhhlllllllk.............k
 k.......kbcbbccbaaahhhhhhlllllllllk............k
 k.......kbbcbbcbaallllaahlllllllllk............k
 k.....kkkabbcbbbaallllllalllllllakk............k
-k....kDDkkabbbbaaalllllmmaallllamk.............k
-k.....kDDkkabbmaalllllkkkkllllkkkk.............k
-k......kbkkabmbaallllmkykmllllmykk.............k
-k......kck..msmllllmllmyymllhlmmlk.............k
+k....kDDkkabbbbaaalllllmmkkllllamk.............k
+k.....kDDkkabbmaallllkkkkkklllkkkk.............k
+k......kbkkabmbaallllmWykkllllykkk.............k
+k......kck..msmllllmllsssmllhlmmlk.............k
 k......kbk..msmlllmlllllllllhllllk.............k
 k......kbk.kssmlllllllllllllhmllmk.............k
 k.......k...ssmlllllllllllllhmllmk.............k
@@ -383,10 +383,10 @@ k..........mmllllhhhhhhlllllllllllk............k
 k........kbcmblllhhhhhllllllllllllk............k
 k........kbcbballlllaalllllllallllk............k
 k........kbcbballllamlalllllllallmk............k
-k........kbcballlllmmmmlllllmmmllmk............k
-k........kbcabllllmkkkklllllmkkmmmk............k
-k........kbcballllmWyWklllllWykmmmk............k
-k........kbacbllllllkylllhmllmllmmk............k
+k........kbcballllmmmmmlllllmmmllmk............k
+k........kbcabllllkkkkkkllllmkkkmmk............k
+k........kbcballlllWykklllllWykkmmk............k
+k........kbacblllllsmmsllhmllmllmmk............k
 k........kbcablllllllllllhmllllllmk............k
 k........kbabblllllllllllhmllllllmk............k
 k.........kbablllllllllllhmmlllllmk............k
@@ -437,8 +437,8 @@ k.......yyzzzzlzWzxllaaalllllllllzlyk..........k
 k.......yyzzzzlzzWxllllaaallllllazlyk..........k
 k.......yyzzzzlzWWxllmmmaallllmamzlyk..........k
 k......yyzzzzzlzWWxlmkkkklllllkkkzmyk..........k
-k......yyzzzzllzWWxmmkykmlllllmykzmyyk.........k
-k......yyzzzzllzWzxllmyymllhllmmlzmyyk.........k
+k......yyzzzzllzWWxmmWykkmllllykkzmyyk.........k
+k......yyzzzzllzWzxlsmmsmllhllmmlzmyyk.........k
 k......yzzzxzlzWzWWxlllllllhmllllzlyyk.........k
 k.....yyzzzxzllzWWWxlllllllhmllllzlyyk.........k
 k.....yyzzzxzllzWWWxlllllllhmlllzzlyyk.........k
@@ -448,8 +448,8 @@ k....yyzzzzxllmzzWWxllllslllmmllzlmyyyk........k
 k....yyzzzzxllmzWWWxllllllllslllzlmyyyk........k
 k....yyzzzzxlmmzWWWxlllmllllllllzlmyyyk........k
 k...yyzzzzzzmmmzWWzWxllmllllllllllmyyyyk.......k
-k...yyzzzzzzmmmzWzWWxllssssssslzllmyyyyk.......k
-k...yyzzzzzzsmmzzWWWxlsllllllllzllmyyyyk.......k
+k...yyzzzzzzmmmzWzWWxllmsssssmlzllmyyyyk.......k
+k...yyzzzzzzsmmzzWWWxlsmlhhhlmlzllmyyyyk.......k
 k...yyzzzzxzzsslzWWWxllllllllllzllmyyyyk.......k
 k..yyyyyyyxzyyssllllxllllllllllllllyyyyk.......k
 k..yyyyyyyxzyyWWWWzzllllllllllllWyyyyyyyk......k
@@ -489,10 +489,10 @@ k.........bbbccllllhhhhhhlllllllllk............k
 k.........bbbcclaalllhhhhlllllllllk............k
 k.........bbbbclaalllaalllllllllllk............k
 k.........kbbbclaalllllalllllllmalk............k
-k..........bbbbaallllmmmaallllmamlk............k
-k..........bmmlaalllmkkkklllllkkkkk............k
-k..........mmmlllllllkakmlllllmakk.............k
-k.........mmmslllllllmaamlllmllllk.............k
+k..........bbbbaallllmmmkkllllmamlk............k
+k..........bmmlaalllkkkkkkllllkkkkk............k
+k..........mmmllllllmWakklllllakkk.............k
+k.........mmmslllllllsssmlllmllllk.............k
 k.........kmssllllllllllllllmllllk.............k
 k..........mssllllllllllllllhllllk.............k
 k..........kmsllmlllllllllllhllllk.............k
@@ -501,7 +501,7 @@ k............lllmllllllllllllllllk.............k
 k............llmmllllllllsllmllllk.............k
 k............llmllllllllmllslllllk.............k
 k............lmmlllllllllllllllllk.............k
-k............lmmlllllllmllllllsllk.............k
+k............lmmlllllllmlllllsmllk.............k
 k............mmmlllllllssssssslllk.............k
 k............kmmllllllllhhhhhllllk.............k
 k.............sslllllllllllllllllk.............k
@@ -537,23 +537,23 @@ k.........bbccccbbalhhhhhlllllllbak............k
 k.........bbcccllaahhhhhhmmmmmlllalk...........k
 k.........bbbclllllhhhhhhllllllllllk...........k
 k........kbbbcllaalllllllllllllllllk...........k
-k.........bbbcllaallllaaallllllaallk...........k
-k.........bbbbllallllabbblllllbbblmk...........k
-k.........bmmblaalllskkkklllllmkkkkk...........k
-k.........bmmlllalllmWDWllllllmDkmk............k
-k.........mmmllllllllmkDmlllllmDmlk............k
-k.........mmslllllllllllllllmlllllk............k
-k.........kmslllllllllllllllmlllllk............k
-k..........kslllllllllllllllhmllllk............k
-k...........mllmllllllllllllhmllllk............k
-k...........kllmlllllllllllllmllllk............k
-k............lmmlllllllllslllmlllkk............k
+k.........bbbcllaalllaaaallllllaallk...........k
+k.........bbbbllalllmmmmmlllllbbblmk...........k
+k.........bmmblaalllkkkkkkllllmkkkkk...........k
+k.........bmmlllallllWDkklllllmDkkk............k
+k.........mmmllllllllsmmslllhmmDmlk............k
+k.........mmslllllllllllllllhmllllk............k
+k.........kmslllllllllllllllhmllllk............k
+k..........ksllllllllllllllhhhmlllk............k
+k...........mllmllllllllllsmsmllllk............k
+k...........kllmllllllllllllllllllk............k
+k............lmmlllllllllllllllllkk............k
 k............lmmllllllllmllllllllk.............k
 k............lmmbllllllllllcllllllk............k
 k...........lmbbbccclllbbbbbbbslbkk............k
-k...........kbbbcccccccsssssssbbbk.............k
-k............kbbbcccccccccccbbbbak.............k
-k.............kbbbbccccccccbbbbaak.............k
+k...........kbbbcccccccsssssssbbbbk............k
+k............kbbbcccccccccccbbbbaak............k
+k.............kbbbbccccccccbbbbaaak............k
 k..............kbbbbccccccbbbbaalk.............k
 k...............ssbbbDDcDbbDbaalkk.............k
 k.............zzzssDDDDDDDDDaayyk..............k
@@ -589,10 +589,10 @@ k.........kaaaaaaaaaaaaaaaaaaaaaakk............k
 k........kbaabbbbbbbbbbbbbbbbbbbbbk............k
 k........kbabaaaaaaallllllllllllaak............k
 k........kbabbllaallllaaallllllaalk............k
-k.........bbbbllallllammmlllllmmmlk............k
-k.........kbmblaalllskkkklllllmkkkk............k
-k..........mmmllllllmWDWllllllmDkmk............k
-k.........mmmslllllllmkDmllllllDmlk............k
+k.........bbbbllallllkkkklllllmmmlk............k
+k.........kbmblaalllkWDDWkllllmkkkk............k
+k..........mmmllllllkWDkWkllllmDkkk............k
+k.........mmmslllllllmkkmllllllDmlk............k
 k.........kmssllllllllllllllmlllllk............k
 k..........mslllllllllllllllmlllllk............k
 k..........kmlllllllllllllllhmllllk............k
@@ -641,9 +641,9 @@ k.........bbbllalhhhhhhlllllllllalk............k
 k.........bbbllaalllaallllllllllllk............k
 k.........bbbllalllallallllllallllk............k
 k.........bbblaalllmmmmlllllllalllk............k
-k.........mmmlaallmmkkmlllllmmmllmk............k
-k.........mmlllllmmkDlklllllmkkmlmk............k
-k........mmmllllmlsmllllllllmmDmmkk............k
+k.........mmmlaallmkkkklllllmkkklmk............k
+k.........mmlllllmmWDkkmllllmDkklmk............k
+k........mmmllllmlsmmsmlllllmmDmmkk............k
 k........kmmlllllllllllllhlllmllmk.............k
 k.........kslllllllllllllhmlllllmk.............k
 k..........mlllllllllllllhmlllllmk.............k
@@ -653,8 +653,8 @@ k...........lmlllllllllllmmlllllk..............k
 k...........mmlllllllmsllmmlllllk..............k
 k..........lmmllllllllllssllllllk..............k
 k..........kmmlllllsllllllllslllk..............k
-k...........mmllllllssssssssllllk..............k
-k...........kmlllllllhhhhhhllllkk..............k
+k...........mmllllllmssssssmllllk..............k
+k...........kmllllllmhhhhhhmlllkk..............k
 k............klllllllllllllllllk...............k
 k.............kkkklllllllllllllk...............k
 k.................llllllllllllkk...............k
@@ -692,10 +692,10 @@ k.........bbbccbyllhhhhhhllllllllbk............k
 k.........bbbccylllhhhhhhllllllllbk............k
 k........bbbbccylllllllaallllllalbbk...........k
 k........bbcbccyllllllallallllllabbk...........k
-k........bbcbccyllllllmmmlllllmmlbbk...........k
-k........bbcbccylllllmmkkmllllmkkbbk...........k
-k........bbcbccylllllmkylkllllmmybbk...........k
-k........bbcbccyllllllmlllllllmmlbbk...........k
+k........bbcbccylllllkmmmlllllmmlbbk...........k
+k........bbcbccylllllmkkkkklllmkkkbk...........k
+k........bbcbccylllllkWykWllllmykkbk...........k
+k........bbcbccyllllllmssmllllmmlbbk...........k
 k........bbcbccyllllllllllllmlllmbbk...........k
 k.......bbcybccyllllllllllllmlllmbbk...........k
 k.......bbcybccyllllllllllllhlllmbbk...........k
@@ -704,8 +704,8 @@ k.......bbbybbbyllllllllllllmlllbbbk...........k
 k.......bbbyybbbllllllllllslmlllybbk...........k
 k.......bbbybbbbllllllllllllllllbbbk...........k
 k.......bbbcybbylllllllllllllllbybbk...........k
-k......bbbycbbbylllllllsllllllsbbbbk...........k
-k......bbbycybbbllllllllssssssmbybbk...........k
+k......bbbycbbbylllllllsllmmllsbbbbk...........k
+k......bbbycybbbllllllllmssssmmbybbk...........k
 k......bbbycbbybbllllllllhhhhlmbbbbk...........k
 k......bbbycybybbbslllllllllllbbybbk...........k
 k......bbbycbbybbbssllllllllllbbbbbyk..........k
@@ -745,10 +745,10 @@ k.........zzzWzzyllabbbbbaalaabalyk............k
 k.........zzzWzyllhhhhhalllllllllzzk...........k
 k.........zzzWzllllhhhhlllllllllllzk...........k
 k........zzzzWzllllllaaallllllaallzk...........k
-k........zzzzyzlllllamllllllllmllmzk...........k
-k........zzzzWzlllllkkkklllllmkklzzk...........k
-k........zzzzWzllllmWDWmllllmmDWmzzk...........k
-k........zzzzzylllllWDkmlllllmDkmzzk...........k
+k........zzzzyzlllllkkkkllllllmllmzk...........k
+k........zzzzWzllllkWDDWkllllmkkkzzk...........k
+k........zzzzWzllllkWDkWklllmmDkkzzk...........k
+k........zzzzzylllllmkkmlllllmDkmzzk...........k
 k........zzzzzylllllllllllhmllllmzzk...........k
 k........zzyzzylllllllllllhmllllmzzk...........k
 k........zzyyzylllllllllllhmllllmzzk...........k
@@ -756,8 +756,8 @@ k........zzyyzylllllllllllhmllllmzzk...........k
 k........zzWyzyllllllllllllmllllmzzk...........k
 k........zyzyzyllllllllllllmmlllzzzk...........k
 k........zyzyzyllllllllsllmmllllzzzk...........k
-k........zzzyzyllllllslllllllsllzkkk...........k
-k........zzzyzylllllllsssssssllkkk.............k
+k........zzzyzyllllllsllmlmllsllzkkk...........k
+k........zzzyzylllllllmsssssmllkkk.............k
 k........kkkkkkklllllllhhhhhlllk...............k
 k........k......klllllllllllllkk...............k
 k................klllllllllllkk................k
@@ -796,17 +796,17 @@ k.........mbbbblllhhhhhhlllllllllk.............k
 k........kbccbblllllhhhllllllllllk.............k
 k........bbccballllllllalllllalllk.............k
 k.........bbcballllllmalllllllallk.............k
-k.........abbballlllaammlllllmmllk.............k
-k........kbccblllllmskkkllllmkkkmk.............k
-k........bbccbllllmlWDkmllllmDkmkk.............k
-k.........abballlllsmDDmllhllDmlk..............k
-k.........bbkallllllllllllhmllllk..............k
-k.........bk.allllllllllllhmllllk..............k
-k..........kbalmllllllllllhmlllkk..............k
-k...........kklmllllllllllhmlllk...............k
-k.............lmmlllllllllmmlllk...............k
-k.............mmmllllllslllmlllk...............k
-k.............mmmlllllmlllllllkk...............k
+k.........abbballlllmmmmmllllmmllk.............k
+k........kbccblllllmkkkkkkllmkkkmk.............k
+k........bbccbllllmllWDkklllmDkkkk.............k
+k.........abballlllsmsmmslllhDmlk..............k
+k.........bbkalllsllllllllllhmllk..............k
+k.........bk.alllsmlllllllllhhmlk..............k
+k..........kbalmllmlllllllllhhmkk..............k
+k...........kklmlllmllllllllhhmk...............k
+k.............lmmllmlllllllllhhk...............k
+k.............mmmlllmllslllllhmk...............k
+k.............mmmlllllmlllsmmmkk...............k
 k.............mmbcclllccccclllk................k
 k............kbbcccclbbaaabbbbk................k
 k.............bbccccccssssssbbk................k
@@ -845,17 +845,17 @@ k.........mmlllhhllllhhhhhhlllllllk............k
 k.........mmlllllllllllllllllllllllk...........k
 k.........mmlllllllllllaallllllllllk...........k
 k.........mmmllllllllllllallllllllak...........k
-k........mmmmllllllllllmmmaallllmamk...........k
+k........mmmmllllllllmmmmmaalllmmamk...........k
 k........kmmmlllllllllmkkkklllllkkkk...........k
-k.........mmmmllllllllkkkkkllllmmDkk...........k
-k.........mmmmmlllllllmWDWkllllmWDlk...........k
-k.........mmmmmlllllllmmkDmlllmllllk...........k
-k.........mmmssmllllllllllllllhllllk...........k
+k.........mmmmlllllllkkkkkkllllkkkkk...........k
+k.........mmmmmllllllmWDkkkllllDkklk...........k
+k.........mmmmmlllllllsssDmlllhmlllk...........k
+k.........mmmssmllllllllllllllhmlllk...........k
 k.........kmmssmllllllllllllllhmlllk...........k
-k..........kmssmlmlllllllllllllmlllk...........k
-k...........kmsmmmlllllllllllllmlllk...........k
-k............mmlmmlllllllllslllmlllk...........k
-k............mlmmmllllllllmllssllllk...........k
+k..........kmssmlmlllllllllllhhhmllk...........k
+k...........kmsmmmllllllllllsmsmlllk...........k
+k............mmlmmlllllllllllllllllk...........k
+k............mlmmmllllllllmllllllllk...........k
 k............llmmmblllllllllcccllllk...........k
 k............lmmmbbccclllbbbaabbalbk...........k
 k............lmmbbccccccccskkkkksbbk...........k
@@ -898,16 +898,16 @@ k..........bbllallllhhhlllllllllllk............k
 k.........bbbllaalllllallllllallllk............k
 k.........kbbllallllmallllllllalllk............k
 k..........bblaalllaammlllllmmmllmk............k
-k..........mmlaallmabbblllllbbbkmkk............k
-k.........mmsllllllkkkklllllmDkmmk.............k
-k.........mmslllmllWDWmllhmllWDkmk.............k
-k.........kmsllllllmkDmlllmlllllmk.............k
-k..........mslllllllllllllmmllllmk.............k
-k..........kslmlllllllllllmmllllkk.............k
-k...........mlmlllllllllllmmllllk..............k
-k...........llmlllllllllllmmllllk..............k
-k...........lmmllllllllsllmmllllk..............k
-k...........lmmlllllllmlssslllllk..............k
+k..........mmlaallmmmmmlllllbbbkmkk............k
+k.........mmslllllkkkkkkllllmkkkmk.............k
+k.........mmslllmllWDkkllhmllDkkmk.............k
+k.........kmsllllllsmmlllhmlllllmk.............k
+k..........msllllllllllllhmlllllmk.............k
+k..........kslmllllllllllhmlllllkk.............k
+k...........mlmllllllllllhmlllllk..............k
+k...........llmllllllllllhmlllllk..............k
+k...........lmmllllllllllhmlllllk..............k
+k...........lmmllllllllllhhmllllk..............k
 k...........lmbbccllllccccclllllk..............k
 k...........kbbccccclbbaaabbblbbk..............k
 k............bbbcccccsssssssbbbak..............k
@@ -945,24 +945,24 @@ k..........bbcccbaahhhhhhlllllllbk.............k
 k..........bbccllalhhhhhhlllllllllk............k
 k.........bbbcllallhhhbhllllllllllk............k
 k.........bbbcllaalllbbbllllllllllk............k
-k.........bbbbllalllllmbbbllllllblk............k
-k.........kbbblaallllmmmbbllllmbmlk............k
-k..........mmllaalllkkkkklllllkkkmk............k
-k.........mmmllllllmmWDWklllllWDklk............k
-k.........mmmlllllmlmmkDmllhllmlllk............k
+k.........bbbbllalllaaaaabllllaablk............k
+k.........kbbblaallbbbbbbblllbbbblk............k
+k..........mmllaallkkkkkklllllkkkmk............k
+k.........mmmllllllmWDkWklllllDkklk............k
+k.........mmmlllllmlmssslllhmlmlllk............k
 k.........mmsllllllllllllllhmlllllk............k
 k.........kmsllllllllllllllhmlllllk............k
-k..........kmllllllllllllllhmlllllkk...........k
-k...........mlllllllllllllllmmllllk............k
-k...........llllllllllllllllmmllllmk...........k
-k...........llmlllllllllslllmmllllmk...........k
-k...........lllllllllllmllssllllllmk...........k
+k..........kmlllllllllllllllhmllllkk...........k
+k...........mlllllllllllllllhmllllk............k
+k...........lllllllllllllllhhhmlllmk...........k
+k...........llmllllllllllssssmllllmk...........k
+k...........lllllllllllmllllllllllmk...........k
 k...........lmllllllllllllllllllllmk...........k
 k...........lmllllllllllllllllllllmk...........k
-k...........mmlllllllllmsssssmlllllk...........k
-k...........mmllllllllsllllllllllllk...........k
-k...........sssllllllllllllllllllllk...........k
-k...........kssssllllllllllllllllllk...........k
+k...........mmlllllllllskkkkksllllllk..........k
+k...........mmllllllllsllllllllllllllk.........k
+k...........sssllllllllllllllllllllllk.........k
+k...........kssssllllllllllllllllllllk.........k
 k............kkksssllllllllllllllkkk...........k
 k...............sxxxxxxxxxxxxxxxkk.............k
 k.............zzsxxxxxxxxxxxxxxxk..............k
@@ -998,37 +998,37 @@ k.........bbbllllahhhhhhlllllllllllk...........k
 k.........bbblllallllhhhlllllllllllk...........k
 k.........bbbllaallllaaallllllaalllk...........k
 k.........bbbllaalllammmllllllmmllmk...........k
-k.........bbbllaallkkkkklllllmkkkmmk...........k
-k.........bmmllalllmWDWllllllWDkmmmk...........k
-k.........mmmlllllllmkDmlllllmDmlmkk...........k
+k.........bbbllaalkkkkkklllllkkkkmmk...........k
+k.........bmmllallmWDkWklllllDkkmmmk...........k
+k.........mmmllllllmsssmlllllmDmlmkk...........k
 k.........mmsllllmlllllllllmlllllmk............k
-k.........kmsllllllllllllllmlllllmk............k
+k.........kmsllllllllllllllhmllllmk............k
 k..........msllllllllllllllhmlllllk............k
-k..........kmlmllllllllllllhmlllllk............k
-k...........mlmllllllllllllhmlllllk............k
-k...........klmmllllllllllllmlllllk............k
-k............lmmmlllllllsllmmllllkk............k
-k............mmmlmlllllmllsllllllk.............k
-k............mmmlmlllsllllllllsllk.............k
-k............mmmllllllsssssssslllk.............k
+k..........kmlmlllllllllmlmhmmllllk............k
+k...........mlmllllhhllllsmsllllllk............k
+k...........klmmlllhhhllllllllllllk............k
+k............lmmmllllllllllllllllkk............k
+k............mmmlmlllllmlllllllllk.............k
+k............mmmlmlllsllmllmllsllk.............k
+k............mmmllllllmssssssmlllk.............k
 k............kmmlllllllhhhhhhllllk.............k
 k.............kmllllllllllllllllkk.............k
 k..............kmmmmmmmmmmmmmmmlk..............k
 k...............kkllllllllllllkkk..............k
 k.................ssssllllllssk................k
-k...........@@@@@@ssssssssssss@@@@@k...........k
-k......@@@@@@@@@@@sssssssssss@@@@@@@@@@@k......k
-k....@@@@@@@@@@@@sssssssssss@@@@@@@@@@@@@@@k...k
-k.@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k.k
-k@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@@@@@@@@@@D@@@@@@@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@@@@@@@@DDmm@@@@@@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@@@@@@DDDmmmsD@@@@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@@@@@DDyzmmmsxyD@@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@@@DDyyyzmmmxyyyy@@@@@@@@@@@@@@@@@k
-k@@@@@@@@@@@@@DDDyyyyyzmmxyyyyxx@@@@@@@@@@@@@@@k
-kk@@@@@@@@@@DDDyyyyyyyzmsyyyyyxxxD@@@@@@@@@@@@kk
+k...........yyyyyyssssssssssssyyyyyk...........k
+k......yyyyyyyyyyysssssssssssyyyyyyyyyyyk......k
+k....yyyyyyyyyyyysssssssssssyyyyyyyyyyyyyyyk...k
+k.yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyk.k
+kyyyyyyyyyyyyzxyyyyyyyyyyyyyyyyyyyyyzxyyyyyyyyyk
+kyyyyyyyyyyyzxyyyyyyyyyyyyyyyyyyyyyyyzxyyyyyyyyk
+kyyyyyyyzxyzxyyyyyzxyyyDyyyyyyzxyyyyyzxyyyyyyyyk
+kyyyyyyzxyzxyyyyyzxyyDDmmyyyyyyzxyyyyyzxyyyyyyyk
+kyyyyyzxyzxyyyyyyzxDDDmmmsDyyyyzxyyyyyyzxyyyyyyk
+kyyyzxyyzxyyyyyyzxDD@@mmms@@Dyyzxyyyyyyzxyyyyyyk
+kyyzxyyzxyyyyyyyDD@@@@mmm@@@@@yyzxyyyyyyzxyyyyyk
+kyzxyyzxyyyyyyDDD@@@@@@mm@@@@@@@yzxyyyyyzxyyyyyk
+kkyyyzxyyyyyDDD@@@@@@@@ms@@@@@@@@Dxyyyyyyzxyyykk
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 """
 
@@ -1053,7 +1053,7 @@ k...........bbccaalllllllalllllalk.............k
 k...........bbbcaallllllalllllllak.............k
 k...........bbbbaalll@@@@@llll@@@k.............k
 k...........bbbaallll@skkk@lll@kk@.............k
-k...........bmbbbllll@WDkW@lll@Dk@.............k
+k...........bmbbbllll@WWDk@lll@Dk@.............k
 k...........msmbbllll@@@@@llhl@@@..............k
 k...........ssmbblllllllllllhmlk...............k
 k...........ssmbblllllllllllhmlk...............k
@@ -1064,8 +1064,8 @@ k................lmmmlllllslllk................k
 k................mmmmllllmlllkk................k
 k................mmmmllllllllk.................k
 k................mmmmmlmlllllk.................k
-k................kmmmmlmmsssss.................k
-k.................smmmlllhhhhk.................k
+k................kmmmmlmmskkks.................k
+k.................smmmlllhhlhk.................k
 k.................sssmlllllllk.................k
 k..............zzzsssslllllllxyk...............k
 k.........zzzzzzzzssssslllllyxyyyyyyk..........k
@@ -1101,10 +1101,10 @@ k..........bbcccccbahhhhhhlllllllk.............k
 k..........bbcccllllhhhhhhllllllllk............k
 k..........bbbcclaalllhaalllllllllk............k
 k..........bbbcclaallllhlallllllmak............k
-k..........bbbbclallllllhmaalllmakk............k
-k..........bbbbbaalllkkkkkkllllkkk.............k
-k..........bbmmbaallllmWDWkllllWDk.............k
-k..........kmmmbllllllhmkDmllhlllk.............k
+k..........bbbbclallllllkkaalllmakk............k
+k..........bbbbbaallkkkkkkkllllkkk.............k
+k..........bbmmbaallmWDkkWkllllDkk.............k
+k..........kmmmblllllssskDmllhlllk.............k
 k...........msmblllllhlllllllhmlllk............k
 k..........kmssbllllllllllllllmllkk............k
 k...........mssmllllllllllllllmllk.............k
@@ -1152,9 +1152,9 @@ k........bbcclallhhhhhhllllllllllllk...........k
 k........bbbcllllllllaallllllallllmk...........k
 k........bbcclllllllallallllllalllmk...........k
 k........bbcclllllllmmmmllllmmmllmmk...........k
-k........bcccllllllmkkkkllllmkkmmmmk...........k
-k.......bbbccllllllmWDWkllllmWDmmmmbk..........k
-k.......bbcaclllllllmkDmlllllmllmmbbk..........k
+k........bcccllllllmkkkkllllmkkkmmmk...........k
+k.......bbbccllllllmWDkkmlllmDkkmmmbk..........k
+k.......bbcacllllllsmmsmlllllmllmmbbk..........k
 k.......bbbcclllllllllllllmlllllmmbbk..........k
 k.......bcccclllllllllllllhmllllmmbbk..........k
 k......bbcccclllllllllllllhmllllmmbbk..........k
@@ -1163,19 +1163,19 @@ k......bbcccccmmllllllllllmmllllmmbbbk.........k
 k......bbcacccmmlllllllsllmmllllmbbbbk.........k
 k......bbbacbbmmllllllllllmlllllmbbbbk.........k
 k.....bbbbacbbmmmlllllmlllllllllmbbbbk.........k
-k.....bbbbacbbmmmllllslllllllslllbbbbk.........k
-k.....bbbbacbbmmmllllmssssssslllbbbbbk.........k
+k.....bbbbacbbmmmllllsllmlmllslllbbbbk.........k
+k.....bbbbacbbmmmllllmmsssssmlllbbbbbk.........k
 k.....bbbbacbbammllllllhhhhhllllbbbbbk.........k
-k....bbbbbabbbbmmlllllllllllllllbbbbbbk........k
-k....bbbbbabbbbbmlllllllllllllllbbbbbbk........k
-k....bbbbbcbbbbbbblllllllllllllbbbbbbbk........k
-k....bbbbbcbbbbbbbssssslllssssbbbbbbbbk........k
-k....bbbbbcbbbbbbbsssssssssssbbbbbbbbbk........k
-k...bbbbbacbbbbbbssssssssssssbbbbbbbbbbk.......k
-k...bbbbbacbbbbbbsssssssssssbbbbbbbbbbbayyk....k
-k..zbbbbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbayyyyyk.k
-kzzzbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaxyyyyyyk
-kzzbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaxxxxyyyk
+k....bbcababbbbmmlllllllllllllllbbbbbbk........k
+k....bbcababcabbmlllllllllllllllcabbbbk........k
+k....bbcabcbcabbbblllllllllllllbcabbcak........k
+k....bcabbcbcabbbbssssslllssssbbbcabcak........k
+k....bcabbcbcabbbbsssssssssssbbbbcabbbk........k
+k...bbcabaccabbbbssssssssssssbbbbcabbcak.......k
+k...bbcabaccabbbbsssssssssssbbbbbcabbcaayyk....k
+k..zbcabbabcabbbcaaaaaaabbbbbbbbbcabbcaayyyyyk.k
+kzzzbcabbbbcabbbbbbbbbbcaaaaaaabbbcabbbaxyyyyyyk
+kzzbbcabbbbcabbbbbcaaaaaaaaaabbbbbcabbbaxxxxyyyk
 kzyaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaxxxxxxyk
 kyyyyyyyyyyyyyyyyyyyzmmmmsxyyyxxxxxxxxxxxxxxxxxk
 kyyyyyyyyyyyyyyyyyyyyzmmmsxyyyxxxxxxxxxxxxxxxxxk
@@ -1193,4 +1193,44 @@ def pixels(key):
     img = [[EDIT_CHARS.index(ch) for ch in r] for r in rows]
     for x, y in ((1, 1), (46, 1), (1, 46), (46, 46)):     # the frame's rounded corners
         img[y][x] = EDIT_CHARS.index('k')
+    return img
+
+
+# Hero eyes: larger, hand-drawn per expression (6 wide, 4 tall around the near lid, 3x2 far eye),
+# stamped on the neutral face and on every expression variant so the set stays consistent.
+# key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
+# M/S skin shadow tones.
+BIG_EYES = {
+    'mira': ((21, 17), (31, 17), 'y'),
+    'pell': ((20, 19), (30, 19), 'x'),
+    'tamsin': ((22, 17), (31, 17), 'D'),
+    'orla': ((23, 16), (31, 16), 'y'),
+    'corvane': ((22, 21), (30, 21), 'y'),
+}
+EYE_SHAPES = {
+    None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'happy':     (['_kkkk_', 'kWWIWk', 'MkkkkM', '_M__M_'], ['kkk', 'kkk']),
+    'sad':       (['__kkkk', 'kkWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'angry':     (['kk____', '_kkkkk', 'MWWIkk', '_MSSM_'], ['kkk', 'Ikk']),
+    'surprised': (['_kkkk_', 'kWWIWk', 'kWWIWk', '_kkkk_'], ['kkk', 'IWk']),
+}
+
+
+def stamp_eyes(img, key, expr=None):
+    from cast_construct import EDIT_CHARS
+    if key not in BIG_EYES:
+        return img
+    (nx, ny), (fx, fy), iris = BIG_EYES[key]
+    near, far = EYE_SHAPES.get(expr, EYE_SHAPES[None])
+    m = {'I': iris, 'M': 'm', 'S': 's'}
+    for rows, x0, y0 in ((near, nx - 1, ny - 1), (far, fx, fy)):
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != '_':
+                    img[y0 + j][x0 + i] = EDIT_CHARS.index(m.get(ch, ch))
+    # face planes: a lit cheekbone under the near eye, the plane under it turned into shadow
+    L, H, Mi = (EDIT_CHARS.index(c) for c in 'lhm')
+    for dx, dy, c in ((0, 3, H), (1, 3, H), (-1, 4, H), (0, 4, H), (-3, 6, Mi), (-2, 6, Mi), (-3, 7, Mi)):
+        if img[ny + dy][nx + dx] == L:
+            img[ny + dy][nx + dx] = c
     return img

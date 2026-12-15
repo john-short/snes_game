@@ -49,8 +49,13 @@ def _warm(pal, hue=0.09, mix=0.55, gain=1.18, sat=1.1):
 def palettes(variant):
     if variant == 'tide':                     # floor 1: daylight through the cracks, sandy and green
         rock, floor, water, misc, light = palettes('sea')
-        rock = _warm(rock, hue=0.25, mix=0.35, gain=1.12)
-        floor = _warm(floor, hue=0.10, mix=0.6, gain=1.22)
+        # early-art r2 / towers sweep: floor 1 fights on the `cave` backdrop
+        # (cool teal rock, sea-glass water), so the daylight here is sea-lit
+        # teal stone with only a hint of sand, not mossy olive
+        rock = _warm(rock, hue=0.47, mix=0.25, gain=1.16, sat=1.2)
+        fw = _warm(floor, hue=0.44, mix=0.35, gain=1.2, sat=1.3)
+        fs = _warm(floor, hue=0.10, mix=0.2, gain=1.15)      # driftwood, shells, bone keep their own hues
+        floor = [fs[i] if 8 <= i <= 13 else fw[i] for i in range(16)]
         water = _warm(water, hue=0.48, mix=0.3, gain=1.15)
         return _match_wf(rock, floor, water, misc, light)
     if variant == 'sea':
@@ -346,6 +351,25 @@ def build_cave(name='cave', variant='sea', outdir=None):
             for x in range(w):
                 if dd[y][x] > 0 and (dd[y][x] > 4 or K.bayer(x, y) < dd[y][x] / 4.5):
                     cv.px[y][x] = dt.px[y][x] if dd[y][x] > 2 else FL[2]
+        ts.add_picture(nm, cv, attrs=['.' * cw] * ch, base='floor')
+    # dry shelves (early-art r2): the high ground away from the pools, painted
+    # whole like the damp hollows (a 16-px terrain tile laid in a region reads
+    # as a lattice): the dark hollows of the floor grain filled in, paler grit
+    # in soft clusters, a 2-px checker band at the edge
+    for nm, (cw, ch, lobes, sd) in {'dry_a': (5, 3, [(1.6, 1.5, 1.5, 1.1), (3.2, 1.4, 1.7, 1.2)], 51),
+                                    'dry_b': (4, 3, [(2.0, 1.5, 1.8, 1.3)], 52),
+                                    'dry_c': (3, 2, [(1.5, 1.0, 1.35, 0.85)], 53)}.items():
+        w, h = cw * 16, ch * 16
+        mk = S.blob_mask(w, h, [(a * 16, b * 16, c * 16, e * 16) for a, b, c, e in lobes], sd, 0.45)
+        dd = S.signed_dist(mk)
+        nz = value_noise(w, h, 7, sd + 3, wrap=False)
+        rr = random.Random(sd)
+        cv = Canvas(w, h)
+        for y in range(h):
+            for x in range(w):
+                if dd[y][x] > 0 and (dd[y][x] > 2 or K.cheq(x, y) < dd[y][x] / 2.5):
+                    v = nz[y][x] + rr.random() * 0.25
+                    cv.px[y][x] = FL[4] if v > 0.66 - min(dd[y][x], 10) * 0.02 else FL[3]
         ts.add_picture(nm, cv, attrs=['.' * cw] * ch, base='floor')
 
     # ceiling mass (the rock seen from above) and its two-cell faces
