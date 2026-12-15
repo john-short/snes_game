@@ -1433,7 +1433,7 @@ BtVictoryTargets:
 ; row per party member (level, EXP to the next level, Level up! / KO). Then a
 ; page for each member who levelled: the level, every stat gained, new Arts.
 ; ---------------------------------------------------------------------------
-VP_ROWS = 9                    ; window height (tiles); Mode 7: M7ModePanel keeps 80 lines in Mode 1
+VP_ROWS = 9                    ; window height (tiles, rows 1-9); Mode 7: M7ModePanel keeps 88 lines in Mode 1
 BtVicPanel:
  .ai16
  jsr MsgHide
@@ -1610,9 +1610,10 @@ BtVicPanel:
  cpx #NB_PARTY*2
  bne @lv
  ; close
- stz t0
- stz t1
- lda #32
+ lda #1
+ sta t0
+ sta t1
+ lda #30
  sta t2
  lda #VP_ROWS
  sta t3
@@ -1658,16 +1659,17 @@ VpAnyLevel:
 
 VpOpen:
  .ai16
- stz t0
- stz t1
- lda #32
+ lda #1                  ; cols 1-30, rows 1-9 (TV-safe)
+ sta t0
+ sta t1
+ lda #30
  sta t2
  lda #VP_ROWS
  sta t3
  jsl DrawWindow
  lda #2
  sta t0
- lda #1
+ lda #2
  sta t1
  lda #28
  sta t2
