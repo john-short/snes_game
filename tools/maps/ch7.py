@@ -161,6 +161,11 @@ def meridian():
     m.npc(18, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
     m.npc(31, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
     m.npc(28, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
+    # 5-7: the gun crews at the starboard battery (for cutscene staging: the Gun Captain and his gunners stand by the guns;
+    # they sit down where they are once the battery is beaten, C7_GUNS)
+    m.npc(35, 15, 'gun_captain', 'left', 'still', 'c7_guns')
+    m.npc(30, 12, 'gunner', 'down', 'still', 'c7_guns')
+    m.npc(34, 12, 'gunner', 'down', 'still', 'c7_guns')
     for x in (26, 27):
         m.sign(x, 14, 'c7_hatch')                   # the hatch coaming: down to the hold (optional)
     m.chest(13, 17, 'smelling_salts', 3)

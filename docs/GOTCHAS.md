@@ -889,3 +889,5 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Anonymous labels are asar style: `++` is its own label, not "the second `+`". `bra ++` jumps to the next line
   that is literally `++`, which may be far away (clockfx PendOne's speed-1 branch skipped the whole bob update and
   froze ledge 1's pendulum at its home x, Dec 15). For a two-way branch use named `@` labels.
+- **`bt_mcur` stays set after a battle ends.** A lag meter that keys on it alone counts taps in the scene after the
+  fight (a fade waits ~10 frames) as battle lag; playkit's meter also requires `bt_on` (Dec 15, warden_song).
