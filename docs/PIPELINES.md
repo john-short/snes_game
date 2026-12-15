@@ -99,7 +99,13 @@ the forehead, a hand hooked nose, 3 tones on the face with S0 only in the nose) 
 (the first tries were blotchy, broad-jawed and lit too hard). Relighting the shipped Rhee, Fenwick, Brannock,
 Orme, Tobiah, Vash and Solenne maps lost 21-0: a strong side light splits a 48-px face into a lit half and a
 flat dark half ("half a mask"), and the skull's near ear pops out as a lump. At this size readers want even,
-mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading. `Scaled(p, k)` enlarges a head about
+mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading.
+The follow-up pass (`repaint.skull_over`, r15b) does exactly that: a face's own painter runs, then its skin inside
+the `face` tag is re-shaded from the skull fitted to its painted eyes (`SKULL_EYES`, `skull.fit`), lit by
+`skull.FRONT` with levels mapped to S1, S2, S2, S3 (no S0 plane on the face), plus a hand nose (lit bridge stroke,
+shaded underside, dark nostril). Won: Rhee 3-0, Fenwick 3-0, Orme 3-0, Solenne 3-0, Brannock 2-1 (shipped;
+`PAINTERS` wraps their painters). Lost: Tobiah 0-3 (readers keep preferring the old map's beard and furrowed brow)
+and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep their old faces. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -476,8 +482,11 @@ victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victor
 harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
-apart (42-44 px within a column, a figure plus ears), feet rows 92, 113, 134, 152: the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 46 px apart (x 182, 228), feet
+rows 106, 121, 138, 152 (Dec 15: the old top row at 92 stood on the wall or horizon in about 20 backdrops, so Mira
+floated; every floor line starts above 106 except gate_cave). Check rows over all backdrops with
+`FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR`. Same-column members overlap a little (the
+front one is drawn over the one behind): the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
 plus half a figure, or a back-column striker walks through a neighbour.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
@@ -549,7 +558,9 @@ Append new items and shops at the end of their lists (ids are positions; saves a
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
-2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script.
+2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script. `music none` stops it at once; `music fade` fades it out over about 1.3 s (put `wait 30` or more after
+   it before the next scene's song). A Sing-style song that adds layers: `#mute` the later layers and unmute them with
+   SpcMute (FORMATS.md "Songs").
 3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
    fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
    intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.

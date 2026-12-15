@@ -412,10 +412,10 @@ script c7_duel
   text "Corvane: Don't be sorry. Be quick. ...All of you, then. I'd expect nothing less of a keeper's crew."
   music none
   sfx clash
-  wait 20
+  wait 40
   battle corvane
   setflag C7_DUEL
-  music meridian
+  music corvane
   pose 1 kneel
   text "Corvane goes down on one knee by the lamp's cage. His sword lies on the deck where it fell, and he doesn't reach for it."
   text "Corvane: ...Well taught, Hale. I taught you some of that."

@@ -1411,6 +1411,37 @@ def express(key, base, expr):
 PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow3d_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
+# Skull pass (r15): a face's own painter, then its skin re-shaded from the lit skull (skull.py) fitted to its
+# painted eyes, with mostly frontal light (one shadow plane; the darkest level only S1) and a hand nose: a lit
+# bridge stroke, a shaded underside and a dark nostril. Shipped where it won its blind A/B.
+SKULL_EYES = {'solenne': ((20, 17), (29, 17)), 'rhee': ((19, 15), (29, 15)), 'brannock': ((19, 15), (29, 15)),
+              'fenwick': ((20, 17), (29, 17)), 'vash': ((19, 15), (29, 15)), 'tobiah': ((19, 15), (29, 15)),
+              'orme': ((19, 16), (29, 16))}
+
+
+def skull_over(key, paint, yaw=16, pitch=6, cuts=(0.5, 0.72, 0.97), extra=None):
+    face = C.CAST[key]['face']
+    (nx, ny), (fx, fy) = SKULL_EYES[key]
+    v = SK.fit(face, (nx + 2, ny + 1), (fx + 1, fy + 1), yaw, pitch)
+
+    def painter(p):
+        paint(p)
+        SK.relight(p, face, tag='face', levels_to=(S1, S2, S2, S3), light=SK.FRONT, cuts=cuts, clean=3, **v)
+        P = SK.project(face, **v)
+        tx, ty = P['nose_tip']
+        bx, by = P['bridge']
+        p.line([(bx - 0.4, by + 0.6), (tx - 1.0, ty - 0.8)], S3, 0.7, clip='face')
+        p.fill([(tx - 1.6, ty + 0.2), (tx + 0.8, ty - 0.2), (tx + 0.6, ty + 1.2), (tx - 1.4, ty + 1.4)], S1, clip='face')
+        p.fill([(tx - 0.8, ty + 0.7), (tx + 0.2, ty + 0.6), (tx, ty + 1.4), (tx - 0.8, ty + 1.4)], S0, clip='face')
+        if extra:
+            extra(p)
+    return painter
+
+
+for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne'):      # won 3-0, 3-0, 2-1, 3-0, 3-0
+    PAINTERS[_k] = (skull_over(_k, PAINTERS[_k][0]), PAINTERS[_k][1])
+
+
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
 
 

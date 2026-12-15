@@ -426,9 +426,15 @@ asked:
 
 # ---- the Salt & Lantern ----
 script gi_keeper
+  if S6_TOLD -> np0
   text "Innkeeper: Welcome to the Salt and Lantern. Not much salt and no lanterns, but the beds are dry."
+npshop:
   inn 25
   end
+np0:
+  text "Innkeeper: Varrin shipwrights in every room and sawdust in the porridge. Still dry beds, mind."
+  goto npshop
+
 
 script gi_drinker
   if GALE_LIT -> np0
@@ -537,7 +543,6 @@ done:
 
 # ---- the Gristle ----
 script gr_teo
-  if S6_TOLD -> np0
   text "Teo: Osk told me you came in after me. Thank you. I mean it."
   text "Teo: I was after the manifest. A sealed Admiralty hulk, everyone said she'd be full of silver."
   text "Teo: She wasn't. Crates, all sealed with lead. I got one lid up an inch before that thing came for me. Iron, cold. That's all I saw."
@@ -546,9 +551,6 @@ script gr_teo
   emote osk dots 40
   text "Osk: ...Rest, Teo."
   uncast
-  end
-np0:
-  text "Teo: I'm only here for my spare brace. Durrow says I'm not to sledge the Gristle again till I've paid for the runners. I'm never paying for the runners."
   end
 
 # ===========================================================================
@@ -716,6 +718,7 @@ free:
   text "Osk: Then we carry you. Mira, the ladder. We're going back to Gallow."
   hide 10
   setflag TEO_SAVED
+  setflag TEO_INN
   fadeout
   warp gallow_office 6 9 up
   end
