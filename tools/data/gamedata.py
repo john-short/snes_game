@@ -281,7 +281,7 @@ ART_DESC = {
     'Broadside': 'Fiery volley, all foes.',
     'Deadeye': 'A deadly shot on one foe.',
     'Grapeshot': 'Scattershot, all foes.',
-    'Leviathan': 'A crushing tide. One foe.',
+    'Leviathan': 'Crushing tide, one foe.',
     'Tidesong': 'Heals the party greatly.',
     'Tempest': 'A storm on all foes.',
 }
