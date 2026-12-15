@@ -267,7 +267,7 @@ lane = [(x, 8) for x in range(22, 31) if not g[8][x]]
 a, b = lane[0], lane[-1]
 print('grinding between', a, b)
 t0 = time.time()
-while lv() < 4 and time.time() - t0 < 1500:
+while not playkit.NOGRIND and lv() < 4 and time.time() - t0 < 1500:
     go(*a, careful=True) and go(*b, careful=True)
     if low():
         rest_at_inn()
@@ -293,7 +293,7 @@ snap('gull 1')
 # level to 5 on floor 1 (at 4, a RNG drift left Mira out of tonics on floor 3: dev cb1c880), climbing back to the keepers' shrine when hurt
 g1 = n.grid('gull_1')
 t0 = time.time()
-while lv() < 5 and time.time() - t0 < 1500:
+while not playkit.NOGRIND and lv() < 5 and time.time() - t0 < 1500:
     # RNG drifts with any timing change (audio included): heal whenever a careful
     # go() gave up after a costly fight, not only at the end of a full lap
     lap = go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)
@@ -374,6 +374,7 @@ try:
     open('build/ch1_end.state', 'wb').write(d.e.save_state())
     open('build/ch1_end.rom', 'w').write(rom_hash)
     playkit.save_reading('build/ch1_end.state')
+    playkit.save_emulated(d, 'build/ch1_end.state')
 except GameOver:
     ok = False
     snap('GAME OVER')
@@ -381,6 +382,7 @@ except GameOver:
 frames = d.r16('play_frames') + (d.r16('play_frames', 2) << 16)
 print(f'reading: {reading.secs / 60:.1f} min ({playkit.READ_WPM} wpm + {playkit.READ_BOX:.0f} s a box); '
       f'with reading {frames / 3600 + reading.secs / 60:.1f} min')
+print(playkit.emulated_line(d))
 print(f'result: {"END OF CHAPTER" if ok else "GAME OVER"}  lv {lv()}  battles {stats["battles"]} '
       f'(won {stats["won"]})  tonics used {stats["tonics"]}  inn {stats["inn"]}  retries {stats.get("retries", 0)}  '
       f'play time {frames / 60 / 60:.1f} min (scripted, text skipped)  wall {time.time() - t_start:.0f}s')

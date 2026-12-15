@@ -1404,4 +1404,5 @@ signs:
 chests:
   9 13 tide_draught 2
   27 14 strong_tonic 3
+  23 23 starglass 1
 init: c8_gears_init

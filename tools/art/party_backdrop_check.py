@@ -31,8 +31,8 @@ import bdkit                    # noqa: E402
 import battle_party as BP       # noqa: E402
 import battle_rig as BR         # noqa: E402
 
-POS_X = (186, 224, 186, 224)    # battle.asm PartyPosX (frame centre)
-POS_FEET = (92, 113, 134, 152)  # battle.asm PartyPosFeet; frame top = feet - 23 - 24
+POS_X = tuple(int(v) for v in os.environ.get('POSX', '182,228,182,228').split(','))   # battle.asm PartyPosX (frame centre)
+POS_FEET = tuple(int(v) for v in os.environ.get('FEET', '106,121,138,152').split(','))   # battle.asm PartyPosFeet (FEET=a,b,c,d to try others)
 
 
 def luma(c):

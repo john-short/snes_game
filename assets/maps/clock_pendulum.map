@@ -1105,4 +1105,6 @@ triggers:
   9 38 p8_regulator unless REGULATOR_BEATEN
 chests:
   15 25 oil_cask 2
+  21 21 abyss_trident 1
+  21 27 dawnsteel 1
 init: p8_init

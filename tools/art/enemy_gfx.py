@@ -3,7 +3,7 @@
 
 Output build/gfx/enemies.asm:
   EnemyGfxTable (16 bytes per picture): .dl tiles (LZR chunks, tools/lzr.py), .dw raw tile bytes, .db w, h (tiles),
-                                        .dl palette (32 bytes), .dl map, .db 0
+                                        .dl palette (32 bytes), .dl map, .db fly, pendulum pivot, k
   map: w*h words, tile index relative to the picture | flip bits, $FFFF = empty.
 Also writes build/gfx/enemy_ids.inc (EGFX_* constants) and returns the art order
 for datac.
@@ -86,8 +86,13 @@ def convert(art):
         idx, fl = found
         entries.append(idx | (0x4000 if fl & 1 else 0) | (0x8000 if fl & 2 else 0))
     pal = palette + [(0, 0, 0)] * (16 - len(palette))
+    import painted_ch8
+    pend = (0, 0)
+    if art in painted_ch8.PENDULUM:               # a swinging part (bt_motion): pivot line in the tile grid
+        pv, k = painted_ch8.PENDULUM[art]
+        pend = (pv - oy, k)
     return dict(tiles=b''.join(tiles), map=entries, w=w // 8, h=h // 8,
-                pal=gfx.palette_bytes(pal), ntiles=len(tiles))
+                pal=gfx.palette_bytes(pal), ntiles=len(tiles), pend=pend)
 
 
 def db(data, per=32):
@@ -107,7 +112,8 @@ def main():
     L.append('EnemyGfxTable:')
     for i, a in enumerate(arts):
         L.append(f' .dl EGfx{i}_t\n .dw {len(conv[i]["tiles"])}\n .db {conv[i]["w"]}, {conv[i]["h"]}'
-                 f'\n .dl EGfx{i}_p, EGfx{i}_m\n .db {1 if a.split(":")[0] in FLYERS else 0}, 0, 0')
+                 f'\n .dl EGfx{i}_p, EGfx{i}_m\n .db {1 if a.split(":")[0] in FLYERS else 0}, '
+                 f'{conv[i].get("pend", (0, 0))[0]}, {conv[i].get("pend", (0, 0))[1]}')
     for cv in conv:
         cv['lz'] = lzr.pack(cv['tiles'])      # LZR chunks (tools/lzr.py): BtPlaceEnemyGfx decodes them (LzrUpload)
     for i, cv in enumerate(conv):
