@@ -267,7 +267,7 @@ lane = [(x, 8) for x in range(22, 31) if not g[8][x]]
 a, b = lane[0], lane[-1]
 print('grinding between', a, b)
 t0 = time.time()
-while not playkit.NOGRIND and lv() < 4 and time.time() - t0 < 1500:
+while lv() < 4 and time.time() - t0 < 1500:
     go(*a, careful=True) and go(*b, careful=True)
     if low():
         rest_at_inn()
@@ -293,7 +293,7 @@ snap('gull 1')
 # level to 5 on floor 1 (at 4, a RNG drift left Mira out of tonics on floor 3: dev cb1c880), climbing back to the keepers' shrine when hurt
 g1 = n.grid('gull_1')
 t0 = time.time()
-while not playkit.NOGRIND and lv() < 5 and time.time() - t0 < 1500:
+while lv() < 5 and time.time() - t0 < 1500:
     # RNG drifts with any timing change (audio included): heal whenever a careful
     # go() gave up after a costly fight, not only at the end of a full lap
     lap = go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)

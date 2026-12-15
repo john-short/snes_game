@@ -527,7 +527,7 @@ def add_mirrored(grid, ts_data):
                     bases[nm] = bases[nm[:-2]]
 
 
-def compile_map(path, autotile=None):
+def compile_map(path, autotile=None, shared=None):
     name = os.path.splitext(os.path.basename(path))[0]
     s = parse(path)
     ts = s['tileset'][0]
@@ -609,7 +609,18 @@ def compile_map(path, autotile=None):
     for i in range(0, len(packed), 32):
         a.append(' .db ' + ', '.join(str(b) for b in packed[i:i + 32]))
     size = 32 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)   # header: 6 + 15 + 2 + 6 + 2 + 1 (flags high byte) = 32
-    return name, '\n'.join(a) + '\n', size
+    body = '\n'.join(a) + '\n'
+    # maps with the very same metatile list (an epilogue copy of a town, painted towns) share one table
+    key = (ts, repr(mts))
+    if shared is not None:
+        if key in shared:
+            own = shared[key]
+            body = body.replace(f' .dl {lab}_mt, {lab}_attr', f' .dl {own}_mt, {own}_attr')
+            body = body[:body.index(f'{lab}_mt:')] + body[body.index(f'{lab}_rle:'):]
+            size -= 17 * len(mts)
+        else:
+            shared[key] = lab
+    return name, body, size
 
 
 def chest_scripts():
@@ -661,23 +672,11 @@ def main():
     names = []
     bodies = []
     sizes = []
-    mt_owner = {}
+    shared = {}                                          # (tileset, metatile list) -> map label that holds it
     for p in paths:
-        name, asm, size = compile_map(p, autotile)
+        name, asm, size = compile_map(p, autotile, shared)
         names.append(' '.join(parse(p).get('name', [name.title()])))
         ids.append(name)
-        # maps that share a metatile table (ep_* ending copies of towns) point at the first copy's
-        # table: the header holds long pointers, so the copy may sit in another bank (saves ~41 KB)
-        lab = f'Map_{name}'
-        i, j = asm.index(f'{lab}_mt:'), asm.index(f'{lab}_rle:')
-        key = asm[i:j].replace(lab, 'X')
-        if key in mt_owner:
-            first = mt_owner[key]
-            asm = asm[:i] + asm[j:]
-            asm = asm.replace(f' .dl {lab}_mt, {lab}_attr', f' .dl Map_{first}_mt, Map_{first}_attr')
-            size -= 17 * key.count('\n .dw ')
-        else:
-            mt_owner[key] = name
         bodies.append(asm)
         sizes.append(size)
     with open(os.path.join(outdir, 'map_ids.inc'), 'w') as f:
