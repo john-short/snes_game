@@ -239,8 +239,16 @@ def slope_run(m, x, y, n, sx, sy, t='trail', on=None):
     Map.runs uses it; returns the brush position where it ends.
       shallow: sx=+1, sy=+1 down-right; sx=+1, sy=-1 up-right
       steep:   sy=2, sx=+1 drifting right; sy=2, sx=-1 drifting left"""
+    mts = tileset_data(m.tileset)['metatiles']
+
     def put(cx, cy, nm):
         if on is None or m.get(cx, cy) in on or m.get(cx, cy) == t:
+            # cell variants of an edge piece (<piece>@1.., e.g. the Shoals' causeway slabs) by position
+            base, _, fl = nm.partition('~')
+            nv = 1 + sum(1 for k in range(1, 8) if f'{base}@{k}' in mts)
+            v = ((cx * 73856093) ^ (cy * 19349663)) % 97 % nv
+            if v:
+                nm = f'{base}@{v}' + ('~' + fl if fl else '')
             m.set(cx, cy, nm)
     for k in range(n):
         if sy == 1:                                    # shallow, descending
