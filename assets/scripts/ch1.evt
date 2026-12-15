@@ -17,9 +17,16 @@ script p_prologue
   # warm flare breathing (hwfx.asm)
   swell 46 3
   glow 30 3 50 warm
+  spawn 10 hob 7 11 up
+  speed 10 1
   wait 30
   fadein
-  wait 60
+  wait 30
+  move 10 up3
+  emote 10 music 60
+  wait 70
+  hide 10
+  wait 30
   text "Every island in the Lantern Sea keeps a light.\pAnd every light, the old songs say, keeps the tide."
   text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother Edda had before him."
   hide 1
