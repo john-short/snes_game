@@ -666,8 +666,12 @@ What changed and why: docs/ECONOMY.md.
   sail along). Song `SONG_VARRIN`. Outdoor redraw (Dec 14): stilt houses (plank fronts over stilts, thatched roofs
   from above) on dry coral, the reef bank behind the town an organic ridge of coral heads (PIPELINES outdoor kit).
   Open: boardwalks still straight, no tidepools or rocks (tile budget 1011/1024).
-- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
-  vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
+- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam jets worked by
+  valve wheels (room alternates copied in with `copytile`, re-applied by each floor's init). Puzzle redesign
+  (Dec 15, ch6-play-r2 "tier 1 one-press puzzles"): floor 1 teaches one wheel; floor 2 is a switch-back (wheel B past
+  the cold east channel shuts the stair's steam, then wheel A swaps the lava: order matters); floor 3 has three jets
+  and a heat seam every wheel flips hot/cold (the north wheel must be last). Every wheel turns back
+  (docs/DESIGN.md "4b. Tower puzzles"), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
   The isle (Dec 14): an organic basalt isle ringed by column crags (hexagonal heads from above), the tower's round
   fire-coral foot, five steam vents, a winding flagstone climb. Open: the isle floor is wide and plain (964/1024 tiles).
@@ -683,7 +687,8 @@ What changed and why: docs/ECONOMY.md.
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
-  (a draught across the hall carries you to the wall: triggers run `q6_gust`; the vane lever flips it); the
+  (redesigned Dec 15: two draughts, each with its own vane lever, one on a pillar in the wind; a step into a
+  draught slides you to the next cask or wall, `q6_gust_hi/lo`; 4 throws, solver-checked, DESIGN "4b. Tower puzzles"); the
   Tempest Roc (L28); Corvane arrives by launch and shows Mira a star going out through the station telescope.
 - Levels in code (Ch6 review fixes, Dec 14): Skerry trash L26-27 (Magma Crab, Salamander 26; Coral Golem 27), the
   Cinder Matron L28 (3.0x HP, ATK 1.1) with a Salamander; Gale trash L27-28 (Storm Gull, Volt Jelly 27; Gale Harpy, Station
