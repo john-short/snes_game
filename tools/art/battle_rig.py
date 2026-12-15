@@ -98,7 +98,8 @@ def pose_of(name, i):
         ik[s + '_shin'] = (tgt, _bend(sk, base, s + '_thigh', s + '_shin', tgt, knee))
     if w is None and 'weapon' in sk.bones:
         pass
-    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'smoke')
+    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'smoke',
+                               'brow', 'drop')
             if k in p}
     pose = Pose(pel, abs=ab, ik=ik, tilt=p['tilt'], w=w, pose_i=i, **misc)
     if i == 6:                          # lying: feet point along the body, not level
@@ -223,6 +224,9 @@ def weapon_post(f, kind):
     else:
         u = (-1.0, 0.0)
     hand = J['f_fore']
+    if f.pose.get('drop'):                       # KO: the weapon lies on the ground a little way from the hand
+        dx, dy = f.pose.get('drop')
+        hand = (hand[0] + dx, hand[1] + dy)
     if f.pose.get('wb'):                         # cast: the weapon in the back hand, raised out of the way
         hand = J['b_fore']
         a = math.radians(180 + f.pose.get('w', 80))
@@ -246,7 +250,7 @@ def weapon_post(f, kind):
             ray(fr, guard, u, 1, 11, LT, rn, CO[2])
             cleanup.put(fr, *P(guard, 11.5), CO[2])
         elif kind == 'harpoon':
-            ray(fr, hand, u, -9, 11, TR[1], rp, HR[1])     # iron shaft, grey sheen: wood vanished on the brown oilskin (r3)
+            ray(fr, hand, u, -9, 11, AC[0], rp, AC[1])     # r5: dark red wood, amber edge: apart from the grey fur and brown coat: wood vanished on the brown oilskin (r3)
             tip = P(hand, 11)
             ray(fr, tip, u, 0.5, 5, LT, rn, HR[1])
             cleanup.put(fr, *P(P(tip, 2.5), 0, perp, 2), LT)
@@ -277,9 +281,11 @@ def weapon_post(f, kind):
             ray(fr, P(hand, 0, perp, 0.5), g, 0, 2.5, AC[0])
             if f.pose.get('flash'):                  # muzzle flash on the shot
                 m = P(P(hand, 11.0), 0, perp, 1)
-                for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (1, 0, AC[1]), (0, -1, AC[1]), (0, 1, AC[1]),
-                                  (-2, 0, AC[1]), (-1, -1, AC[0]), (-1, 1, AC[0]), (-3, 0, AC[0]),
-                                  (-2, -2, AC[1]), (-2, 2, AC[1])):
+                # r5: a 7 px star (the 3 px flash read as nothing)
+                for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (0, -1, LT), (-1, -1, LT), (1, 0, AC[1]), (0, 1, AC[1]),
+                                  (-2, 0, AC[1]), (-1, 1, AC[1]), (-2, -1, AC[1]), (1, -1, AC[1]),
+                                  (-3, 0, AC[1]), (-4, 0, AC[0]), (-5, 0, AC[0]), (0, -3, AC[1]), (0, 2, AC[1]),
+                                  (-3, -3, AC[0]), (-3, 2, AC[0]), (2, -2, AC[0]), (2, 1, AC[0]), (0, -4, AC[0])):
                     cleanup.put(fr, m[0] + dx, m[1] + dy, c)
     f.pre.append(go)
 
@@ -309,8 +315,21 @@ def human_head(f):
 def face_post(f, brow, iris):
     st = f.pose.get('eyes')
     st = st if st != 'open' else None
-    hset(f, -4.6, -1.2, brow)
-    hset(f, -1.6, -1.4, brow); hset(f, -0.6, -1.4, brow)
+    # expression at battle scale (r4): the near brow's two pixels carry it. 'angry' slopes down to the nose
+    # (inner pixel low), 'pain' lifts the inner end (worry), 'happy' arches both up a pixel
+    bw = f.pose.get('brow')
+    if bw == 'angry':
+        hset(f, -4.6, -0.8, brow)
+        hset(f, -1.6, -0.6, brow); hset(f, -0.6, -1.6, brow)
+    elif bw == 'pain':
+        hset(f, -4.6, -1.8, brow)
+        hset(f, -1.6, -2.0, brow); hset(f, -0.6, -1.0, brow)
+    elif bw == 'happy':
+        hset(f, -4.6, -1.8, brow)
+        hset(f, -1.6, -2.0, brow); hset(f, -0.6, -2.0, brow)
+    else:
+        hset(f, -4.6, -1.2, brow)
+        hset(f, -1.6, -1.4, brow); hset(f, -0.6, -1.4, brow)
     if st:
         hset(f, -4.3, 1, O)
     else:
@@ -320,6 +339,10 @@ def face_post(f, brow, iris):
     m = f.pose.get('mouth')
     if m == 'open':
         hset(f, -4.4, 4.2, O); hset(f, -3.4, 4.2, O); hset(f, -4.0, 5.0, SK[0])
+    elif m == 'grit':                            # clenched: a light tooth line between two dark lips
+        hset(f, -4.6, 4.2, O); hset(f, -3.6, 4.2, LT); hset(f, -2.6, 4.2, O)
+    elif m == 'shout':                           # wide open, a dark 2x2 mouth
+        hset(f, -4.4, 4.0, O); hset(f, -3.4, 4.0, O); hset(f, -4.4, 5.0, O); hset(f, -3.4, 5.0, SK[0])
     elif m == 'smile':
         hset(f, -4.8, 3.8, SK[0]); hset(f, -3.8, 4.3, O); hset(f, -2.8, 4.0, SK[0])
     else:
@@ -375,14 +398,14 @@ def draw_osk(f):
     J, hi = f.J, f.hi
     base = f.along(J.start['spine'], 0, 4)
     mode = f.pose.get('tail', 'rest')
-    if mode == 'lash':
-        path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 2), (base[0] + 10, base[1] - 1)]
+    if mode == 'lash':                       # r5: swept up and curling, not a level rod at the waist
+        path = [base, (base[0] + 3, base[1] - 2), (base[0] + 5, base[1] - 5), (base[0] + 5, base[1] - 8)]
     elif mode == 'tuck':
         path = [base, (base[0] + 3, base[1] + 4), (base[0] + 3, base[1] + 9)]
     elif mode == 'flat':
         path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
     else:
-        path = [base, (base[0] + 4, base[1] + 2), (base[0] + 7, base[1] + 5), (base[0] + 8, base[1] + 9)]
+        path = [base, (base[0] + 3, base[1] + 2), (base[0] + 5, base[1] + 5), (base[0] + 6, base[1] + 8)]   # r5 shorter
     hi.tube(path, 1.0, 1.6, [HR[0], HR[0], HR[1]])   # r3: shadow-side fur, tapering (the pale tail outshone the figure)
     hi.ellipse(path[-1], 1.0, 1.0, [HR[0], HR[1], HR[1]])
     arm(f, 'b', CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
@@ -522,9 +545,14 @@ def draw_tamsin(f):
     J, hi = f.J, f.hi
     arm(f, 'b', CO, SK, cuff=[LT, LT, LT])
     leg(f, 'b', [TR[0], TR[0], TR[1]], [HR[0], HR[0], HR[1]])
-    coat_skirt(f, CO, 6, 1.2, front=False, hem=AC[0], edge=CO[0])
+    # r4 (navy mass): the coat's front edge shows its pale lining, and the hem is brass
+    coat_skirt(f, CO, 6, 1.2, front=False, hem=AC[1], edge=TR[0])
     leg(f, 'f', [TR[0], TR[1], TR[1]], [HR[0], HR[1], HR[2]])
     torso(f, CO, 4.0, 3.4)
+    # lapel facings: a lighter navy band down the coat front beside the white placket
+    for k in range(0, 7):
+        q = f.along(J['spine'], -1.5 - k, -1.4)
+        f.post.append(lambda fr, q=q: cleanup.put(fr, *q, CO[2]))
     for k in range(0, 9):
         q = f.along(J['spine'], -1.5 - k, -2.6)
         f.post.append(lambda fr, q=q, c=(TR[1] if k < 7 else TR[0]): cleanup.put(fr, *q, c))
@@ -569,7 +597,7 @@ def motion_post(f):
     if sm is not None:
         a_from = 180 + sm
         span = (a_cur - a_from + 180) % 360 - 180           # signed sweep, the short way round
-        span *= 0.8                                        # the blur fades before the wind-up angle
+        span *= 0.65                                       # r5: a shorter blur that stays with the blade
 
         def arc(fr, hand=hand, a_cur=a_cur, span=span):
             for y in range(H):
@@ -581,7 +609,9 @@ def motion_post(f):
                     if not 0.0 < t <= 1.0:
                         continue
                     # a crescent traced by the outer part of the weapon: 4 px thick at the blade, 1 px at its tail
-                    thick = 4.4 - 3.0 * t
+                    # r5 (review: the crescent floated away from the hand): a wedge from 40% of the
+                    # weapon's length out to its tip at the blade, thinning to the outer edge at the tail
+                    thick = (length * 0.6) * (1 - t) + 1.2
                     if not length - thick <= r <= length + 0.7:
                         continue
                     if t > 0.85:                       # r3 review: a checker tail read as comb tines

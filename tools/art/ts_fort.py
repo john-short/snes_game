@@ -920,6 +920,12 @@ def quay_kerb(w, gap=None):
         cv.set(x, 9, W_OUT); cv.set(x, 10, F_SH)
         if K.bayer(x, 11) < 0.5:
             cv.set(x, 11, F_SH)
+    for x in range(30, w - 8, 66):                           # mooring rings on the face, rust-dark
+        if gap and gap[0] - 8 <= x < gap[1] + 8:
+            continue
+        for (dx, dy) in ((0, 5), (1, 4), (2, 4), (3, 5), (0, 6), (3, 6), (1, 7), (2, 7)):
+            cv.set(x + dx, dy, W_OUT)
+        cv.set(x + 1, 5, GRAN[5]); cv.set(x + 2, 3, GRAN[1])
     return cv
 
 
@@ -1093,6 +1099,38 @@ def paint_room(spec):
             col[m & (e > 0.8)] = F_SH
             col[m & (e < 0.5) & (((xs + ys) % 7) < 1)] = PUD[1]
             special |= m
+        elif k == 'tide':                     # tide marks on the drained basin: wavy crust lines, the
+            _, y0, segs, gap, sd = inl        # top one a wrack line of weed and shell (ch5-6 field r1 #16);
+            r = random.Random(sd)             # short runs only: every marked cell is a unique tile
+            ph = [r.uniform(0, 6.3) for _ in range(4)]
+            for (x0, x1, li) in segs:
+                for x in range(int(x0), int(x1)):
+                    y = int(y0 + li * gap + 2.2 * math.sin(x * 0.045 + ph[li]) + 1.2 * math.sin(x * 0.13 + ph[li] * 2))
+                    for yy, c in ((y, COB[1] if li else COB[2]), (y + 1, COB[0])):
+                        if 0 <= yy < Hh and F[yy, x] and not special[yy, x] and (x * 7 + li) % 5 != 0:
+                            col[yy, x] = c
+                            special[yy, x] = True
+                    if li == 0 and 0 <= y - 1 < Hh and F[y - 1, x] and r.random() < 0.3:
+                        col[y - 1, x] = MOSS if r.random() < 0.7 else PALE
+                        special[y - 1, x] = True
+        elif k == 'slip':                     # a timber slipway down into the basin, silvered and wet
+            _, x0, y0, w, h = inl
+            for y in range(int(y0), int(y0 + h)):
+                fade = (y - y0) / h
+                for x in range(int(x0), int(x0 + w)):
+                    if not (0 <= y < Hh and 0 <= x < W and F[y, x]):
+                        continue
+                    if fade > 0.8 and bay[y, x] < (fade - 0.8) * 5:
+                        continue                  # sinks into the mud at its foot
+                    edge = x < x0 + 2 or x >= x0 + w - 2
+                    plank = (y - y0) % 5
+                    c = FLAG[1] if plank in (1, 2) else FLAG[0] if plank == 3 else F_OUT if plank == 4 else FLAG[2]
+                    if edge:
+                        c = COB[0] if x in (x0, x0 + w - 1) else F_OUT
+                    if fade > 0.5 and not edge and plank in (1, 2) and (x + y) % 3 == 0:
+                        c = PUD[0]                # the lower planks still wet
+                    col[y, x] = c
+                    special[y, x] = True
         elif k == 'straw':                    # loose straw strewn on the floor
             _, cx, cy, rx, ry, sd = inl
             r = random.Random(sd)
@@ -1795,7 +1833,11 @@ def rooms():
         inlays=[('puddle', C(11), C(16.5), 30, 6), ('puddle', C(17), C(17.6), 26, 5), ('puddle', C(23), C(14), 14, 4),
                 ('puddle', C(8), C(13.6), 16, 4), ('puddle', C(14), C(12.4), 12, 3), ('puddle', C(22.5), C(17.8), 12, 3),
                 ('ring', C(10), C(9), 6),
-                ('rocks', ('rect', C(2), C(12), C(28), C(19)), 3, 4, 8, 35)],
+                ('slip', C(14) + 2, C(9) + 4, C(2) - 4, C(4.5)),    # under the kerb's steps (decal x + gap)
+                ('rocks', ('rect', C(2), C(12), C(28), C(19)), 3, 4, 8, 35),
+                ('tide', C(9) + 14, [(C(3), C(7), 0), (C(15), C(19.5), 0), (C(22), C(26), 0),
+                                     (C(5), C(8), 1), (C(17), C(20), 1)], 11, 37),
+                ],
         features=[(C(9), 'arch'), (C(13), 'window_lit'), (C(19), 'arch'), (C(23), 'slit')],
         decals=[(C(2) + 10, C(9) - 2, quay_kerb(C(25), (C(12) - 10, C(13) + 6)))],
         dress=[(C(5), C(8) + 2, D.bollard(1)), (C(9) + 4, C(8) + 2, D.bollard(2)), (C(19) + 8, C(8) + 2, D.bollard(3)),

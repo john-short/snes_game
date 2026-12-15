@@ -541,7 +541,7 @@ npcs:
   35 44 crab down wander f_crab
 warps:
   9 13 gull_boss 10 22 up
-  62 10 gallow 24 36 up
+  62 10 gallow_harbour 24 14 up
   38 49 wreck_1 10 26 up
   39 49 wreck_1 10 26 up
 triggers:

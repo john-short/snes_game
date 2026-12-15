@@ -91,8 +91,8 @@ BATTLE_PAL = {
             '#7c7078', '#c4b8a8', '#ece4d0',           # pale muzzle, chest, throat
             '#3a3e58', '#848898', '#c8ccd8',           # grey fur, silvering (r2: bluer shadow, brighter silver)
             '#3e2618', '#785030', '#b4885a',           # brown oilskin (r3: matches his portrait and field coat #785030)
-            '#242434', '#48485c',                      # trousers
-            '#6c3c1c', '#e8a428',                      # harpoon wood / amber eyes
+            '#2c2226', '#54444a',                      # trousers (r5: warm dark, so the cool grey fur paws and tail part from them)
+            '#5a2418', '#e8a428',                      # harpoon: dark red wood with an amber edge / amber eyes
             '#e8e8f0'],                                # silver muzzle, steel
     'pell': ['#181018',
              '#a85c48', '#eaa880', '#f8dcc0',          # skin
@@ -102,8 +102,8 @@ BATTLE_PAL = {
              '#6c4428', '#b48850',                     # wand wood, satchel leather
              '#e8fcf8'],                               # wand light
     'tamsin': ['#181018',
-               '#a05c48', '#e0a880', '#f6d4b4',        # skin
-               '#141020', '#3a3452', '#7c76a0',        # black hair, boots (r3: lighter mid and sheen so the head parts from the coat)
+               '#bc735a', '#eab894', '#fadfc4',        # skin (r5: a step lighter so her face reads under the hair)
+               '#221e34', '#4a4566', '#8e8ab0',        # black hair, boots (r5: a step lighter, coordinator Dec 15; ART_STYLE 2)
                '#121626', '#2c3550', '#66738f',        # naval navy: darker and greyer than Mira's sea-blue (ART_STYLE 2); r3 lit plane up a step
                '#9c9cb4', '#e8e8e0',                   # white breeches
                '#8c5c1c', '#e8c050',                   # gold
@@ -148,47 +148,52 @@ POSES = [
     P(),
     # 1 ready: lean in, weapon forward
     P(pel=(24, 33), nk=(22, 22), hd=(20, 16), fe=(17, 25), fh=(12, 24), be=(27, 28), bh=(25, 31),
-      fk=(18, 39), ff=(14, 46), bk=(29, 40), bf=(34, 46)),
+      fk=(18, 39), ff=(14, 46), bk=(29, 40), bf=(34, 46), brow='angry'),
     # 2 wind-up: weapon raised behind the head, body coiled back
     P(pel=(26, 31), nk=(27, 20), hd=(26, 14), tilt=-0.1, fe=(28, 20), fh=(33, 15), be=(31, 26), bh=(33, 29),
-      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125),
+      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125, brow='angry', mouth='grit'),
     # 3 strike: lunge, weapon swept forward and down
     P(pel=(22, 32), nk=(18, 22), hd=(16, 16), tilt=0.15, fe=(13, 25), fh=(8, 28), be=(23, 27), bh=(27, 31),
-      fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='open'),
+      fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='shout', brow='angry'),
     # 4 cast: both hands raised forward, chin up
     # (r2: the free hand thrust forward, palm open, a glow at it; the weapon held low behind)
     P(pel=(26, 31), nk=(25, 20), hd=(24, 14), tilt=-0.12, fe=(19, 25), fh=(13, 25), be=(30, 23), bh=(33, 18),
-      w=80, mouth='open', glow=True, wb=True),
+      w=80, mouth='open', glow=True, wb=True, brow='angry'),
     # 5 hurt: knocked back, arms flung, eyes shut
     # (r2: real recoil: whole body thrown back to the right, head back, arms open)
     # (r2c: sold by the silhouette, not the red flash: torso thrown back, head snapped back, back arm flung up
     #  behind, weapon hand dropped low with the blade trailing down, the front foot off the ground.  The front
     #  arm stays below the chin: at chest height it crosses the 3/4 face)
-    P(pel=(27, 32), nk=(31, 22), hd=(34, 15), tilt=-0.25, fe=(26, 31), fh=(20, 34), be=(38, 26), bh=(43, 23),
-      fk=(23, 37), ff=(19, 42), bk=(31, 39), bf=(34, 46), eyes='shut', tail='lash', w=215, mouth='open'),
-    # 6 KO: lying on the ground, head toward the enemy
-    P(pel=(29, 42), nk=(18, 42), hd=(12, 40), tilt=0.45, fe=(16, 45), fh=(12, 46), be=(23, 43), bh=(28, 44),
-      fk=(35, 42), ff=(42, 45), bk=(36, 43), bf=(43, 46), eyes='shut', tail='flat', w=183),
+    # (r4, acting pass: both arms flung back behind the body so nothing reaches toward the enemy (the forward arm
+    #  read as an attack), head snapped back, front foot kicked up)
+    P(pel=(28, 33), nk=(33, 23), hd=(37, 17), tilt=-0.45, fe=(31, 28), fh=(36, 32), be=(39, 24), bh=(44, 20),
+      fk=(22, 36), ff=(17, 40), bk=(31, 39), bf=(34, 46), eyes='shut', tail='lash', w=200, mouth='grit',
+      brow='pain'),
+    # 6 KO: collapsed toward the enemy (r4 acting pass: the flat side-lying slab read as a lump with no head):
+    #    propped on the forearms, head hung with the eyes shut, legs out behind, the weapon fallen from the hand
+    P(pel=(27, 42), nk=(21, 33), hd=(17, 30), tilt=-0.9, fe=(17, 40), fh=(13, 45), be=(25, 38), bh=(27, 45),
+      fk=(33, 40), ff=(40, 45), bk=(31, 44), bf=(39, 46), eyes='shut', tail='flat', w=178, drop=(-4, 1),
+      brow='pain'),
     # 7 victory: weapon thrust up
     P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 18), fh=(15, 13), be=(29, 25), bh=(31, 29), w=72,
-      fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile'),
+      fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile', brow='happy'),
     # 8 guard: crouched, forearm across the body, weapon up as a bar
     # (r2: lower, knees bent, the weapon held crosswise in front of the chest with both hands)
     P(pel=(25, 35), nk=(23, 25), hd=(21, 19), tilt=0.15, fe=(20, 31), fh=(17, 27), be=(26, 30), bh=(21, 30),
-      fk=(18, 40), ff=(16, 46), bk=(31, 41), bf=(34, 46), w=45),
+      fk=(18, 40), ff=(16, 46), bk=(31, 41), bf=(34, 46), w=45, brow='angry', mouth='grit'),
     # 9 weak: down on one knee, head bowed, eyes heavy
     P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=-0.22, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
-      fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70),
+      fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70, brow='pain'),
     # 10 breath: built from IDLE in pose_for
     P(),
     # 11 smear (battle party r3): mid-swing between wind-up and strike, the weapon level with the
     #    shoulder and a blur arcing back over the head to where the wind-up held it (smear = that angle).
     #    Frames 11-13 live in bank $F1 (BattlePartyPtr2), the rest in $A5/$AB.
     P(pel=(24, 32), nk=(21, 21), hd=(19, 15), tilt=0.1, fe=(16, 23), fh=(10, 21), be=(27, 26), bh=(29, 30),
-      fk=(18, 38), ff=(14, 46), bk=(29, 40), bf=(33, 46), w=5, smear=125, tail='lash', mouth='open'),
+      fk=(18, 38), ff=(14, 46), bk=(29, 40), bf=(33, 46), w=5, smear=125, tail='lash', mouth='shout', brow='angry'),
     # 12 follow-through: the swing carried past the target, weapon low in front, weight over the front foot
     P(pel=(21, 33), nk=(16, 24), hd=(13, 19), tilt=0.3, fe=(13, 30), fh=(10, 36), be=(22, 28), bh=(26, 32),
-      fk=(14, 39), ff=(9, 46), bk=(29, 41), bf=(35, 46), w=-75, tail='lash'),
+      fk=(14, 39), ff=(9, 46), bk=(29, 41), bf=(35, 46), w=-75, tail='lash', brow='angry'),
     # 13 victory, second beat: built from 7 in pose_for (the weapon pumped down, body dipped, eyes shut)
     P(),
 ]
@@ -209,27 +214,35 @@ IDLE = {
 
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
-    'mira': {1: dict(fe=(17, 25), fh=(12, 24), w=8)},
-    'tamsin': {11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
+    'mira': {4: dict(fe=(20, 25), fh=(16, 23), w=88, wb=False, glow=True),     # r5 cast: blade held upright before her
+             13: dict(fe=(22, 24), fh=(26, 21), w=150, eyes='shut', mouth='smile', brow='happy', tilt=0.05),   # sword to the shoulder
+             1: dict(fe=(17, 25), fh=(12, 24), w=8)},
+    'tamsin': {4: dict(fe=(27, 18), fh=(28, 10), w=95, wb=False, glow=False, flash=True),   # r5 cast: a flare shot skyward
+             13: dict(fe=(21, 21), fh=(21, 16), wb=True, w=-70, be=(29, 26), bh=(30, 32), eyes='open', mouth='smile', smoke=False),  # a salute
+             11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
                12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
                         smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
                1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
-               2: dict(fe=(24, 29), fh=(27, 31), w=10),
+               2: dict(pel=(27, 31), nk=(28, 20), hd=(27, 14), tilt=-0.15, fe=(29, 23), fh=(31, 16), w=95, brow='angry'),   # r5: cocked by the shoulder, body coiled back
                # victory: pistol up by the shoulder, smoke curling off it, clear of the face (r3)
                7: dict(fe=(29, 21), fh=(30, 14), w=95, be=(29, 26), bh=(28, 31), smoke=True)},
-    'pell': {3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
+    'pell': {13: dict(fe=(19, 22), fh=(14, 20), w=40, be=(30, 19), bh=(32, 12), glow=True, eyes='shut', mouth='smile'),   # wand out, fist up
+             3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
              11: dict(smear=150),
              12: dict(fe=(14, 31), fh=(10, 35), w=-60), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
-             4: dict(fe=(18, 20), fh=(13, 16), w=45, be=(30, 23), bh=(33, 18), glow=False, wb=False),
+             4: dict(fe=(17, 22), fh=(11, 20), w=25, be=(23, 24), bh=(16, 23), glow=False, wb=False),   # r5 cast: both hands drive the wand forward
              8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
              7: dict(fe=(27, 17), fh=(29, 10), w=95)},       # r3: wand raised behind the head, clear of the face
-    'osk': {11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
+    'osk': {13: dict(fe=(26, 18), fh=(28, 10), w=82, tilt=-0.45, mouth='open'),                                 # harpoon thrust high, a howl
+             11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
             12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
-            7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=False, w=215),
-            6: dict(tilt=0.15, hd=(11, 40)), 9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
+            7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
+            6: dict(pel=(28, 42), nk=(20, 36), hd=(15, 36), fe=(16, 42), fh=(11, 46), be=(25, 40), bh=(28, 46),
+                    fk=(34, 41), ff=(41, 45), bk=(32, 44), bf=(40, 46), tilt=-1.1),   # lower: propped he read as a resting dog
+            9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
 }
 
 
@@ -653,6 +666,11 @@ def pose_for(name, i):
             for k in ('nk', 'hd', 'fe', 'be', 'fh', 'bh'):
                 x, y = p[k]
                 p[k] = (x, y + 1)
+        return p
+    if i == 13 and 13 in POSE_EXTRA.get(name, {}):   # r5: each hero's own second victory key, built on beat 1
+        p = pose_for(name, 7)
+        p.update(POSE_EXTRA[name][13])
+        p.pop('smoke', None) if 'smoke' not in POSE_EXTRA[name][13] else None
         return p
     if i == 13:                # victory pump: the raised hand comes down 3 px, the body dips 1, eyes shut
         p = pose_for(name, 7)
