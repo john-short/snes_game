@@ -417,6 +417,16 @@ What changed and why: docs/ECONOMY.md.
   pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
   five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
   tiles, so it is a plain cell-aligned square.
+  Early-art r4 notes (r4: north 7.5, quay 6.5, rooms 7; Dec 15): standing water (`cwat` ramp, 5-bit
+  safe) in a channel down the canal with wet silt either side (the boat floats; the plate-cracked mud read as
+  paving), in the fountain basin, and in the harbour past the quay (silt strip under the sea wall, the fish
+  quay runs on to its face as a pier); bollards on the sea-wall coping 11 cells apart (one phase of the
+  22 px block bond, so one cell each) with the two boats tied off to them; the hall-to-bridge processional
+  slabs are two staggered files (`axis_slabs`) instead of the slab texture cut mid-block. Waterline glints
+  repeat every 16 px (a `% 7` pattern cost 14 tiles a row). Budget: north 1023 + void = 1024 (full; the
+  ochre house lost a window box), quays 1022. Not done for lack of tiles: plaza variety, lower-left fill.
+  Rooms: the inn's second bed is on the lower floor with a nightstand, wardrobe, trunk and Pell's cider
+  barrel (Pell stands at 9,8); the study rug is 3x3 at 5,5 with no shelf, dresser, table or mat beside it.
 - The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
   halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
   blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
@@ -426,8 +436,8 @@ What changed and why: docs/ECONOMY.md.
   Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
-  with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  with benches), Veil (bookcases on the back wall, reading table, one bed in the east corner and one on the lower
+  floor by the barrels, Corran's desk by the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
   (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Gallow town redraw (Dec 15, thread "Redraw Gallow town to Veil's standard"; early-art r3 rated it 6): painted
