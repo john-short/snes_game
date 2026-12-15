@@ -216,7 +216,7 @@ def meridian(quarter=False):
                     ang = np.radians(a + rc.uniform(-25, 25))
                     px_ += 7 * np.cos(ang); py_ += 7 * np.sin(ang)
                     pts.append((px_, py_))
-                s.put(m & line_mask(pts, 1, wrap=False), '#d8f4ee', hint=0)
+                s.put(m & line_mask(pts, 1, wrap=False), '#8ac8c0', hint=0)   # (art r3) not pure white
         elif kind == 'silt':
             sl = m & (Y > 40 + 3 * np.sin(X / 5))
             s.put(sl, ramp(np.clip((Y - 40) / 18, 0, 1), ['#3a5a4a', '#2a4436']), dith=0.5, hint=0)

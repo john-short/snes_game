@@ -30,7 +30,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc `MAP_BANKS` = `$B0-$BF`, first-fit biggest first). Cells and metatile tables are LZR streams since Dec 15 (FORMATS.md "Map header"): 120 maps fill `$B0-$B8` (about 11 KB left in `$B8`; they needed `$B0-$BF` + `$FC` raw) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
-| `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
+| `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 19 KB left in scraps, Dec 15: first-fit then an exact bin packing, GOTCHAS.md); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
