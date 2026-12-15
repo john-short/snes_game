@@ -708,11 +708,11 @@ def motion_post(f):
                         fr[y][x] = mid if k < 0.4 else tail
         f.post.insert(0, wake)
     if f.pose.get('smoke'):
-        tip = (hand[0] + u[0] * (length + 1.5), hand[1] + u[1] * (length + 1.5))
+        tip = (hand[0] + u[0] * 7.0, hand[1] + u[1] * 7.0)     # r10: at the real muzzle (pistol 7 px), not past it
 
         def smoke(fr, tip=tip):
             # r9 (reviews: the top puff floated off as a stray square): one connected plume rising off the muzzle
-            for cx, cy, rr, c in ((0, -0.5, 1.5, TR[0]), (0.8, -2.6, 1.8, TR[0]), (1.8, -4.8, 1.6, TR[0]), (1.0, -2.6, 0.8, LT)):
+            for cx, cy, rr, c in ((0, -0.3, 1.3, TR[0]), (1.3, -1.8, 1.6, TR[0]), (2.8, -3.0, 1.3, TR[0]), (1.3, -1.9, 0.7, LT)):
                 for y in range(H):
                     for x in range(W):
                         if math.hypot(x + 0.5 - tip[0] - cx, y + 0.5 - tip[1] - cy) <= rr and fr[y][x] == 0:
