@@ -264,6 +264,9 @@ What changed and why: docs/ECONOMY.md.
   never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
   lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
   (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
+  wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
+  with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
