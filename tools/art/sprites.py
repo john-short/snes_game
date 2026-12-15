@@ -213,7 +213,7 @@ SHEETS = [
     ('hannah', 41, dict(hair='bun', lower='dress', extras=('shawl',))),   # her portrait's bun (sprite review r3)
     ('fenwick', 44, dict(hair='cap', lower='coat', extras=('collar', 'goggles'))),   # Proctor Fenwick
     ('gun_captain', 45, dict(hair='bicorne', lower='tails', extras=('crossbelt',))),   # Ch7 deck: the Gun Captain
-    ('gunner', 46, dict(hair='knit', body='broad')),          # Ch7 deck: his gun crews
+    ('gunner', 46, dict(hair='knit', body='broad', extras=('ramrod',))),          # Ch7 deck: his gun crews
 ]
 
 FRAMES_PER_SHEET = 9

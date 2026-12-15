@@ -564,7 +564,7 @@ map:
   ..伝伞伟传Ö×××ÖÖÖ×Ö伡伢伣伤伥×Ö×ÖÖ×××××伦伧伨伩..
   ....伪伫伬伭伮伯估伱伲伳伴伵伶伷伸伹伺伻似伽伾伿佀佁佂佃佄佅....
 npcs:
-  20 11 lantern down still c7_shrine
+  20 11 lantern down still c7_sh_cave
 warps:
   17 8 gull_boss 17 14 down
   18 8 gull_boss 17 14 down

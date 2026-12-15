@@ -39,6 +39,30 @@ def water_tex(seed=3, w=32, h=16):
     return t
 
 
+def quay_tex(seed=19, w=64, h=32):
+    """Fish-quay granite (early-art r5: the shared 16 px block texture read as stripes here): 32x16
+    blocks in stretcher bond, one tone per block over a 64 px repeat, lit top lip, dark right joint,
+    chisel speckle."""
+    from ts_veil_city import tex_from_idx
+    rnd = random.Random(seed)
+    idx = np.full((h, w), 1, np.int32)
+    for r in range(h // 16):
+        for b in range(w // 32):
+            x0 = b * 32 + (r % 2) * 16
+            tone = (3, 2, 2, 3)[r * 2 + b]                 # ston has 5 steps: tones 2-3, lip and speckle 1-4
+            for yy in range(r * 16, r * 16 + 15):
+                for k in range(31):
+                    idx[yy, (x0 + k) % w] = tone
+            for k in range(31):
+                idx[r * 16, (x0 + k) % w] = min(4, tone + 1)
+            for yy in range(r * 16, r * 16 + 15):
+                idx[yy, (x0 + 30) % w] = tone - 1
+            for _ in range(30):
+                yy, k = r * 16 + rnd.randrange(1, 15), rnd.randrange(30)
+                idx[yy, (x0 + k) % w] = tone + rnd.choice((-1, 1))
+    return tex_from_idx('ston', idx)
+
+
 def silt_tex(seed=7, w=32, h=32):
     """Wet silt on a drained canal bed: soft, low contrast, no plates (plates read as paving)."""
     r = random.Random(seed)
@@ -657,7 +681,7 @@ def laundry(v, x0, y0, x1, y1, f, items, sag=3):
         t = (x - x0) / n
         return int(round(y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)))
     for x in range(x0, x1 + 1):
-        v.px(x, ly(x), col('plas', 2), over=True)
+        v.px(x, ly(x), col('wood', 1), over=True)          # a dark rope (r5: a pale line vanished on the setts)
     rnd = random.Random(x0 * 7 + y0)
     for (px_, w, h, ramp, t) in items:
         top = ly(px_ + w // 2) + 1
@@ -738,7 +762,7 @@ def layout(v):
     v.ground(0, 25, W, 3, 'setts')                        # Canal Street
     v.ground(0, 34, W, 4, 'setts')                        # the south street
     v.ground(21, 28, 6, 10, 'lane')                       # the Sea Lane
-    v.ground(14, 38, 20, 5, 'granite')                    # the fish quay
+    v.fill_tex(P(14), P(38), P(20), P(5), quay_tex())       # the fish quay
     v.ground(0, 41, W, 5, 'mud')                          # the dry sea bed
     v.ground(0, 22, W, 3, 'mud')                          # the dry canal
     fcx, fcy = P(24), P(15)
@@ -784,8 +808,10 @@ def layout(v):
         v.rect(x, P(25) - 3, 1, 3, col('sett', 6 if x % 16 else 5))
     # the bed: wet silt, and the channel of water the lock still holds down the middle (early-art r4:
     # the plate-cracked mud read as flagstones under the boat)
+    # (early-art r5: a 14 px channel read as a thin flat strip; the water now fills the bed wall to wall
+    # with a silt lip along the south wall)
     v.fill_tex(0, y0 + 19, v.w, P(25) - 5 - (y0 + 19), silt_tex())
-    cy0, cy1 = y0 + 25, y0 + 39
+    cy0, cy1 = y0 + 19, P(25) - 7
     v.fill_tex(0, cy0, v.w, cy1 - cy0, water_tex())
     for x in range(v.w):
         v.px(x, cy0, col('cwat', 0)); v.px(x, cy0 + 1, col('cwat', 3) if x % 16 not in (3, 11) else col('cwat', 4))
@@ -794,13 +820,18 @@ def layout(v):
             v.px(x, cy1 + 1, col('mud', 0))
     # the sea bed past the quay: a strip of wet silt under the sea wall, then the harbour water the
     # boats ride on (early-art r4: boats on the cracked bed read as boats on paving)
-    sy0, sy1 = P(41), P(42) + 2
-    v.fill_tex(0, sy0, v.w, sy1 - sy0, silt_tex())
+    # (early-art r5: wall -> weed -> silt -> water read as a dirt bank; the sea now laps the wall foot)
+    sy1 = P(41)
     v.fill_tex(0, sy1, v.w, v.h - sy1, water_tex())
     for x in range(v.w):
-        v.px(x, sy1, col('cwat', 0)); v.px(x, sy1 + 1, col('cwat', 3) if x % 16 not in (3, 11) else col('cwat', 4))
-        v.px(x, sy1 - 1, col('mud', 0))
-    v.ground(14, 41, 20, 2, 'granite')                    # the fish quay runs on to its face
+        v.px(x, sy1, col('cwat', 0)); v.px(x, sy1 + 1, col('cwat', 0))
+        v.px(x, sy1 + 2, col('cwat', 3) if x % 16 not in (3, 11) else col('cwat', 4))
+    v.fill_tex(P(14), P(41), P(20), P(2), quay_tex())       # the fish quay runs on to its face
+    for y in range(P(41), v.h):                           # the pier's sides in the water: a dark
+        v.px(P(14) - 1, y, col('cwat', 0))                # west edge, its shadow on the east water
+        for k in range(4):
+            if y > P(41) + k:
+                v.px(P(34) + k, y, col('cwat', 0))
     wr = random.Random(5)
     weeds = [wr.random() for _ in range(6)]
     for x in range(0, v.w, 3):                                          # weeds at the foot of the walls (16-px repeat)
@@ -1156,9 +1187,11 @@ def layout(v):
                         t = 1 if t == 2 else 0
                     v.px(x, y, col('ston', t))
             # the tide line and weed
+            # wet dark stone below the high-water mark, a few weed strands (16 px repeat)
             for y in range(P(40) + 4, P(41)):
-                v.px(x, y, col('grass', 1) if (x * 7 + y) % 5 else col('grass', 0))
-            v.px(x, P(40) + 3, col('grass', 2) if x % 3 else col('ston', 1))
+                weed = (x % 16 * 7 + y) % 5 == 0 and y > P(40) + 7
+                v.px(x, y, col('grass', 0) if weed else col('ston', 0 if y > P(40) + 9 else 1))
+            v.px(x, P(40) + 3, col('grass', 1) if x % 16 in (2, 3, 7, 11, 12, 14) else col('ston', 1))
         for x in range(x0 + 20, x1 - 10, 52):                       # drain outlets
             v.rect(x + 1, P(40) - 4, 4, 4, col('ink', 0))           # a small arched mouth
             v.rect(x + 2, P(40) - 5, 2, 1, col('ink', 0))
@@ -1185,7 +1218,8 @@ def layout(v):
                     t = max(0, t - 1)
                 v.px(x, y, col('ston', t))
             for y in range(P(45) - 4, P(45)):
-                v.px(x, y, col('grass', 1) if (x + y) % 3 else col('grass', 0))
+                weed = (x % 16 * 7 + y) % 5 == 0
+                v.px(x, y, col('grass', 0) if weed else col('ston', 0 if y > P(45) - 3 else 1))
     v.cells_attr(14, 43, 6, 2, SOLID)
     v.cells_attr(28, 43, 6, 2, SOLID)
     v.cells_attr(14, 45, 6, 1, SOLID)

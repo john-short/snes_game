@@ -571,7 +571,7 @@ map:
   ...伟传伡伢¦伣伤伥伦伧伨伩伪伫伬伭伮§伯估伱伲...
   .....伳伴伵伶伷伸伹伺伻似伽伾伿佀佁佂佃佄.....
 npcs:
-  22 27 lantern down still c7_shrine
+  22 27 lantern down still c7_sh_stair
 warps:
   13 8 gull_4 17 30 up
   13 39 gate_causeway 5 30 up
