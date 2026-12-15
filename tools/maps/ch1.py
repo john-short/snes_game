@@ -293,6 +293,7 @@ def small_interiors():
     m.rect(5, 7, 3, 2, 'rug_b')
     m.block(6, 7, [['table_l', 'table_r']])
     m.set(10, 8, 'plant'); m.set(10, 9, 'basket')
+    m.set(6, 4, 'dresser'); m.set(8, 8, 'stool'); m.set(4, 9, 'basket')   # r5: the room was half empty
     m.npc(5, 8, 'villager_f3', 'down', 'wander', 'b_weaver')
     m.npc(8, 9, 'child', 'up', 'still', 'b_weaver_kid')
     m.write()
@@ -306,6 +307,8 @@ def lighthouse_maps():
     m.set(11, 4, 'stairs_up')
     m.set(3, 5, 'barrel'); m.set(4, 4, 'barrel'); m.set(3, 6, 'crate')
     m.set(9, 4, 'sacks'); m.set(10, 4, 'oilcans'); m.set(11, 9, 'lamp'); m.set(4, 10, 'rope')
+    # r5: the keeper's corner out in the room (desk, stool, sea chest, oil bucket) instead of an empty floor
+    m.set(6, 6, 'desk'); m.set(6, 7, 'stool'); m.set(8, 6, 'trunk'); m.set(5, 10, 'bucket')
     m.set(3, 8, 'stairs_down')                # hidden until the floor gives way
     m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
@@ -398,6 +401,25 @@ def blob(m, rnd, cx, cy, rx, ry, t='floor'):
                 m.set(x, y, t)
 
 
+def no_face_stubs(m, keep=()):
+    """Early-art r5: a wall face only one cell wide (a step in a near-vertical wall) drew as a lone
+    chunk with its own shadow, detached from the wall line. Such rock cells open to floor, so the
+    wall there is a side rim and the faces left are runs of 2+ cells. Repeats with tidy_rock."""
+    def rock(x, y):
+        return not (0 <= x < m.w and 0 <= y < m.h) or m.get(x, y) == 'rock'
+    def face(x, y):
+        return rock(x, y) and not rock(x, y + 1)
+    for _ in range(4):
+        hit = [(x, y) for y in range(1, m.h - 1) for x in range(1, m.w - 1)
+               if (x, y) not in keep and face(x, y) and not face(x - 1, y) and not face(x + 1, y)
+               and rock(x, y - 1)]
+        if not hit:
+            break
+        for (x, y) in hit:
+            m.set(x, y, 'floor')
+        tidy_rock(m, keep)
+
+
 def tidy_rock(m, keep=()):
     """Open rock slivers left by carving (art review r3 G5): a rock cell with
     open floor on both sides, or above and below, would draw as a lone fence
@@ -487,6 +509,7 @@ def gull_cave():
     carve(m, rnd, [(18, 11), (14, 18), (8, 22)])       # side passage to a chest
     blob(m, rnd, 8, 22, 3, 2)
     tidy_rock(m)
+    no_face_stubs(m, keep={(4, 3)})
     pic(m, 'pools_a', 17, 10)                     # painted tide pools (ts_cave stamps)
     m.hline(15, 9, 8, 'floor')                    # keep the pool's north shore walkable
     pic(m, 'pools_b', 29, 13)
