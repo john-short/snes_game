@@ -886,6 +886,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
   Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
   keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.
+- **VwfClear uses DMA channel 0 (Dec 15).** Call it only from main code, never from the NMI or a WaitFrame hook:
+  the NMI uses channel 0 only while `nmi_ready` is set. A list that must appear whole has to fit one NMI's VWF
+  upload (160 tiles, 48 if the BG3 map is dirty that frame): print to BG3 (arrows, cursors) after the upload,
+  not before it.
+
 - Anonymous labels are asar style: `++` is its own label, not "the second `+`". `bra ++` jumps to the next line
   that is literally `++`, which may be far away (clockfx PendOne's speed-1 branch skipped the whole bob update and
   froze ledge 1's pendulum at its home x, Dec 15). For a two-way branch use named `@` labels.
