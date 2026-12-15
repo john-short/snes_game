@@ -1006,3 +1006,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   tints sprites (tried for the heart's lamps, art r10). For a warm scene step use `tint warm1-3` (BG only).
 - A `rise` normally ticks only in FieldFrame, so a tide set rising inside a cutscene freezes until the script ends. Use RATE + 128 (`rise 6 130`) to tick it from ScriptFrame too (ep_night, staging r5).
 - `boxtop auto` cannot see a sign or a prop: on scenes about an object (ep_brindle's stone, ep_hook's hook, Hob at the bench in ep_morning) set `boxtop off`/`on` by hand so the box does not cover it.
+- `face` on an actor holding a `pose` clears the pose (it goes back to standing): turn people first, then `pose` them (barracks camp3, staging r6).
+- A `move` that is blocked stops silently where it is, so the actor can end up under someone (the ep_morning arrivals stuck behind each other). Move the one in front first, and check the end state with `stage_test --lint`.
