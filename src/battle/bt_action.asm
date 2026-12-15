@@ -372,6 +372,11 @@ BtActArt:
  ldx bt_cur
  lda b_arg,x
  jsr BtAnnounceArt
+ ldx bt_cur               ; the LP spent shows with the caption, not when the hit lands (FX review r8 P2-2)
+ cpx #SLOT_ENEMY*2
+ bcs +
+ jsr BtDrawStatus
++
  jsr BtBuildTargets
  lda bt_ntargets
  bne +
@@ -576,6 +581,9 @@ BtActSing:
  jsl FxHitScript
  jsl FxStart
  jsr BtFxWait
+ ldx #SLOT_ENEMY*2       ; her colour comes back a step (BtEnemyPalPtr picks the verse's palette)
+ stz t5
+ jsr BtFadeEnemyPal
  ldx bt_cur
  stz b_pose,x
  lda bt_verse

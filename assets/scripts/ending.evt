@@ -89,25 +89,23 @@ script e8_chair
   close
   pan 16 18 2
   wait 30
-  # art r14 (the turn never seen behind white-outs): the minute hand becomes a sprite (clockfx.asm HandFrame)
-  # and sweeps on screen, XI -> half way on Tick, -> XII on Tock (30 frames each), landing on the bell
-  setflag CK_HAND
-  wait 2
-  call tw_clock_heart_nomin
-  wait 20
+  # art r15 ("one glide, no Tick, no Tock, nothing turns"): the hands are sprites (clockfx.asm HandFrame) that
+  # move in beats: a quick move with an overshoot, a glint at the tip and the tick down the screen as each lands,
+  # then a hold. CK_TICK takes them half way, CK_TOCK to XII; CK_RUN keeps them going a minute at a time
+  wait 40
   setflag CK_TICK
-  wait 30
+  wait 5
   sfx bell
   text "Tick."
   close
-  wait 20
+  wait 30
   setflag CK_TOCK
-  call tw_clock_heart_turned
-  wait 22
+  wait 5
   sfx bell
   text "Tock."
   close
-  wait 90
+  wait 60
+  setflag CK_RUN
   text "And the Deep Clock turns."
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30

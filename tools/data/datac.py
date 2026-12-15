@@ -422,6 +422,7 @@ def main():
             rec[6 + k * 3] = pos[k][1]
         L.append(db(rec))
         I.append(f'FORM_{fm["name"].upper()} = {i}')
+    I.append(f'EGFX_ORLA_SONG = {arts_order.index("warden_boss:song")}   ; Orla sung: 4 more palettes follow hers (bt_verse)')
 
     # encounter groups
     L.append('EncGroupTable:')

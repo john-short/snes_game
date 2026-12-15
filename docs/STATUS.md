@@ -416,6 +416,15 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r15 fixes (review 6.9, milestones/ch8-art-r15/; shots milestones/ch8-art-fix-r15/): both heart clock hands
+  are sprites all the time (clockfx `HandFrame`; the dial is painted without hands), one style throughout. Tick and
+  Tock are two beats (a 9-frame move with overshoot and settle, a glint at the tip, then a hold), the hour hand moves
+  on the same beats, and on "And the Deep Clock turns" (`CK_RUN`) the hands keep going a minute at a time. At XII:
+  a broad dark-bronze hour wedge with an open loop, visible on both sides of a thin bright-gold minute hand that
+  stops inside the chapter ring. The Crown has four cold lamp stands round the medallion. A/B: finale 2/3, hands
+  at XII 3/3, Crown 3/3; warm Wells stone lost 0/3 and the tick wave on each beat read as a glitch (both dropped).
+  Arms and Orla's sung form: sprite thread. Open: entry black hold, face-phase arena/wrecks, gear tiling, rod,
+  ordinary-fight backdrop variant, heart corridor, Wells props.
 - Art r14 fixes (review 7.0, milestones/ch8-art-r14/): the turn is seen. The minute hand is a sprite (clockfx
   `HandFrame`, flags CK_HAND/CK_TICK/CK_TOCK) that sweeps XI -> half way on Tick -> XII on Tock, 30 frames a beat,
   landing on the bell; no white-outs (so no dark dip, no unflashed Tamsin). At XII: the hour hand a short thick
@@ -1220,6 +1229,12 @@ What changed and why: docs/ECONOMY.md.
   formations), lone large bosses right edge 15 tiles, Warden arms a tile further left (`WARDEN_ARM_TX`).
 - Open: lie emote (Mira/Tamsin/Pell: a 16x24 cell is too short for a lying body; tries read worse), party slot
   spread (3 px moved 19 more formations into the party zone: reverted), lone 16-tile bosses touch the gutter.
+- Ch8 art r15 P1s: each Warden arm carries the tool it is named for, big enough to read at the tip (Wheel = spoked
+  brass wheel, Claw = three rimed talons, Hook = brass J hook, Blade = long blade with a brass guard), brass collars
+  at the joints and its own posture; collars still sit on the heart drum sockets (Blade Arm pos (13,6): taller, same
+  bottom). Orla's sung form has a face (brows, closed lashed eyes, open singing mouth) and a dark outline, and warms
+  from icy blue toward lamp-lit cream over the four Sing turns (`enemy_gfx.VERSE_PALS`: 4 extra palettes after hers,
+  `BtEnemyPalPtr` adds `bt_verse*32` for `EGFX_ORLA_SONG`; `BtActSing` reloads the palette after each verse).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

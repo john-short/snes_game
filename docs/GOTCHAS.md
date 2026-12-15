@@ -1053,7 +1053,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   fully covered by windows (the list's description box is full width in Mode 7), and leave lines 0-7 in Mode 7.
 - `VwfPrep` doesn't wait: its cleared canvas uploads with the new text at the caller's `VwfSync`. It used to sync
   the blank, so a caption re-shown on screen (target names under the ally cursor) blanked for 1-2 frames (FX r7).
-  A pending BG3 map upload caps the next NMI at 48 tiles: MsgShow flushes it first so a caption goes up whole.
+  Don't wait out a pending map upload in MsgShow: that frame showed the old caption cleared (a gap between the
+  target and action captions, r8). The NMI sends a canvas of more than 48 tiles first, whole, and the map next frame.
 - Results level-up pages are drawn with no frame passing (the NMI uploads nothing while `nmi_ready` is 0), then
   `vwf_big` lets one NMI send the whole 196-tile panel canvas (cap 200, only when the map isn't going up too).
   There's no room for a second panel canvas; unmapping it meanwhile showed a blank panel (FX review r7).

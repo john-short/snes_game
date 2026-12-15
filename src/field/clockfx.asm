@@ -42,6 +42,7 @@ ClockTickOff:
  php
  AI16
  pha
+ stz clk_kick
  lda clk_jt
  beq +
  stz clk_jt
@@ -68,6 +69,7 @@ ClockRestore:
 +
  stz clk_upl
  stz clk_jt
+ stz clk_kick
  stz clk_jolt
  stz clk_dimrm
  stz clk_dim
@@ -195,6 +197,8 @@ ClockFrame:
  dex
  bpl -
  lda clk_jolt
+ ora clk_kick
+ ora clk_jt
  beq +
  jsr JoltTick
 +
@@ -231,26 +235,45 @@ ClockFrame:
  plp
  rtl
 
-; Ch8 art r14 (the turn hidden under white-outs, third round running): the finale's minute hand is a
-; sprite while CK_HAND is set (ending.evt e8_chair), so it sweeps on screen. It leans clk_ha degrees left
-; of XII (30 = XI); it eases toward 15 at CK_TICK and 0 at CK_TOCK, a degree every two frames. Drawn from
-; the hub (world HAND_HX, HAND_HY) up in 8-row segments (HandTab, clockfx_art.py) in the player's sprite
-; palette, after the actors (so Mira in the chair stays in front). Its tiles take the pendulum's slots
-; (no pendulums in the heart): segments at ROD_TILE, the tip at PEND_TILE.
+; The heart's clock hands (art r14/r15): both hands are sprites on MAP_CLOCK_HEART from the first frame to the last
+; (r15: painted beams that swapped to a sprite rod read as three styles), so the dial (ts_clock face_decal) is
+; painted without them. The minute hand leans clk_ha degrees left of XII (negative: right; 30 = XI), the hour
+; hand clk_hh (10 at rest). They move in beats (r15: "one glide, no Tick, no Tock"): a quick ease-out to the new
+; place with an overshoot and settle (BeatCurve, 9 frames), then a hold. Where they want to be comes from the
+; ending's flags: none XI/10, CK_TICK 15/5, CK_TOCK XII/0, CK_RUN on from XII a minute (6 degrees) every
+; RUN_PERIOD frames, the hour hand half a degree a minute ("And the Deep Clock turns": it keeps going). Each
+; landing sparks a warm glint at the minute hand's tip. Where it runs behind the XII lamp's head (LAMP_*), the
+; minute hand's segments are left out, so it passes behind the lamp instead of over it.
+; Drawn from the hub (world HAND_HX, HAND_HY): the minute hand first (in front), up in 8-row segments (HandTab),
+; then the hour hand as rows of 16 px strips (HourTab), in the player's sprite palette, after the actors (so Mira
+; in the chair stays in front). Tiles take the pendulum's slots (no pendulums in the heart): minute segments at
+; ROD_TILE, tips at PEND_TILE, the hour strips and glints at HOUR_TILE.
 HAND_HX = 264
 HAND_HY = 296
+HOUR_TILE = 177               ; OBJ tiles 177-202: the hour strips (HOUR_NK sets of HOUR_ROWS * 2), 2 glints
+RUN_PERIOD = 40
+RUN_BEATS = 7                 ; XII -> 42 degrees right (seven minutes past)
+BEAT_LEN = 9
+BEAT_LAND = 5                 ; the frame the beat reaches its mark (the overshoot follows)
+GLINT_LEN = 10
+LAMP_X0 = 283                 ; the XII lamp stand's head (ts_clock STAND_FEET[0] 296,240: head 47-32 px up)
+LAMP_X1 = 310
+LAMP_Y0 = 188
+LAMP_Y1 = 212
+BeatCurve: .db 2, 5, 9, 13, 16, 18, 18, 17, 16     ; sixteenths of the move, frame by frame
 HandFrame:
  .ai16
  lda map_id
  cmp #MAP_CLOCK_HEART
  beq +
- rts
-+
- lda #F_CK_HAND
- jsl TestFlag
- bne +
  lda #30
  sta clk_ha
+ lda #10
+ sta clk_hh
+ stz clk_bt
+ stz clk_gl
+ stz clk_rn
+ stz clk_rb
  rts
 +
  lda clk_upl
@@ -258,39 +281,144 @@ HandFrame:
  inc clk_upl
  QVRAM HandChr, VRAM_OBJ_TILES + ROD_TILE * 16, 17 * 32
  QVRAM HandChr + 17 * 32, VRAM_OBJ_TILES + PEND_TILE * 16, 17 * 32
+ QVRAM HourChr, VRAM_OBJ_TILES + HOUR_TILE * 16, (HOUR_NK * HOUR_ROWS * 2 + 2) * 32
 +
  .ai16                      ; QVRAM's plp: the assembler tracks widths in line order
- ; the lean it wants
- ldy #30
+ ; where the hands want to be: t3 minute, t4 hour
+ lda #F_CK_RUN
+ jsl TestFlag
+ beq @norun
+ lda clk_rn                 ; a minute every RUN_PERIOD frames, the first at once
+ bne +
+ lda clk_rb
+ cmp #RUN_BEATS
+ bcs +
+ inc clk_rb
++
+ inc clk_rn
+ lda clk_rn
+ cmp #RUN_PERIOD
+ bcc +
+ stz clk_rn
++
+ lda clk_rb                 ; minute: -6 * beats
+ asl a
+ sta t3
+ asl a
+ clc
+ adc t3
+ eor #$FFFF
+ inc a
+ sta t3
+ lda clk_rb                 ; hour: -beats / 2
+ lsr a
+ eor #$FFFF
+ inc a
+ sta t4
+ bra @want
+@norun:
+ lda #30
+ sta t3
+ lda #10
+ sta t4
  lda #F_CK_TICK
  jsl TestFlag
  beq +
- ldy #15
+ lda #15
+ sta t3
+ lda #5
+ sta t4
 +
  lda #F_CK_TOCK
  jsl TestFlag
- beq +
- ldy #0
-+
- sty t3
- lda frame_count
- and #1
- bne @draw
- lda clk_ha
+ beq @want
+ stz t3
+ stz t4
+@want:
+ lda clk_bt
+ bne @beat
+ lda clk_ha                 ; at rest: start a beat if either hand is off its mark
  cmp t3
+ bne +
+ lda clk_hh
+ cmp t4
  beq @draw
- bcc +
- dec clk_ha
- bra @draw
 +
- inc clk_ha
-@draw:
  lda clk_ha
- cmp #HAND_AMAX + 1
- bcc +
- lda #HAND_AMAX
+ sta clk_m0
+ lda t3
+ sta clk_m1
+ lda clk_hh
+ sta clk_h0
+ lda t4
+ sta clk_h1
+@beat:
+ ldx clk_bt
+ lda.l BeatCurve,x
+ and #$00FF
+ sta t5                     ; f / 16
+ lda clk_m1
+ sec
+ sbc clk_m0
+ jsr BeatMul
+ clc
+ adc clk_m0
  sta clk_ha
+ lda clk_h1
+ sec
+ sbc clk_h0
+ jsr BeatMul
+ clc
+ adc clk_h0
+ sta clk_hh
+ inc clk_bt
+ lda clk_bt
+ cmp #BEAT_LAND
+ bne +
+ lda #GLINT_LEN             ; the landing: a glint at the tip (r15 A/B: the tick wave's bands read as a glitch)
+ sta clk_gl
 +
+ lda clk_bt
+ cmp #BEAT_LEN
+ bcc @draw
+ stz clk_bt
+ lda clk_m1
+ sta clk_ha
+ lda clk_h1
+ sta clk_hh
+@draw:
+ ; clamp to the tables
+ lda clk_ha
+ bpl +
+ cmp #-HAND_AMAX
+ bcs ++
+ lda #-HAND_AMAX
+ bra ++
++
+ cmp #HAND_AMAX + 1
+ bcc ++
+ lda #HAND_AMAX
+++
+ sta clk_ha
+ lda clk_hh
+ bpl +
+ cmp #HOUR_MIN
+ bcs ++
+ lda #HOUR_MIN
+ bra ++
++
+ cmp #HOUR_MAX + 1
+ bcc ++
+ lda #HOUR_MAX
+++
+ sta clk_hh
+ lda actor_pal
+ ora #$2000                 ; priority 2: over the floor, under the text
+ sta clk_attr
+ ; the minute hand
+ lda clk_ha
+ clc
+ adc #HAND_AMAX
  asl a                      ; * 18
  sta t3
  asl a
@@ -305,9 +433,6 @@ HandFrame:
  lda.l HandTab+1,x
  and #$00FF
  sta clk_rod                ; slope tile 0-16
- lda actor_pal
- ora #$2000                 ; priority 2: over the floor, under the text
- sta clk_attr
  lda #HAND_HY - 32          ; the lowest segment's top (HAND_R0 + 8 above the hub)
  sec
  sbc cam_y
@@ -315,11 +440,7 @@ HandFrame:
  ldy #0
 @seg:
  lda.l HandTab+2,x
- and #$00FF
- cmp #$0080
- bcc +
- ora #$FF00                 ; signed
-+
+ jsr SByte
  clc
  adc #HAND_HX
  sec
@@ -338,12 +459,16 @@ HandFrame:
  adc #ROD_TILE
  ora clk_attr
  sta t2
- phx
- phy
- lda #0
- jsl OamPut
- ply
- plx
+ cpy clk_n
+ bne +
+ lda clk_gl                 ; the glint over the tip as it lands
+ beq +
+ jsr HandGlint
++
+ jsr HandLamp
+ bcs +
+ jsr HandPut
++
  inx
  lda clk_sy
  sec
@@ -351,6 +476,179 @@ HandFrame:
  sta clk_sy
  cpy clk_n
  bne @seg
+ ; the hour hand
+ lda clk_hh
+ sec
+ sbc #HOUR_MIN
+ sta t3
+ asl a
+ asl a
+ asl a
+ sec
+ sbc t3
+ tax                        ; X = HourTab row (7 bytes)
+ lda.l HourTab,x
+ and #$00FF
+ sta t3
+ asl a
+ clc
+ adc t3
+ asl a
+ asl a                      ; * HOUR_ROWS * 2 (12)
+ clc
+ adc #HOUR_TILE
+ ora clk_attr
+ sta clk_rod                ; this row's left tile
+ lda #HAND_HY - HOUR_R0 - 8
+ sec
+ sbc cam_y
+ sta clk_sy
+ ldy #0
+@hrow:
+ lda.l HourTab+1,x
+ jsr SByte
+ clc
+ adc #HAND_HX
+ sec
+ sbc cam_x
+ sta t0
+ lda clk_sy
+ sta t1
+ lda clk_rod
+ sta t2
+ jsr HandPut
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda clk_rod
+ inc a
+ sta t2
+ jsr HandPut
+ inc clk_rod
+ inc clk_rod
+ inx
+ lda clk_sy
+ sec
+ sbc #8
+ sta clk_sy
+ iny
+ cpy #HOUR_ROWS
+ bne @hrow
+ lda clk_gl
+ beq +
+ dec clk_gl
++
+ rts
+
+; Carry set if the 8x8 at screen t0, t1 has its middle inside the XII lamp's head (world LAMP_*).
+HandLamp:
+ .ai16
+ lda t0
+ clc
+ adc cam_x
+ clc
+ adc #4
+ cmp #LAMP_X0
+ bcc @no
+ cmp #LAMP_X1
+ bcs @no
+ lda t1
+ clc
+ adc cam_y
+ clc
+ adc #4
+ cmp #LAMP_Y0
+ bcc @no
+ cmp #LAMP_Y1
+ bcs @no
+ sec
+ rts
+@no:
+ clc
+ rts
+
+; A = a table byte: sign-extended to 16 bits.
+SByte:
+ .ai16
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ rts
+
+; A = signed move (degrees), t5 = sixteenths: A = round(move * t5 / 16), signed.
+BeatMul:
+ .ai16
+ stz t6                     ; sign
+ cmp #$8000
+ bcc +
+ eor #$FFFF
+ inc a
+ inc t6
++
+ sta t7
+ lda #8                     ; rounding
+ ldx t5
+ beq +
+-
+ clc
+ adc t7
+ dex
+ bne -
++
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ ldx t6
+ beq +
+ eor #$FFFF
+ inc a
++
+ rts
+
+; t0, t1, t2 = an 8x8 sprite (screen x, y, tile + attr) if it's on screen (OamPut drops x off screen).
+HandPut:
+ .ai16
+ lda t1
+ cmp #224
+ bpl +                      ; below the bottom (or past 255: would wrap to the top)
+ cmp #-8
+ bmi +
+ phx
+ phy
+ lda #0
+ jsl OamPut
+ ply
+ plx
++
+ rts
+
+; The glint (before the tip, so in front of it): big for its first half, then small. Keeps t0-t2.
+HandGlint:
+ .ai16
+ lda t2
+ pha
+ lda clk_gl
+ cmp #GLINT_LEN / 2 + 1
+ lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 2
+ bcs +
+ inc a
++
+ ora clk_attr
+ sta t2
+ lda t1
+ pha
+ sec
+ sbc #4
+ sta t1
+ jsr HandPut
+ pla
+ sta t1
+ pla
+ sta t2
  rts
 
 ; One pendulum: X = actor*2.
@@ -634,6 +932,7 @@ JoltTick:
  ora hw_lbh
  beq +
  stz clk_jt
+ stz clk_kick
  rts
 +
  lda inidisp_shadow         ; a fade in progress owns the brightness
@@ -642,11 +941,16 @@ JoltTick:
  bne @stop
  lda clk_jt
  bne @run
+ lda clk_kick               ; a caller can start one at once (unused since art r15's A/B)
+ bne +
+ lda clk_jolt
+ beq @stop
  lda frame_count
  and #CLK_JOLT_PERIOD
  beq +
  rts
 +
+ stz clk_kick
  A8                         ; set ch7 up at each wave (hwfx may have used it since)
  stz $4370                  ; mode 0: INIDISP once a line
  stz $4371                  ; B = $00: INIDISP
@@ -693,6 +997,7 @@ JoltTick:
  cmp #CLK_JOLT_LEN + 1
  bcc +
 @stop:
+ stz clk_kick
  lda clk_jt
  beq +
  stz clk_jt
