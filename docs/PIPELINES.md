@@ -174,6 +174,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    the `pit_deep` machinery in the void above their walls, the crown uses `ember_low` (`_desat(ember, 0.4)`),
    and `keep_cycles` (end of `_post`) pulls every 8x8 tile holding cycled slots into that palette, so
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
+   Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
+   wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
    room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).

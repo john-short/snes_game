@@ -274,37 +274,49 @@ def heart():
         s.put(lamp, E_GOLD[3], hint=1)
         s.put(ell_d(lx, 45, 2.5, 4) < 1, E_GOLD[5], hint=1)
         s.shade(ell_d(lx, 46, 40, 34) < 1, ('#f0a040', 0.22 * smooth(1 - ell_d(lx, 46, 40, 34))))
-    # ---- the face as the floor: a huge disc in perspective
-    cx, cy, rx, ry = 128, FL + 70, 210, 74
+    # ---- the face as the floor: the whole dial in perspective, the party standing on it (review r2:
+    # the old one was too big to read as a clock)
+    cx, cy, rx, ry = 150, FL + 64, 150, 56
     e = ell_d(cx, cy, rx, ry)
     fl = Y >= FL
     s.put(fl, E_FACE[1], hint=2)
     face = fl & (e < 1)
     ang = np.arctan2((Y - cy) * rx / ry, wrapdx(X, cx))            # 0 = III, -pi/2 = XII (the far side)
-    s.put(face, ramp(np.clip(0.3 + 0.25 * (np.floor(e * 14) % 2), 0, 1), E_FACE), hint=2)
-    ring = face & (e > 0.78) & (e < 0.96)
+    s.put(face, ramp(np.clip(0.35 + 0.12 * (np.floor(e * 9) % 2), 0, 1), E_FACE), hint=2)
+    ring = face & (e > 0.74) & (e < 0.95)
     s.put(ring, E_FACE[3], hint=2)
-    s.put(face & (np.abs(e - 0.78) < 0.012), E_GOLD[2], hint=2)
-    s.put(face & (np.abs(e - 0.96) < 0.014), E_GOLD[3], hint=2)
-    # minute ticks and hour bars in the ring
+    s.put(face & (np.abs(e - 0.74) < 0.014), E_GOLD[3], hint=2)
+    s.put(face & (np.abs(e - 0.95) < 0.016), E_GOLD[4], hint=2)
+    # minute ticks at the ring's rim
     mins = ring & (e > 0.9) & (np.abs(((ang / (2 * math.pi) * 60) % 1) - 0.5) > 0.42)
     s.put(mins, E_GOLD[3], hint=2)
-    hrs = ring & (e > 0.82) & (e < 0.92) & (np.abs(((ang / (2 * math.pi) * 12) % 1) - 0.5) > 0.46)
-    s.put(hrs, E_GOLD[4], hint=2)
     # the bezel beyond the ring
-    s.put(fl & (e >= 1) & (e < 1.05), E_GOLD[2], hint=2)
-    s.put(fl & (e >= 1.05) & (e < 1.08), E_GOLD[1], hint=2)
-    # the numeral at XII on the far side (squashed), the hands from the centre
-    xii = poly_mask([(118, FL + 4), (138, FL + 4), (138, FL + 7), (118, FL + 7)], wrap=False)
-    for k in range(3):
-        bx = 120 + k * 7
-        xii &= ~((X > bx + 2) & (X < bx + 4))
-    s.put(xii, E_GOLD[4], hint=2)
-    hand1 = line_mask([(cx, cy), (cx - 6, FL + 14)], 4, wrap=False) & fl
-    hand2 = line_mask([(cx, cy), (cx - 150, cy - 22)], 3, wrap=False) & fl
-    s.put(hand1 | hand2, E_GOLD[3], hint=2)
-    s.put((hand1 | hand2) & ((Y + X) % 3 == 0), E_GOLD[4], hint=2)
-    s.put(ell_d(cx, cy, 14, 6) < 1, E_GOLD[2], hint=2)
+    s.put(fl & (e >= 1) & (e < 1.05), E_GOLD[3], hint=2)
+    s.put(fl & (e >= 1.05) & (e < 1.09), E_GOLD[1], hint=2)
+    # all twelve numerals, upright, squashed by the perspective
+    LET = {'I': ['XXX', '.X.', '.X.', 'XXX'], 'V': ['X...X', 'X...X', '.X.X.', '..X..'], 'X': ['X..X', '.XX.', '.XX.', 'X..X']}
+    for k, word in enumerate(['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']):
+        rows = ['.'.join(LET[ch][j] for ch in word) for j in range(4)]
+        t = math.radians(k * 30)
+        nx = cx + 0.845 * rx * math.sin(t)
+        ny = cy - 0.845 * ry * math.cos(t)
+        sy = 1.0 + 0.6 * (ny - FL) / (2 * ry)                       # nearer is taller
+        ww = len(rows[0])
+        m = np.zeros_like(fl)
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch == 'X':
+                    x0 = int(round(nx - ww / 2 + i)); y0 = int(round(ny - 2 * sy + j * sy))
+                    m |= (X >= x0) & (X < x0 + 1) & (Y >= y0) & (Y < y0 + max(1, int(round(sy))))
+        s.put(m & fl, E_GOLD[5], hint=2)
+    # the hands, stopped at a quarter to twelve, from the hub
+    hx, hy = cx, cy
+    hand1 = line_mask([(hx, hy), (hx - 4, cy - 0.55 * ry)], 4, wrap=False) & fl
+    hand2 = line_mask([(hx, hy), (hx - 0.8 * rx, hy - 2)], 3, wrap=False) & fl
+    s.put(hand1 | hand2, E_GOLD[4], hint=2)
+    s.put((hand1 | hand2) & ((Y + X) % 3 == 0), E_GOLD[5], hint=2)
+    s.put(ell_d(hx, hy, 12, 5) < 1, E_GOLD[3], hint=2)
+    s.put(ell_d(hx, hy - 1, 6, 2.5) < 1, E_GOLD[5], hint=2)
     # warm light falling on the face from the lamps, the centre dark
     s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(34, FL + 20, 90, 30))))
     s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(222, FL + 20, 90, 30))))
