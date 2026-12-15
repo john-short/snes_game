@@ -310,7 +310,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
   edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =
   window 1 and colour math adds the warm `LB_R/G/B` inside it (on a night map whose night is colour math, the math
-  is switched off inside instead, so the beam shows true colours). `above ROWS` hangs the source over the player
+  is switched off inside instead, so the beam shows true colours). Soft edge: on every other line (swapping each
+  frame, `frame_count`) `StSpan` pulls both edges in 1 px, so the border dithers instead of stepping hard. `above ROWS` hangs the source over the player
   (the Shoals searchlight).
 - **vista NAME**: the relighting set piece. Loads the Mode 7 world plane (`WorldLoadGfx`, `WorldTideApply` with
   `st_vista` so the field's map buffer is untouched), runs `vs_tend` frames of eased camera (`VistaCamera`: the
