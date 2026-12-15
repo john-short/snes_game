@@ -130,9 +130,9 @@ def _creel(v, x, y):
             if (xx + yy) % 3 == 0:
                 t -= 1
             v.px(x + 6 + xx, y + yy, col('wood', max(0, t)))
-    v.rect(x + 1, y + 7, 11, 2, col('tar', 2))
-    v.rect(x + 1, y + 7, 11, 1, col('tar', 3))
-    v.px(x + 6, y + 3, col('tar', 0))
+    v.rect(x + 1, y + 7, 11, 2, col('gtar', 2))
+    v.rect(x + 1, y + 7, 11, 1, col('gtar', 3))
+    v.px(x + 6, y + 3, col('gtar', 0))
 
 
 def _draw_creels(v, x, y, n):
@@ -154,7 +154,7 @@ def _draw_coil(v, x, y):
             py_ = y + 8 + int(round(math.sin(math.radians(a)) * r * 0.55))
             lit = math.cos(math.radians(a)) + math.sin(math.radians(a)) < 0
             v.px(px_, py_, col('ochr', t if lit else t - 1))
-    v.px(x + 8, y + 8, col('tar', 0))
+    v.px(x + 8, y + 8, col('gtar', 0))
 
 
 def fishbox(v, x, y, fish=True):
@@ -232,13 +232,13 @@ def _draw_hull(v, cx, cy, w):
         if not ribs:
             v.px(xx, bot + 4, col('red', 1))
             v.px(xx, bot + 5, col('red', 0))
-            v.px(xx, bot + 7, col('tar', 0))
+            v.px(xx, bot + 7, col('gtar', 0))
         # the inside of the hull
         for yy in range(top + 1, bot):
             t = 0 if yy > top + (bot - top) * 0.55 else 1
             if ribs and (xx - x0) % 5 in (0, 1):
                 t = 2
-            v.px(xx, yy, col('wood', t) if not ribs else col('wood', t) if t == 2 else col('tar', 0))
+            v.px(xx, yy, col('wood', t) if not ribs else col('wood', t) if t == 2 else col('gtar', 0))
         v.px(xx, top, col('wood', 4))                 # gunwales: north lit, south mid
         v.px(xx, bot, col('wood', 3))
     for k in (W // 4, W // 2 - 4):                    # thwarts
@@ -247,8 +247,8 @@ def _draw_hull(v, cx, cy, w):
         v.rect(x0 + k, cyc - hb + 1, 1, int(hb * 1.7), col('wood', 4))
     v.rect(x0 + W - 4, cyc - 3, 2, 12, col('wood', 3))   # stem post
     v.rect(x0 + 3, cyc - 8, 2, 20, col('wood', 1))       # transom
-    v.rect(x0 + W // 2 + 4, cyc + 16, 5, 4, col('tar', 1))   # tar pot under her
-    v.px(x0 + W // 2 + 5, cyc + 15, col('tar', 3))
+    v.rect(x0 + W // 2 + 4, cyc + 16, 5, 4, col('gtar', 1))   # tar pot under her
+    v.px(x0 + W // 2 + 5, cyc + 15, col('gtar', 3))
 
 
 def planks(v, cx, cy, w=3):
@@ -269,6 +269,112 @@ def _draw_planks(v, cx, cy, w):
         v.rect(x + k, y + 13, 3, 2, col('wood', 1))
 
 
+def net_heap(v, cx, cy):
+    """A heap of brown net drying on the flags (2 x 1 cells, walkable edge), cork floats along it."""
+    x, y = P(cx), P(cy)
+    v.shadow_ellipse(x + 18, y + 12, 15, 3, 1)
+    v._pending.append(('net_heap', x, y))
+    v.attr[cy, cx:cx + 2] = SOLID
+
+
+def _draw_net_heap(v, x, y):
+    for yy in range(y + 1, y + 14):
+        for xx in range(x + 2, x + 30):
+            u = (xx - x - 16) / 14.0
+            top = y + 2 + int(6 * u * u + 2 * math.sin(xx * 0.7))
+            if yy < top:
+                continue
+            if (xx + yy) % 2 == 0 or (xx * 3 + yy) % 5 == 0:
+                t = 2 if yy - top < 2 else 1 if yy < y + 11 else 0
+                v.px(xx, yy, col('ochr', t))
+    for k in range(6):
+        fx, fy = x + 5 + k * 4, y + 6 + int(6 * ((k * 4 - 11) / 14.0) ** 2) + (k % 2)
+        v.px(fx, fy, col('red', 2)); v.px(fx + 1, fy, col('red', 1))
+
+
+def skids(v, cx, cy, w):
+    """Two timber skids laid down the quay to the edge of the wall: the ramp a boat is run off on."""
+    v._pending.append(('skids', cx, cy, w))
+
+
+def _draw_skids(v, cx, cy, w):
+    """Two rails with sleepers across them, from under the boat to the coping."""
+    x0, x1 = P(cx), P(cx + w) - 6
+    y0 = P(cy) + 12
+    for y in range(y0 + 4, P(24), 8):
+        v.rect(x0, y, x1 - x0 + 6, 3, col('wood', 2))
+        v.rect(x0, y, x1 - x0 + 6, 1, col('wood', 3))
+    for x in (x0 + 2, x1 + 1):
+        v.rect(x, y0, 3, P(24) - y0, col('wood', 3))
+        v.rect(x, y0, 1, P(24) - y0, col('wood', 4))
+        v.rect(x + 2, y0, 1, P(24) - y0, col('wood', 1))
+
+
+def dinghy(v, cx, cy):
+    """A clinker rowing boat hauled out, seen from above at the 3/4 angle (4 x 2 cells, solid)."""
+    v.shadow_ellipse(P(cx) + 34, P(cy) + 22, 28, 5, 1)
+    v._pending.append(('dinghy', cx, cy))
+    v.attr[cy:cy + 2, cx:cx + 4] = SOLID
+
+
+def _draw_dinghy(v, cx, cy):
+    x0, y0, W = P(cx) + 4, P(cy), 56
+    cyc = y0 + 12
+    def half(u):
+        return 8.5 * (1 - max(0.0, (u - 0.5) / 0.5) ** 1.7) * (0.85 if u < 0.05 else 1)
+    for xx in range(x0, x0 + W):
+        u = (xx - x0) / (W - 1)
+        hb = half(u)
+        if hb < 0.6:
+            continue
+        top, bot = int(round(cyc - hb)), int(round(cyc + hb * 0.7))
+        for yy in range(bot, bot + 6):                     # her side: blue strakes, a white sheer line
+            t = 1 if (yy - bot) % 2 else 2
+            v.px(xx, yy, col('blu', t))
+        v.px(xx, bot + 1, col('lime', 5))
+        v.px(xx, bot + 6, col('gtar', 0))
+        for yy in range(top + 1, bot):
+            v.px(xx, yy, col('wood', 1 if yy > top + (bot - top) * 0.5 else 2))
+        v.px(xx, top, col('wood', 4))
+        v.px(xx, bot, col('wood', 3))
+    for k in (14, 30):                                     # thwarts
+        hb = int(half(k / (W - 1)))
+        v.rect(x0 + k, cyc - hb + 1, 3, int(hb * 1.6), col('wood', 3))
+        v.rect(x0 + k, cyc - hb + 1, 1, int(hb * 1.6), col('wood', 4))
+    v.rect(x0 + 1, cyc - 7, 2, 15, col('wood', 2))         # transom
+    v.rect(x0 + 8, cyc - 1, 34, 1, col('wood', 4))         # an oar laid along her
+
+
+def keel_up(v, cx, cy, w):
+    """A boat turned bottom-up on two trestles, half tarred (w x 2 cells)."""
+    v.shadow_ellipse(P(cx) + P(w) // 2 + 6, P(cy) + 26, P(w) // 2, 4, 1)
+    v._pending.append(('keel_up', cx, cy, w))
+
+
+def _draw_keel_up(v, cx, cy, w):
+    x0, y0, W = P(cx), P(cy), P(w)
+    for k in (8, W - 14):
+        v.rect(x0 + k, y0 + 16, 3, 10, col('wood', 1))
+        v.rect(x0 + k - 3, y0 + 25, 9, 2, col('wood', 2))
+    for xx in range(x0 + 2, x0 + W - 2):
+        u = (xx - x0 - 2) / (W - 5) * 2 - 1
+        hb = 9 * math.sqrt(max(0.0, 1 - u ** 4))
+        if hb < 1:
+            continue
+        top, bot = int(y0 + 12 - hb), int(y0 + 12 + hb * 0.8)
+        tarred = xx < x0 + W * 0.55
+        for yy in range(top, bot + 1):
+            d = (yy - top) / max(1, bot - top)
+            t = 3 if d < 0.25 else 2 if d < 0.6 else 1
+            if (yy - top) % 4 == 3:
+                t -= 1
+            v.px(xx, yy, col('gtar', t + 1) if tarred else col('wood', t))
+        v.px(xx, top, col('gtar', 4) if tarred else col('wood', 4))
+        v.px(xx, int(y0 + 12), col('wood', 4))                 # the keel along her spine
+    v.rect(x0 + int(W * 0.55), y0 + 22, 5, 4, col('gtar', 1))   # the tar pot
+    v.px(x0 + int(W * 0.55) + 1, y0 + 21, col('gtar', 3))
+
+
 def tree(v, cx, cy, seed=0, r=17):
     """Veil's lime tree with a salt-wind lean: the canopy pushed east, its shadow down-right."""
     v.tree(cx, cy, seed=seed, r=r)
@@ -285,14 +391,14 @@ def gull(v, x, y, f, flip=False):
     hx, hy = (5, 1) if f in (0, 1) else (6, 2) if f == 2 else (5, 0)
     v.px(x + hx * s, y + hy, col('lime', 6), over=True)
     v.px(x + (hx + 1) * s, y + hy, col('gold', 3), over=True)
-    v.px(x + 0, y + 2, col('tar', 0), over=True)
+    v.px(x + 0, y + 2, col('gtar', 0), over=True)
     v.px(x + 3 * s, y + 5, col('clay', 4), over=True)
 
 
 # ---------------------------------------------------------------------------
 # set pieces
 # ---------------------------------------------------------------------------
-def sign_board(v, x, y, ramp='tar', glyph='lantern'):
+def sign_board(v, x, y, ramp='gtar', glyph='lantern'):
     """A hanging sign on an iron bracket from the face (mid layer)."""
     m, v.mode = v.mode, 'mid'
     v.rect(x, y, 15, 2, col('iron', 1))
@@ -322,7 +428,7 @@ def loading_door(v, x, y, w=12, h=16, open_=True):
     """An upper-floor loading door in a face (mid layer): a dark opening with a leaf swung back."""
     m, v.mode = v.mode, 'mid'
     v.rect(x - 1, y - 1, w + 2, h + 2, col('gran', 5))
-    v.rect(x, y, w, h, col('tar', 0) if open_ else col('wood', 2))
+    v.rect(x, y, w, h, col('gtar', 0) if open_ else col('wood', 2))
     if open_:
         v.rect(x + w + 1, y, 4, h, col('wood', 2))
         v.rect(x + w + 1, y, 1, h, col('wood', 3))
@@ -402,7 +508,8 @@ def layout(v):
     import gallow_layout as G
     for fn in ('bench', 'notice', 'bollard', 'basket', 'boat', 'nets', 'pile', 'well', 'planter', 'pots'):
         setattr(type(v), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(getattr(VL, '_draw_' + fn)))
-    for fn in ('pump', 'crane', 'creels', 'coil', 'fishbox', 'cannon', 'hull', 'planks'):
+    for fn in ('pump', 'crane', 'creels', 'coil', 'fishbox', 'cannon', 'hull', 'planks', 'net_heap', 'skids',
+               'keel_up', 'dinghy'):
         setattr(type(v), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(getattr(G, '_draw_' + fn)))
     setattr(type(v), '_draw_stall', lambda self, *a: _draw_stall_g(self, *a))
     W, H = v.cw, v.ch
@@ -437,8 +544,16 @@ def layout(v):
     v.rect(0, P(6) + 13, v.w, 1, col('gran', 4))
     # the quay: big granite flags; the tide-darkened band and weed near the edge
     v.fill_tex(0, P(18), v.w, P(6), v.tex['flags'])
-    wet = ((yy >= P(22) + 4) | ((yy >= P(22) + 2) & ((xx + yy) % 2 == 0))) & (yy < P(24))
-    v.fill_tex(0, 0, v.w, v.h, v.tex['flags_wet'], wet)
+    # the tide line: an irregular edge (64-px repeat, so it dedupes to four cells), checker-dithered
+    tl = P(22) + 7 + np.sin(xx * 2 * math.pi / 64) * 3.5 + np.sin(xx * 2 * math.pi / 32 + 1.1) * 1.5
+    wet = ((yy >= tl + 3) | ((yy >= tl) & ((xx + yy) % 2 == 0))) & (yy < P(24))
+    for y_, x_ in zip(*np.nonzero(wet)):                     # the same flags, a step darker below the line
+        c = tuple(int(k) for k in v.base[y_, x_])
+        v.base[y_, x_] = shade(c, 1)
+    for x_ in range(v.w):                                     # the wrack along the line: weed and shell
+        y_ = int(round(tl[0, x_] if tl.ndim == 2 else tl[x_])) - 1
+        if x_ % 16 in (1, 2, 5, 9, 10, 11, 14):
+            v.base[y_, x_] = col('weed', 1 if x_ % 16 != 10 else 2)
     v.rect(0, P(18), v.w, 2, col('gran', 7))                # kerb between the setts and the quay
     v.rect(0, P(18) + 2, v.w, 1, col('gran', 3))
     wr = random.Random(29)
@@ -446,12 +561,7 @@ def layout(v):
     for x0 in range(0, v.w, 32):                             # weed in the joints near the edge (32-px repeat)
         for (dx, dy, t) in weed:
             v.px(x0 + dx, P(23) + dy, col('weed', t))
-    for (x, y, w, h) in ((P(5) + 3, P(22) + 6, 22, 5), (P(27) + 8, P(22) + 9, 28, 5)):        # last night's rain
-        for y_ in range(y, y + h):
-            for x_ in range(x, x + w):
-                if ((x_ - x - w / 2) / (w / 2)) ** 2 + ((y_ - y - h / 2) / (h / 2)) ** 2 <= 1:
-                    v.px(x_, y_, col('pud', 1 if y_ > y + 1 else 0))
-        v.rect(x + w // 4, y + h // 2, w // 3, 1, col('pud', 2))
+    # (no puddles: the tide line carries the wet)
 
     # ===================== the harbour wall (rows 24-25) =====================
     y0 = P(24)
@@ -500,7 +610,7 @@ def layout(v):
             v.rect(lx, y, 8, 1, col('iron', 1))
     # ===================== the high street (rows 0-5) =====================
     # A  the net loft (0-5): tarred weatherboard, slate, a loading door and hoist, big doors
-    fy = v.building(0, 0, 6, 2, 4, mat='slate', wall='tar', form='gable', seed=1, plinth=5)
+    fy = v.building(0, 0, 6, 2, 4, mat='slate', wall='gtar', form='gable', seed=1, plinth=5)
     loading_door(v, P(2) + 2, fy + 6, w=12, h=16)
     hoist(v, P(2) + 4, fy + 1, drop=26)
     cart_door(v, P(3) + 2, fy + 34, w=26, h=29)
@@ -586,7 +696,7 @@ def layout(v):
     v.rect(P(30) + 3, fy + 26, P(6) - 6, 5, col('lime', 5))    # BONDED STORES in faded paint
     for k in range(P(30) + 6, P(36) - 6, 2):
         if (k // 2) % 4:
-            v.px(k, fy + 28, col('tar', 1))
+            v.px(k, fy + 28, col('gtar', 1))
     v.mode = m_
     # H  two cottages (36-41) under a grassy bank, one pantile, one slate (taller)
     v.ground(36, 0, 6, 2, 'grass')
@@ -602,12 +712,12 @@ def layout(v):
     v.door(P(41), fy + 16, 32, colour='red', w=9)
     v.chimney(P(40) + 2, P(1) - 6)
     # I  the smokehouse (42-47): tarred boards, a louvred vent on the ridge, a fire behind the hatch
-    fy = v.building(42, 0, 6, 2, 4, mat='slate', wall='tar', form='gable', seed=9, plinth=5)
+    fy = v.building(42, 0, 6, 2, 4, mat='slate', wall='gtar', form='gable', seed=9, plinth=5)
     vx = P(44) + 4
-    v.rect(vx, 0, 24, 9, col('tar', 2))
+    v.rect(vx, 0, 24, 9, col('gtar', 2))
     v.rect(vx - 2, 0, 28, 2, col('slate', 4))
     for k in range(vx + 2, vx + 22, 4):
-        v.rect(k, 3, 2, 5, col('tar', 0))
+        v.rect(k, 3, 2, 5, col('gtar', 0))
     v.chimneys.append((vx + 10, 0))
     loading_door(v, P(43), fy + 10, w=12, h=14, open_=False)
     m_, v.mode = v.mode, 'mid'
@@ -621,7 +731,7 @@ def layout(v):
     v.window(P(47), fy + 10, h=12, glass='dark')
 
     # ===================== the net yard (west, rows 9-17) =====================
-    fy = v.building(0, 10, 4, 2, 2, mat='slate', wall='tar', form='gable', seed=10, plinth=4)
+    fy = v.building(0, 10, 4, 2, 2, mat='slate', wall='gtar', form='gable', seed=10, plinth=4)
     v.door(P(1) + 4, fy, 32, colour='wood', fan=False, w=12)
     v.window(P(3), fy + 8, h=12, glass='dark')
     v._pending.append(('nets', P(5), P(10) + 2))
@@ -631,7 +741,7 @@ def layout(v):
 
     # ===================== the square (10-31, rows 9-17) =====================
     stall(v, 11, 10, 3, ('blu', 'plas'), 'fish')
-    stall(v, 15, 10, 3, ('red', 'plas'), 'fruit')
+    stall(v, 15, 10, 3, ('red', 'plas'), 'fish')                 # a second fish stall: same counter tiles
     coil(v, P(23), P(11))                              # the rope seller's coils
     v.attr[11, 23] = SOLID
     pump(v, 20, 13)
@@ -655,7 +765,6 @@ def layout(v):
         v.rect(P(37) + 1, y, 14, 1, col('gran', 7 if d == 0 else 5 if d < 2 else 4))
     v.rect(P(37), P(13) + 6, 1, 28, col('gran', 6)); v.rect(P(38) - 1, P(13) + 6, 1, 28, col('gran', 2))
     v.cells_attr(37, 14, 1, 1, 0)
-    hull(v, 39, 10, w=5)
     planks(v, 44, 11, w=3)
 
     # ===================== the quay (rows 18-23) =====================
@@ -665,17 +774,35 @@ def layout(v):
         v.attr[23, cx] = SOLID
     for (cx, cy) in ((6, 20), (31, 20), (41, 20)):
         v.lamppost(cx, cy)
+    # the working quay, in groups with walking room between (stairs at x 8 and 24 stay clear):
+    # west: a heap of drying net with its floats, lobster pots, a coil
+    net_heap(v, 1, 21)
+    pots_stack(v, P(0), P(18), 3)
+    v.attr[18:20, 0:3] = SOLID
+    coil(v, P(4), P(18) + 4)
+    # a rowing boat hauled out on timber skids that run down to the wall's edge (the ramp)
+    skids(v, 13, 20, 2)
+    dinghy(v, 12, 20)
+    v.attr[20:22, 12:16] = SOLID
+    # by the crane: cargo, crates stacked and loose, fishboxes
+    for (x, y, h) in ((P(16), P(18), 11), (P(17), P(18), 11)):
+        v.p_crate(x, y, h)
+    v.attr[18, 16:18] = SOLID
+    v.p_barrel(P(25), P(18))
+    v.p_barrel(P(26), P(18) + 8)
+    v.attr[18:20, 25:27] = SOLID
+    # east: a second boat bottom-up on the flags for tarring, oars across a trestle, creels
+    dinghy(v, 34, 20)                                       # her sister, waiting for the tide
+    v.attr[20:22, 34:38] = SOLID
+    pots_stack(v, P(44), P(19), 3)
+    v.attr[19:21, 44:47] = SOLID
+    coil(v, P(40), P(22))
+    v.attr[22, 40] = SOLID
 
     # building shadows are registered; draw everything
     v.flush()
 
-    # ===================== animation =====================
-    from ts_veil_city import add_anim
-    # 1: gulls on the quay bollards and the ridge of the net loft
-    gls = ((P(29) + 5, P(23) - 4, True),)
-    cells = sorted({(x // 16, y // 16) for (x, y, _) in gls} | {((x + 7) // 16, y // 16) for (x, y, _) in gls}
-                   | {(x // 16, (y + 6) // 16) for (x, y, _) in gls})
-    add_anim(v, 'gulls', cells, 4, 22, lambda f: [gull(v, x, y, (f + i * 2) % 4, flip=fl) for i, (x, y, fl) in enumerate(gls)])
+    # (no animated gull: its 10 tiles went to the quay's boats and slipway; the lamps still flicker)
 
 
 def stall(v, cx, cy, w, colours, goods):
@@ -689,7 +816,7 @@ def _draw_stall_g(v, cx, cy, w, colours, goods):
     VL._draw_stall(v, cx, cy, w, colours, 'none')
     x, y = P(cx), P(cy)
     W = P(w)
-    rnd = random.Random(cx * 17 + cy)
+    rnd = random.Random(7)                  # the same goods wherever the stall stands (shared tiles)
     for k in range(x + 4, x + W - 4):
         if goods == 'fish':
             v.px(k, y + 19, col('lime', 5))
