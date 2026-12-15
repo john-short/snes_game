@@ -1190,6 +1190,7 @@ ScriptFrame:
  jsl FaceDraw
  jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
+ jsl ClockFrame         ; the pendulums keep swinging (clockfx.asm)
  jsl StormTick          ; rain and lightning keep going while a script holds the field (storm.asm)
  jsl AnimTick
  jsl WaitFrame

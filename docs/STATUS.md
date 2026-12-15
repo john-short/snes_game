@@ -271,6 +271,20 @@ What changed and why: docs/ECONOMY.md.
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
 
+## Deep Clock art fix r1 (Dec 14, ch8 art review r1 4/10; shots milestones/ch8-art-fix-r1/)
+- The Clock's own kit (ts_clock.py, PIPELINES.md): riveted plate floors with treads, runner and cast shadows;
+  machine/pipes/works walls; the machinery seen down the pit; gears with depth and turning teeth; 14 distinct
+  keeper statues in the Hall; Mira's well drawn dark; palettes that darken and desaturate room by room; cycled
+  conduit pulse, gear teeth and flames.
+- Showcase (clockfx.asm, bank $EB, ARCHITECTURE.md "The Deep Clock"): real swinging pendulums (move `swing`: a
+  32x32 bob on a rod to the top of the screen, +-36 degrees), the tick shudder (HDMA ch7), Mira's lantern draining
+  the light from the wells/crown/heart (colour math, fades live), Mode 7 clock face data (m7_clock.py, lit + dark).
+- Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
+  pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
+- Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
+  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
+  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
@@ -718,6 +732,13 @@ What changed and why: docs/ECONOMY.md.
 - Test: play_ch7.py runs `play_meridian` after the sluice halls and saves build/ch7.state (for play_ch8);
   `LS_CH7_M2=1 python3 tools/emu/play_ch7.py` runs milestone 2 alone from a New Game fixture at L40 (play_ch8's set-up).
   Standalone: 5 fights, battery and Corvane won, party leaves at L41; ~12 min with reading.
+- Play review r1 fixes (milestones/ch7-play-r1/, Dec 15): the sluice halls and the gun deck are `encrare` (half the
+  fights: the chain met Corvane at L44, now near L41); the gun deck goes `calm` once Brask stands the crew down
+  (G7_DECK, also on re-entry); the battery (Long Gun 1.7x HP, Gun Captain 2.1x) and Corvane (3.5x HP, 1.35x
+  strength) are harder, measured with boss_balance over 12 seeds; the sluice's north walk now runs from the west
+  island and rises only with Lock shut and Turn back (G7_SN = L3 and not L2), so 1-2-3 in order leaves the party on
+  the east island and they must cross back and undo Turn. The halls are padded by 5 rows (ch7.py SLUICE_PAD); two
+  drowned columns and the scum patch went to fit the extra slab tiles in gate_hi's 1,024.
 - Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
   backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
   listing; play_ch8 should chain from ch7.state (it still starts standalone).

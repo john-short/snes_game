@@ -146,6 +146,10 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   Liss's log ("M. asked again today why the light has to go round"). The full four-verse song is shown once, in the
   Warden's phase 3; after the fight and in e8_chair it is narrated ("she sings it all"), not printed again. Osk's
   arc closes on "Don't know." / "Don't mind not knowing." (Hask epilogue); nobody else gets that line.
+- Ch8 reveals stay unspent before Ch8: nobody before the Hall of Keepers guesses the Warden is a keeper or "the first";
+  Corvane never says he wrote Liss's "lost on the ice" report (ch8 k8_liss shows the "careful hand", unnamed) and never
+  learns why the Admiralty sealed the Gate (the Key Light is his own midshipman's reading, not Admiralty intent). Pell asks
+  what "a Warden unwound" means in Ch7; ch8 k8_tobiah answers it. Corvane has counted the stars **nineteen** years.
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
 - Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
