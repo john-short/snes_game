@@ -252,11 +252,12 @@ script e8_ep_road
 
 script e8_ep_veil
   hide player
-  spawn 10 pell 23 16 down
-  spawn 11 scholar 21 18 up
-  spawn 12 novice 23 18 up
-  spawn 13 villager_f2 25 18 up
-  spawn 14 solenne 29 16 left
+  # on the step below the fountain (the Dec 14 Veil: the basin fills 22-25 x 13-16)
+  spawn 10 pell 23 17 down
+  spawn 11 scholar 21 19 up
+  spawn 12 novice 23 19 up
+  spawn 13 villager_f2 25 19 up
+  spawn 14 solenne 27 17 left
   spawn 15 proctor 17 19 right
   music veil
   fadein
