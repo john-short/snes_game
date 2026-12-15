@@ -39,7 +39,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
 | `$E9`, `$EA`, `$F0-F5`, `$FC`, `$EE-EF` | **free** since Dec 15 (ask the main build thread): battle backdrops before LZR packing (`$E9` was reserved for the Meridian's deck and quarterdeck, `$EA` held clock_conduit and heart); every backdrop now packs into `$C0-CF` |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
-| `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
+| `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`, `M7ClockSteps` = 8 x 224-byte palettes from dark to lit) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | field sprite sheets since field cast r2 (was the last TS_BANKS entry; taken with the main build thread's OK) |
 | `$DF` | the Codex chart (tools/art/hwchart.py -> build/gfx/hwchart.asm): Mode 7 chars, map, colours, sprites (taken out of `TS_BANKS`) |
