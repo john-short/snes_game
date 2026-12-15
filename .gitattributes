@@ -1,0 +1,2 @@
+# GOTCHAS.md is append-mostly and every thread adds to it: merge both sides instead of conflicting
+docs/GOTCHAS.md merge=union
