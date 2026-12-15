@@ -300,6 +300,9 @@ def heart(p, walk, snap):
     # the flag is set right after the fight; the scene then ends at the title (EndingSequence is
     # still a stub), which clears RAM, so look for it before tapping on
     won = False
+    # the Sing verses now unmute layers of one song (keeper_v1), so the last fight ends only when the scene
+    # resumes; don't let battle() tap through it (finish), or ending() never sees clock_heart and ep_night
+    p.keep_scene = True
     for _ in range(900):
         # the flag first: e8_after plays keeper_v4, a battle-slot song, outside any fight
         if flag(p, 'WARDEN_BEATEN'):

@@ -544,7 +544,8 @@ class Play:
         print(f'  battle {self.stats["battles"]} ({self.form_name()}) won on {self.n.map_name()} {d.pos()}: '
               f'lv {[self.lv(m) for m in self.party()]} hp {[self.hp(m) for m in self.party()]}'
               + (f'  (boss; then {self.song_name(d.r8("spc_song"))})' if boss else ''))
-        self.n.finish()
+        if not getattr(self, 'keep_scene', False):   # play_ch8's heart: the scene after the last fight is
+            self.n.finish()                          # the ending, which its own loop must watch map by map
         return True
 
     # ---- the Mode 7 world map (Chapter 6 on) ----
