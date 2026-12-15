@@ -17,6 +17,7 @@ MT_PACEV  = 3
 MT_FACE   = 4
 FOG_SEE   = 72              ; fog maps: still actors farther than this (octagon, px) are not drawn
 MT_CHEST  = 5               ; treasure chest: cond flag = opened (shows 'up' frame)
+; MT_SWING = 6: a pendulum (field/clockfx.asm moves and draws it)
 
 
 ; Remove all actors.
@@ -220,10 +221,25 @@ ActorSetFrame:
  rts
 +
  lda actor_dir,x
+ cmp #3                ; facing right: the sheet's own relit right frames, if it has them
+ bne @dirf
+ phx
+ lda actor_gfx,x
+ tax
+ lda.l RightFrame,x
+ plx
+ and #$00FF
+ cmp #$00FF
+ beq @dirf
+ sta t7
+ bra @havef
+@dirf:
+ lda actor_dir,x
  asl a
  tay
  lda DirFrame,y
  sta t7
+@havef:
  lda actor_move,x
  beq @stand
  lda actor_anim,x
@@ -417,6 +433,10 @@ NpcThink:
  bne +
  jmp @next
 +
+ cmp #MT_SWING           ; pendulums move by themselves (clockfx.asm)
+ bne +
+ jmp @next
++
  dec actor_mtimer,x
  beq +
  jmp @next
@@ -595,6 +615,12 @@ DrawActors:
 ; X = actor*2
 DrawOneActor:
  .ai16
+ lda actor_mtype,x       ; a pendulum is drawn by ClockFrame (clockfx.asm)
+ and #$007F
+ cmp #MT_SWING
+ bne +
+ rts
++
  ; fog maps (Mire Light): a still NPC or chest out past the lantern's light is lost in
  ; the fog (OBJ palettes 0-3 skip colour math, so it would float bright over it).
  ; Moving actors (bog-lights) and the party stay drawn. Art review r1 item 2.
@@ -680,16 +706,28 @@ DrawOneActor:
  adc #48
  sta t7
 +
- ; attribute: palette/priority from actor_pal, hflip when facing right
+ ; attribute: palette/priority from actor_pal, hflip when facing right unless the sheet has right frames
  lda actor_pal,x
  sta t3
  lda actor_dir,x
  cmp #3
- bne +
+ bne @noflip
+ lda actor_flags,x     ; a held pose has no right-facing frame: mirror it
+ and #AF_POSE
+ bne @flip
+ phx
+ lda actor_gfx,x
+ tax
+ lda.l RightFrame,x
+ plx
+ and #$00FF
+ cmp #$00FF
+ bne @noflip           ; the sheet has relit right frames (sprites.py RightFrame)
+@flip:
  lda t3
  ora #$4000
  sta t3
-+
+@noflip:
  ; top 16x16 at (x, y-8-1)
  lda t1
  sta t4                ; keep base y
