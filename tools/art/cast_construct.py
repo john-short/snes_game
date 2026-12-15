@@ -674,21 +674,21 @@ CAST = {
     'vash': dict(
         speakers=('Vash',),
         pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#18120e', '#3c302a', '#6c5c52'],
-                    ['#0e1430', '#222c5c', '#3e4a86'], '#f0c848'),
+                    ['#0a0f24', '#222c5c', '#4e67a8'], '#f0c848'),
         face=HH.Face(jaw=1.25, chin=1.0, nose=1.15, length=1.02, width=1.14, crown=1.12, cheek=1.08, brow=0.8, nose_w=1.3, jaw_drop=0.6), hair='bald', beard='spade',
         age=1, eye=DEEP, mouth='grimace', mood='angry', body=dict(neck=(16, 31), open_v=False, wide=1.5),
         buttons2=True, view=dict(yaw=30, pitch=-3), epaulettes=True),
     'durrow': dict(
         speakers=('Durrow', 'Captain Durrow'),
         pal=palette(['#6c3e30', '#a46a50', '#cc9474', '#e8b898'], ['#6c6a6a', '#a4a2a0', '#d8d4d0'],
-                    ['#1a1e2a', '#323a4e', '#566078'], '#d8b048', deep='#0e1018'),
+                    ['#141620', '#323a4e', '#6c7d96'], '#d8b048', deep='#0e1018'),
         face=HH.Face(jaw=1.1, chin=1.0, nose=1.1, length=1.0, width=1.06, crown=0.96, cheek=1.04, brow=0.3, nose_w=1.15, square=0.6), hair='short', beard='short',
         hat='peaked', hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=2, eye=DEEP, mouth='neutral', mood='sad',
         body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
     'wick': dict(                     # Interlude B: "broad and grey-bearded", a lieutenant's coat too tight
         speakers=('Wick',),
         pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#2e2826', '#5a504a', '#8a8078'],
-                    ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
+                    ['#0f152c', '#2a3a6c', '#6480b2'], '#c8a048', deep='#0c1024'),
         face=HH.Face(jaw=1.15, chin=1.0, nose=1.2, length=1.0, width=1.12, crown=1.0, cheek=1.04, brow=0.5, nose_w=1.15, jaw_drop=0.5, square=0.6),
         hair='short', beard='short', age=2, eye=DEEP, hair_vol=0.8, mouth='smirk', neckerchief=True,
         body=dict(neck=(16.5, 30.5), wide=2.6, open_v=False), view=dict(yaw=22)),
@@ -708,7 +708,7 @@ CAST = {
     'brannock': dict(
         speakers=('Brannock', 'Sergeant Brannock'),
         pal=palette(['#6e3c2c', '#a86a4e', '#d09474', '#eab896'], ['#6a6a70', '#9c9ca2', '#cfcfd2'],
-                    ['#2a2e34', '#4a525a', '#707a84'], '#c83a2a', deep='#0c0a12'),
+                    ['#202327', '#4a525a', '#909ba1'], '#c83a2a', deep='#0c0a12'),
         face=HH.Face(jaw=1.22, chin=1.1, nose=1.15, length=1.04, width=1.12, crown=0.88, cheek=1.0, brow=0.9, nose_w=1.35, jaw_drop=1.0, square=1.2), hair='short', hair_vol=0.3, age=3,
         eye=DEEP, mouth='stern', mood='angry', brow_thick=True, brow=H1, lip=False,
         body=dict(neck=(16, 31), open_v=False, wide=1.5), chevrons=True, high_collar=True, view=dict(yaw=20), epaulettes=False),
@@ -721,7 +721,7 @@ CAST = {
     'fenwick': dict(
         speakers=('Proctor Fenwick', 'Fenwick'),
         pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#2a2a30', '#5a5a62', '#9a9aa2'],
-                    ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),   # iron-grey hair: not Orme
+                    ['#211a26', '#4e3e56', '#9488a4'], '#d0a848', deep='#141018'),   # iron-grey hair: not Orme
         face=HH.Face(jaw=0.86, chin=1.1, nose=1.2, length=1.12, width=0.9, crown=1.16, cheek=0.92, nose_w=0.9, jaw_drop=-0.6, square=-0.6), hair='short', hat='proctor',
         hat_ramp=(INK, C0, C1), age=1, eye=DEEP, spectacles=True, mouth='pursed', mood='sad',
         body=dict(neck=(18, 29), open_v=False), view=dict(yaw=24), bands=True),
