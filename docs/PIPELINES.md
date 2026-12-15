@@ -253,6 +253,12 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   Toggles (puzzle redesign, Dec 15): `room_map(pad=PAD[room], undo=(alts...))` adds void rows on top (map y =
+   room y + pad) and, per alternate in `undo`, `tw_<room>_<alt>_undo` copying the base cells back. An `alts` entry's
+   mode is `'walk'` (blocks in its cells come off), `'solid'` (its cells blocked) or `'same'` (look only). Each
+   toggled floor has one `<x>_draw` script (k6_f2_draw, k6_f3_draw, q6_f1_draw) that redraws every state from the
+   flags; the init and every wheel/lever call it. The puzzles' logic is modelled in tools/data/tower_puzzles.py
+   (tests/test_tower_puzzles.py: solvable, no dead ends): change both together.
    The Rime Light has its own layer too, tools/art/ts_tower_rime.py (`rime` dressing; json build/gfx/rime_rooms.json;
    maps in tools/maps/ch6.py `rime()`/`shelf()`). A room may list `ice` cells: `lay_ice` lays the 64-px `ice_sheet`
    over their plain-floor pixels; cells that come out as pure sheet share 16 metatiles (layout letters `A`-`P`,
@@ -528,7 +534,8 @@ the blade, 5 px there with a light outer edge, tapering to 1 px; a filled 9 px w
 dashed arc as a mistake)., `streak=N` (r7: one tapered wake round the shaft
 behind the head; two speed lines read as a fork), `smoke` (powder puff off the muzzle). Victory beat 2 (pose 13) is lifted 3 px off its shadow in
 `battle_rig.frames()` (`HOP`), a hop; any frame reaching past centre+15 (`SAFE_R`: hurt/KO lean-backs) slides left so
-the x 238 slot plus the hurt shake stays on screen. Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
+the x 238 slot plus the hurt shake stays on screen. Cloth folds: `folds(f, belt_point, ramp, pleats, lit)` stamps dark pleat lines
+and one lit fold edge below the belt, only onto that cloth's own pixels; `hand_post` adds a knuckle highlight. Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
 follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13

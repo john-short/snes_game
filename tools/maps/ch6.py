@@ -41,48 +41,60 @@ def tileset_of(room):
     raise KeyError(room)
 
 
-def room_map(room, music='SONG_FLATS', encounters='ENC_NONE', title=None, flags='', seed=1):
+def room_map(room, music='SONG_FLATS', encounters='ENC_NONE', title=None, flags='', seed=1, pad=0, undo=()):
+    """A painted room as a map. pad: void rows added above the room (map y = room y + pad) for more hidden
+    cells. undo: alternate states that can be taken back: each also gets `tw_<room>_<alt>_undo`, which copies
+    the room's own cells back over that state's cells (their sources are kept in the hidden rows too)."""
     ts, rooms_json = tileset_of(room)
     data = json.load(open(rooms_json))
     rows = data[room]
     if encounters not in ('ENC_NONE',) and not encounters.endswith('_quiet'):
         flags = (flags + ' encall').strip()          # painted floors carry no encounter attribute
-    m = Map(room, ts, len(rows[0]), len(rows), 'void', music=music, encounters=encounters,
+    m = Map(room, ts, len(rows[0]), len(rows) + pad, 'void', music=music, encounters=encounters,
             title=title or room.replace('_', ' ').title(), flags=flags)
     fl = data[room + ':floor']
     rnd = random.Random(seed)
+    base = {}
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch == 'f':
-                m.set(x, y, fl if rnd.random() < 0.7 else fl + '2')
+                nm = fl if rnd.random() < 0.7 else fl + '2'
             elif ch == 'g':
-                m.set(x, y, fl + '~h')
+                nm = fl + '~h'
             elif ch == 'm':
-                m.set(x, y, 'void')
+                nm = 'void'
             elif 'A' <= ch <= 'P':                      # shared sheet cells (ts_tower_rime.lay_ice)
-                m.set(x, y, f'{room}_ice_{ch}')
+                nm = f'{room}_ice_{ch}'
             else:
-                m.set(x, y, f'{room}_{x}_{y}')
+                nm = f'{room}_{x}_{y}'
+            base[(x, y)] = nm
+            m.set(x, y + pad, nm)
     # alternate states: sources in the hidden rows, and a script per state
     alts = data.get(room + ':alts', {})
     if alts:
-        top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row)
+        top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row) + pad
         hidden = top - 7                       # the camera shows from 6.5 rows above the top floor row
         slots = [(x, y) for y in range(max(0, hidden)) for x in range(m.w)]
-        need = sum(len(v) for v in alts.values())
+        need = sum(len(v) * (2 if a in undo else 1) for a, v in alts.items())
         if need > len(slots):
             raise SystemExit(f'{room}: {need} alternate cells but {len(slots)} hidden cells (floor starts at row {top})')
+        missing = set(undo) - set(alts)
+        if missing:
+            raise SystemExit(f'{room}: undo for states it does not have: {sorted(missing)}')
         i = 0
-        m.reach_open = sorted({tuple(c) for cells in alts.values() for c in cells})   # puzzles open these
+        m.reach_open = sorted({(x, y + pad) for cells in alts.values() for (x, y) in cells})   # puzzles open these
         for alt, cells in alts.items():
-            gen_lines.append(f'script tw_{room}_{alt}')
-            for (x, y) in cells:
-                sx, sy = slots[i]
-                i += 1
-                m.set(sx, sy, f'{room}_{alt}_{x}_{y}')
-                gen_lines.append(f'  copytile {x} {y} {sx} {sy}')
-            gen_lines.append('  ret')
-            gen_lines.append('')
+            for suffix, name_of in (('', lambda x, y: f'{room}_{alt}_{x}_{y}'), ('_undo', lambda x, y: base[(x, y)])):
+                if suffix and alt not in undo:
+                    continue
+                gen_lines.append(f'script tw_{room}_{alt}{suffix}')
+                for (x, y) in cells:
+                    sx, sy = slots[i]
+                    i += 1
+                    m.set(sx, sy, name_of(x, y))
+                    gen_lines.append(f'  copytile {x} {y + pad} {sx} {sy}')
+                gen_lines.append('  ret')
+                gen_lines.append('')
     return m
 
 
@@ -100,6 +112,10 @@ def place_props(m, room, items):
             m.set(x, y, nm)
         else:
             pic(m, nm, x, y)
+
+
+# void rows added on top of a puzzle room for its alternate states' hidden cells (map y = room y + PAD)
+PAD = {'skerry_2': 5, 'skerry_3': 4, 'gale_1': 7}
 
 
 def sail_row(m, x0, x1, y, script):
@@ -161,41 +177,51 @@ def skerry():
     m = room_map('skerry_1', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember')
     m.warp(12, 29, 'skerry_isle', 17, 11, 'down')
     m.warp(13, 29, 'skerry_isle', 18, 11, 'down')
-    m.warp(12, 11, 'skerry_2', 12, 28, 'up')
-    m.warp(13, 11, 'skerry_2', 13, 28, 'up')
+    m.warp(12, 11, 'skerry_2', 12, 28 + PAD['skerry_2'], 'up')
+    m.warp(13, 11, 'skerry_2', 13, 28 + PAD['skerry_2'], 'up')
     m.sign(4, 22, 'k6_valve1')
     m.npc(8, 25, 'lantern', 'down', 'still', 'k6_shrine')
     m.chest(21, 22, 'deep_tonic', 2)
     m.init = 'k6_f1_init'
     m.write()
 
-    m = room_map('skerry_2', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember')
-    m.warp(12, 29, 'skerry_1', 12, 12, 'down')
-    m.warp(13, 29, 'skerry_1', 13, 12, 'down')
-    m.warp(3, 11, 'skerry_3', 11, 26, 'up')
-    m.warp(4, 11, 'skerry_3', 12, 26, 'up')
-    m.sign(13, 14, 'k6_valve2')
-    m.npc(16, 24, 'lantern', 'down', 'still', 'k6_shrine')
-    m.chest(15, 23, 'deep_tonic', 2)
+    # floor 2, the switch-back (docs/DESIGN.md "Tower puzzles"): wheel A swaps the lava west/east,
+    # wheel B (past the east channel) shuts the stair's steam; B first, then A
+    P = PAD['skerry_2']
+    m = room_map('skerry_2', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember', pad=P,
+                 undo=('wcold', 'ehot', 'turned', 'bturned', 'ventoff'))
+    m.warp(12, 29 + P, 'skerry_1', 12, 12, 'down')
+    m.warp(13, 29 + P, 'skerry_1', 13, 12, 'down')
+    m.warp(3, 11 + P, 'skerry_3', 11, 26 + PAD['skerry_3'], 'up')
+    m.warp(4, 11 + P, 'skerry_3', 12, 26 + PAD['skerry_3'], 'up')
+    m.sign(13, 14 + P, 'k6_valve2')
+    m.sign(22, 16 + P, 'k6_valve2b')
+    m.npc(16, 24 + P, 'lantern', 'down', 'still', 'k6_shrine')
+    m.chest(23, 21 + P, 'deep_tonic', 2)                 # out past the east channel, by wheel B
     m.init = 'k6_f2_init'
     m.write()
 
-    m = room_map('skerry_3', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember')
-    m.warp(11, 27, 'skerry_2', 3, 12, 'down')
-    m.warp(12, 27, 'skerry_2', 4, 12, 'down')
-    m.warp(11, 11, 'skerry_top', 10, 24, 'up')
-    m.warp(12, 11, 'skerry_top', 11, 24, 'up')
-    m.sign(3, 18, 'k6_valve3')
-    m.sign(20, 18, 'k6_valve4')
-    m.npc(16, 22, 'lantern', 'down', 'still', 'k6_shrine')
+    # floor 3, the three jets (docs/DESIGN.md "Tower puzzles"): each wheel shuts one jet and flips the heat
+    # seam across the hall (rows 19-20) hot or cold; the west wheel is north of the seam, the others south
+    P = PAD['skerry_3']
+    m = room_map('skerry_3', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember', pad=P,
+                 undo=('hot', 'j1off', 'j2off', 'j3off', 'wturned', 'mturned', 'eturned'))
+    m.warp(11, 27 + P, 'skerry_2', 3, 12 + PAD['skerry_2'], 'down')
+    m.warp(12, 27 + P, 'skerry_2', 4, 12 + PAD['skerry_2'], 'down')
+    m.warp(11, 11 + P, 'skerry_top', 10, 24, 'up')
+    m.warp(12, 11 + P, 'skerry_top', 11, 24, 'up')
+    m.sign(3, 17 + P, 'k6_wheel_w')
+    m.sign(5, 23 + P, 'k6_wheel_m')
+    m.sign(19, 23 + P, 'k6_wheel_e')
+    m.npc(18, 17 + P, 'lantern', 'down', 'still', 'k6_shrine')   # north of the seam: a rest before the Matron
     for x in range(9, 15):
-        m.trigger(x, 14, 'k6_names')
+        m.trigger(x, 14 + P, 'k6_names')
     m.init = 'k6_f3_init'
     m.write()
 
     m = room_map('skerry_top', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember_quiet')
-    m.warp(10, 25, 'skerry_3', 11, 12, 'down')
-    m.warp(11, 25, 'skerry_3', 12, 12, 'down')
+    m.warp(10, 25, 'skerry_3', 11, 12 + PAD['skerry_3'], 'down')
+    m.warp(11, 25, 'skerry_3', 12, 12 + PAD['skerry_3'], 'down')
     for x in range(8, 14):
         m.trigger(x, 19, 'k6_matron')
     m.init = 'k6_top_init'
@@ -207,8 +233,8 @@ def gale():
     M = 'SONG_TOWER_GALE'
     m = room_map('gale_isle', music=M, title=T, flags='storm', encounters='gale_quiet')
     sail_row(m, 14, 21, 27, 'a6_board_gale')
-    m.warp(17, 10, 'gale_1', 14, 24, 'up')
-    m.warp(18, 10, 'gale_1', 15, 24, 'up')
+    m.warp(17, 10, 'gale_1', 14, 24 + PAD['gale_1'], 'up')
+    m.warp(18, 10, 'gale_1', 15, 24 + PAD['gale_1'], 'up')
     m.trigger(17, 11, 'q6_door', 'unless G6_M1')
     m.trigger(18, 11, 'q6_door', 'unless G6_M1')
     m.npc(12, 13, 'lantern', 'down', 'still', 'q6_shrine')
@@ -221,22 +247,28 @@ def gale():
     m.init = 'q6_isle_init'
     m.write()
 
-    m = room_map('gale_1', music=M, title=T, encounters='gale')
-    m.warp(14, 25, 'gale_isle', 17, 11, 'down')
-    m.warp(15, 25, 'gale_isle', 18, 11, 'down')
-    m.warp(4, 11, 'gale_2', 4, 22, 'up')
-    m.warp(5, 11, 'gale_2', 5, 22, 'up')
-    for x in range(4, 28):                      # the draught (q6_gust carries you to the wall)
-        for y in (15, 16, 17):
-            m.trigger(x, y, 'q6_gust')
-    m.sign(25, 20, 'q6_lever')
-    m.chest(2, 13, 'deep_tonic', 2)
+    # floor 1, the wind hall (docs/DESIGN.md "Tower puzzles"): two draughts, each with its own vane
+    # lever; a step into a draught slides you with it to the next cask, the pillar or the wall
+    P = PAD['gale_1']
+    m = room_map('gale_1', music=M, title=T, encounters='gale', pad=P, undo=('hie', 'loe', 'lv1', 'lv2'))
+    m.warp(14, 25 + P, 'gale_isle', 17, 11, 'down')
+    m.warp(15, 25 + P, 'gale_isle', 18, 11, 'down')
+    m.warp(4, 11 + P, 'gale_2', 4, 22, 'up')
+    m.warp(5, 11 + P, 'gale_2', 5, 22, 'up')
+    casks = {(4, 13), (9, 13), (23, 14), (8, 14)}            # (8, 14) is the upper vane's lever pillar
+    for x in range(4, 27):
+        for y, s in ((13, 'q6_gust_hi'), (14, 'q6_gust_hi'), (15, 'q6_gust_lo'), (16, 'q6_gust_lo'), (17, 'q6_gust_lo')):
+            if (x, y) not in casks:
+                m.trigger(x, y + P, s)
+    m.sign(26, 19 + P, 'q6_lever_lo')
+    m.sign(8, 14 + P, 'q6_lever_hi')
+    m.chest(26, 12 + P, 'deep_tonic', 2)                 # the nook at the upper draught's east end
     m.init = 'q6_f1_init'
     m.write()
 
     m = room_map('gale_2', music=M, title=T, encounters='gale')
-    m.warp(4, 23, 'gale_1', 4, 12, 'down')
-    m.warp(5, 23, 'gale_1', 5, 12, 'down')
+    m.warp(4, 23, 'gale_1', 4, 12 + PAD['gale_1'], 'down')
+    m.warp(5, 23, 'gale_1', 5, 12 + PAD['gale_1'], 'down')
     m.warp(21, 10, 'gale_gallery', 3, 10, 'down')
     m.warp(22, 10, 'gale_gallery', 4, 10, 'down')
     m.npc(8, 12, 'lantern', 'down', 'still', 'q6_stove')                    # actor 1: the barracks stove lamp

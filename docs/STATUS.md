@@ -672,8 +672,12 @@ What changed and why: docs/ECONOMY.md.
   sail along). Song `SONG_VARRIN`. Outdoor redraw (Dec 14): stilt houses (plank fronts over stilts, thatched roofs
   from above) on dry coral, the reef bank behind the town an organic ridge of coral heads (PIPELINES outdoor kit).
   Open: boardwalks still straight, no tidepools or rocks (tile budget 1011/1024).
-- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
-  vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
+- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam jets worked by
+  valve wheels (room alternates copied in with `copytile`, re-applied by each floor's init). Puzzle redesign
+  (Dec 15, ch6-play-r2 "tier 1 one-press puzzles"): floor 1 teaches one wheel; floor 2 is a switch-back (wheel B past
+  the cold east channel shuts the stair's steam, then wheel A swaps the lava: order matters); floor 3 has three jets
+  and a heat seam every wheel flips hot/cold (the north wheel must be last). Every wheel turns back
+  (docs/DESIGN.md "4b. Tower puzzles"), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
   The isle (Dec 14): an organic basalt isle ringed by column crags (hexagonal heads from above), the tower's round
   fire-coral foot, five steam vents, a winding flagstone climb. Open: the isle floor is wide and plain (964/1024 tiles).
@@ -689,7 +693,8 @@ What changed and why: docs/ECONOMY.md.
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
-  (a draught across the hall carries you to the wall: triggers run `q6_gust`; the vane lever flips it); the
+  (redesigned Dec 15: two draughts, each with its own vane lever, one on a pillar in the wind; a step into a
+  draught slides you to the next cask or wall, `q6_gust_hi/lo`; 4 throws, solver-checked, DESIGN "4b. Tower puzzles"); the
   Tempest Roc (L28); Corvane arrives by launch and shows Mira a star going out through the station telescope.
 - Levels in code (Ch6 review fixes, Dec 14): Skerry trash L26-27 (Magma Crab, Salamander 26; Coral Golem 27), the
   Cinder Matron L28 (3.0x HP, ATK 1.1) with a Salamander; Gale trash L27-28 (Storm Gull, Volt Jelly 27; Gale Harpy, Station
@@ -1000,6 +1005,10 @@ What changed and why: docs/ECONOMY.md.
   shorter, Tamsin square jaw, 1 px taller, broader shoulders); victory beat 2 tucks the knees in the hop; Osk's
   victory raises a fist with the harpoon planted behind him. r8c: Pell's and Tamsin's own KOs reverted (blind r8:
   Pell's sit read as resting, Tamsin's back-lying KO as a heap); Osk's cast pose 4 restored (a comment had swallowed it).
+- Battle party r9 (key frames): Osk's attack = harpoon drawn back level, lunging thrust, full-extension strike, tip-
+  dropping follow-through; Tamsin's = crouch with the pistol by the ear, sweep down with an arc, leaning shot with a
+  bigger flash, whole-body recoil with one connected smoke plume; Tamsin's hair raised and swept back so brow and
+  eyes show; cloth fold clusters (battle_rig.folds) on Mira, Pell and Tamsin; a knuckle highlight on front fists.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

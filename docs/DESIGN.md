@@ -119,6 +119,32 @@ the spares, to cap any light that is lit again. The day ledger is in CONTENT.md.
    the new keeper's light for one night so the Clock can reset; the tide returns.
    Epilogue across all towns.
 
+## 4b. Tower puzzles (Chapter 6, tier 1)
+
+Each tower floor's puzzle is a small state machine the player can always undo (every wheel and lever turns
+back; leaving and re-entering keeps the state). The rules are modelled in tools/data/tower_puzzles.py and
+tests/test_tower_puzzles.py checks each is solvable with no dead end. The bar is the Rime Light's ice sheet
+and mirror floor: order and state must matter, and the state must be visible on the floor.
+
+- **Skerry 1** (skerry_1): one wheel stops the lava channel across the hall. Teaches that wheels move lava,
+  and that it goes somewhere (up).
+- **Skerry 2, the switch-back** (skerry_2): the lava runs in the west channel (in front of the stair) or the
+  east one; wheel A in the middle swaps it. A steam vent fires up the stair; wheel B, out past the east
+  channel, shuts it. Solution: cross the cold east channel, turn B, come back, turn A, take the stair. Turn A
+  first and the east channel is hot, B out of reach: turn A back.
+- **Skerry 3, the three jets** (skerry_3): three jets across the top step, one pipe and one wheel each; the
+  stair opens when all three are shut. Every turn also sends the heat into the seam crossing the hall (hot,
+  cold, hot...). The west wheel is north of the seam, the middle and east wheels south by the door, and the
+  shrine lamp north. Solution: both south wheels (seam hot, then cold), cross, the west wheel last.
+- **Gale 1, the wind hall** (gale_1): two draughts cross a square hall (upper rows 13-14, lower 15-17), each
+  blowing east or west by its own vane; both start west. A step into a draught slides you with it to the next
+  lashed cask, the lever pillar or the wall: you can't walk against it, and you climb by stepping from one
+  draught into the next at the column where you stopped. The lower vane's lever stands by the east wall, the
+  upper vane's on an iron pillar in the upper draught. Solution (4 throws): lower east; ride up the east side;
+  the upper draught drops you by the pillar's east face: upper east; ride down; lower west; ride up the west
+  side to the pillar's west face: upper west; step up to the stair. The chest nook is at the upper draught's
+  east end (upper east).
+
 ## 5. Cartridge configuration
 
 * **LoROM + FastROM** (map mode `$30`), 3.58 MHz ROM access.

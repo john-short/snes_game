@@ -426,8 +426,8 @@ npcs:
 warps:
   12 29 skerry_isle 17 11 down
   13 29 skerry_isle 18 11 down
-  12 11 skerry_2 12 28 up
-  13 11 skerry_2 13 28 up
+  12 11 skerry_2 12 33 up
+  13 11 skerry_2 13 33 up
 signs:
   4 22 k6_valve1
 chests:
