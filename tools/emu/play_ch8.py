@@ -408,6 +408,22 @@ def heart(p, walk, snap):
     ending(p, snap)
 
 
+def epilogue_walk(p, name):
+    """ep_brindle: out of the house to the memorial stone (sign at 37,7), then the lighthouse door
+    (trigger 41,7); ep_hook: the coat hook beside the stair head (signs on the wall row 6-8,10, faced from 7,9)."""
+    d, n = p.d, p.n
+    if name == 'ep_brindle':
+        if not flag(p, 'EP_STONE'):
+            p.go(37, 8)
+            p.talk_through('up', presses=30)
+            return
+        p.go(41, 8)
+        d.step('up')                             # the door trigger: ending()'s A taps carry the text on
+    else:
+        p.go(7, 9)
+        n.talk('down', 1, 50)                    # the hook: ending() taps on, and must see ep_dusk itself
+
+
 def ending(p, snap):
     """The ending: e8_after, the night, the epilogue maps, the credits, the clear save.
     Taps A through it all, snapping each new map and a few credit pages; A at the
@@ -432,6 +448,9 @@ def ending(p, snap):
                 seen.add(name)
                 d.wait(60)
                 snap(f'ending: {name}')
+            if name in ('ep_brindle', 'ep_hook') and not n.busy():
+                epilogue_walk(p, name)           # the one played beat of the epilogue
+                continue
         d.tap('a', after=40)
     else:
         raise GameOver(f'the ending did not reach the title (song {song}, map {n.map_name()})')

@@ -381,7 +381,6 @@ def cells_2():
     m.npc(19, 17, 'hob', 'up', 'still', 'f5_hob', 'unless HOB_FREED')     # 1
     for x in (16, 17, 18):
         m.trigger(x, 11, 'f5_oubliette', 'unless HOB_FREED')
-    m.init = 'f5_cells2_init'
     m.write()
 
 
@@ -411,6 +410,7 @@ def barracks():
     for x in (15, 16):
         m.warp(x, 17, 'fort_yard', 10, 22, 'down')
     m.npc(5, 9, 'marine', 'right', 'still', 'f5_sleeper')      # 1 a marine on watch, asleep at his post
+    m.init = 'f5_barracks_init'                                 # Crake sits on his stool
     m.write()
 
 

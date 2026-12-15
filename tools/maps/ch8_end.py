@@ -14,8 +14,9 @@ for text over the dark.
 
 Order: clock_heart (the fight, e8_after, e8_chair) -> ep_night (e8_night) ->
 ep_morning (e8_morning) -> ep_gallow -> ep_hask -> ep_abbey -> ep_road -> ep_veil
--> ep_fort -> ep_roof -> ep_home -> ep_brindle -> ep_dusk (the credits, the
-clear save).
+-> ep_fort -> ep_roof -> ep_home -> ep_brindle (played: the stone, then the
+lighthouse door) -> ep_hook (played: the mitten on the hook) -> ep_dusk (the
+credits, the clear save).
 """
 import os
 import re
@@ -37,9 +38,16 @@ COPIES = {
     'ep_fort': ('fort_signal_top', 'SONG_NONE', 'Fort Corvane', 'e8_ep_fort'),
     'ep_home': ('tolle_1f', 'SONG_NONE', 'Brindle', 'e8_ep_home'),
     'ep_brindle': ('brindle', 'SONG_NONE', 'Brindle', 'e8_ep_brindle'),
+    'ep_hook': ('lh_lamp', 'SONG_NONE', 'Lamp Room', 'e8_ep_hook'),
     'ep_dusk': ('lh_lamp', 'SONG_NONE', 'Lamp Room', 'e8_ep_dusk'),
 }
 DROP = ('npcs', 'warps', 'triggers', 'signs', 'chests', 'init')
+# the playable epilogue beat (ep_brindle -> ep_hook): what a copy gets back after the drop
+EXTRA = {
+    'ep_brindle': ['signs:', '  37 7 e8_ep_stone',               # the memorial stone (brindle's b_marker cell)
+                   'triggers:', '  41 7 e8_ep_up'],              # the lighthouse door
+    'ep_hook': ['signs:', '  6 10 e8_ep_mitten', '  7 10 e8_ep_mitten', '  8 10 e8_ep_mitten'],   # the coat hook: the wall under the stair head (a sign on open floor can't be faced)
+}
 
 
 def copy_map(new, src, music, title, init):
@@ -73,6 +81,7 @@ def copy_map(new, src, music, title, init):
         out.append(ln)
     if not any(ln.startswith('encounters:') for ln in out):
         out.insert(3, 'encounters: ENC_NONE')
+    out += EXTRA.get(new, [])
     out.append(f'init: {init}')
     open(os.path.join(MAPS, new + '.map'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 

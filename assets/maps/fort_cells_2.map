@@ -296,4 +296,3 @@ triggers:
   16 11 f5_oubliette unless HOB_FREED
   17 11 f5_oubliette unless HOB_FREED
   18 11 f5_oubliette unless HOB_FREED
-init: f5_cells2_init

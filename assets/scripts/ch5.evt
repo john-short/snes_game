@@ -534,6 +534,10 @@ done:
 # ===========================================================================
 # The barracks
 # ===========================================================================
+script f5_barracks_init
+  pose 1 sit               # Crake, asleep on his stool
+  end
+
 script f5_sleeper
   text "A marine sits on his stool by the wall, chin on his chest, snoring with great dedication."
   cast pell tamsin
@@ -910,10 +914,6 @@ script f5_corvane_map
 # ===========================================================================
 # The lower cells: the oubliette and Hob
 # ===========================================================================
-script f5_cells2_init
-  pose 1 sit               # Crake, asleep on his stool
-  end
-
 script f5_oubliette
   if HOB_FREED -> done
   music none

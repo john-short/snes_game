@@ -90,13 +90,17 @@ script e8_night
   wait 40
   text "It's not like sleep. Mira never finds the words for it, afterwards. It's like being the light."
   text "She goes up the chain, all of it at once: every lamp on the Lantern Sea, the five great towers and every little keeper's light, and she's in each of them."
+  fadeout
+  vista five               # every lamp on the sea, lighting in turn (the Rime finale set piece, from above)
   text "Red on the Skerry, where the Varrin are singing on the lamp-room steps. White over the Gale, where a sergeant is touching a board of names. Green in the Mire. Gold in the Lantern dome, where an old woman has fallen asleep over a book."
   text "White on the Rime, over the cracking ice. And small, and steady, the light on Brindle, where an old man with a stick has climbed a stair he couldn't climb, one step at a time, and is sitting up with a lamp that lit itself at midnight."
+  sky 12 flicker           # the kept lights going up past her
   text "And past her, out of the Clock, out of the Hall of Keepers, going up, the kept lights."
   text "Thousands of them: every light the Warden held and couldn't let go of, going home, up the chain past her like sparks up a chimney, into the dark over the outer reefs, to stay."
   text "One of them goes past very close."
   text "It's warm. It smells of lamp oil and woodsmoke. It doesn't stop. It doesn't need to."
   text "Last of all, as the sky begins to grey, the light that's been down there longest of anyone. It stops first to set a lamp back on its stand, trimmed, the way it promised. Then it goes up past her and finds a place low in the east, beside the others, very faint."
+  sky off
   text "Under the Lantern Sea, the Deep Clock turns, and the tide turns with it."
   text "It comes home from the Gate outward, over the flats and the reefs and the pilgrim road and the dry harbours, all night, the whole sea breathing in."
   setflag SEA_HOME
@@ -329,6 +333,7 @@ out:
 script e8_ep_roof
   hide player
   music corvane_box
+  sky 6 steady             # the clear sky over the roof from the first line: six stars of the Net
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
@@ -370,24 +375,56 @@ script e8_ep_home
   text "Rhee: It is good soup. It was good soup six weeks ago, too."
   text "Out past the window, the harbour is full. Old Ennis sits on the wall with the rod he lost in the mud, caught nothing at all, happier than anyone has ever seen him."
   fadeout
-  warp ep_brindle 37 8 up
+  warp ep_brindle 7 8 down
 
 script e8_ep_brindle
   spawn 10 hob 36 8 up
   music home
   flood 22
   fadein
-  text "Later, by the memorial stone at the top of the village."
+  text "Later. Father has gone up to the memorial stone at the top of the village, slowly, with his stick, and is waiting there for her."
+  end
+
+# played: the memorial stone (sign at the b_marker cell, maps/ch8_end.py EXTRA), then the lighthouse door
+script e8_ep_stone
+  if EP_STONE -> again
+  setflag EP_STONE
+  face 10 up
   text "LISS TOLLE, it says, the way it always has. Under it, cut new and deep, in a keeper's careful hand that took two days over it: KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
+  face 10 right
   text "Hob: There's nobody under it. There never was. But I thought it ought to be right."
+  emote player dots 40
   text "Mira[sad]: It's right."
-  move player face_right
-  text "She goes back to the lighthouse alone, up the stair, into the lamp room. On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
+  face 10 up
+  end
+again:
+  text "LISS TOLLE. KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
+  end
+
+script e8_ep_up
+  ifnot EP_STONE -> stone
+  text "She goes back to the lighthouse alone, up the stair, into the lamp room."
+  fadeout
+  flood off
+  warp ep_hook 7 8 up
+stone:
+  face 10 right
+  text "Hob: The stone first, keeper. Come and look."
+  move player left
+  end
+
+script e8_ep_hook
+  fadein
+  text "The lamp room, in the middle of the afternoon, the lens still and cold. By the stair head, the keeper's coat hook."
+  end
+
+# the hook by the door, where the keeper hangs a coat going up and takes it off coming down
+script e8_ep_mitten
+  text "On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   text "It's much too small for anyone. It stays there."
   music fade
   wait 30
   fadeout
-  flood off
   warp ep_dusk 7 7 up
 
 # ===========================================================================
@@ -405,7 +442,7 @@ script e8_ep_dusk
   text "Mira[happy]: Keeper."
   text "Hob: I've got a question for you. Your mother's question. Every keeper gets asked it once, and then they're a keeper."
   text "Hob: Why does the light go round?"
-  text "Mira looks out at the sea: the Skerry, red, low in the south-east; the Gale, white; the far gold glow over Veil; and all the little lights on all the little islands, coming on one by one as the dark comes down."
+  text "Mira looks out at the sea: the Skerry, red, low in the east; the Gale, white; the far gold glow over Veil; and all the little lights on all the little islands, coming on one by one as the dark comes down."
   text "Mira[happy]: So everybody gets a turn."
   wait 90
   music fade
