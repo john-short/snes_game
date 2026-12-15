@@ -20,6 +20,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
   longer 30+ minutes in.
 - CONTENT.md has the measured chapter minutes and level bands.
+- Chapter 1 pacing (the review counted ~60 fights in the first hour): the six Chapter 1 enemies give twice the XP
+  (enemies.py xp=2.0) and the Brindle seabed and Gull Cave 1-3 are `encrare`. play_ch1 now fights 19 times (was 57),
+  meets the Hermit King at L5 and leaves at L6, with or without its levelling loops.
 
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
@@ -309,6 +312,10 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
+  Gale Rock anchor board, Tobiah's log, the Varrin oar, Liss's red mitten, the Veil books, Odile's basket, Maren's
+  buoy, Pip's cap, the Colls' one lamp, Hob's fish basket, Bran's bundle, the mason's chisel at the empty plinth);
+  wells 48 px and each its companion's (flooded, chalked dial lock, sealed grate, dark with an empty hook).
 - Pendulums are live `swing` actors (build thread); ledge 1's bob is speed 1 (`speed 1 1` in p8_init: half rate, the
   teaching ledge; play_ch8 times it over 512 frames); BtM7Init points ch2 at `M7ClockGlowHdma` for flag 4. The Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
