@@ -3,7 +3,7 @@ tileset: wreck_wet
 music: SONG_WRECK
 encounters: wreck
 name: The Flooded Deck
-flags: encall dark
+flags: encall dark dim
 legend:
   . hv0
   , hv8
@@ -49,45 +49,45 @@ legend:
   d hv196
   e hv197
   f hv198
-  g hv199
-  h hv200
-  i hv201
-  j hv54
-  k hv89
-  l hv42
+  g hv54
+  h hv89
+  i hv42
+  j hv199
+  k hv200
+  l hv201
   m hv202
   n hv203
   o hv204
-  p hv205
-  q hv206
-  r hv207
-  s hv158
-  t hv95
-  u hv208
-  v hv209
-  w hv55
-  x hv56
+  p hv158
+  q hv95
+  r hv205
+  s hv55
+  t hv56
+  u hv206
+  v hv207
+  w hv208
+  x hv209
   y hv210
-  z hv211
-  A hv212
-  B hv213
-  C hv214
-  D hv133
-  E hv101
-  F hv215
-  G hv216
-  H hv70
-  I hv73
-  J hv217
-  K hv218
-  L hv219
-  M hv220
-  N hv221
-  O hv222
-  P hv223
-  Q hv224
-  R hv82
-  S hv84
+  z hv133
+  A hv101
+  B hv211
+  C hv70
+  D hv73
+  E hv212
+  F hv213
+  G hv214
+  H hv215
+  I hv216
+  J hv82
+  K hv84
+  L hv217
+  M hv218
+  N hv219
+  O hv220
+  P hv221
+  Q hv222
+  R hv223
+  S hv224
   T hv225
   U hv226
   V hv227
@@ -102,74 +102,51 @@ legend:
   ¥ hv236
   ¦ hv237
   § hv238
-  ¨ hv239
-  © hv240
-  ª hv241
-  « hv242
-  ¬ hv243
-  ® hv244
-  ¯ hv245
-  ° hv246
-  ± hv247
-  ² hv248
-  ³ hv249
-  ´ hv250
-  µ hv251
-  ¶ hv130
-  · hv252
-  ¸ hv253
-  ¹ hv254
-  º hv255
-  » hv256
-  ¼ hv74
-  ½ hv257
-  ¾ hv258
-  ¿ hv259
-  À hv260
-  Á hv261
-  Â hv262
-  Ã hv263
-  Ä hv264
-  Å hv265
-  Æ hv266
-  Ç hv267
-  È hv268
-  É hv269
-  Ê hv270
-  Ë hv271
-  Ì hv272
-  Í hv59
-  Î hv273
-  Ï hv274
-  Ð hv275
-  Ñ hv276
-  Ò hv277
-  Ó hv278
-  Ô hv279
-  Õ hv280
-  Ö hv281
-  × hv282
-  Ø hv283
-  Ù hv72
-  Ú hv184
+  ¨ hv130
+  © hv239
+  ª hv240
+  « hv241
+  ¬ hv242
+  ® hv74
+  ¯ hv243
+  ° hv244
+  ± hv245
+  ² hv246
+  ³ hv247
+  ´ hv248
+  µ hv249
+  ¶ hv250
+  · hv251
+  ¸ hv252
+  ¹ hv253
+  º hv254
+  » hv255
+  ¼ hv59
+  ½ hv256
+  ¾ hv257
+  ¿ hv258
+  À hv259
+  Á hv260
+  Â hv72
+  Ã hv184
 map:
   ..............................
   ..............................
   ..,:;:!:;:!:;:!:;:!:;:!:;:!=..
   ..+*%&@$?/\|-_~^<>()[]{}0123..
-  .4567689abcde666666668fghie6j.
-  .4klllmnopoqrstllllllmupovrlj.
-  .4wxxxyzABACDExxxxxxxyFBAGDxj.
-  .4HIIIJKopovLMNNNNNOIJPpoQLIj.
-  .4RSSSTUABAGVTWXYZ¡¢£T¤¥¦§VSj.
-  .4k¨©tª«¬®¯°rmupopo±r²³³³³´lj.
-  .4wEExxµ¶¶¶¶·¸FBABA¹Dxxxxxxxj.
-  .4HIIIIIºNN»¼J½¾¿¾¿ÀLIIIIIIIj.
-  .4RSSSSÁÂZ¡ÃÄTÅBABACVSSSSSSÆj.
-  .4kÇtllmÈpo±rmÉpopovrÊtllllËj.
-  .4wExÌÍyÎBA¹DyÏBABAGDExxxxxxj.
-  .4HII¼IJÐÑÒÓLJÔÕ¬®¯Ö×IIIIIØÙj.
-  ..ÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚÚ..
+  .4567689abacd666666668ebafd6g.
+  .4hiiijklmlnopqiiiiiijrmlnoig.
+  .4stttuvwxwyzAtttttttuBxwyztg.
+  .4CDDDEklmlnFGHHHHHIDErmlnFDg.
+  .4JKKKLvwxwyMLNOPOPQRLSTUVMKg.
+  .4hWXqYZ¡¢¡£ojrmlmlno¤¥¥¥¥¦ig.
+  .4sAAtt§¨¨¨¨©ªBxwxwyztttttttg.
+  .4CDDDDD«HH¬®E¯°±°±²FDDDDDDDg.
+  .4JKKKK³´OPµ¶LBxwxwyMKKKKKK·g.
+  .4h¸qiijrmlnojrmlmlno¹qiiiiºg.
+  .4sAt»¼uBxwyzuBxwxwyzAttttttg.
+  .4CDD®DE½¢¡£FE¾¢¡¢¡¿ÀDDDDDÁÂg.
+  ..ÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃÃ..
   ..............................
 warps:
   4 4 wreck_2 6 15 down
