@@ -784,7 +784,7 @@ def gallow_town():
     DOORS['gallow_office'] = ('gallow', 20, 5)
     # people: nine (the town's three sprite palettes 12, 5, 13; don't add a fourth)
     m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
-    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
+    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut', 'unless TAMSIN_JOINED')              # 2 the young lieutenant (unnamed)
     m.npc(12, 10, 'fishwife', 'down', 'still', 'g_fishwife')       # 3 behind the fish stall
     m.npc(23, 21, 'villager_m2', 'down', 'pace_h', 'g_dockhand')   # 4
     m.npc(29, 16, 'sailor', 'down', 'still', 'g_elder')            # 5 an old salt

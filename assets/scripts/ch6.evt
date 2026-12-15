@@ -288,6 +288,7 @@ before:
   end
 
 script h6_fisher
+  if VEIL_LIT -> np0
   if SKERRY_LIT -> lit
   if ELDERS_DONE -> told
   text "A fisher mends a net that has nothing to catch. 'That's Oskar Varr. Took his father's boat the winter the reef took his father, and never sent word.'"
@@ -298,30 +299,45 @@ told:
 lit:
   text "Fisher: You can see it from the walkways at night. The reef light, turning. My daughter cried. I told her it was smoke in her eyes."
   end
+np0:
+  text "Fisher: There's water under the walk, knee deep on a Varrin, and fish in it. Real fish. I caught one and put it back so I could catch it again."
+  end
 
 script h6_netmender
+  if VEIL_LIT -> np0
   if SKERRY_LIT -> lit
   text "Netmender: My grandmother said when the reef tower burns, the fish know where home is. When it went dark, the fish didn't come in for three nights before the water went. The fish knew before we did."
   end
 lit:
   text "Netmender: The tide's come into the south channel, a hand deep. There's a fish in it. One fish. Half the town's down there looking at it."
   end
+np0:
+  text "Netmender: The fish came in last night. Not many. Enough. Nell of Brindle's sending twenty nets, and I'll mend every one."
+  end
 
 script h6_child
+  if VEIL_LIT -> np0
   if SKERRY_LIT -> lit
   text "Child: Are you really Oskar Varr? My mother says you jumped off the end of the walk when you were seven and swam to the reef and back. Is that true? Can you do it again? There's no water."
   end
 lit:
   text "Child: I saw it! I saw the light! It went round and round. Grandmother Maro's back and she's telling everybody she carried the oil all the way up. She didn't. I asked Senn."
   end
+np0:
+  text "Child: I jumped off the end of the walk! Like Oskar did! It's not deep enough to swim yet, so I mostly sat in it."
+  end
 
 script h6_diver
+  if VEIL_LIT -> np0
   text "A diver sits on the dry coral with her mask in her lap and her fins beside her, looking out at where the water was."
   if SKERRY_LIT -> lit
   text "Diver: Twenty years I've dived this reef. Now I walk on it. It doesn't feel like standing on the ground. It feels like standing on someone."
   end
 lit:
   text "Diver: The water's coming back into the south channel. Slowly. A hand a day, the old ones say. I'm going to be in it the minute it's deep enough to float."
+  end
+np0:
+  text "Diver: Waist deep in the south channel this morning. I put my mask on and lay in it like a fool for an hour. Best hour of my life."
   end
 
 script h6_oldwife
@@ -365,7 +381,7 @@ script k6_isle_init
   ifnot SKERRY_ELDERS -> done
   if SKERRY_LIT -> done
   spawn 10 varrin_elder 16 25 up
-  spawn 11 varrin_elder2 19 25 up
+  spawn 11 senn 19 25 up
   if K6_ARRIVED -> done
   setflag K6_ARRIVED
   fadein
@@ -635,7 +651,7 @@ script k6_matron
   give skerry_shard
   text "Mira takes the Skerry Shard."
   spawn 13 varrin_elder 10 24 up
-  spawn 14 varrin_elder2 11 24 up
+  spawn 14 senn 11 24 up
   speed 13 1
   move 13 up4
   text "Footsteps on the stair. Elder Senn arrives first, wheezing, wrapped in his good blanket. Elder Maro behind him, slower, a clay jar of fish oil on her hip."

@@ -128,7 +128,7 @@ def flags_tex(seed, worn=0.0):
         if xs[-1] < 16:
             xs.append(xs[-1] + 8)
         for a, b in zip(xs, xs[1:]):
-            tone = FLAG[0] if r.random() < 0.12 else FLAG[2] if r.random() < 0.2 else FLAG[1]   # wear shows as moss
+            tone = FLAG[0] if r.random() < 0.08 else FLAG[2] if r.random() < 0.06 else FLAG[1]   # wear shows as moss
                                                                                            # only: no two-tone patches (r2)
             for y in range(y0, y0 + 8):
                 for x in range(a, b):

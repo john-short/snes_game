@@ -378,7 +378,7 @@ script l6_solenne_top
 script l6_frigate
   fadein
   spawn 12 marine 21 12 up
-  spawn 13 officer 23 12 up
+  spawn 13 orme 23 12 up
   spawn 14 marine 26 12 up
   # Tamsin and Pell beside Mira (slots 10-11; the town's NPCs hold 1-9)
   party tamsin 10 22 10 down

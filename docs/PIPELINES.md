@@ -71,7 +71,19 @@ expression variant) plus a lit cheekbone plane. A diagonal line of shadow pixels
 r12: BIG_EYES also covers rhee, sallow, ilse, brannock, hannah, tidewife; grins have a tooth split and an upper-lip
 shadow (a solid white bar reads as a sticker); Ilse's wimple is one clean white band each side; the Tidewife's veil
 has a lit front rim; Sallow's hood ramp is wider.
-`cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
+r13 (per-face repaint): `tools/art/repaint.py` paints one face from scratch in screen-space polygons at 8x (own skull,
+planes, hair masses), reduces it with the shared `reduce()`/`outline()`, then stamps its own feature set per
+expression (`MIRA_EXPR`, `TAMSIN_EXPR`: eyes, brows, mouth; the region is cleared first). Body and extras still come
+from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `build_face`). Run
+`python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
+`repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
+ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow (A/B medians 6v5, 6v5, 7v5, 6v5, 6v4.5). A painter
+with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). A dark `k` mouth line with a
+lit lip row under it reads as an open mouth: use a soft `s` line for closed mouths, no lip light. A repaint merges only if it beats the old face on a 3-reader
+blind A/B median (Pell's first try lost 2-1: cheek dither and freckles read as dirt; the redo with a fringe, one cheekbone plane, a
+straight far shadow and a curved 3-row grin won 3-0, 6 vs 4).
+`cloth_folds` then adds coat creases to every face, hand-finished or not: two broad dark wedges (`FOLD_WEDGES`,
+one ramp step down below y 36) instead of the old scattered `FOLDS` pixels, which readers called dither noise; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
 ridge), `nose_w`, `jaw_drop` (the jaw angle's height) and `square` (0 tapered, 1 broad square jaw, negative pointed).
@@ -382,7 +394,7 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    lower on the step frames). Always build frames through `sheet_frames` when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette. The Hask Varrin use
    palettes 22-25, never Osk's palette 1. Palette 26 is Ambry's crimson coat (canon, the portrait matches), 32 Novice
-   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). `hound_frames` is the only
+   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). 36-41: Elder Senn, Elder Ash, Tobiah, Sergeant Brannock, Captain Orme, Hannah (own sheets, from their portraits). A speaker in faces.txt should have a sheet that matches its portrait: render both side by side before a palette change. `hound_frames` is the only
    custom sheet left (`CUSTOM_FRAMES`).
 7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
@@ -465,6 +477,9 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    segments of the Mode 7 picture (tools/art/m7_argus.py: the Argus lens is slot 0 = colours 17-31, the three
    shutters colours 33-79), so place them with `pos` over the parts of the picture they stand for. The picture has
    at most 255 unique 8x8 tiles (Mode 7 has 256 chars) and must not use colours 0-15 (the text layer's).
+   `m7='clock'` (formation flag 4) shows the Warden's clock face instead of the Argus (build/gfx/m7_clock.asm, bank
+   $EB: tools/art/m7_clock.py, the Deep Clock art thread's painted face; the
+   same colour segments, enemy art `m7:face`, and no turret: `M7NoTurretHdma`).
    Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
    `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
    picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).

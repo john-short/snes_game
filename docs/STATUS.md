@@ -331,6 +331,12 @@ What changed and why: docs/ECONOMY.md.
   shells and bone keep their own hues. Floors 1-3 get wet and dry ground (ch1.floor_zones): painted damp
   hollows within 4 cells of water, painted dry shelves (`dry_a/b/c`, ts_cave) away from it, each with a
   one-cell floor margin so wall shapes don't change. Open: taller north faces (would cost a walkable row).
+- Early-art re-check (Dec 15, in-game shots in project files milestones/early-art-fix-r1/recheck/): flagstone
+  floors (chapel, lighthouse) mostly one tone (dark slabs read as holes); the lighthouse's east shaft is short
+  so its foot stays on the floor; Gallow paving has few light or dark slabs (they latticed at 16 px); Halvard
+  decks lose the per-tile light ramp (16-px bands) and the flooded decks' planks run fore-and-aft, so the
+  lantern ring's dim band no longer reads as scanlines. Open: pilgrim causeway segments still step at cell
+  corners; Brindle plaza edge steps; Gull Cave north faces.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -538,7 +544,7 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
+  shaft and the foot of its last ramp. The bobs swing (move `swing`, field/clockfx.asm); a catch (the party on the bob's ledge rows within 18 px) is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. play_ch8 hops niche to niche, timing each hop from one recorded swing (`pendulum()`). The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
@@ -561,7 +567,10 @@ What changed and why: docs/ECONOMY.md.
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
 - Chains from build/ch7.state (the gate_mouth north arch) when it matches the ROM; the full chain passes Ch1 to the
   credits (Dec 14). The pendulum shaft has half the random fights (map flag encrare).
-- Open: the Mode 7 face for phase 2 (art
+- The Warden's phase 2 is a Mode 7 battle on a clock face (formation flag 4; the painted face from
+  tools/art/m7_clock.py). The arms were softened ~15% (Dec 15)
+  after dev's battle changes made the bot lose them at L44.
+- Open: the dark-to-gold turn of the painted face for phase 2 (art
   thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
   (milestones/ch8-play-r1).
 
@@ -710,7 +719,12 @@ What changed and why: docs/ECONOMY.md.
   faces beyond hair, hats and beards.
 - r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
   has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
-  (`lamp` extra) in a darker gold coat so she reads against her hair.
+  (`lamp` extra).
+- r3 (Dec 15, portrait sweep: every faces.txt speaker next to its field sheet): Hob's brown leather coat; Tamsin's
+  darker, greyer navy (ART_STYLE 2, so she separates from Mira); Sallow a mauve hood, Orla a teal keeper's coat,
+  the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
+  `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
+  Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

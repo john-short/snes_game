@@ -240,6 +240,8 @@ script g_notice
   end
 
 script g_marine
+  if GALE_LIT -> np0
+  if S6_TOLD -> np1
   if OSK_JOINED -> osk
   text "Marine: Move along, miss. Admiralty business."
   end
@@ -248,6 +250,12 @@ osk:
   cast osk
   text "Osk[angry]: I'd like to see the rope."
   uncast
+  end
+np0:
+  text "Marine: Half the garrison went to the fort and didn't come back. The other half listens to the Varrin talk about towers. Move along, miss, before I start listening too."
+  end
+np1:
+  text "Marine: Lieutenant Hale. ...I'm to arrest you on sight, ma'am. I haven't seen you. Move along."
   end
 
 script g_lieut
@@ -267,6 +275,8 @@ after:
   end
 
 script g_fishwife
+  if GALE_LIT -> np0
+  if S6_TOLD -> np1
   if OSK_JOINED -> osk
   text "Fishwife: Fish! Fresh as... well. Fresh as last week. It's all that's left from the last catch."
   text "Fishwife: All my life I've sold fish on this quay. Never thought I'd see the harbour floor."
@@ -278,19 +288,43 @@ osk:
   text "Fishwife: And you ate the eel, Osk Varr."
   uncast
   end
+np0:
+  text "Fishwife: The Hask boats are floating, they say. Floating! I've put in an order for eels. Don't tell Osk Varr."
+  end
+np1:
+  text "Fishwife: No fish, but I've news, and news sells. The keeper's girl went to the fort and came back with an Admiralty officer. That's you, isn't it."
+  end
 
 script g_dockhand
+  if GALE_LIT -> np0
+  if S6_TOLD -> np1
   text "Dockhand: Every ship in port sat down in the mud overnight. Keels cracked, masts snapped. The Merrow there broke her back."
   text "Dockhand: Captain Durrow's in the tower, if you want someone who knows anything."
   end
+np0:
+  text "Dockhand: The Merrow's mate swears the mud moved an inch under her last night. Nobody believes him. Everybody went to look."
+  end
+np1:
+  text "Dockhand: Durrow has the yard building runners for anything with a keel. Half the harbour's going sledging. The other half's watching."
+  end
 
 script g_elder
+  if GALE_LIT -> np0
+  if S6_TOLD -> np1
   text "Old Man: My father said the lights and the tide were one thing. When one goes out, the other goes home."
   text "Old Man: He said the keepers used to go down to the Clock once in a long winter and sit up with it, the way you sit up with the sick. Nobody remembered why they stopped."
   text "Old Man: Everyone laughed at him. Nobody's laughing now."
   end
+np0:
+  text "Old Man: Two towers burning. Father said when the lights come back, the tide follows like a dog after its master. Slowly, mind. It's an old dog."
+  end
+np1:
+  text "Old Man: Father said the keepers used to sit up with the Clock in a long winter. I've been sitting up myself. Not with any clock. Just in case."
+  end
 
 script g_kid
+  if SKERRY_LIT -> np0
+  if S6_TOLD -> np1
   if OSK_JOINED -> osk
   text "Boy: I walked all the way to the end of the harbour wall and down onto the mud! I found a crab as big as my head!"
   text "Boy: Then it found me."
@@ -302,8 +336,16 @@ osk:
   text "Boy: ...Worth it."
   uncast
   end
+np0:
+  text "Boy: I saw a light out east from the end of the wall, going round! I told everyone and nobody believed me, and then they all came and looked."
+  end
+np1:
+  text "Boy: Teo says you crossed the whole Shoals at night and fought a commodore. Teo says he'd have done it faster."
+  end
 
 script g_gossip
+  if SKERRY_LIT -> np0
+  if S6_TOLD -> np1
   if OSK_JOINED -> osk
   text "Woman: It was the Varrin, mark me. They knew. They always know what the sea's doing."
   text "Woman: Half of them packed up their boats two days before the lights went. Why would they do that?"
@@ -319,14 +361,32 @@ osk:
   text "Osk[angry]: Don't like not knowing."
   uncast
   end
+np0:
+  text "Bessa: My cousin at Hask says the elders climbed the reef tower and carried the oil up themselves. Maro and Senn! I'll believe it when I see Senn on a stair."
+  end
+np1:
+  text "Bessa: So it's an Admiralty coat now. The Varrin and the Admiralty in one boat. I've lived to see everything."
+  end
 
 script g_sailor
+  if GALE_LIT -> np0
+  if S6_TOLD -> np1
   text "Mate: That's the Merrow, out of Calder. We were tied up for the night, and woke up lying on our side in the muck."
   text "Mate: Captain's drinking at the Salt and Lantern. I'm minding what's left of her."
   end
+np0:
+  text "Mate: I felt her shift last night. I swear it. The mud's going soft under her. The captain says that's the drink. He'd know."
+  end
+np1:
+  text "Mate: Still minding her. Durrow says he'll put runners on her if we pay. With what?"
+  end
 
 script g_ropeseller
+  if S6_TOLD -> np0
   text "Rope Seller: Rope, line, cord, twine! Well, nobody needs mooring lines now. But a person can always use rope."
+  end
+np0:
+  text "Rope Seller: Rope's selling again! Durrow wants it for runners, and everybody wants it for hauling. I always said a person can use rope."
   end
 
 script g_osk
@@ -373,11 +433,20 @@ script gi_keeper
   end
 
 script gi_drinker
+  if GALE_LIT -> np0
+  if S6_TOLD -> np1
   text "Captain: My ship's lying in the mud with her back broken, and the Admiralty wants my lamps. My lamps!"
   text "Captain: Lamps don't float a ship. The tide does. Somebody ought to tell them."
   end
+np0:
+  text "Captain: Two towers lit, they say. If the tide comes back I'll stop drinking. That's a promise. Mostly."
+  end
+np1:
+  text "Captain: Somebody's lighting the towers again, they say. A girl, they say. I'll drink to her."
+  end
 
 script gi_varrin_talk
+  if S6_TOLD -> np0
   if OSK_JOINED -> osk
   text "Sailor: There's a Varrin down at the moorings who hasn't moved from his boat all day. Waiting on someone, I reckon."
   end
@@ -387,16 +456,25 @@ osk:
   text "Osk: Working on it."
   uncast
   end
+np0:
+  text "Sailor: Kell's been at the Gristle's old mooring every day, greasing spare runners. Says Osk Varr will want them. Osk Varr never wanted anything in his life."
+  end
 
 # ---- the chandlery ----
 script gs_keeper
+  if S6_TOLD -> np0
   text "Chandler: Lamp oil's gone up threefold since the Admiralty started buying it all. Can't keep it on the shelf."
+npshop:
   shop gallow
   text "Chandler: Fair winds. Or, well. Fair mud."
   end
+np0:
+  text "Chandler: The Admiralty's stopped buying oil since the fort. Prices are down. I hate it. Have a look."
+  goto npshop
 
 # ---- the harbourmaster ----
 script go_durrow
+  if S6_TOLD -> np0
   if DURROW_THANKS -> after
   if TEO_SAVED -> thanks
   if HEARD_OSK -> again
@@ -440,6 +518,9 @@ thanks:
 after:
   text "Durrow: The Mawline's due east of the harbour stair. Watch the current."
   end
+np0:
+  text "Durrow: Keeper's girl! How's your father? Complaining? Good. That's how you know they'll live. Tell him he owes me two boats' worth of rope."
+  end
 
 script go_init
   ifnot TEO_SAVED -> done
@@ -458,6 +539,7 @@ done:
 
 # ---- the Gristle ----
 script gr_teo
+  if S6_TOLD -> np0
   text "Teo: Osk told me you came in after me. Thank you. I mean it."
   text "Teo: I was after the manifest. A sealed Admiralty hulk, everyone said she'd be full of silver."
   text "Teo: She wasn't. Crates, all sealed with lead. I got one lid up an inch before that thing came for me. Iron, cold. That's all I saw."
@@ -466,6 +548,9 @@ script gr_teo
   emote osk dots 40
   text "Osk: ...Rest, Teo."
   uncast
+  end
+np0:
+  text "Teo: I'm only here for my spare brace. Durrow says I'm not to sledge the Gristle again till I've paid for the runners. I'm never paying for the runners."
   end
 
 # ===========================================================================
