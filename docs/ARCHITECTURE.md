@@ -26,7 +26,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
-| `$A8-AA`, `$F6` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` follows `SpriteSheetTable` in `$A8`) |
+| `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
@@ -43,7 +43,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
 | `$EA` | battle backdrop overflow for the clock scenes (backdrops.py `BANKS`, after `$EE`), taken from the unused tail of TS_BANKS Dec 14 |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
-| `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
+| `$87` | field sprite sheets since field cast r2 (was the last TS_BANKS entry; taken with the main build thread's OK) |
 | `$DF` | the Codex chart (tools/art/hwchart.py -> build/gfx/hwchart.asm): Mode 7 chars, map, colours, sprites (taken out of `TS_BANKS`) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
 | `$FF` | dialogue spill (see the script row above) |
@@ -439,7 +439,7 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
-  instrument table `$1300`, SFX table `$1480`, samples `$1500-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
+  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
   (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into

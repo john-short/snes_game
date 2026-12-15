@@ -14,34 +14,44 @@ legend:
   * swin
   % swall_lo
   & books
-  @ stone_sh
+  @ fss20
   $ shelf_top
-  ? fws20+chair
-  / stone
-  \ fw31+shelf_bot
-  | fw21+desk
-  - fw21+trunk
-  _ rug_c
-  ~ fw30+barrel
-  ^ fw21+crate
-  < fw20+mat
-  > swall_bot_l
-  ( swall_bot
-  ) sdoorway
-  [ swall_bot_r
+  ? fss00
+  / fss10
+  \ fss20+chair
+  | fss30
+  - fs21
+  _ fs31+shelf_bot
+  ~ fs01
+  ^ fs11
+  < fs21+desk
+  > fs31
+  ( fs21+trunk
+  ) fs20
+  [ fs30
+  ] fs00
+  { fs10
+  } rug_c
+  0 fs30+barrel
+  1 fs21+crate
+  2 fs20+mat
+  3 swall_bot_l
+  4 swall_bot
+  5 sdoorway
+  6 swall_bot_r
 map:
   .............
   .,:::::::::;.
   .,!=!+!*!=!;.
   .,%%%%%%%%&;.
-  .,@$@@?@@@@;.
-  .,/\//|///-;.
-  .,/////////;.
-  .,///___///;.
-  .,/~/___///;.
-  .,////////^;.
-  .,////<////;.
-  .>(((()(((([.
+  .,@$?/\|?/@;.
+  .,-_~^<>~^(;.
+  .,)[]{)[]{);.
+  .,->~}}}~^-;.
+  .,)0]}}}]{);.
+  .,->~^->~^1;.
+  .,)[]{2[]{);.
+  .34444544446.
 npcs:
   8 5 durrow down still go_durrow
 warps:

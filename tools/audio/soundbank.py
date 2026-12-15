@@ -25,8 +25,9 @@ DRIVER_BASE = 0x0400
 DRIVER_LIMIT = 0x1100     # channel arrays part 2 from here
 DIR_ADDR = 0x1200
 INST_TABLE = 0x1300
-SFX_TABLE = 0x1480
-SAMPLE_BASE = 0x1500
+SFX_TABLE = 0x1450         # instruments: at most 56 (6 bytes each)
+SAMPLE_BASE = 0x14B0       # SFX: at most 48 (2 bytes each)
+MAX_INST, MAX_SFX = 56, 48
 SAMPLE_LIMIT = 0xD000      # song slot A starts here
 
 
@@ -119,6 +120,8 @@ def build(root, outdir):
     cache_dir = os.path.join(outdir, 'brrcache')
     os.makedirs(cache_dir, exist_ok=True)
 
+    if len(insts) > MAX_INST:
+        raise SystemExit(f'{len(insts)} instruments: the table holds {MAX_INST} (soundbank.py / driver.asm ARAM map)')
     bank = bytearray(SAMPLE_BASE - DIR_ADDR)   # dir + inst + sfx tables
     data = bytearray()
     placed = {}
@@ -149,6 +152,8 @@ def build(root, outdir):
     # sound effects
     sfx_path = os.path.join(root, 'assets', 'audio', 'sfx.mml')
     sfx = mml.compile_sfx_file(open(sfx_path).read(), names) if os.path.exists(sfx_path) else []
+    if len(sfx) > MAX_SFX:
+        raise SystemExit(f'{len(sfx)} SFX: the table holds {MAX_SFX}')
     sfx_names = []
     for i, (name, trk) in enumerate(sfx):
         addr = SAMPLE_BASE + len(data)
