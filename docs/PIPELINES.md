@@ -237,9 +237,21 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    LIGHT across the plates. m7_clock.py `wall()`/`compose()`: the works' wall round the Warden's face.
    Art r7 P2: the heart's `face_decal` inner field is a sunburst band, a gold track, a 60-tick minute track and a
    warm dithered halo round the chair (was even 6 px rings: "a vinyl record"), heavier hands with a dark spine;
-   the six o'clock lamp stand sits 16 px right so the VI shows. Statues lean (`LEAN`, a shear per keeper);
-   cast shadows on tiles a statue shares are solid `ST[0]` (the stone's own darkest, no checker). `gear_disc`
-   has an iron axle housing bolted over the hub.
+   the six o'clock lamp stand sits 16 px right so the VI shows. Cast shadows on tiles a statue shares are solid
+   `ST[0]` (the stone's own darkest, no checker). `gear_disc` has an iron axle housing bolted over the hub.
+   Art r8 (each fix blind A/B'd against the review build by three readers; only clear winners kept):
+   keepers redrawn by `keeper_figure` (`POSES`: elbow/hand per arm in units from the shoulder, what each holds,
+   matching the plinth relics; each form gets its own 4-step ramp across its row runs, a face, a teal rim
+   `VERD` = conduit stone slot 15, verdigris at the hem and under the bronze; `LEAN` shear dropped). The
+   "checker-dithered statues" of r6-r8 were the cast shadow's DK applied to the stone standing in it: `_post`
+   now darkens only floor-palette pixels. `pit_lift` (spec key): the Hall's far works a step brighter.
+   Heart: `lampstand_decal` 20x48 at `STAND_FEET` (twelve under the XII, three right, six right of the VI,
+   nine under the minute hand), numerals in `GLYPH9` (2 px strokes, 9 px tall), a faint guilloche in the
+   inner field. Crown: `radial` (spec key) inlay rings and spokes plus the hanging crown ring's shadow.
+   `heart` backdrop: the arms' housing (brass collar open onto the works, a ribbed shoulder ring, two
+   pistons, three chains). m7_clock: wall 7 tiles above the face (MU 7, MH 23; no black band), odd panel
+   rows staggered, a gear pair over the face. Tried and dropped (lost the A/B): a graded 4-step wheel band,
+   tread lanes and deep brass-capped crown pits in the escapement, a 4 px pendulum rod.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
    plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
    dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a
