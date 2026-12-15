@@ -269,7 +269,7 @@ What changed and why: docs/ECONOMY.md.
   wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
   with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
 - Boss round 2 (Dec 15): `boss_balance.py --human` (heals late, few items) is the tuning policy; Bilge Queen,
-  Proctor-General, Argus buffed, Warden face HP +20%; every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
+  Proctor-General, Argus buffed, Warden face HP +9% (a revive op now runs between arms and face); every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
   sells a Gunner Coat for Tamsin instead of the Sea Carbine (weaker than Corvane's gift). docs/ECONOMY.md round 2.
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
@@ -450,6 +450,14 @@ What changed and why: docs/ECONOMY.md.
 - Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
   the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
   backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
+- Ch7 art review r2 fixes (Dec 15, milestones/ch7-art-r2/): the camp at the Gate's mouth is a ragged rock throat
+  (`ledge` face, boulders) with the fire lit: its tiles are kept wholly in palette 5 by the room's `hearth` rect
+  (a mixed tile fell into the unify palette and the flames went grey), a warm shafts.py pool, flat bedrolls with
+  kit bags, darker warmer stone (DRESS['gate_mouth'], L 0.37). Gun deck: `bulwark` 9 px with stanchions and lit lip,
+  `ports` behind the guns, `hullside` (wale, lower ports, weed waterline, shadow), `mast` foot and `shrouds`, shot
+  racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
+  2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
+  stair caustic, sluice props, the deck backdrops' repeated window wall.
 - Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
   (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
   for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.

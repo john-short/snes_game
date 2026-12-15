@@ -795,6 +795,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
 
+- **A flat dress piece in another palette than the floor under it goes grey** (Ch7 camp fire, Dec 15): every 8x8 tile
+  that mixes palettes is redrawn by `Tileset.unify` in palette 7, built from the room's most used mixed colours
+  (floor and water edges), so a fire's flames fell to greys. Keep the piece's tiles in one palette: draw it in the
+  floor's palette (the Meridian's wheel and shot racks use the deck's palette 4), or give the room a `hearth` rect
+  (ts_tower_gate.paint_gate) whose tiles are remapped wholly to palette 5, with the floor's stone copied into
+  palette 5's spare slots (DRESS['gate_mouth']).
 - **A dialogue face flashed for one frame after its box closed.** FaceOff restored OBJ palette 3 and the box
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.

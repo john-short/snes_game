@@ -82,6 +82,21 @@ DRESS['gate_ship'] = list(DRESS['gate'])
 DRESS['gate_ship'][3] = H('#0c0806', '#2a1c14', '#3e2c20', '#5a4230', '#765a40', '#927454', '#ae9070', '#6e665a',
                           '#9a9080', '#c4bca8', '#241e1a', '#4a3424', '#2a3a2a', '#4a6a44', '#e4e8e0')
 
+# the camp at the Gate's mouth (towers r1 / Ch7 art r2): darker, warmer stone so the fire is the light;
+# palette 5's powder/red/teal slots carry that stone, so the tiles round the fire stay in palette 5 (see
+# paint_gate 'hearth') instead of falling into the unify palette, which greyed the flames
+def _warm(c, k=0.72, w=10):
+    r, g, b = c
+    return (min(255, int(r * k + w)), min(255, int(g * k + w * 0.4)), max(0, int(b * k - w * 0.3)))
+
+
+DRESS['gate_mouth'] = list(DRESS['gate'])
+DRESS['gate_mouth'][0] = [_warm(c) if 3 <= i <= 7 else c for i, c in enumerate(DRESS['gate'][0])]
+DRESS['gate_mouth'][4] = list(TF.PALS[4])
+for _i, _j in ((9, 3), (10, 4), (11, 5), (13, 6)):
+    DRESS['gate_mouth'][4][_i] = DRESS['gate_mouth'][0][_j]
+HEARTH_STONE = [P(5, 9), P(5, 10), P(5, 11), P(5, 13)]      # = STONE[0..3] under DRESS['gate_mouth']
+
 G_OUT = M.G_OUT
 STONE = M.PEAT                     # the same ground slots, read as stone under this dress
 VERD = M.MOSSP
@@ -300,20 +315,62 @@ def hatch_piece():
 
 
 def wheel_piece():
-    """The ship's wheel on its pedestal, seen from above and astern."""
+    """The ship's wheel on its binnacle post (Ch7 art r2: a 16 px pale decal before): 32 x 32, a thick
+    dark rim lit on its upper arc, eight spokes running out to turned handles, an iron hub, the post
+    and its foot below, and a contact shadow. The deck's own palette (4) only, so no tile mixes."""
     import fort_dress as D
     WD = TF.WOOD
-    cv = Canvas(22, 22)
-    for a in range(0, 360, 6):
-        x = 11 + 8 * math.cos(math.radians(a)); y = 9 + 7 * math.sin(math.radians(a))
-        cv.set(int(round(x)), int(round(y)), WD[4] if y < 9 else WD[2])
-    for a in range(0, 360, 45):
-        for r_ in range(2, 11):
-            x = 11 + r_ * math.cos(math.radians(a)); y = 9 + r_ * 0.87 * math.sin(math.radians(a))
-            cv.set(int(round(x)), int(round(y)), WD[3] if r_ < 9 else WD[5])
-    cv.rect(10, 8, 3, 3, WD[5])
-    cv.rect(9, 15, 5, 6, WD[2]); cv.vline(9, 15, 6, WD[3])
-    return D.Piece(cv, flat=True)
+    IRON, IRON_HI = P(4, 11), P(4, 9)
+    cv = Canvas(34, 36)
+    cx, cy, R0 = 17, 13, 12
+    for y in range(22, 34):                                           # the post, the foot, its shadow
+        for x in range(12, 21):
+            if y < 30 and 13 <= x <= 19:
+                cv.set(x, y, WD[3] if x == 13 else WD[0] if x == 19 else WD[1] if x > 16 else WD[2])
+            elif y >= 30 and y < 33:
+                cv.set(x, y, WD[2] if y == 30 else WD[0])
+    for x in range(10, 23):
+        cv.set(x, 33, P(4, 1) if 11 <= x <= 21 else 0)
+    for a10 in range(0, 3600, 15):                                  # the rim: 2 px, lit along its top
+        a = math.radians(a10 / 10)
+        for rr in (R0, R0 - 1):
+            x = int(round(cx + rr * math.cos(a))); y = int(round(cy + rr * 0.8 * math.sin(a)))
+            top = math.sin(a) < -0.2
+            cv.set(x, y, (WD[5] if rr == R0 else WD[3]) if top else (WD[1] if rr == R0 else WD[2]))
+        x = int(round(cx + (R0 + 1) * math.cos(a))); y = int(round(cy + (R0 + 1) * 0.8 * math.sin(a)))
+        if cv.get(x, y) == 0:
+            cv.set(x, y, P(4, 1))
+    for k in range(8):                                                # spokes and handles
+        a = math.radians(k * 45 + 22.5)
+        for rr in range(3, R0 - 1):
+            cv.set(int(round(cx + rr * math.cos(a))), int(round(cy + rr * 0.8 * math.sin(a))), WD[2])
+        for rr in (R0 + 1, R0 + 2, R0 + 3):
+            x = int(round(cx + rr * math.cos(a))); y = int(round(cy + rr * 0.8 * math.sin(a)))
+            cv.set(x, y, WD[4] if rr < R0 + 3 else WD[5])
+    cv.rect(cx - 2, cy - 2, 5, 4, IRON); cv.set(cx - 1, cy - 2, IRON_HI); cv.set(cx, cy - 2, IRON_HI)
+    return D.Piece(cv, block=(8, 20, 16, 12), sh=0, outline=False)
+
+
+def shot_rack_piece(seed=0):
+    """Round shot in a deck rack (Ch7 art r2: grey pyramids before): a wooden frame with a row of
+    holes, iron balls sitting in them, each with a highlight. The deck's palette (4) only."""
+    import fort_dress as D
+    WD = TF.WOOD
+    IRON, IRON_HI, IRON_SPEC = P(4, 11), P(4, 8), P(4, 9)
+    n = 4 + seed % 2
+    w = 8 * n + 4
+    cv = Canvas(w, 16)
+    cv.rect(0, 5, w, 9, WD[3]); cv.hline(0, 5, w, WD[5]); cv.rect(0, 12, w, 2, WD[1]); cv.hline(0, 14, w, P(4, 1))
+    for k in range(n):
+        x0 = 2 + 8 * k
+        for y in range(1, 11):
+            for x in range(x0, x0 + 8):
+                d = (x - x0 - 3.5) ** 2 + (y - 5.5) ** 2
+                if d < 12.5:
+                    cv.set(x, y, IRON_SPEC if d < 1.6 and x < x0 + 4 and y < 5 else IRON_HI if (x - x0 - 2.5) ** 2 + (y - 4) ** 2 < 4 else IRON)
+                elif d < 16:
+                    cv.set(x, y, P(4, 1))
+    return D.Piece(cv, block=(0, 4, w, 10), sh=2, outline=False)
 
 
 def clock_gate_face(seed):
@@ -352,40 +409,107 @@ TF.FEATURES['clock_gate'] = clock_gate_face
 
 
 def campfire_piece(seed=0):
-    """The camp's fire at the Gate's mouth: crossed driftwood, flames (palette 5's cycled flame
-    slots, so it flickers), embers spilling, a ring of stones. Palette 5 only."""
+    """The camp's fire at the Gate's mouth (Ch7 art r2): a ring of the Gate's own stones round a bed of
+    ash and embers, two crossed driftwood logs, and a tall flame in palette 5's cycled slots, laid in
+    bands so the cycle reads as fire licking upward. Palette 5 only; the room's 'hearth' rect keeps
+    its tiles in palette 5 (the ring stones are HEARTH_STONE, the room's stone)."""
     import fort_dress as D
-    cv = Canvas(26, 22)
+    W, Hh = 32, 30
+    cv = Canvas(W, Hh)
     r = random.Random(seed)
-    for a in range(0, 360, 30):                                     # the stone ring (powder greys)
-        x = 13 + 11 * math.cos(math.radians(a)); y = 15 + 5 * math.sin(math.radians(a))
-        cv.rect(int(x) - 1, int(y) - 1, 3, 2, TF.POWDER[1] if y < 15 else TF.POWDER[0])
-    cv.line(5, 17, 20, 12, TF.BRASS[0]); cv.line(5, 16, 20, 11, TF.BRASS[1])
-    cv.line(6, 11, 21, 17, TF.BRASS[0]); cv.line(6, 10, 21, 16, TF.BRASS[1])
-    for y in range(2, 15):
-        w = int((15 - y) * 0.45) + (1 if y > 9 else 0)
-        for x in range(13 - w, 14 + w):
-            if r.random() < 0.85:
-                cv.set(x, y, TF.FLAME[min(2, max(0, (y - 2) // 4 + r.randrange(-1, 2)))])
-    for (x, y) in ((8, 14), (17, 15), (11, 16), (15, 13), (19, 14)):
+    cx, cy = 16, 23                                                   # the bed's centre
+    for y in range(Hh):                                               # ash bed: warm black, ember-flecked
+        for x in range(W):
+            d = ((x - cx) / 11.5) ** 2 + ((y - cy) / 5.5) ** 2
+            if d < 1:
+                cv.set(x, y, TF.BRASS[0] if d > 0.55 and r.random() < 0.5 else P(5, 1))
+                if d < 0.5 and r.random() < 0.18:
+                    cv.set(x, y, TF.EMBER)
+    for k, a in enumerate(range(0, 360, 26)):                       # the ring of stones, lit on the fire side
+        x = cx + 13 * math.cos(math.radians(a)); y = cy + 6.2 * math.sin(math.radians(a))
+        x0, y0 = int(round(x)) - 2, int(round(y)) - 1
+        lit = y < cy
+        cv.rect(x0, y0, 4, 3, HEARTH_STONE[2] if lit else HEARTH_STONE[1])
+        cv.hline(x0 + 1, y0, 2, HEARTH_STONE[3] if not lit else HEARTH_STONE[2])
+        cv.hline(x0, y0 + 2, 4, HEARTH_STONE[0])
+    for (x0, y0, x1, y1) in ((7, 26, 25, 20), (8, 20, 25, 26)):      # two crossed logs, charred at the middle
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for t in range(n + 1):
+            x = x0 + (x1 - x0) * t // n; y = y0 + (y1 - y0) * t // n
+            mid = abs(t - n / 2) < n * 0.22
+            cv.set(x, y, P(5, 1) if mid else TF.BRASS[1]); cv.set(x, y - 1, TF.EMBER if mid else TF.BRASS[2])
+    for y in range(2, 24):                                            # the flame: a teardrop, three cycled bands
+        t = (y - 2) / 21.0
+        hw = 6.5 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.8 * (0.55 + 0.45 * t)
+        sway = 1.5 * math.sin(y * 0.55 + seed)
+        for x in range(W):
+            dx = x - (cx + sway * (1 - t))
+            if abs(dx) <= hw and r.random() < (0.75 if t < 0.25 else 0.97):
+                band = (y // 2 + (1 if abs(dx) > hw * 0.6 else 0)) % 3
+                cv.set(x, y, TF.FLAME[band])
+    for (x, y) in ((9, 14), (23, 11), (12, 6), (20, 4), (15, 1)):   # sparks going up
         cv.set(x, y, TF.EMBER)
     return D.Piece(cv, flat=True)
 
 
+def boulder_piece(seed=0, w=30, h=22):
+    """A fallen boulder of the Gate's rock (Ch7 art r2, the mouth's throat): lit from the north-west,
+    a darker underside, a weed fringe at its foot. Palette 4 (the 'gate' slab greys) only; solid."""
+    import fort_dress as D
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    cx, cy, rx, ry = w / 2, h / 2 + 1, w / 2 - 1.5, h / 2 - 1.5
+    G = [P(4, 2), P(4, 3), P(4, 4), P(4, 5), P(4, 6), P(4, 7)]
+    for y in range(h):
+        for x in range(w):
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            d = dx * dx + dy * dy + 0.12 * math.sin(x * 0.9 + seed) * math.cos(y * 0.7)
+            if d < 1:
+                lum = 0.55 - 0.45 * dx - 0.55 * dy + r.uniform(-0.12, 0.12)
+                cv.set(x, y, G[max(0, min(5, int(lum * 4)))])
+                if d > 0.82 and dy > 0.3:
+                    cv.set(x, y, P(4, 13) if r.random() < 0.5 else P(4, 12))
+    for _ in range(3):                                                # cracks
+        x, y = r.randrange(w // 4, 3 * w // 4), r.randrange(h // 4, h // 2)
+        for k in range(r.randrange(3, 7)):
+            if cv.get(x, y) % 16:
+                cv.set(x, y, G[0])
+            x += r.choice((-1, 0, 1)); y += 1
+    return D.Piece(cv, block=(2, h // 3, w - 4, h - h // 3 - 1), sh=3)
+
+
 def bedroll_piece(seed=0, red=False):
-    """A rolled-out bedroll: navy or red blanket, the sailcloth pillow end. Palette 6 only."""
+    """A bedroll laid flat on the stone (Ch7 art r2: it read as an upright barrel): a navy blanket
+    seen from above, 32 x 12, lit along its top edge and shaded under, the corner folded back to the
+    sailcloth lining, the pillow end rolled, and a kit bag at its head. Palette 6 only."""
     import fort_dress as D
     NV = TF.NAVY
-    cv = Canvas(14, 26)
-    body = [NV[1], NV[2], NV[3]]
-    for y in range(4, 26):
-        for x in range(1, 13):
-            cv.set(x, y, body[2] if x < 4 else body[1] if x < 10 else body[0])
-    for y in range(10, 26, 5):
-        cv.hline(1, y, 12, body[0])
-    for y in range(0, 5):                                            # the pillow end: sailcloth
-        for x in range(2, 12):
-            cv.set(x, y, TF.C_OUT if y == 4 else TF.P(6, 12 if x > 4 else 11))
+    W, Hh = 34, 14
+    cv = Canvas(W, Hh)
+    flip = seed % 2
+    def S(x, y, c):
+        cv.set(W - 1 - x if flip else x, y, c)
+    for y in range(2, 12):
+        for x in range(7, 33):
+            if (x in (7, 32)) and y in (2, 11):
+                continue
+            c = NV[3] if y == 2 else NV[0] if y >= 10 else NV[2] if y < 6 else NV[1]
+            S(x, y, c)
+    for x in range(8, 32, 6):                                         # quilting lines across the blanket
+        for y in range(4, 10):
+            S(x, y, NV[0] if y > 5 else NV[1])
+    for k in range(6):                                                # the folded-back corner: sailcloth lining
+        for y in range(2, 2 + 6 - k):
+            S(26 + k, y, TF.P(6, 12 if y == 2 else 11))
+    for y in range(3, 11):                                            # the rolled pillow end
+        S(9, y, TF.P(6, 13)); S(10, y, TF.P(6, 12)); S(11, y, TF.P(6, 12) if y < 9 else TF.P(6, 11))
+    for y in range(4, 11):                                            # the kit bag at its head (sailcloth, tied)
+        for x in range(1, 7):
+            if (x, y) not in ((1, 4), (6, 4), (1, 10), (6, 10)):
+                S(x, y, TF.P(6, 11) if y > 8 else TF.P(6, 12) if x > 2 else TF.P(6, 11))
+    S(3, 4, TF.P(6, 6)); S(4, 4, TF.P(6, 6))
+    for x in range(8, 33):                                            # contact line under it
+        S(x, 12, TF.C_OUT)
     return D.Piece(cv, flat=True, out=TF.C_OUT)
 
 
@@ -401,6 +525,8 @@ def _piece(name, seed=0):
         return D.Piece(t, block=(2, 1, 20, 24), sh=3, outline=False)
     if name == 'shot':
         return D.shot_pile(4, seed)
+    if name == 'shotrack':
+        return shot_rack_piece(seed)
     if name == 'barrel':
         return D.barrel(seed, powder=True)
     if name == 'coil':
@@ -413,6 +539,8 @@ def _piece(name, seed=0):
         return wheel_piece()
     if name == 'fire':
         return campfire_piece(seed)
+    if name == 'boulder':
+        return boulder_piece(seed, *((30, 22) if seed % 3 else (22, 16)))
     if name == 'bedroll':
         return bedroll_piece(seed)
     if name == 'kit':
@@ -510,10 +638,14 @@ def rooms():
         land=[ship1, bow1, ('rect', C(23), C(19), C(27), C(24))],           # the gangway from the sluice halls
         hullmask=[bow1],
         gaps=[('rect', C(23), C(19), C(27), C(21))],
+        bulwark=9, hullside=13,
+        ports=[C(k) + 12 for k in (14, 18, 22, 28, 32, 36)],
+        mast=[(C(20) + 8, C(14) + 6, 9)],
+        shrouds=[(C(20) + 8 + dx, y) for dx in (-44, -22, 22, 44) for y in (C(10) + 6, C(19) + 10)],
         boards=[],
         dress=_dressed([(C(14), C(11) + 4, 'cannon_n'), (C(18), C(11) - 2, 'cannon_n'), (C(22), C(10) + 6, 'cannon_n'),
                (C(28), C(10) + 6, 'cannon_n'), (C(32), C(11) - 2, 'cannon_n'), (C(36), C(11) + 4, 'cannon_n'),
-               (C(16), C(16), 'shot'), (C(30), C(17), 'shot'), (C(20), C(17) + 4, 'barrel'),
+               (C(16), C(16) + 4, 'shotrack'), (C(30), C(17), 'shotrack'), (C(20), C(17) + 4, 'barrel'),
                (C(34), C(16) + 4, 'coil'), (C(26), C(14), 'grating')]),
         doors=[],
     )
@@ -528,9 +660,11 @@ def rooms():
         floor=[('rrect', C(1.5), C(8), C(34.5), C(23), 64)],
         land=[ship2, stern2],
         hullmask=[stern2],
+        bulwark=9, taffrail=C(29), hullside=10,
+        ladders=[(C(1) + 6, C(13) + 6, 26, 36)],
         gaps=[],
         boards=[],
-        dress=_dressed([(C(13), C(9) + 8, 'lamp'), (C(12) - 6, C(13) + 2, 'wheel'), (C(7), C(17), 'coil'), (C(20), C(18), 'barrel'), (C(4), C(13), 'shot')]),
+        dress=_dressed([(C(13), C(9) + 8, 'lamp'), (C(12) - 10, C(12) + 2, 'wheel'), (C(7), C(17), 'coil'), (C(20), C(18), 'barrel'), (C(5), C(11) + 2, 'shotrack')]),
         doors=[],
     )
     # ---- the Meridian's hold (optional): under the gun deck's hatch; the bilge flooded aft, two drowned marines ----
@@ -548,14 +682,35 @@ def rooms():
         doors=[],
     )
     # ---- the Gate's mouth: the way down, opened; the last camp ----
+    # (towers r1 / Ch7 art r2) the mouth is a throat now, not a fifth oval pad on water: a ragged rock
+    # passage climbing north to the Clockwright arch, widening into a landing where they camp. The cells
+    # the scripts and bots use stay on it: arrival (11-14, 26-29), the arch (12-13, 8), the shrine (16, 21),
+    # the sutler (8, 24), the party at the fire (11, 23), (15, 24), (14, 22)
+    rr = random.Random(716)
+    def rag(pts, j=5):
+        out = []
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            n = max(1, int(math.hypot(x1 - x0, y1 - y0) // 14))
+            for k in range(n):
+                t = k / n
+                e = j if 0 < k else 0
+                out.append((int(x0 + (x1 - x0) * t + rr.randint(-e, e)), int(y0 + (y1 - y0) * t + rr.randint(-e, e))))
+        return out
+    throat = ('poly', rag([(C(11), C(8)), (C(10), C(10.5)), (C(8.6), C(13.5)), (C(6.8), C(16.5)), (C(4.4), C(18.5)),
+                           (C(3), C(21.5)), (C(3.2), C(25)), (C(5.5), C(27.6)), (C(11), C(28)), (C(11), C(30)),
+                           (C(15), C(30)), (C(15), C(28)), (C(20.5), C(27.4)), (C(23), C(24.5)), (C(22.6), C(20.5)),
+                           (C(20.2), C(17.6)), (C(18), C(14.5)), (C(16.4), C(11)), (C(15), C(8))]))
     R['gate_mouth'] = dict(
-        w=26, h=30, seed=715, kind='bog', wall='tiderock',
+        w=26, h=30, seed=715, kind='bog', wall='tiderock', clock=False,
         floor=[('rrect', C(1.5), C(8), C(24.5), C(29), 72), ('rect', C(11), C(28), C(15), C(30))],
-        land=[('ell', C(13), C(23), C(8), C(5)), ('rect', C(11), C(26), C(15), C(30)),
-              ('ell', C(13), C(12.5), C(6), C(3.4)), ('rect', C(11), C(8), C(15), C(12))],
-        boards=[(B((13, 17.6), (13, 15.6)), BW + 8)],
-        dress=_dressed([(C(13) - 13, C(23) - 6, 'fire'), (C(7), C(22), 'kit'), (C(18), C(24), 'kit'),
-                        (C(8) + 4, C(24) - 6, 'bedroll'), (C(17) + 2, C(22) - 10, 'bedroll'), (C(15) + 4, C(25), 'bedroll')]),
+        land=[throat, ('rect', C(11), C(8), C(15), C(11)), ('rect', C(11), C(26), C(15), C(30))],
+        boards=[],
+        hearth=[(C(12), C(22), C(14), C(24))], ledge=True,
+        dress=_dressed([(C(12), C(22) - 1, 'fire'), (C(7), C(21) + 4, 'kit'), (C(19), C(22), 'kit'),
+                        (C(4) + 8, C(23) + 2, 'bedroll'), (C(16) + 6, C(25), 'bedroll'), (C(5) + 6, C(19) + 6, 'bedroll'),
+                        (C(4), C(21), 'boulder'), (C(20.5), C(20), 'boulder'), (C(8.2), C(14.2), 'boulder'),
+                        (C(16.6), C(13), 'boulder'), (C(4.2), C(25.2), 'boulder'), (C(21), C(25), 'boulder'),
+                        (C(10.3), C(10.2), 'boulder'), (C(18.6), C(17.5), 'boulder')]),
         features=[(C(12) - 16, 'clock_gate', C(8))],
         doors=[(12, 7), (13, 7)],
     )
@@ -563,7 +718,7 @@ def rooms():
 
 
 # ---------------------------------------------------------------------------
-CUSTOM = {'sluice', 'levers', 'hull', 'clock', 'ship', 'gaps', 'hullmask'}
+CUSTOM = {'sluice', 'levers', 'hull', 'clock', 'ship', 'gaps', 'hullmask', 'hearth', 'ledge', 'bulwark', 'ports', 'hullside', 'mast', 'shrouds', 'taffrail', 'ladders'}
 
 
 def paint_gate(spec, risen=()):
@@ -620,7 +775,8 @@ def paint_gate(spec, risen=()):
             for _ in range(k):
                 m = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
             return m
-        e1, e2, e5 = inner(hm, 1), inner(hm, 2), inner(hm, 5)
+        bw = spec.get('bulwark', 5)
+        e1, e2, e5 = inner(hm, 1), inner(hm, 2), inner(hm, bw)
         rail = hm & ~e5
         for g in spec.get('gaps', ()):
             rail &= ~TF.shape_mask(g, xs, ys)
@@ -629,8 +785,72 @@ def paint_gate(spec, risen=()):
         col[cap & (ys < cy)] = WD[5]
         col[cap & (ys >= cy)] = WD[3]
         col[rail & ~e1] = TF.W_OUT
+        if bw > 5:                                              # (Ch7 art r2) a bulwark: inner face shaded, a lit lip
+            face_in = rail & inner(hm, 3) & (ys < cy)
+            col[face_in] = WD[2]
+            col[face_in & ~inner(hm, bw - 1)] = WD[0]
+            for x in range(0, W, 6):                            # the bulwark's stanchions
+                col[:, x][face_in[:, x]] = WD[1]
+        for px in spec.get('ports', ()):                       # gunports through the north bulwark, guns behind
+            pm = rail & (np.abs(xs - px) <= 5) & (ys < cy) & inner(hm, 2)
+            col[pm] = P(4, 1)
+            col[pm & (np.abs(xs - px) == 5)] = WD[4]
+        hs = spec.get('hullside', 0)
+        if hs:                                                  # the hull's side below the rail, a wale, the waterline
+            below = np.zeros_like(hm)
+            for k in range(1, hs + 1):
+                below |= np.roll(hm, k, 0)
+            below &= ~hm & (ys > cy)
+            for sh in spec['land']:
+                below &= ~TF.shape_mask(sh, xs, ys)
+            dep = np.zeros(col.shape, int)
+            for k in range(hs, 0, -1):
+                dep[np.roll(hm, k, 0) & below] = k
+            col[below] = P(4, 11)
+            col[below & (dep == 3)] = P(4, 8)                  # the wale
+            col[below & (dep == 4)] = P(4, 9)
+            for px in spec.get('ports', ()):                   # her lower gunports, shut
+                col[below & (np.abs(xs - px) <= 3) & (dep >= 6) & (dep <= 9)] = P(4, 1)
+            col[below & (dep >= hs - 2)] = P(4, 14)            # weed at the waterline
+            col[below & (dep == hs)] = P(4, 13)
+            sh_ = np.roll(below, 2, 0) & ~below & ~hm & (ys > cy)
+            col[sh_] = G_OUT                                    # her shadow on the water
+            walk[below] = False
+            special |= below | sh_
+        for (mx, my, mr) in spec.get('mast', ()):              # the mainmast's foot, its shrouds to the rail
+            for (tx, ty) in spec.get('shrouds', ()):
+                n = int(max(abs(tx - mx), abs(ty - my)))
+                for t in range(n + 1):
+                    x = mx + (tx - mx) * t // n; y = my + (ty - my) * t // n
+                    if 0 <= y < Hh and 0 <= x < W:
+                        col[y, x] = WD[0]; special[y, x] = True
+            m = (xs - mx) ** 2 + ((ys - my) * 1.2) ** 2 <= mr * mr
+            col[m] = WD[2]
+            col[m & (xs < mx - mr * 0.3)] = WD[4]
+            col[m & (xs > mx + mr * 0.4)] = WD[1]
+            ring = ((xs - mx) ** 2 + ((ys - my) * 1.2) ** 2 <= (mr + 3) ** 2) & ~m
+            col[ring] = P(4, 11)
+            col[ring & (ys < my)] = P(4, 8)
+            walk[ring | m] = False
+            special |= ring | m
+        if spec.get('taffrail'):                               # the stern's taffrail: balusters under a lit rail
+            x0 = spec['taffrail']
+            tr = rail & (xs >= x0)
+            col[tr] = WD[1]
+            col[tr & ((xs % 4) == 0) & (xs < x0 + C(1.6))] = WD[4]
+            col[tr & ((ys % 4) == 0) & (xs >= x0 + C(1.6))] = WD[4]
+            col[tr & ~e2] = WD[5]
+            col[tr & ~e1] = TF.W_OUT
         walk[rail] = False
         special |= rail
+    for (lx, ly, lw, lh) in spec.get('ladders', ()):         # (Ch7 art r2) a ladder down off the deck's end
+        WD = TF.WOOD
+        col[ly:ly + lh, lx:lx + lw] = P(4, 1)
+        col[ly, lx:lx + lw] = WD[4]; col[ly + lh - 1, lx:lx + lw] = WD[2]
+        for x in range(lx + 1, lx + lw, 3):
+            col[ly + 1:ly + lh - 1, x] = WD[3]
+            col[ly + 1:ly + lh - 1, x + 1] = WD[1] if x + 1 < lx + lw else col[ly + 1, x + 1]
+        special[ly:ly + lh, lx:lx + lw] = True
     decals = []
     for g, (lx, ly) in spec.get('levers', {}).items():
         decals.append((C(lx), C(ly) - 12, lever_decal(False)))
@@ -647,6 +867,48 @@ def paint_gate(spec, risen=()):
         m = (sub % 16) != 0
         col[ya:y1, xa:x1][m] = sub[m]
         special[ya:y1, xa:x1] |= m
+    # (Ch7 art r2) a rock ledge: the land's edge gets a lit lip where it faces north and a dark rock face
+    # dropping into the water on its south side, ragged, so the landing reads as rock above the sea
+    if spec.get('ledge'):
+        L = np.zeros_like(walk)
+        for sh in spec['land']:
+            L |= TF.shape_mask(sh, xs, ys)
+        rr = np.random.default_rng(spec['seed'])
+        depth = 4 + (rr.random(W) * 4).astype(int)
+        face = np.zeros_like(L)
+        for k in range(1, 9):
+            face |= np.roll(L, k, 0) & (k <= depth)[None, :]
+        face &= ~L
+        col[face] = STONE[1]
+        col[face & ~np.roll(face, -1, 0)] = G_OUT
+        col[face & np.roll(L, 1, 0)] = STONE[2]
+        lip = L & ~np.roll(L, 1, 0)
+        col[lip] = STONE[4]
+        col[L & ~np.roll(L, -1, 0) & ~face] = STONE[0]
+        side = L & (~np.roll(L, 1, 1) | ~np.roll(L, -1, 1))
+        col[side & ~lip] = STONE[3]
+        special |= face | lip | side
+    # (towers r1 / Ch7 art r2) a hearth: every 8x8 tile in the rect that holds palette-5 pixels (the fire,
+    # its logs and stones) is redrawn wholly in palette 5, nearest colour, so it never mixes palettes
+    # (a mixed tile falls into the unify palette, built from floor and water, and the flames went grey)
+    if spec.get('hearth'):
+        pal = [c for pl in TF.PALS for c in pl]
+        p5 = [(80 + i, pal[64 + i]) for i in range(1, 16) if i not in (6, 7, 8)]
+        near = {}
+        for (hx0, hy0, hx1, hy1) in spec['hearth']:
+            for ty in range(hy0 - hy0 % 8, hy1, 8):
+                for tx in range(hx0 - hx0 % 8, hx1, 8):
+                    t = col[ty:ty + 8, tx:tx + 8]
+                    if not ((t // 16) == 5).any():
+                        continue
+                    for v in np.unique(t):
+                        if v // 16 == 5 or v % 16 == 0:
+                            continue
+                        if v not in near:
+                            c = pal[v - 16]
+                            near[v] = min(p5, key=lambda e: sum((a - b) ** 2 for a, b in zip(c, e[1])))[0]
+                        t[t == v] = near[v]
+                    special[ty:ty + 8, tx:tx + 8] = True
     r['col'], r['walk'] = col, walk
     r['plain'] = r['plain'] & ~special
     return r
@@ -718,7 +980,7 @@ def build_gate(name, outdir=None):
     """Build one Seabed Gate tileset with the fort kit under this file's rooms and dressing."""
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells,
              TF.FLOORS.get('peat'))
-    TF.PALS = DRESS['gate_ship' if name in ('gate_qd', 'gate_hold') else name if name in ('gate_cave', 'gate_ship') else 'gate']
+    TF.PALS = DRESS['gate_ship' if name in ('gate_qd', 'gate_hold') else name if name in ('gate_cave', 'gate_ship', 'gate_mouth') else 'gate']
     TF.DARK, TF.LIGHT = TF._shift_maps()
     saved_ws = TF.wall_strip
     TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
@@ -754,7 +1016,7 @@ if __name__ == '__main__':
     TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
     specs = rooms()
     for rn in (sys.argv[1:] or list(specs)):
-        TF.PALS = DRESS['gate_cave' if rn == 'gull_4' else 'gate_ship' if rn.startswith('gate_meridian') else 'gate']
+        TF.PALS = DRESS['gate_cave' if rn == 'gull_4' else 'gate_ship' if rn.startswith('gate_meridian') else 'gate_mouth' if rn == 'gate_mouth' else 'gate']
         TF.DARK, TF.LIGHT = TF._shift_maps()
         peat = TF.FLOORS['peat']
         if rn != 'gull_4':
