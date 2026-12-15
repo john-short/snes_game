@@ -10,6 +10,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Main build, Dec 15 (coordinator asks)
+- The Regulator fight reached in play drew the field's tiles and no boss when it began during the Deep Clock's tick
+  (HDMA ch7 into INIDISP undid forced blank, so the battle's VRAM uploads were lost). HwPause now stops the tick
+  (GOTCHAS "The Deep Clock").
+- Veil Lantern floor 4 (the Four Lights) is a new layout: two crystals are lit on arrival, and the way to the last two
+  runs through the mirror that lights the north-west one. Turning it costs a light, the next mirror adds nothing, and
+  only the third lights the last two; the fourth mirror is already right. Flip-keep-or-undo fails in every order
+  (Ch6 play r2 P2-6).
+
 ## Ch7 play + script review r2 fixes (main build share, Dec 15; milestones/ch7-play-r2/ch7-play-r2.md)
 - Corvane has a second phase: formation flag `lamp` (FORMATS FormationTable). At half HP he lights the stern lamp
   (two message lines, once): weak to light from then on, +25% attack. Bot win rate 75% (20 seeds, L43); the economy

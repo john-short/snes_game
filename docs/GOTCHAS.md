@@ -851,6 +851,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
 
 ## The Deep Clock (art fix r1, Dec 14)
+- An HDMA channel that writes INIDISP (the clock tick, ch7) turns the display on again every line. Left running
+  into a forced-blank load, every VRAM upload is silently lost: the Regulator fight showed the field's tiles and no
+  boss when it started mid-tick (ch8-art-r5). HwPause (called by StartBattle and the menu) now stops the tick; any new
+  INIDISP channel must be stopped there too. A played-in capture finds this; a forced fight from a saved state does not.
 - A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
   `$7E4000`). Varied floors (plates, wear, shadows) eat that fast: align repeated textures to 16 px (the plate
   floor is 32x32 on the room grid) and keep tone variants few, or the map won't compile.
