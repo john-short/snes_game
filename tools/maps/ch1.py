@@ -89,7 +89,7 @@ def lane(m, pts, t='path', width=2.0, keep=(), on=None):
 def brindle():
     rnd = random.Random(11)
     m = Map('brindle', 'village', 48, 40, 'grass', music='SONG_VILLAGE', title='Brindle',
-            flags='save clouds', encounters='brindle')    # fights only on the drained seabed (ENCOUNT tiles)
+            flags='save clouds encrare', encounters='brindle')    # fights only on the drained seabed (ENCOUNT tiles)
     grass_field(m, 7)
     isgrass = GRASSES + ('tuft_a', 'tuft_b')
 
