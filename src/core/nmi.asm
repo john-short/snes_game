@@ -388,10 +388,22 @@ WaitFrame:
  A8
 +
  lda bd_on
- beq +
+ beq @nobd
+ lda $2137               ; latch the scanline: a quarter costs ~48 lines, so late in
+ lda $213D               ; the picture (150-224) it waits a frame rather than miss
+ xba                     ; this vblank (a lag frame: heavy spells, GOTCHAS)
+ lda $213D
+ and #$01
+ bne @bd                 ; 256+: vblank
+ xba
+ cmp #150
+ bcc @bd
+ cmp #225
+ bcc @nobd
+@bd:
  jsl BdBuild             ; battle backdrop parallax
  A8
-+
+@nobd:
  lda m7_on
  beq +
  jsl BtM7Tick            ; Mode 7 battle: turn and zoom the lens

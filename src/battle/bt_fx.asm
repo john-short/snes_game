@@ -80,6 +80,7 @@ OR_BURST = 7
 OR_RECT = 8
 
 FX_STAGE_BOT = 160
+W_RAYS = 3                            ; FxShapes index of FxShRays (battle_fx.py W_RAYS)
 P4 = pal_buf + (128 + 4 * 16) * 2     ; OBJ palette 4 in the palette shadow           ; windows never reach the status box
 
 ; scratch names
@@ -1969,7 +1970,7 @@ FxWave:
  adc fx_snkd
  sta fx_snk
 +
- ; wave: FX_WAVEH[line] = sin(line*4 + phase) * amp / 128
+ ; wave: FX_WAVEH[line] = sin(line*4 + phase) * amp / 128 (64 multiplies, then a copy)
  stz fx_s+12
 @wl:
  lda fx_s+12
@@ -2011,8 +2012,14 @@ FxWave:
  A16
  inx
  stx fx_s+12
- cpx #224
+ cpx #64                  ; sin(line*4) repeats every 64 lines:
  bcc @wl
+ phb                      ; copy lines 0-63 down the rest (mvn runs upward,
+ lda #224-64-1            ; so lines 128+ copy what it just wrote)
+ ldx #FX_WAVEH & $FFFF
+ ldy #(FX_WAVEH & $FFFF) + 64
+ mvn $7E,$7E
+ plb
  ; sink: fx_slot's lines move down by fx_snk px
  ldx #0
  lda #0
@@ -2198,6 +2205,62 @@ FxSpan:
  A16
  rts
 
+; FxSpan for lines A .. fx_s+12 - 1 with one span s_x..s_y, in one loop (a column
+; over four targets made 640 FxSpan calls a frame)
+FxSpanRun:
+ .ai16
+ cmp fx_s+12
+ bcc +
+ rts
++
+ tay                      ; Y = line
+ tax
+ jsr FxLineOff            ; X = its entry
+ A8
+@l:
+ lda.l FX_WTBL,x          ; window 1 empty (left $FF, right $00)?
+ cmp #$FF
+ bne @w2
+ lda.l FX_WTBL+1,x
+ bne @w2
+ lda s_x
+ sta.l FX_WTBL,x
+ lda s_y
+ sta.l FX_WTBL+1,x
+ bra @nx
+@w2:
+ lda.l FX_WTBL+3,x
+ bne @merge
+ lda s_x
+ sta.l FX_WTBL+2,x
+ lda s_y
+ sta.l FX_WTBL+3,x
+ bra @nx
+@merge:
+ lda s_x
+ cmp.l FX_WTBL+2,x
+ bcs +
+ sta.l FX_WTBL+2,x
++
+ lda s_y
+ cmp.l FX_WTBL+3,x
+ bcc @nx
+ sta.l FX_WTBL+3,x
+@nx:
+ inx
+ inx
+ inx
+ inx
+ iny
+ cpy #112
+ bne +
+ inx                      ; the second header
++
+ cpy fx_s+12
+ bcc @l
+ A16
+ rts
+
 ; clamp A to 0-255
 FxClamp:
  .ai16
@@ -2249,6 +2312,53 @@ FxWindows:
  A16
  rts
 @on:
+ stz fx_s+30              ; nonzero: this frame's buffer isn't finished (don't show it)
+ lda fx_wk
+ cmp #W_RAYS
+ bne @every
+ ; rays are the costliest shape (two 160-line spans): the first frame draws both,
+ ; then each pair of frames builds one buffer, ray 1 then ray 2, shown when whole
+ inc fx_wt
+ lda fx_wt
+ cmp #2
+ bcc @rboth
+ lsr a
+ bcs @rodd
+ lda fx_wt
+ cmp #2
+ beq @hold                ; frame 2: frame 1's buffer stays up
+ lda #2
+ sta fx_s+28
+ jsr FxShRays
+ bra @sel
+@rodd:
+ inc fx_s+30
+ lda #1
+ bra @rnew
+@rboth:
+ lda #3
+@rnew:
+ sta fx_s+28
+ lda fx_wbuf
+ eor #$0400
+ sta fx_wbuf
+ lda fx_wt                ; each buffer is cleared on its first use only: rays rewrite
+ cmp #4                   ; both windows of every line they reach, and never the rest
+ bcs +
+ jsr FxClearLines
++
+ jsr FxShRays
+ bra @sel
+@hold:
+ inc fx_s+30
+ bra @sel
+@every:
+ lda fx_wk                ; the other shapes only grow over their first 8 frames (FxGrow,
+ beq +                    ; the column's drop): after that each frame's table would be
+ lda fx_wt                ; the same, so the last one stays up (columns over four
+ cmp #10                  ; targets cost ~4 frames' worth of FxSpan a frame)
+ bcs @hold
++
  lda fx_wbuf
  eor #$0400
  sta fx_wbuf
@@ -2259,11 +2369,11 @@ FxWindows:
  jsr FxShredLines
 +
  lda fx_wk
- beq +
+ beq @sel
  asl a
  tax
  jsr (FxShapes,x)
-+
+@sel:
  ; selects: colour window W1|W2 while a shape runs, BG1 masked while dissolving
  A8
  stz fx_wobj
@@ -2285,10 +2395,13 @@ FxWindows:
  ora #$40
  sta hdmaen_shadow
  A16
+ lda fx_s+30
+ bne +
  lda fx_wbuf
  clc
  adc #FX_WTBL & $FFFF
  sta fx_h6ptr
++
  rts
 
 FxShapes:
@@ -2355,18 +2468,18 @@ FxShColumn:
  adc fx_s+8
  jsr FxClamp
  sta s_y
- lda #0
--
- cmp fx_s+10
- bcs +
+ lda fx_s+10              ; lines 0 .. min(bottom, stage, fx_lim)
  cmp #FX_STAGE_BOT
- bcs +
- pha
- jsr FxSpan
- pla
- inc a
- bra -
+ bcc +
+ lda #FX_STAGE_BOT
 +
+ cmp fx_lim
+ bcc +
+ lda fx_lim
++
+ sta fx_s+12
+ lda #0
+ jsr FxSpanRun
  ply
  iny
  bra @t
@@ -2508,6 +2621,7 @@ FxShRays:
  lda s_x
  sta fx_s+8
  lda fx_wt
+ ora #1                   ; ray 1 and ray 2 are built on frames 2n+1, 2n+2: one phase
  sta $4202
  A8
  lda fx_wp1
@@ -2521,10 +2635,36 @@ FxShRays:
  asl a
  and #$00FF
  sta fx_s+10              ; phase
- lda #0                   ; ray 1 at phase, ray 2 at phase + 128
+ ; lines drawn: min(fx_lim, FX_STAGE_BOT)
+ lda fx_lim
+ cmp #FX_STAGE_BOT
+ bcc +
+ lda #FX_STAGE_BOT
++
+ sta fx_s+24
+ ; ray 1 at phase in window 1, ray 2 at phase + 128 in window 2. The buffer is
+ ; fresh (rays never run with a dissolve), so each ray writes its window directly:
+ ; one tight loop, no FxSpan/FxClamp calls (they made Radiance/Lighthouse cost
+ ; ~2 frames a frame: GOTCHAS "Battle effects")
+ lda fx_s+28
+ and #1
+ beq +
+ lda fx_wbuf
+ inc a
+ sta fx_s+14
+ lda #0
  jsr @ray
++
+ lda fx_s+28
+ and #2
+ beq +
+ lda fx_wbuf
+ clc
+ adc #3
+ sta fx_s+14
  lda #128
  jsr @ray
++
  rts
 @ray:
  clc
@@ -2537,14 +2677,17 @@ FxShRays:
  bcc +
  ora #$FF00
 +
- sta fx_s+22               ; slope: x moves sin/64 px per line
+ asl a
+ asl a
+ sta fx_s+22               ; x moves sin/128 px per line (8.8, added each line pair)
  stz fx_s+20               ; x offset 8.8 (from the apex)
- lda #0
--
- cmp #FX_STAGE_BOT
- bcs +
- pha
- ; half-width 2 + y/10
+ stz fx_s+12               ; line
+ ldx fx_s+14               ; table offset of this line's window
+@line:
+ lda fx_s+12
+ cmp fx_s+24
+ bcs @done
+ ; half-width 2 + y/8
  lsr a
  lsr a
  lsr a
@@ -2554,32 +2697,57 @@ FxShRays:
  lda fx_s+20
  clc
  adc fx_s+22
- adc fx_s+22
  sta fx_s+20
  xba
  and #$00FF
  cmp #$0080
- bcc ++
+ bcc +
  ora #$FF00
-++
++
  clc
  adc fx_s+8
- pha
+ sta fx_s+16               ; centre x
  sec
  sbc fx_s+18
- jsr FxClamp
- sta s_x
- pla
+ bpl +
+ lda #0
++
+ cmp #256
+ bcc +
+ lda #255
++
+ A8
+ sta.l FX_WTBL,x
+ A16
+ lda fx_s+16
  clc
  adc fx_s+18
- jsr FxClamp
- sta s_y
- lda 1,s
- jsr FxSpan
- pla
- inc a
- bra -
+ bpl +
+ lda #0
 +
+ cmp #256
+ bcc +
+ lda #255
++
+ A8
+ sta.l FX_WTBL+1,x
+ sta.l FX_WTBL+5,x         ; two lines a step (the pair never straddles the header)
+ lda.l FX_WTBL,x
+ sta.l FX_WTBL+4,x
+ A16
+ txa
+ clc
+ adc #8
+ tax
+ lda fx_s+12
+ inc a
+ inc a
+ sta fx_s+12
+ cmp #112
+ bne @line
+ inx                       ; skip the second header
+ bra @line
+@done:
  rts
 
 ; s_x = middle of the targets (x)
