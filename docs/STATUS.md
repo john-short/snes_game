@@ -279,8 +279,8 @@ What changed and why: docs/ECONOMY.md.
 - Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
   pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
 - Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
-  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*); the Hall's `tint sepia` to
-  become the hw `memory` flashback once that is on dev.
+  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
+  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
