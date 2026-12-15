@@ -639,7 +639,7 @@ CAST = {
     'sallow': dict(
         speakers=('Mother Sallow',),
         pal=palette(['#6a4430', '#a87454', '#d4a07a', '#eec49c'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
-                    ['#3a2a3a', '#5e4a5c', '#8c7690'], '#4c8c6c', deep='#24442e'),
+                    ['#2a1c2c', '#5e4660', '#a084a4'], '#4c8c6c', deep='#24442e'),
         face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86, crown=1.06, cheek=1.12, brow=0.4, nose_w=1.0, jaw_drop=-0.8), hair='hood', veil_rim=H2, drape=11.0,
         age=3, eye=DEEP, mouth='pursed', mood='sad', mouth_dy=1, body=dict(neck=(17.5, 29.5)), view=dict(yaw=26, pitch=9, roll=5), shawl=True),
     'solenne': dict(
@@ -837,7 +837,7 @@ def main(argv):
         gen = img
         if key in HF.MAPS:              # hand-finished: the map replaces the generated face
             img = HF.pixels(key)
-        base = img
+        base = HF.stamp_eyes(img, key)
         img = rims(cloth_folds([r[:] for r in base]))
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
@@ -845,7 +845,7 @@ def main(argv):
             ei, _, _ = build_face(key, spec, expr)
             if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
                 ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
-            ei = rims(cloth_folds(ei))
+            ei = rims(cloth_folds(HF.stamp_eyes(ei, key, expr)))
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:

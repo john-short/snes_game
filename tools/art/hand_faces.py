@@ -90,8 +90,8 @@ k...........kklllllllmlllllmllllk..............k
 k...........k.lllllmllmllllmlllkk..............k
 k.............llllllllllsllmlllk...............k
 k.............llllllllllllsllllk...............k
-k.............lllllllslllllllslk...............k
-k.............kkklllllkWWWWWklkk...............k
+k.............lllllllslmmmmmlslk...............k
+k.............kkklllllsWWhWWslkk...............k
 k................klllllssssslkk................k
 k.................sllllllllllk.................k
 k.................ssslllllllsk.................k
@@ -125,9 +125,9 @@ k..........abbccbbbbbbbbbbbbak.................k
 k..........abcbbbaaaaaaaaaabbbk................k
 k.........kabcbbaalhhhhhhlllabbkbk.............k
 k.........kabbbaallhhhhhhllllllaklk............k
-k.........kaabbalaalllhhllllllllklk............k
+k.........kaabbalaalllhaaallllllklk............k
 k..........bbbclaalllllaaallllllllk............k
-k..........bbbclaalllllaaalllllaalk............k
+k..........bbbclaalllllllllllllaalk............k
 k..........bbbblaallllammmllllmmmlk............k
 k..........bbmbaallllkkkkkklllmkkkk............k
 k..........bmmbllllllmWbkWklllmbkk.............k
@@ -431,26 +431,26 @@ k..........yzzzzyyyzzzyyxxxxzzyyyyk............k
 k.........yzzzzzyyzxxxWWWWWWWWWxxyk............k
 k.........yzzzzyyxzzzzzzzzzzzzzzzWk............k
 k........yyzzzzyxzWWWWWWWWWWWWWWWWxk...........k
-k........yyzzzzyxWxhhhhhhllllllllzxk...........k
-k.......yyzzzzlxWWxhhhahlllllllllzzyk..........k
-k.......yyzzzzlzWzxllaaalllllllllzlyk..........k
-k.......yyzzzzlzzWxllllaaallllllazlyk..........k
-k.......yyzzzzlzWWxllmmmaallllmamzlyk..........k
-k......yyzzzzzlzWWxlmkkkklllllkkkzmyk..........k
-k......yyzzzzllzWWxmmWykkmllllykkzmyyk.........k
-k......yyzzzzllzWzxlsmmsmllhllmmlzmyyk.........k
-k......yzzzxzlzWzWWxlllllllhmllllzlyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmllllzlyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmlllzzlyyk.........k
-k.....yyzzzxzllzWWzxllllllllmlllzlmyyyk........k
-k....yyzzzzxzllzWzWxllllllllmlllzlmyyyk........k
-k....yyzzzzxllmzzWWxllllslllmmllzlmyyyk........k
-k....yyzzzzxllmzWWWxllllllllslllzlmyyyk........k
-k....yyzzzzxlmmzWWWxlllmllllllllzlmyyyk........k
-k...yyzzzzzzmmmzWWzWxllmllllllllllmyyyyk.......k
-k...yyzzzzzzmmmzWzWWxllmsssssmlzllmyyyyk.......k
-k...yyzzzzzzsmmzzWWWxlsmlhhhlmlzllmyyyyk.......k
-k...yyzzzzxzzsslzWWWxllllllllllzllmyyyyk.......k
+k........yyzzzzWWWxhhhhhhllllllllzxk...........k
+k.......yyzzzzzWWWxhhhahlllllllllyyyk..........k
+k.......yyzzzzzWWWxllaaalllllllllyyyk..........k
+k.......yyzzzzzWWWxllllaaallllllayyyk..........k
+k.......yyzzzzzWWWxllmmmaallllmamyyyk..........k
+k......yyzzzzzzWWWxlmkkkklllllkkkyyyk..........k
+k......yyzzzzlzWWWxmmWykkmllllykkymyyk.........k
+k......yyzzzzlzWWWxlsmmsmllhllmmlyyyyk.........k
+k......yzzzxzlzzWWWxlllllllhmllllyyyyk.........k
+k.....yyzzzxzllzWWWxlllllllhmllllyyyyk.........k
+k.....yyzzzxzllzWWWxlllllllhmlllyyyyyk.........k
+k.....yyzzzxzllzWWWxllllllllmlllyyyyyyk........k
+k....yyzzzzxzllzWWWxllllllllmlllyyyyyyk........k
+k....yyzzzzxllmzWWWxllllslllmmllyyyyyyk........k
+k....yyzzzzxllmzWWWxllllllllslllyyyyyyk........k
+k....yyzzzzxlmmzWWWxlllmllllllllyyyyyyk........k
+k...yyzzzzzzmmmzzWWWxllmllllllllllmyyyyk.......k
+k...yyzzzzzzmmmzzWWWxllmsssssmllllmyyyyk.......k
+k...yyzzzzzzsmmzzWWWxlsmlhhhlmllllmyyyyk.......k
+k...yyzzzzxzzsslzWWWxlllllllllllllmyyyyk.......k
 k..yyyyyyyxzyyssllllxllllllllllllllyyyyk.......k
 k..yyyyyyyxzyyWWWWzzllllllllllllWyyyyyyyk......k
 k..yyyyyyyxzyyWWWzWWWWWWWzWWWzzWWyyyyyyyk......k
@@ -601,8 +601,8 @@ k...........klllllllllllllllmmllllk............k
 k............llllllllllllslllmllllk............k
 k............lllllllllllllllslllllk............k
 k............lllllllllllllllllllllk............k
-k...........lllllllllslllllllkssllk............k
-k...........llllllllllkWWWWWWlllllk............k
+k...........lllllllllslmmmmmlkssllk............k
+k...........llllllllllsWWhWWslllllk............k
 k...........kllllllllllsssssslllllk............k
 k............kslllllllllllllllllllk............k
 k.............ssslllllllllllllllllk............k
@@ -1146,26 +1146,26 @@ k...........bccbbbcccccccccccbbbk..............k
 k..........bcbcbbbccbbaaa@aacbbbbk.............k
 k..........bcccbbcaa@@@@llll@@@abk.............k
 k.........bbbcbba@@hhhhhllllllll@@k............k
-k.........bbccballhhhhhhlllllllllbk............k
-k.........bbccballhhhhhlllllllllllbk...........k
-k........bbcclallhhhhhhllllllllllllk...........k
-k........bbbcllllllllaallllllallllmk...........k
-k........bbcclllllllallallllllalllmk...........k
-k........bbcclllllllmmmmllllmmmllmmk...........k
-k........bcccllllllmkkkkllllmkkkmmmk...........k
-k.......bbbccllllllmWDkkmlllmDkkmmmbk..........k
-k.......bbcacllllllsmmsmlllllmllmmbbk..........k
-k.......bbbcclllllllllllllmlllllmmbbk..........k
-k.......bcccclllllllllllllhmllllmmbbk..........k
-k......bbcccclllllllllllllhmllllmmbbk..........k
-k......bbcccccllllllllllllhmllllmmbbk..........k
-k......bbcccccmmllllllllllmmllllmmbbbk.........k
-k......bbcacccmmlllllllsllmmllllmbbbbk.........k
-k......bbbacbbmmllllllllllmlllllmbbbbk.........k
-k.....bbbbacbbmmmlllllmlllllllllmbbbbk.........k
-k.....bbbbacbbmmmllllsllmlmllslllbbbbk.........k
-k.....bbbbacbbmmmllllmmsssssmlllbbbbbk.........k
-k.....bbbbacbbammllllllhhhhhllllbbbbbk.........k
+k.........bbcccallhhhhhhlllllllllbk............k
+k.........bbcccallhhhhhlllllllllllbk...........k
+k........bccalallhhhhhhllllllllllllk...........k
+k........bccallllllllaallllllallllmk...........k
+k........bccalllllllallallllllalllmk...........k
+k........bccalllllllmmmmllllmmmllmmk...........k
+k........bccallllllmkkkkllllmkkkmmmk...........k
+k.......bbccallllllmWDkkmlllmDkkmmmbk..........k
+k.......bbccallllllsmmsmlllllmllmmbbk..........k
+k.......bbccalllllllllllllmlllllmmbbk..........k
+k.......bcccalllllllllllllhmllllmmbbk..........k
+k......bbcccalllllllllllllhmllllmmbbk..........k
+k......bbccccallllllllllllhmllllmmbbk..........k
+k......bbccccammllllllllllmmllllmmbbbk.........k
+k......bbcaccammlllllllsllmmllllmbbbbk.........k
+k......bbbaccammllllllllllmlllllmbbbbk.........k
+k.....bbbbaccammmlllllmlllllllllmbbbbk.........k
+k.....bbbbaccammmllllsllmlmllslllbbbbk.........k
+k.....bbbbaccammmllllmmsssssmlllbbbbbk.........k
+k.....bbbbacccammllllllhhhhhllllbbbbbk.........k
 k....bbcababbbbmmlllllllllllllllbbbbbbk........k
 k....bbcababcabbmlllllllllllllllcabbbbk........k
 k....bbcabcbcabbbblllllllllllllbcabbcak........k
@@ -1193,4 +1193,50 @@ def pixels(key):
     img = [[EDIT_CHARS.index(ch) for ch in r] for r in rows]
     for x, y in ((1, 1), (46, 1), (1, 46), (46, 46)):     # the frame's rounded corners
         img[y][x] = EDIT_CHARS.index('k')
+    return img
+
+
+# Hero eyes: larger, hand-drawn per expression (6 wide, 4 tall around the near lid, 3x2 far eye),
+# stamped on the neutral face and on every expression variant so the set stays consistent.
+# key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
+# M/S skin shadow tones.
+BIG_EYES = {
+    'mira': ((21, 17), (31, 17), 'y'),
+    'pell': ((20, 19), (30, 19), 'x'),
+    'tamsin': ((22, 17), (31, 17), 'D'),
+    'orla': ((23, 16), (31, 16), 'y'),
+    'corvane': ((22, 21), (30, 21), 'y'),
+    'rhee': ((19, 16), (29, 16), 'D'),
+    'sallow': ((22, 19), (30, 19), 'D'),
+    'ilse': ((21, 16), (30, 16), 'y'),
+    'brannock': ((20, 16), (30, 16), 'D'),
+    'hannah': ((19, 16), (29, 16), 'D'),
+    'tidewife': ((20, 17), (29, 17), 'D'),
+}
+EYE_SHAPES = {
+    None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'happy':     (['_kkkk_', 'kWWIWk', 'MkkkkM', '_M__M_'], ['kkk', 'kkk']),
+    'sad':       (['__kkkk', 'kkWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'angry':     (['kk____', '_kkkkk', 'MWWIkk', '_MSSM_'], ['kkk', 'Ikk']),
+    'surprised': (['_kkkk_', 'kWWIWk', 'kWWIWk', '_kkkk_'], ['kkk', 'IWk']),
+}
+
+
+def stamp_eyes(img, key, expr=None):
+    from cast_construct import EDIT_CHARS
+    if key not in BIG_EYES:
+        return img
+    (nx, ny), (fx, fy), iris = BIG_EYES[key]
+    near, far = EYE_SHAPES.get(expr, EYE_SHAPES[None])
+    m = {'I': iris, 'M': 'm', 'S': 's'}
+    for rows, x0, y0 in ((near, nx - 1, ny - 1), (far, fx, fy)):
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != '_':
+                    img[y0 + j][x0 + i] = EDIT_CHARS.index(m.get(ch, ch))
+    # face planes: a lit cheekbone under the near eye, the plane under it turned into shadow
+    L, H, Mi = (EDIT_CHARS.index(c) for c in 'lhm')
+    for dx, dy, c in ((0, 3, H), (1, 3, H), (-1, 4, H), (0, 4, H), (-3, 6, Mi), (-2, 6, Mi), (-3, 7, Mi)):
+        if img[ny + dy][nx + dx] == L:
+            img[ny + dy][nx + dx] = c
     return img
