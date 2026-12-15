@@ -309,11 +309,24 @@ def eye_post(f, dx, dy, iris, closed=None):
     hset(f, dx, dy, LT); hset(f, dx + 1, dy, iris); hset(f, dx, dy + 1, iris); hset(f, dx + 1, dy + 1, O)
 
 
-def human_head(f):
+def human_head(f, kind='mira'):
+    """r8 (reviews: the three humans shared one face): Mira a longer face with a pointed chin, Pell a round
+    child's head with a soft short jaw, Tamsin a square jaw and a longer neck."""
     hi = f.hi
-    hi.ellipse(f.H(0, 0.2), 5.2, 5.8, SK, rot=math.degrees(f.roll))
-    hi.ellipse(f.H(-3.0, 2.6), 2.8, 2.6, [SK[1], SK[2], SK[2]], rot=math.degrees(f.roll))
-    hi.tube([f.H(0.8, 5.5), f.J['spine']], 1.9, 2.1, [SK[0], SK[0], SK[1]])
+    rot = math.degrees(f.roll)
+    if kind == 'pell':
+        hi.ellipse(f.H(0, 0.0), 5.7, 5.6, SK, rot=rot)
+        hi.ellipse(f.H(-2.6, 2.2), 3.0, 2.4, [SK[1], SK[2], SK[2]], rot=rot)
+        hi.tube([f.H(0.8, 5.2), f.J['spine']], 1.7, 1.9, [SK[0], SK[0], SK[1]])
+    elif kind == 'tamsin':
+        hi.ellipse(f.H(0, 0.0), 5.0, 5.6, SK, rot=rot)
+        hpoly(f, [(-5.4, 0.8), (-5.2, 4.4), (-2.6, 5.8), (1.4, 5.4), (2.4, 2.0)], SK[1])
+        hpoly(f, [(-4.8, 1.2), (-4.6, 3.8), (-2.6, 5.0), (-1.0, 3.0)], SK[2])
+        hi.tube([f.H(0.8, 6.2), f.J['spine']], 2.0, 2.2, [SK[0], SK[0], SK[1]])
+    else:
+        hi.ellipse(f.H(0, 0.2), 5.0, 6.0, SK, rot=rot)
+        hi.ellipse(f.H(-3.3, 3.0), 2.5, 2.5, [SK[1], SK[2], SK[2]], rot=rot)
+        hi.tube([f.H(0.8, 5.5), f.J['spine']], 1.9, 2.1, [SK[0], SK[0], SK[1]])
 
 
 def face_post(f, brow, iris):
@@ -526,14 +539,14 @@ def draw_pell(f):
     leg(f, 'b', TR, [TR[0], TR[0], TR[1]], r0=2.3)
     leg(f, 'f', TR, [TR[0], TR[1], TR[1]], r0=2.3)
     coat_skirt(f, CO, 11, 2.8, hem=AC[1])
-    torso(f, CO, 3.8, 3.6)
+    torso(f, CO, 3.5, 3.6)       # r8: narrow young shoulders
     a = f.along(J['spine'], -1, 2.5)
     b = f.along(J.start['spine'], 2, -3)
     hi.line([a, b], AC[0], 1.0)
     belt(f, 1.5, 3.5, 3.5, [AC[0], AC[1], AC[1]], 0.9)
     c = f.along(J['spine'], -0.3)
     hi.ellipse((c[0] - 0.3, c[1]), 3.0, 1.5, CO)
-    human_head(f)
+    human_head(f, 'pell')
     hblob(f, 0.8, -2.8, 5.4, 3.8, HR, rot=6)
     for (bx_, by_, tx_, ty_) in ((-5, -2, -7.5, -3.5), (-2.5, -5, -4, -7.5), (1, -5.5, 2, -8),
                                  (4.5, -3, 7, -4), (4, 1, 6, 2)):
@@ -552,7 +565,7 @@ def draw_tamsin(f):
     # r4 (navy mass): the coat's front edge shows its pale lining, and the hem is brass
     coat_skirt(f, CO, 6, 1.2, front=False, hem=AC[1], edge=TR[0])
     leg(f, 'f', [TR[0], TR[1], TR[1]], [HR[0], HR[1], HR[2]])
-    torso(f, CO, 4.0, 3.4)
+    torso(f, CO, 4.5, 3.4)       # r8: broad officer's shoulders
     # lapel facings: a lighter navy band down the coat front beside the white placket
     for k in range(0, 7):
         q = f.along(J['spine'], -1.5 - k, -1.4)
@@ -571,7 +584,7 @@ def draw_tamsin(f):
         hi.ellipse((sx, sy - 0.5), 2.4, 1.3, [r[0], r[1], r[-1]])
     c = f.along(J['spine'], -0.4)
     hi.ellipse((c[0] - 0.4, c[1]), 2.6, 1.4, [TR[0], TR[1], TR[1]])
-    human_head(f)
+    human_head(f, 'tamsin')
     hblob(f, 0.8, -2.4, 5.3, 3.9, HR, rot=9)
     hblob(f, 5.4, -3.6, 2.4, 2.0, HR)
     hset(f, 4.8, -4.6, HR[2]); hset(f, 5.8, -4.6, HR[2])

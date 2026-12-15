@@ -257,7 +257,7 @@ POSE_EXTRA = {
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
-            7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
+            7: dict(fe=(20, 29), fh=(15, 27), be=(30, 27), bh=(33, 32), wb=True, w=90, tilt=0.55, mouth='open', eyes='shut'),   # r8: muzzle up in a howl, fist raised, harpoon planted behind 4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
             6: dict(pel=(28, 42), nk=(20, 36), hd=(15, 36), fe=(16, 42), fh=(11, 46), be=(25, 40), bh=(28, 46),
                     fk=(34, 41), ff=(41, 45), bk=(32, 44), bf=(40, 46), tilt=-1.1),   # lower: propped he read as a resting dog
             9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
@@ -715,13 +715,23 @@ def skeleton_points(name, i):
             p[k] = (x, y + dy)
     if name == 'pell' and i != 6:          # the youngest stands a little shorter
         p = shifted(p, 0, 0)
-        for k in ('hd', 'nk', 'fe', 'fh', 'be', 'bh'):
+        for k, dy in (('hd', 2), ('nk', 2), ('fe', 2), ('fh', 2), ('be', 2), ('bh', 2), ('pel', 1)):
             x, y = p[k]
-            p[k] = (x, y + 1)
+            p[k] = (x, y + dy)     # r8 (review: one human template): 2 px shorter, short legs
+    if name == 'tamsin' and i != 6:        # r8: the tallest human, long in the leg and neck
+        for k in ('hd', 'nk', 'fe', 'be', 'fh', 'bh'):
+            x, y = p[k]
+            p[k] = (x, y - 1)
+        x, y = p['hd']
+        p['hd'] = (x, y - 1)
     if name == 'osk' and i not in (6,):    # the big one: head and shoulders a little higher
         for k in ('hd', 'nk', 'fe', 'be'):
             x, y = p[k]
             p[k] = (x, y - 1)
+    if i == 13:                            # r8 full-body victory beat: knees tucked up in the hop (frames() lifts
+        for k, dy in (('ff', -3), ('bf', -3), ('fk', -2), ('bk', -2)):   # the whole figure 3 px more)
+            x, y = p[k]
+            p[k] = (x - (1 if k[0] == 'f' else -1), y + dy)
     if i in (1, 3, 11, 12):                # forward poses: keep the reaching weapon inside the frame
         p = shifted(p, 4, 0)
     return p

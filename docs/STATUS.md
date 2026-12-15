@@ -957,6 +957,9 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r8: Tamsin's crimson sash (palette 15; her near-white highlight folds into the breeches white);
   per-hero hurt (Osk doubles over, Pell thrown back clutching the wand, Tamsin bent with a hand to her side) and
   KO (Pell sat down hard, Tamsin flat on her back); solid battle ground shadows.
+  Distinct builds and faces (battle_rig.human_head kind: Mira long face/pointed chin, Pell round head and 2 px
+  shorter, Tamsin square jaw, 1 px taller, broader shoulders); victory beat 2 tucks the knees in the hop; Osk's
+  victory howls with the harpoon planted behind him.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
