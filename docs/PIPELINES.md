@@ -55,6 +55,19 @@ silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, 
 fenwick, orme, tidewife (every human speaker). Eyes on finished faces are three rows: a `k` lid, white-iris-white
 (`WDW`, `WyW`...) and a lower row with the pupil. Wick follows Interlude B ("broad and grey-bearded"); Tamsin's
 coat is the darker naval navy of docs/ART_STYLE.md section 2, so she separates from Mira's sea blue.
+r9: every finished face has its own eye style and mouth (applied once to the maps: almond, round, level,
+hooded, narrow, old, spectacles); the portrait backdrop is slate `#424c66` (`NAVY` in cast_construct, the wolves'
+palettes too), not the box navy, so navy coats stand off it; `rims()` lifts the shoulder line under the outline one
+cloth tone, the back edge of the face one skin tone, and shades the underside of the jaw.
+r10: look-alike pairs split by structure and colour: per-face interior noses (straight, snub, broken, long, hook,
+button), brow weight, jutting chin (Brannock), freckles and chestnut hair (Hannah), hollow cheek (Tobiah), darker
+pepper hair (Wick); Ash has a torn ear, a scar through the eye and an oxblood coat (osk_portrait ASH/ASH_EDITS).
+Pushing the nose past the far cheek silhouette at this yaw reads as a growth, not a nose: keep noses interior.
+r11: Maro and Ash are no longer recolours of Osk's map: `osk_construct.py` CANDIDATES 'MARO' and 'ASH' pass
+`head=` knobs to `wolfhead.shape` (muzzle length/width/depth, skull width, ear height/spread), and the reductions
+live in `osk_portrait.py` MARO_MAP / ASH_MAP. Heroes (mira, pell, tamsin, orla, corvane) get larger hand eyes per
+expression from `hand_faces.BIG_EYES` / `EYE_SHAPES` (`stamp_eyes`, applied to the neutral face and to every
+expression variant) plus a lit cheekbone plane. A diagonal line of shadow pixels reads as a scar: use clusters.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
@@ -108,6 +121,16 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Roofs: `ts_fort.gable_roof(w, h, 'slate'|'thatch', ridge=px or fraction, chimneys, ox)` is a decal laid over a
+   building's mass (short lit north slope, ridge, coursed south slope, barge boards, eave over the face); it is
+   x-periodic at 16 px of absolute x (`ox` = the decal's x), so give every roof in a room the same top phase and
+   ridge in px and they share tiles. `ts_tower.cone_roof` thatches a round house. Wall kind `hull` (`hull_strip`)
+   is a ship's side from inside (frames, strakes); feature `porthole`; spec `rim='wood'` swaps the granite kerb for
+   planking. `quay_kerb(w, gap)` is a quay edge with steps down. More fort_dress pieces: `handcart`, `dummy`,
+   `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
+   Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
+   `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
+   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
@@ -368,7 +391,7 @@ Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the wea
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
-apart (42-44 px within a column, a figure plus ears), feet on the backdrop floor (y 94-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+apart (42-44 px within a column, a figure plus ears), feet rows 92, 113, 134, 152: the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
 plus half a figure, or a back-column striker walks through a neighbour.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
@@ -406,7 +429,7 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7, then $FE-FF); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
-   A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
+   A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots). To match a backdrop to the field areas that fight on it without repainting, add `GRADE[name] = (luma x, saturation x, warmth)` in backdrops.py: it is applied to the scene's pixels and sky table before `finish()` (and to a DAWN variant if you wrap it in `grade()`). Raising saturation costs tiles.
    Chapter 7's seabed enemies, Admiral Corvane and the Meridian's deck crew (`captain:marine`, `sailor:bosun`) are in `tools/art/painted_ch7b.py`; Chapter 8's clock enemies, the
    light-well strays (`wisp:stray`, `golem:cog`, `robed:lost`), the Regulator (`engine_boss:governor`), the Warden and her
    four phase-1 arms (`warden_arm:brass|frost|iron|glass`) in `tools/art/painted_ch8.py`. No sculpt placeholder is left
@@ -461,6 +484,8 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
+The VWF font also has codes `$80-$83` (`VWF_ICONS`: poison, sleep, swallowed, KO icons, drawn from the UI tiles) for
+the battle status canvas; strings never contain them.
 
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
   ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the

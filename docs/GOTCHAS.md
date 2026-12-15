@@ -91,6 +91,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
   When a room has too few, pad it with void rows on top (tools/maps/ch7.py `room_map(pad=)`; the sluice halls
   pad 4) and add the pad to every y in that map.
+- **Battle backdrop tiles/maps and enemy picture tiles are LZR-compressed** (tools/lzr.py, Dec 15). Never DMA
+  `Bd<n>_c`/`Bd<n>_m`/`EGfx<n>_t` straight to VRAM or read them as tiles in a tool: decode with `lzr.decompress`.
+  `LzrUpload` clobbers t0-t7 and ptr0 (BtPlaceEnemyGfx reloads its width into t4 afterwards).
 - **Tileset tiles are LZSS-compressed** (tools/lzss.py). Never `.incbin` a `ts_*.chr` or DMA `TsChr_*` straight to
   VRAM: it is a chunk stream, decoded by `LzTilesUpload`. build_tilesets caches each `.lz` by the tiles' hash
   (`ts_<name>.lzkey`): the compressor is slow in Python (minutes for every tileset on a clean build).
@@ -586,8 +589,23 @@ merge, since an edit to the same line by two threads keeps both versions.
   `pad_buf` is set) fixes it for the battle lists. Don't turn it on game-wide without re-running the bots: taps they
   relied on being swallowed start to count.
 - Battle list scrolls repaint the rows only (`BtDrawRows`: `VwfClear` + text, no `VwfOpen` wait, no frame redraw).
-- BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
-  share a range that is never on screen at the same time (as the list and the message bar do).
+- VWF canvas tiles 256-383 exist only in battle (BG3 tiles 384-511 are the BG3 map everywhere else; `bg3_alt`
+  moves the map in battle). A field or menu canvas there writes over the BG3 map: keep them under
+  `VWF_FIELD_TILES`. Battle tiles 216-233 and 382-383 are the only free ones now.
+- The battle status rows are 12 px apart on one canvas, so two members share a tile row: no per-member palette.
+  The active member gets the cursor glyph, a fallen one the KO icon (no gold or grey names).
+- Event flag numbers come from scriptc's first-use order and shift when scripts change, so an SRAM save from an
+  older build reads the wrong flags (the file screen showed "Chapter 8" at the Rime Light). Test the file screen
+  with saves made from states of the same build (`mksave`-style), not an old `.srm`.
+- `VwfSync` (inside every `VwfOpen`) waits for the whole dirty range, and a tap that lands during that wait is
+  lost (WaitFrame consumes it). The battle status canvas (126 tiles at 256+) merged into the message range made
+  each sync ~8 frames and the bots' boss win rates fell (Vash 100% -> 44%). It now has its own range
+  (`vwf_lo2/hi2`), uploaded only when the main range is empty: keep big, often-redrawn canvases out of the main range.
+- Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
+  var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
+  `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.
+- The title's dusk gradient uses HDMA ch5/ch6 (COLDATA, CGADSUB) and colour math; `MnBegin` turns HDMA back to
+  ch4 only, and `TitleBack` turns the gradient on again (`TitleScrimOn`).
 
 
 ## Cutscene staging (stage.asm, Dec 14)
@@ -657,6 +675,13 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Painted-room tile budget (1024 per tileset): an organic `zones` entry (4th value, noise threshold) or a big
+  dithered ellipse makes every cell it touches unique (fort_out went 1002 -> 1236 with two noisy mud patches).
+  Prefer a different base floor `kind` (tiled, dedupes) and small inlays; count with
+  `TF.build_fort(name)` / `TT.build_tower(name)` and `len(ts.chr) // 32` before a full build.
+- `add_props(ts, grounds, only=None)`: a fort tileset with no PROP_SETS entry gets EVERY prop, so a new prop costs
+  tiles in all of them. Set-specific props go in a guard set (`SHORE_PROPS`). A prop may not share a name with a
+  floor kind (`coral` is Hask's floor: the shore's coral head is `reefhead`).
 - **The village tileset is full (1013/1024 tiles).** Brindle can't take new painted pieces (plaza edge,
   shaped house shadows) without dropping something; prefer map-level fixes there (curves, existing cells).
 - **A per-map look for a shared kit = a tileset variant.** The Halvard decks are `wreck`, `wreck_tar` and
@@ -674,6 +699,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+- Maps fill `$B0-$BE` and scripts start in the bank after the last map (build/maps/last_bank). When the maps
+  spill one more bank the build fails with "overlapping output at C08000" (scripts pushed to `$C0`, the
+  backdrops' bank). mapc now packs maps first-fit; if they still grow past `$BE`, ask the main build thread
+  for a bank.
 - A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
   the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
   (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.
@@ -687,6 +716,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
   every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
   together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
+- A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
+  a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
+  the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
+  auto-tiling (a stepped wall turned into a 45-degree face): keep a floor margin round stamped pictures.
+- A boss fight that can be lost (the Argus) puts the party back before its trigger, healed: a bot that reads the
+  field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
 
 ## The Deep Clock (art fix r1, Dec 14)
 - A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
