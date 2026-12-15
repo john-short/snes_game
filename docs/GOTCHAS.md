@@ -201,10 +201,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   `gallow_harbour` is cropped from `ch2.gallow_source()` (the old map, port tileset, never written): edit the
   harbour there. Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
   copies `gallow` (26 rows: `flood 25`).
-- Maps fill `$B0-$BF` and a map's metatile table costs 17 bytes a cell kind (a painted town: ~7 KB). mapc
+- Maps fill `$B0-$BF` (then `$FC`, mapc `MAP_BANKS`) and a map's metatile table costs 17 bytes a cell kind (a painted town: ~7 KB). mapc
   shares one table between maps whose metatile lists are identical (ep_gallow/gallow, ep_veil/veil, ...): an
-  epilogue copy that changes a cell kind gets its own table again and can push the maps past `$BF` into the
-  battle backdrops (`overlapping output at C08000`).
+  epilogue copy that changes a cell kind gets its own table again and can push the maps into another bank;
+  past `MAP_BANKS` mapc stops with a message.
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
