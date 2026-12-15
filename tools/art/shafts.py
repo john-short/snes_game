@@ -85,8 +85,9 @@ SHAFTS = {
     # Brindle's chapel: morning light from the west window (3, 2) across the pews to the runner (early-art r2)
     'MAP_CHAPEL': [(58, 52, 0, beam(10, 34, 124, 56, end=26))],
     # the lighthouse: thin slit windows (4, 2) and (10, 2), narrow shafts falling right (early-art r2)
-    'MAP_LH_BASE': [(72, 52, 0, beam(6, 22, 104, 40, end=22)), (168, 52, 2, beam(6, 22, 104, 40, end=22))],
-    'MAP_LH_STAIR': [(72, 52, 0, beam(6, 22, 104, 40, end=22)), (168, 52, 2, beam(6, 22, 104, 40, end=22))],
+    # (the east shaft is short so its foot stays on the floor, off the east wall)
+    'MAP_LH_BASE': [(72, 52, 0, beam(6, 20, 84, 32, end=22)), (168, 52, 2, beam(6, 16, 60, 18, end=18))],
+    'MAP_LH_STAIR': [(72, 52, 0, beam(6, 20, 84, 32, end=22)), (168, 52, 2, beam(6, 16, 60, 18, end=18))],
     # Fort Corvane at night (tilesets with the night baked in): the braziers' pools
     'MAP_FORT_GATE': [lamp(200, 214, 0, 40, 28), lamp(440, 214, 2, 40, 28)],
     # the Shoals: the halfway shrine's lantern (44, 32) and a lamp left burning on the Kestrel's hull

@@ -94,13 +94,13 @@ _kind = [None]
 
 
 def deck_tex(seed, wet=0.0):
-    """Planks running across, lit on the high (left) side of the listing deck. On the gun deck
-    ('tar' kind) the planks run fore-and-aft (down the screen); on the flooded decks ('wet') more
-    of every plank is sodden (early-art r2: one plank texture on six decks)."""
+    """Planks running across. On the flooded decks ('wet' kind) more of every plank is sodden and
+    the planks run fore-and-aft (down the screen), so the lantern ring's dim band doesn't read as
+    scanlines; the gun deck ('tar') keeps them across, tarred (early-art r2)."""
     if _kind[0] == 'wet':
         wet = min(0.7, wet + 0.18)
-    if _kind[0] == 'tar':
-        c = _deck_rows(seed, wet)
+    if _kind[0] == 'wet':                    # fore-and-aft: dimmed by the lantern ring, planks
+        c = _deck_rows(seed, wet)            # running across read as scanlines (recheck r2)
         out = Canvas(16, 16)
         for y in range(16):
             for x in range(16):
@@ -118,7 +118,7 @@ def _deck_rows(seed, wet=0.0):
         seam = r.randrange(16)
         for y in range(y0, y0 + 4):
             for x in range(16):
-                lit = 1 if x < 4 else 0 if x < 12 else -1
+                lit = 0                      # no per-tile light ramp: it repeated as 16-px bands (recheck r2)
                 k = max(0, min(5, tone + lit - (1 if y == y0 + 3 else 0) - (1 if r.random() < wet else 0)))
                 c.set(x, y, PLANK[k])
         c.hline(0, y0, 16, PLANK[min(5, tone + 1)] if row else PLANK[tone])

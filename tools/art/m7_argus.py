@@ -303,7 +303,8 @@ def main():
                                                                        max(1e-6, math.sin(a * math.pi / 128))))))
                                          & 0xFFFF for a in range(128)])),
          '; the turret under the lens and the beam cone (HDMA ch3, WH0-WH3; bt_mode7.asm)',
-         'M7TurretHdma:', db(hdma4(turret_lines())), 'M7WedgeHdma:', db(hdma4(wedge_lines()))]
+         'M7TurretHdma:', db(hdma4(turret_lines())), 'M7WedgeHdma:', db(hdma4(wedge_lines())),
+         '; no turret (the Warden\'s face): every window empty', 'M7NoTurretHdma:', db(hdma4([(255, 0, 255, 0)] * 224))]
     open(os.path.join(out, 'm7.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, pal, os.path.join(out, 'm7_argus.png'))
     print(f'm7 argus: {len(tiles)} tiles')
