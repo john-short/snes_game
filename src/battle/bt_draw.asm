@@ -460,6 +460,16 @@ BtMemberPose:
  lda #POSE_IDLE
  rts
 @pose:
+ cmp #POSE_VICTORY       ; victory: pump between the two beats every 16 frames (r3)
+ bne +
+ lda bt_frame
+ and #$0010
+ beq ++
+ lda #POSE_VICTORY2
+ rts
+++
+ lda #POSE_VICTORY
++
  rts
 
 ; Queue party member X's frame b_upl (6 rows of 6 tiles, 192 bytes a row)
@@ -467,27 +477,46 @@ BtMemberPose:
 BtUploadMemberFrame:
  .ai16
  phx
+ stz t4                  ; 0: poses 0..BP_NMAIN-1 (BattlePartyPtr), 2: the rest (BattlePartyPtr2, bank $F1); t4 as
+                         ; BtDrawMember sets it after this returns
  lda b_upl,x
+ cmp #BP_NMAIN
+ bcc +
+ sbc #BP_NMAIN
+ ldy #2
+ sty t4
++
+ sta t2
  xba
  asl a
  asl a                   ; *1024
- sta t2
- lda b_upl,x
+ sta t3                  ; pose*1024 (t2 = pose)
+ lda t2
  xba
  lsr a                   ; *128
  clc
- adc t2                  ; *1152
+ adc t3                  ; *1152
  sta t2
  lda b_id,x
  and #$0003
  asl a
  asl a
  tax
+ lda t4
+ bne @x
  lda.l BattlePartyPtr,x
  clc
  adc t2
  sta t2
  lda.l BattlePartyPtr+2,x
+ bra @p
+@x:
+ lda.l BattlePartyPtr2,x
+ clc
+ adc t2
+ sta t2
+ lda.l BattlePartyPtr2+2,x
+@p:
  and #$00FF
  sta t3
  plx
