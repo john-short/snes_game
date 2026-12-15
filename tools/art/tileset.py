@@ -44,6 +44,16 @@ def night_colour(c):
     return (min(255, int(r * 0.62 * k + 4)), min(255, int(g * 0.70 * k + 6)), min(255, int(b * 0.92 * k + 16)))
 
 
+def grey_night_colour(c):
+    """night_colour with less of the blue cast: the fort's stone at night reads navy grey, not violet
+    (ch5-6 field art r1: the fort floors sat at mean saturation 0.43-0.52 against the 0.35 budget)."""
+    r, g, b = c
+    lum = 0.30 * r + 0.59 * g + 0.11 * b
+    r, g, b = (r + 2 * lum) / 3, (g + 2 * lum) / 3, (b + 2 * lum) / 3    # a third of the saturation
+    k = (lum / 255) ** 0.25
+    return (min(255, int(r * 0.70 * k + 9)), min(255, int(g * 0.74 * k + 10)), min(255, int(b * 0.86 * k + 15)))
+
+
 def storm_night_colour(c):
     """The prologue's storm night (ts.night = storm_night_colour): darker than night_colour and
     leaning violet, so it follows on from the title's purple night instead of reading as a dim

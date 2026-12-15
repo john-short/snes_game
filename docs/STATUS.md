@@ -1084,6 +1084,15 @@ What changed and why: docs/ECONOMY.md.
   freed the tiles: skerry_out 907, rime_out 968. The Rime mirror floor's remembered runner is narrower and set on
   the hall's own ice blue, so it reads as a carpet under the ice rather than a pipe. Checked in game and fine:
   Hask, Gale isle and interiors, shelf_edge, rime_top. World-map edge fixed earlier; Mire fog is the main build's.
+- Round 4 (Ch5-6 field art review r1, milestones/ch56-field-art-r1/): fort night palettes use
+  `tileset.grey_night_colour` (a third of the saturation, less blue): in-game S 0.43-0.49 -> 0.26-0.28. A 'worn'
+  cobble floor (ts_fort.worn_tex) runs down the gate road's middle. The yard roofs' black slot was a paint_room bug
+  (decal cells wholly over the mass fell back to the void piece; fixed for every painted room). The Kestrel cabin is
+  `night` with a shafts lamp pool instead of `dark` (luma 0.06 -> 0.21). Lamp pools have a ragged 2-line rim.
+  Isle shafts have styles: Skerry 'ember' (darker basalt, long blocks, glowing slits with a spill) plus two warm
+  lamp pools on its ground; Rime 'rime' (frost crust, snow ledge and icicles every 16 px). Aurora windowing is the
+  battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method). World map ice (m7world): a ragged
+  edge at two scales with floes, ice kit chars by var (pressure ridge, crack, drift) and drift fields as tone 2.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
