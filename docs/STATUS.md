@@ -463,13 +463,23 @@ What changed and why: docs/ECONOMY.md.
   tarred board and ashlar with plinths, eaves and cast shadows; Ropewalk Lane's steps; the sett market square
   with the pump, two stalls and the notice board; the net yard with its shed, net frame and tree; the boatyard
   terrace with a hull on trestles behind a retaining wall; the quay with the crane, bollards, lamps and a wet
-  band; the top of the harbour wall) and `gallow_harbour` (48x16, the old map's harbour rows on the port
-  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
+  band; the top of the harbour wall) and `gallow_harbour` (48x16, painted too since early-art r4:
+  tools/art/ts_gallow_harbour.py, tileset `gallow_harbour`, which replaced the old `port` tileset). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
   rowing boats (one on a timber slipway down to the ladder), crates, barrels, a net heap, lobster pots, coils,
   an irregular tide line with wrack; the bollard gull went to pay for the tiles (1006 of 1024). The rooms
   are painted too: the inn's tarred wainscot and smoky plaster under oak posts, the chandlery's limewash
   over brick, the office's ashlar over oak panels, the Gristle's planking; window pools, hearth glow, lamp
   haloes, a coir mat in the door's daylight, woven rugs, contact shadows. Not yet reviewed.
+- Gallow r4 fixes (Dec 15, early-art r4: town 6.5, harbour 6, rooms 7): no boats on the dry upper quay; warm `wset`
+  setts fill the square up to the shopfronts, the quay is cool `qgr` slabs; wet setts and a drain round the pump (no
+  pasted ellipse); kerbed straight-edged yards; creels on the east terrace. The harbour is painted whole: its top
+  four rows are the town's quay and wall copied, then 64-px tidal mud with ripple marks, a tide channel in from the
+  south edge into a pool with wet sheen and weed along its banks, the brig Merrow redrawn side-on and clear of
+  the wall, a bigger Gristle (6x4, a hatch a person fits through), the launch with slim marines at hero scale,
+  a rowing boat, a boat keel-up, a wreck's ribs, the capsized smack, nets/pots/coils in clusters, chains slack
+  from the wall rings, gulls (853 tiles). Rooms: each room's door light differs (inn short and soft, shop broad
+  and bright, office slanting, cabin a crack), the cabin floor is calmer, the office has a compass rose in the
+  flags and a chart table instead of cargo, and the corners no longer share one crate/barrel/wheel set.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -1295,7 +1305,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   Hob's letter and says what she thinks of it.
 - M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
   "The Admiral himself".
-- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
+- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (painted in ts_gallow_harbour from ts_port.launch_scene). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
 - M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
 - Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin

@@ -32,8 +32,21 @@ StartBattle:
  A8
  lda #1
  sta pal_dirty
+ ; quick fade in (8 frames, every frame a step: the shared FadeIn takes 32 at
+ ; 30 fps, which read as a long black gap after the entry wipe, FX review r3)
+ lda #1
+-
+ sta inidisp_shadow
+ pha
+ jsl WaitFrame
+ pla
+ inc a
+ inc a
+ cmp #17
+ bcc -
+ lda #$0F
+ sta inidisp_shadow
  A16
- jsl FadeIn
  jsr BtLoop
  jsl FadeOut
  jsl FxOff
