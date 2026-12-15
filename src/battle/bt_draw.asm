@@ -1742,7 +1742,7 @@ BtsRow:
  lda bts_new+2
  ldx #88
  jsl VwfPrintNum
- lda #90
+ lda #88                 ; flush with the HP (UI r4 P3-12: 3 px before the slash, 1 after)
  sta vwf_x
  lda #'/'
  jsl VwfPutChar

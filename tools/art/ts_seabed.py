@@ -164,6 +164,46 @@ def mud32_tex(seed):
     return c
 
 
+def heath64_tex(seed):
+    """The pilgrim road's ground (early-art r5): raised old seabed gone to heath. A 64x64 wrapped
+    block of packed peaty earth and short grass (palette 1 MUD) with big clumps of heather (WET:
+    dark shade on the lower right, SALT[0] bloom flecks), a few gorse sprigs (SALT[1]) and pale
+    tussocks (GRIT). No crack network: that is the Flats'."""
+    W = 64
+    c = K.tex(W, W, [MUD[0], MUD[1], MUD[1], MUD[2]], scale=16, seed=seed, contrast=0.8)
+    grass = K.tex(W, W, [MUD[1], MUD[2], MUD[3]], scale=4, seed=seed + 5, contrast=0.9)
+    big = value_noise(W, W, 16, seed + 11)
+    small = value_noise(W, W, 6, seed + 13)
+    r = random.Random(seed)
+    for y in range(W):
+        for x in range(W):
+            if big[y][x] > 0.5 and (x * 5 + y * 3) % 4:
+                c.px[y][x] = grass.px[y][x]             # short grass over the earth in big soft fields
+    heather = [[big[y][x] * 0.85 + small[y][x] * 0.3 > 0.84 for x in range(W)] for y in range(W)]
+    for y in range(W):
+        for x in range(W):
+            if heather[y][x]:
+                below = heather[(y + 1) % W][x] and heather[y][(x + 1) % W]
+                c.px[y][x] = WET[1] if below else WET[0]
+                if below and (x * 7 + y * 11) % 13 == 0:
+                    c.px[y][x] = SALT[0]                # heather bloom
+            elif heather[(y - 1) % W][(x - 1) % W]:
+                c.px[y][x] = MUD[0]                     # the clump's shadow, down-right
+    for _ in range(9):                                  # gorse sprigs and tussocks in the open ground
+        x, y = r.randrange(W), r.randrange(W)
+        if heather[y][x]:
+            continue
+        if r.random() < 0.4:
+            for (dx, dy) in ((0, 0), (1, -1), (-1, -1), (0, -2)):
+                c.px[(y + dy) % W][(x + dx) % W] = SALT[1]
+            c.px[(y + 1) % W][(x + 1) % W] = MUD[0]
+        else:
+            for (dx, dy, k) in ((0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, -1, 1), (-1, -2, 1), (1, -2, 1)):
+                c.px[(y + dy) % W][(x + dx) % W] = GRIT[k]
+            c.px[(y + 1) % W][x] = MUD[0]
+    return c
+
+
 def mud64_tex(seed):
     """The Flats' ground: a 64x64 block (16 cells) of sun-dried mud that tiles
     seamlessly. Cracks form a connected polygon network at two sizes (a
@@ -1018,6 +1058,10 @@ def build_seabed(outdir=None, name='seabed'):
                     pal[2] = hexcol('#565a46')     # CRACK: the Flats' crack network fades to faint packed seams
             else:
                 pal = pal[:2] + [hexcol(h) for h in ('#33262c', '#553a48', '#7a5466', '#6e7c44')] + pal[6:]
+            if i == 1:                                  # heath slots (heath64_tex): heather, bloom, gorse, tussock
+                pal[8], pal[9] = hexcol('#3a3036'), hexcol('#4c4048')
+                pal[11], pal[10] = hexcol('#6c5464'), hexcol('#a89448')
+                pal[12], pal[13] = hexcol('#6c7046'), hexcol('#8e925e')
         if i == 1 and not road:
             # the Flats use palette 1's WET slots for damp mud only (wet_tex stamps are road-only):
             # warmer, more saturated dark browns so seepage doesn't read as cloud shade (art-r5 D2)
@@ -1028,7 +1072,7 @@ def build_seabed(outdir=None, name='seabed'):
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
 
-    M = mud64_tex(4)
+    M = heath64_tex(4) if heath else mud64_tex(4)
     mud = M.sub(0, 0, 16, 16)
     # one 64-px block laid continuously: cell (bx, by) of the block is named
     # 'mud<v><qx><qy>' with v = quarter (by//2)*2 + bx//2, q = position in it
@@ -1067,9 +1111,11 @@ def build_seabed(outdir=None, name='seabed'):
     # islands: scrub plateau with two-cell cliff faces
     scrub = dune_tex(4) if shoals else scrub_tex(4)
     imud = mud.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
-                               MUD[4]: DIRT, G_OUT: I_OUT})
+                               MUD[4]: DIRT, G_OUT: I_OUT, WET[0]: ST[0], WET[1]: ST[1], SALT[0]: ST[2],
+                               SALT[1]: ST[3], GRIT[0]: ST[2], GRIT[1]: ST[3]})
     imud32 = M.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
-                               MUD[4]: DIRT, G_OUT: I_OUT})
+                               MUD[4]: DIRT, G_OUT: I_OUT, WET[0]: ST[0], WET[1]: ST[1], SALT[0]: ST[2],
+                               SALT[1]: ST[3], GRIT[0]: ST[2], GRIT[1]: ST[3]})
     ledge = K.tex(16, 16, [ST[1], ST[2], ST[3], ST[3]], scale=3, seed=21, contrast=0.9)
     side = K.tex(16, 16, [ST[0], ST[1], ST[1], ST[2]], scale=2, seed=24, contrast=1.0)   # east walls: in shade
     for y in range(0, 16, 5):

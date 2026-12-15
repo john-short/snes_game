@@ -675,30 +675,11 @@ GameOver:
  dec a
  bne -
  jsr TitleCheckSaves
- ; options: 0 Try Again (from this map's entrance), 1 Continue (a save), 2 To Title
- MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrRetry, 12, 18
- lda m_tmp+10
- bne +
- MATTR PAL_GREY | FONT_CLEAR
-+
- MPRINT MStrContinue, 12, 20
- MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrTryAgain, 12, 22
- MATTR PAL_WHITE
+ ; options: 0 Try Again (from this map's entrance), 1 Continue (a save), 2 To Title,
+ ; in the VWF like the title menu (UI review r4 P1-2: they were the fixed 8x8 font)
  stz m_main
- stz m_mcur
- lda #PAL_WHITE | FONT_CLEAR
- sta m_curattr
+ jsr GoMenuOpen
 @loop:
- lda #10
- sta t0
- lda m_main
- asl a
- clc
- adc #18
- sta t1
- jsr MnCursor
  jsr GoFrame
  lda pad_repeat
  bit #PAD_DOWN
@@ -712,6 +693,7 @@ GameOver:
  jsr @skipdead_dn
  sta m_main
  jsr MnSfxCursor
+ jsr GoMenuDraw
  bra @loop
 @up:
  lda pad_repeat
@@ -725,6 +707,7 @@ GameOver:
  jsr @skipdead_up
  sta m_main
  jsr MnSfxCursor
+ jsr GoMenuDraw
  bra @loop
 +
  lda pad_pressed
@@ -874,6 +857,71 @@ GoText:
  jsl VwfPrintStr
  rts
 
+GO_MENU_COL = 11            ; game-over menu canvas: cols 11-20, rows 18-22, VWF tiles 100-149
+                            ; (the dialogue range, unused here; field canvases stay under 256)
+GO_MENU_ROW = 18
+GO_MENU_TILE = 100
+GoMenuOpen:
+ .ai16
+ lda #1
+ sta vwf_mode
+ lda #GO_MENU_TILE
+ sta vwf_base
+ lda #GO_MENU_COL
+ sta t0
+ lda #GO_MENU_ROW
+ sta t1
+ lda #10
+ sta t2
+ lda #5
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ lda m_tmp+10            ; Continue greyed without a save
+ bne +
+ lda #GO_MENU_COL
+ sta t0
+ lda #GO_MENU_ROW
+ sta t1
+ lda #2
+ ldx #PAL_GREY
+ jsl VwfRowAttr
++
+ stz vwf_base
+ stz vwf_mode
+GoMenuDraw:
+ .ai16
+ lda #1
+ sta vwf_mode
+ lda #GO_MENU_TILE
+ sta vwf_base
+ lda #10
+ sta vwf_w
+ lda #5
+ sta vwf_h
+ jsl VwfClear
+ lda #12
+ sta vwf_x0
+ sta vwf_x
+ stz vwf_y
+ lda #16
+ sta vwf_pitch
+ LPTR MStrGoMenu, ptr0
+ jsl VwfPrintStr
+ lda #2
+ sta vwf_x
+ lda m_main
+ asl a
+ asl a
+ asl a
+ asl a
+ sta vwf_y
+ lda #$7F
+ jsl VwfPutChar
+ stz vwf_base
+ stz vwf_mode
+ rts
+
 ; One game-over frame: lantern sprites, ember flicker.
 GoFrame:
  .ai16
@@ -955,5 +1003,6 @@ MStrNewGame: .db "New Game", 0
 MStrContinue: .db "Continue", 0
 MStrTryAgain: .db "To Title", 0
 MStrRetry:    .db "Try Again", 0
+MStrGoMenu:   .db "Try Again", $0A, "Continue", $0A, "To Title", 0
 MStrGameOver1: .db "The lantern gutters out.", 0
 MStrGameOver2: .db "Somewhere, the tide forgets.", 0

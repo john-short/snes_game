@@ -282,6 +282,8 @@ def rime():
     m.sign(8, 13, 'r6_house')
     m.npc(23, 17, 'lantern', 'down', 'still', 'r6_shrine')
     place_props(m, 'rime_isle', ((13, 15, 'keg'), (14, 16, 'keg'), (6, 15, 'crate'), (7, 15, 'crates')))
+    for x in range(3, 33):
+        m.trigger(x, 21, 'r6_isle_talk', 'unless R6_TALKED')   # halfway to the door: the party's lines (story thread's idea)
     m.init = 'r6_isle_init'
     m.write()
 

@@ -1091,8 +1091,8 @@ script h8_start
   face osk up
   face pell up
   face tamsin up
-  boxtop off
-  pan 16 21 2
+  boxtop on               # the box up top: Orla in the chair and the party below both clear of it
+  pan 16 19 2
   sfx thud
   text "Tick."
   text "A woman made of light and brass, very still, with her hands on the arms of the chair. Behind her, folded against the floor like a beetle's legs, four great arms of the Clock."

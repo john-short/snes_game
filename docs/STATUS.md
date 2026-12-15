@@ -409,7 +409,9 @@ What changed and why: docs/ECONOMY.md.
   casts, grit and sheen, ripples only on the low-water band, `pool` ramp for muddy puddles with a thin soft rim,
   hulls seated by `mudlip()` (bay 920/1024 tiles); square lamps halved; lh_base and house_b furnished mid-room.
   Gull: `dim` maps get a 50% line-dither ring between the circles; cave_deep on the sea ramp (no violet floor);
-  gull_1 `no_face_stubs` opens one-cell wall faces. Open: pilgrim road heath material, Brindle grass variety.
+  gull_1 `no_face_stubs` opens one-cell wall faces. Pilgrim road: own ground `heath64_tex` (packed earth, grass
+  fields, heather clumps with bloom, gorse, tussocks; palette 1 WET/SALT/GRIT slots are heath colours on
+  seabed_road), posts as fence lines, a waymark cairn per screen. Open: Brindle grass variety, causeway kerb.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
@@ -420,7 +422,7 @@ What changed and why: docs/ECONOMY.md.
   different boats; 815 tiles). Three stairs through the wall (x 6, 19-20, 40, row 22) are the warps both
   ways. Every door cell is where it was, so interiors, scripts and bots keep their numbers; the bay's NPCs
   moved by -20 rows, the dock `brindle` lands on the pier (brindle_bay 20,12), the memorial stone is at
-  37,7 (ending: `warp ep_brindle 37 8`). Tileset `village` is no longer built (ts_village still makes
+  37,7 (ending: the stone is the `e8_ep_stone` sign on `ep_brindle`, which starts at the Tolle door 7,8). Tileset `village` is no longer built (ts_village still makes
   `headland`). Woods are cell-aligned masses whose straight edges carry leaf clumps in a 32-px rhythm;
   lanes are straight runs at 0, 1:2 and 90 degrees with a 16-px periodic wobble (budget: see GOTCHAS).
   Shots: project files milestones/early-art-fix-r1/brindle/ (before/, after/).
@@ -592,6 +594,14 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Art review r3 P2 (Dec 15): the camp floor is `granite_tex` (even grey, fine flecks; the clockstone checker
+  repeated loudly), a cook pot and driftwood by the fire inside a wider `hearth`, bedrolls as plaid blankets with
+  pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
+  Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
+  1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Ch7 play r2 P2-4/P2-5 art (Dec 15): the camp hearth is laid cold (stone ring, grey ash, charred logs, no steam on
+  the pot, no lamp pool), so the scripted `fire` actor is the only flame; three long guns (`cannon_w`, muzzle west)
+  stand inboard at the stern ladder's foot on the gun deck, south of rows 13-15 so the lane to the battery stays open.
 - Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
   backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
   crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);
@@ -903,6 +913,16 @@ What changed and why: docs/ECONOMY.md.
   left-aligned); counts are "x13" in every list; the menu cursor is filled like the title/battle one; the main
   menu clock moves while the menu is open (MnClockTick). Open (BG3 8 px grid limits): picker faces touch and
   the location wrap has no leading; ailment icons untinted; row-152 hero shadow (battle party thread).
+  UI review r4 (7.0/10, milestones/ui-r4) fixes (Dec 15): Order marks the first pick with a gold cursor and starts
+  the white one on the next member; the game-over menu is a VWF canvas like the title menu (tiles 100-149); the
+  shop has a panel under the list (rows 21-26, list 6 rows) with the stat that changes most per member ("Mira Atk
+  +14", gold up, grey down, "same", "worn") and "Owned n" a row under the description; Try Again no longer
+  replays an arrival scene (the map-entry checkpoint is taken again after the init script unless it warps);
+  equip stat labels at col 18 (3-digit values cut "Mag"/"Res"); list scroll markers are
+  triangles (font list_up/list_down, $74/$75) in menus and battle; battle HP slash flush; "Exp" in the victory
+  panel. Open from r4: overwrite still starts on Yes (the chain bots save to File 1 with A taps),
+  field menu opens in stages, victory label colour / 8 px rows, battle list 9 px rows,
+  file list row 3 against the frame, picker spacing, P3s.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

@@ -349,7 +349,8 @@ MnConfirmOverwrite:
  MPRINT MStrYes, 22, 2
  MPRINT MStrNo, 27, 2
  jsr MnCursorKeep        ; leave the file's cursor drawn
- stz m_tmp
+ stz m_tmp                ; starts on Yes: the play_ch bots save to File 1 with A taps
+                         ; (UI review r4 P2-10 asks for No: needs the bots to answer it first)
 @loop:
  lda m_tmp
  asl a
