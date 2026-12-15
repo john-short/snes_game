@@ -102,8 +102,10 @@ WALL_BRASS = [(36, 20, 8), (60, 34, 12), (90, 54, 18), (122, 76, 26), (154, 100,
 def text_mask(word):
     rows = ['' for _ in range(7)]
     for k, ch in enumerate(word):
+        # 2 px between unlike letters: the 2 px stroke widening below fused "IX" into "1x" (battle FX r5)
+        gap = '' if not k else ('0' if word[k - 1] == ch else '00')
         for r in range(7):
-            rows[r] += ('0' if k else '') + GLYPH[ch][r]
+            rows[r] += gap + GLYPH[ch][r]
     return np.array([[c == '1' for c in row] for row in rows])
 
 
