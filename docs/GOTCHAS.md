@@ -636,6 +636,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
+- **Mode 7 battles and FX colour/mosaic (Ch8 art r7):** BG1 is the Warden's (or Argus's) Mode 7 plane, so the
+  `mosaic` op does nothing there (it broke the face into blocks). In the Warden's phase (formation flag 4) an
+  additive `tint` is dropped: it replaced the ring's colour math, and BtM7Tick then added the ring gold over the
+  whole face (yellow wash on Tick, Blaze). Subtract tints still run.
 - **Battle entry and results panel timing (Dec 15, round 6):**
   - The entry iris's per-line divide + multiply took ~1.1 frames at big radii, so it ran at 30 fps (47 frames for
     24 steps). `FxIrisRows` now keeps the half-width with adds only (D = r^2 - d^2 - hw^2) and writes its own

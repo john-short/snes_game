@@ -936,6 +936,19 @@ FxOpTint:
  iny
  cpy #6
  bne -
+ ; the Warden's Mode 7 face (formation flag 4): an additive tint replaces the
+ ; ring's math and BtM7Tick then adds the ring gold over the whole face, a
+ ; yellow wash (Ch8 art r6/r7). No additive tints there; subtract ones stay.
+ lda m7_on
+ beq +
+ lda bt_bflags
+ and #$0004
+ beq +
+ lda fx_add
+ and #$0080
+ bne +
+ stz fx_add
++
  jsr FxArgB
  stz fx_coff
 FxRamp:                     ; A = frames: per-frame steps toward fx_ct
@@ -1045,6 +1058,10 @@ FxOpMosaic:
  jsr FxArgB
  bne +
  lda #1
++
+ ldx m7_on                ; Mode 7: BG1 is the Warden's face, and mosaic
+ beq +                    ; breaks it into blocks (Ch8 art r7): no mosaic
+ rts
 +
  sta fx_mosn
  sta s_n
