@@ -77,9 +77,11 @@ expression (`MIRA_EXPR`, `TAMSIN_EXPR`: eyes, brows, mouth; the region is cleare
 from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `build_face`). Run
 `python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
-ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow (A/B medians 6v5, 6v5, 7v5, 6v5, 6v4.5). A painter
-with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). A dark `k` mouth line with a
-lit lip row under it reads as an open mouth: use a soft `s` line for closed mouths, no lip light. A repaint merges only if it beats the old face on a 3-reader
+ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
+`repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl). A painter
+with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
+until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
+skin under it. Even so, a `k` line with a lit lip row under it reads open: closed mouths are one line, no lip light. A repaint merges only if it beats the old face on a 3-reader
 blind A/B median (Pell's first try lost 2-1: cheek dither and freckles read as dirt; the redo with a fringe, one cheekbone plane, a
 straight far shadow and a curved 3-row grin won 3-0, 6 vs 4).
 `cloth_folds` then adds coat creases to every face, hand-finished or not: two broad dark wedges (`FOLD_WEDGES`,
@@ -198,7 +200,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
    `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers), `seapane` (ts_tower_gate: ashlar piers
    with verdigris-barred sea-glass panes, Ch7 stair/causeway/sluice) and `tiderock` (ts_tower_gate: wet rock ledges
-   lit from above, a pale old tide line, weed; gull_4). Gate rooms take Mire `drowned=[...]` too. A wall strip may use only the
+   lit from above, a pale old tide line, weed; gull_4). Gate rooms take Mire `drowned=[...]` too. Gate wall feature `clock_gate`
+   (48 px arch, wall palette); Meridian pieces `wheel`, hatch (`grating`), `fire` (campfire, palette 5), `bedroll` (palette 6). A wall strip may use only the
    wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
    (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
    (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth
@@ -463,7 +466,7 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7, then $FE-FF); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
-   A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
+   A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots). To match a backdrop to the field areas that fight on it without repainting, add `GRADE[name] = (luma x, saturation x, warmth)` in backdrops.py: it is applied to the scene's pixels and sky table before `finish()` (and to a DAWN variant if you wrap it in `grade()`). Raising saturation costs tiles.
    Chapter 7's seabed enemies, Admiral Corvane and the Meridian's deck crew (`captain:marine`, `sailor:bosun`) are in `tools/art/painted_ch7b.py`; Chapter 8's clock enemies, the
    light-well strays (`wisp:stray`, `golem:cog`, `robed:lost`), the Regulator (`engine_boss:governor`), the Warden and her
    four phase-1 arms (`warden_arm:brass|frost|iron|glass`) in `tools/art/painted_ch8.py`. No sculpt placeholder is left

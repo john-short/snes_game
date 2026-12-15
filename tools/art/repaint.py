@@ -575,9 +575,328 @@ def sallow_features(img, expr=None):
     return img
 
 
+def rhee(p):
+    """Rhee: a cheerful old innkeeper, a broad square face with soft jowls and round apple cheeks, a button nose,
+    a wide warm smile with deep smile lines, grey hair in a topknot bun. Nearly frontal, head tilted."""
+    p.fill([(20.0, 1.6), (26.6, 1.0), (28.6, 4.0), (26.0, 6.4), (20.6, 6.0), (19.0, 3.6)], H1, tag='bun')
+    p.fill([(20.6, 2.0), (24.0, 1.6), (22.6, 4.0), (20.4, 4.4)], H2, clip='bun')
+    p.line([(20.0, 5.4), (27.6, 3.6)], H0, 0.6, clip='bun')
+    p.fill([(12.4, 17.0), (15.4, 16.4), (16.0, 24.0), (13.4, 23.6), (12.2, 20.4)], S2, tag='ear')
+    p.fill([(13.0, 18.2), (14.6, 18.0), (14.8, 22.4), (13.6, 22.2)], S0, clip='ear')
+    face = [(15.4, 12.0), (19.0, 8.0), (25.0, 6.6), (31.0, 7.4), (34.8, 11.0), (36.0, 16.0), (36.0, 22.0),
+            (34.8, 27.6), (32.0, 31.4), (27.0, 33.4), (22.0, 33.0), (18.0, 30.4), (15.6, 26.0), (15.0, 18.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(18.0, 30.4), (22.0, 33.0), (27.0, 33.4), (32.0, 31.4), (31.0, 35.4), (20.0, 35.4)], S0, clip='neck')
+    p.fill([(32.6, 11.0), (34.8, 11.0), (36.0, 16.0), (36.0, 22.0), (34.8, 27.6), (32.0, 31.4), (33.0, 24.0),
+            (33.6, 16.0)], S1, clip='face')                                     # far plane
+    p.fill([(18.6, 28.4), (22.0, 31.0), (27.0, 31.6), (31.6, 29.8), (32.0, 31.4), (27.0, 33.4), (22.0, 33.0),
+            (18.0, 30.4)], S1, clip='face')                                     # jowl underside
+    p.fill([(18.0, 20.8), (21.4, 20.4), (22.2, 22.4), (20.6, 23.8), (18.4, 23.4)], S3, clip='face')   # apple cheek
+    p.fill([(30.2, 20.6), (32.6, 20.6), (32.6, 23.6), (30.4, 24.0)], S2, clip='face')            # far cheek
+    p.fill([(19.6, 9.6), (27.0, 8.2), (27.4, 10.4), (20.4, 11.4)], S3, clip='face')              # forehead
+    p.fill([(18.6, 14.6), (24.6, 14.4), (24.4, 18.0), (19.0, 17.8)], S1, clip='face')            # sockets
+    p.fill([(28.6, 14.6), (32.8, 14.8), (32.6, 18.0), (28.8, 18.0)], S1, clip='face')
+    p.fill([(26.0, 16.0), (27.6, 16.0), (29.0, 21.6), (26.0, 22.6)], S2, clip='face')            # button nose
+    p.fill([(27.6, 16.0), (28.4, 16.4), (29.6, 21.4), (28.6, 22.4)], S1, clip='face')
+    p.fill([(25.4, 22.4), (29.6, 22.0), (29.2, 23.6), (25.8, 23.6)], S1, clip='face')
+    p.fill([(25.6, 20.4), (27.2, 20.2), (27.0, 21.6), (25.6, 21.6)], S3, clip='face')
+    p.line([(23.0, 23.0), (21.6, 27.6)], S1, 0.6, clip='face')                  # smile lines
+    p.line([(30.6, 23.0), (31.4, 27.0)], S1, 0.6, clip='face')
+    # grey hair: centre parting, smoothed back over the crown to the bun
+    hair = [(14.4, 14.0), (16.0, 8.0), (20.0, 4.4), (25.0, 3.6), (30.6, 4.4), (35.0, 8.4), (36.4, 13.6),
+            (34.0, 11.4), (29.0, 7.8), (25.4, 7.4), (21.0, 8.4), (17.0, 11.6), (15.8, 17.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(15.4, 11.4), (17.4, 7.6), (21.0, 5.0), (24.0, 4.6), (20.0, 7.6), (16.6, 12.4)], H2, clip='hair')
+    p.fill([(29.0, 7.8), (34.0, 11.4), (36.4, 13.6), (35.0, 9.4), (31.0, 6.0)], H0, clip='hair')
+    p.line([(25.0, 3.8), (25.4, 7.4)], H0, 0.6, clip='hair')                    # the parting
+    for pts in ([(22.0, 4.6), (18.0, 8.0), (15.6, 13.0)], [(28.6, 4.6), (32.0, 7.4)]):
+        p.line(pts, H0, 0.5, clip='hair')
+
+
+RHEE_EXPR = {     # near eye (19, 15), far eye (29, 15), brows row 13, mouth (22, 25)
+    None: (['_kkkk_', 'kWDDk_', '_mmm__'], ['kkkk', 'kDDk', '_mm_'], ['_aaaa_'], ['aaa_'],
+           ['k_______k', '_kWWWWWk_', '__kkkkk__']),
+    'happy': (['_kkkk_', 'k____k', '_mmmm_'], ['kkkk', 'k__k', '_mm_'], ['_aaaa_'], ['aaa_'],
+              ['k_______k', '_kWWWWWk_', '__kDDDk__']),
+    'sad': (['___kk_', '_kkDDk', '_mmm__'], ['kkk_', 'kDDk', '_mm_'], ['___aa_'], ['a___'],
+            ['_________', '___sss___', '__s___s__']),
+    'angry': (['kk____', '_kkkkk', '_WDDk_'], ['kkkk', 'DDkk', '_mm_'], ['aa_aa_'], ['_aa_'],
+              ['_________', '__kkkkk__', '_________']),
+    'surprised': (['_kkkk_', 'kWDDWk', 'kWDDWk', '_kkkk_'], ['kkkk', 'WDDk', 'kkkk'], ['_aaaa_'], ['aaa_'],
+                  ['_________', '___kkk___', '__kDDDk__']),
+}
+
+
+def rhee_features(img, expr=None):
+    near, far, brow, fbrow, mouth = RHEE_EXPR[expr]
+    _clear(img, 19, 13, 6, 1)
+    _clear(img, 22, 25, 9, 3)
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 19, 13, brow)
+    stamp(img, 29, 13, fbrow)
+    stamp(img, 22, 25, mouth)
+    return img
+
+
+def ilse(p):
+    """Abbess Ilse: stern, fifties, a broad square face with a strong jaw, heavy level brows, a straight nose, a
+    down-set mouth; a grey veil over a soft grey wimple that frames the face (toned, never a white strip)."""
+    veil = [(8.0, 34.0), (9.0, 16.0), (13.0, 6.4), (20.0, 2.0), (28.0, 1.6), (35.0, 4.6), (39.0, 11.0),
+            (40.4, 24.0), (39.6, 36.0), (36.0, 40.0), (12.0, 40.0)]
+    p.fill(veil, C1, tag='veil')
+    p.fill([(9.0, 16.0), (13.0, 6.4), (20.0, 2.0), (24.0, 2.0), (16.6, 6.0), (12.6, 14.0), (11.0, 28.0),
+            (10.4, 38.0), (8.0, 34.0)], C2, clip='veil')
+    p.fill([(35.0, 4.6), (39.0, 11.0), (40.4, 24.0), (39.6, 36.0), (36.6, 38.0), (36.0, 24.0), (36.2, 12.0)],
+           C0, clip='veil')
+    wimple = [(14.0, 12.0), (18.0, 7.6), (25.0, 6.0), (31.0, 6.8), (35.0, 10.6), (36.0, 18.0), (35.6, 28.0),
+              (33.0, 34.0), (28.0, 37.0), (20.0, 37.0), (15.4, 33.0), (13.4, 24.0)]
+    p.fill(wimple, H1, tag='wimple')
+    p.fill([(14.0, 12.0), (18.0, 7.6), (22.0, 6.6), (17.6, 9.6), (15.0, 14.0)], H2, clip='wimple')   # lit crown edge
+    p.fill([(31.0, 6.8), (35.0, 10.6), (36.0, 18.0), (35.6, 28.0), (33.0, 34.0), (33.4, 22.0), (33.0, 11.0)],
+           H0, clip='wimple')
+    face = [(17.6, 12.6), (24.0, 10.8), (30.4, 11.4), (33.0, 14.6), (33.4, 19.0), (33.0, 24.0), (31.6, 28.4),
+            (28.4, 31.4), (24.4, 32.2), (20.6, 31.0), (18.2, 27.6), (17.2, 22.0), (17.0, 16.4)]
+    p.fill(face, S2, tag='face')
+    p.fill([(29.6, 14.0), (33.0, 14.6), (33.4, 19.0), (33.0, 24.0), (31.6, 28.4), (28.4, 31.4), (29.4, 26.0),
+            (30.2, 20.0)], S1, clip='face')
+    p.fill([(19.6, 29.6), (21.6, 31.0), (24.4, 31.4), (28.4, 30.8), (28.4, 31.4), (24.4, 32.2), (20.6, 31.0)],
+           S1, clip='face')                                                     # jaw underside
+    p.fill([(19.0, 12.8), (26.6, 11.8), (27.0, 13.6), (19.6, 14.4)], S3, clip='face')
+    p.fill([(18.4, 20.4), (23.0, 20.0), (23.2, 22.0), (19.0, 22.8)], S3, clip='face')
+    p.fill([(19.0, 15.6), (25.6, 15.4), (25.4, 18.8), (19.4, 18.8)], S1, clip='face')
+    p.fill([(29.4, 15.6), (32.6, 15.8), (32.4, 18.6), (29.6, 18.6)], S1, clip='face')
+    p.fill([(27.4, 15.2), (29.0, 15.2), (30.4, 22.4), (29.2, 23.8), (27.8, 22.6)], S1, clip='face')  # nose
+    p.line([(27.2, 15.6), (27.6, 21.8)], S3, 0.6, clip='face')
+    p.fill([(26.2, 23.4), (30.0, 23.4), (29.6, 24.8), (26.6, 24.8)], S1, clip='face')
+    p.line([(25.4, 24.6), (23.6, 28.0)], S1, 0.5, clip='face')
+
+
+ILSE_EXPR = {     # near eye (20, 17), far eye (29, 17), brows from (19, 15), mouth (23, 27)
+    None: (['kkkkkk', 'kWyDWk', '_mmmm_'], ['kkk', 'yDk'], ['aaaa___', '___aaaa'], ['aaa'], ['mkkkkkm', '_______']),
+}
+
+
+def ilse_features(img, expr=None):
+    near, far, brow, fbrow, mouth = ILSE_EXPR[expr]
+    _clear(img, 22, 27, 8, 2)
+    stamp(img, 20, 17, near)
+    stamp(img, 29, 17, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 22, 27, mouth)
+    return img
+
+
+def tidewife(p):
+    """The Tidewife: a young shore priestess, dark warm skin, a soft heart-shaped face, full cheeks, a broad
+    short nose, a calm warm smile, a long teal veil with a gold-edged hem framing the face and falling to the
+    shoulders."""
+    veil = [(7.0, 40.0), (8.0, 18.0), (12.0, 7.0), (19.0, 2.4), (28.0, 2.0), (35.0, 5.4), (39.4, 13.0),
+            (41.0, 28.0), (40.0, 40.0), (33.0, 38.0), (15.0, 38.0)]
+    p.fill(veil, H1, tag='veil')
+    p.fill([(8.0, 18.0), (12.0, 7.0), (19.0, 2.4), (23.0, 2.4), (16.0, 6.6), (12.6, 15.0), (11.0, 28.0),
+            (10.6, 40.0), (7.0, 40.0)], H2, clip='veil')
+    p.fill([(35.0, 5.4), (39.4, 13.0), (41.0, 28.0), (40.0, 40.0), (37.0, 40.0), (37.0, 24.0), (36.0, 12.0)],
+           H0, clip='veil')
+    p.fill([(16.0, 9.4), (24.0, 7.0), (32.0, 8.0), (35.4, 13.0), (36.0, 24.0), (34.4, 33.0), (16.0, 34.0),
+            (14.6, 22.0)], DEEP, clip='veil')                                    # the veil's shadowed inside
+    p.line([(16.4, 9.6), (24.0, 7.4), (32.0, 8.4), (35.0, 12.6)], ACC, 0.7, clip='veil')   # gold hem at the brow
+    face = [(17.6, 12.0), (24.0, 10.0), (30.4, 10.6), (33.4, 14.0), (34.0, 18.4), (33.4, 23.0), (32.0, 27.0),
+            (29.4, 30.6), (25.6, 32.6), (21.8, 31.0), (19.0, 27.6), (17.6, 22.6), (17.0, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(19.0, 27.6), (21.8, 31.0), (25.6, 32.6), (29.4, 30.6), (28.4, 34.0), (22.6, 34.4)], S0, clip='neck')
+    p.fill([(30.0, 13.6), (33.4, 14.0), (34.0, 18.4), (33.4, 23.0), (32.0, 27.0), (29.4, 30.6), (30.0, 25.0),
+            (30.6, 19.0)], S1, clip='face')
+    p.fill([(20.2, 29.6), (22.4, 31.0), (25.6, 31.8), (29.0, 30.4), (29.4, 30.6), (25.6, 32.6), (21.8, 31.0)],
+           S1, clip='face')
+    p.fill([(19.0, 12.4), (26.6, 11.0), (27.0, 13.0), (20.0, 14.0)], S3, clip='face')
+    p.fill([(18.2, 20.4), (23.0, 20.0), (23.6, 22.6), (20.4, 24.4), (18.6, 23.6)], S3, clip='face')   # full cheek
+    p.fill([(19.0, 15.6), (25.4, 15.4), (25.2, 18.6), (19.4, 18.6)], S1, clip='face')
+    p.fill([(29.0, 15.6), (32.4, 15.8), (32.2, 18.4), (29.2, 18.4)], S1, clip='face')
+    p.fill([(26.6, 16.0), (28.4, 16.0), (29.8, 21.6), (30.0, 23.6), (26.0, 23.8), (26.4, 21.4)], S2, clip='face')
+    p.fill([(28.4, 16.0), (29.2, 16.4), (30.6, 22.0), (30.4, 23.8), (28.8, 23.8)], S1, clip='face')
+    p.fill([(25.8, 23.4), (30.4, 23.4), (29.8, 24.8), (26.4, 24.8)], S1, clip='face')
+    p.fill([(26.4, 20.6), (28.0, 20.4), (28.0, 21.8), (26.4, 21.8)], S3, clip='face')
+
+
+TIDEWIFE_EXPR = {    # near eye (19, 16), far eye (29, 16), brows row 14, mouth (22, 27)
+    None: (['_kkkkk', 'kWDDWk', '_mmmm_'], ['kkkk', 'WDDk', '_mm_'], ['_DDDD_'], ['DDD'],
+           ['k______k', '_kkkkkk_', '________']),
+}
+
+
+def tidewife_features(img, expr=None):
+    near, far, brow, fbrow, mouth = TIDEWIFE_EXPR[expr]
+    _clear(img, 22, 27, 8, 3)
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 22, 27, mouth)
+    return img
+
+
+def hannah(p):
+    """Hannah: forties, kind and practical, a broad face with a rounded jaw, a straight short nose, a closed
+    warm smile, chestnut hair parted on the near side and gathered in a bun high at the back."""
+    p.fill([(11.6, 4.0), (17.6, 1.4), (22.4, 4.6), (20.4, 9.6), (14.0, 10.0), (11.0, 7.6)], H1, tag='bun')
+    p.fill([(12.4, 4.0), (16.6, 2.2), (17.6, 4.6), (13.6, 6.4)], H2, clip='bun')
+    p.line([(13.0, 9.0), (21.6, 5.6)], H0, 0.6, clip='bun')
+    p.fill([(14.2, 14.0), (16.0, 13.0), (16.4, 20.0), (15.0, 26.0), (14.0, 22.0)], H1, tag='lock')   # a loose lock
+    p.line([(15.4, 14.0), (15.2, 22.0)], H2, 0.5, clip='lock')
+    p.fill([(13.6, 16.6), (16.6, 16.0), (17.2, 23.4), (14.6, 23.0), (13.4, 20.0)], S2, tag='ear')
+    p.fill([(14.2, 17.8), (15.8, 17.6), (16.0, 21.8), (14.8, 21.6)], S0, clip='ear')
+    face = [(16.6, 11.6), (23.0, 9.4), (30.0, 9.8), (33.8, 13.0), (34.8, 17.6), (34.4, 22.4), (33.0, 27.0),
+            (30.2, 30.8), (25.6, 32.6), (21.0, 31.4), (17.8, 28.0), (16.4, 22.4), (16.0, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(17.8, 28.0), (21.0, 31.4), (25.6, 32.6), (30.2, 30.8), (29.4, 34.6), (21.0, 34.6)], S0, clip='neck')
+    p.fill([(30.6, 12.6), (33.8, 13.0), (34.8, 17.6), (34.4, 22.4), (33.0, 27.0), (30.2, 30.8), (31.0, 24.0),
+            (31.4, 17.0)], S1, clip='face')
+    p.fill([(19.4, 29.4), (21.8, 31.0), (25.6, 31.8), (29.6, 30.4), (30.2, 30.8), (25.6, 32.6), (21.0, 31.4)],
+           S1, clip='face')
+    p.fill([(18.4, 20.4), (23.0, 20.0), (23.6, 22.4), (19.6, 23.6)], S3, clip='face')
+    p.fill([(19.4, 11.4), (27.0, 10.4), (27.4, 12.4), (20.4, 13.4)], S3, clip='face')
+    p.fill([(19.0, 15.2), (25.4, 15.0), (25.2, 18.4), (19.4, 18.4)], S1, clip='face')
+    p.fill([(29.0, 15.2), (32.8, 15.4), (32.6, 18.2), (29.2, 18.2)], S1, clip='face')
+    p.fill([(27.4, 15.6), (29.0, 15.6), (30.2, 21.6), (29.6, 23.2), (28.0, 22.2)], S1, clip='face')
+    p.line([(27.2, 16.0), (27.6, 21.0)], S3, 0.6, clip='face')
+    p.fill([(26.4, 22.8), (30.2, 22.8), (29.8, 24.2), (26.8, 24.2)], S1, clip='face')
+    # chestnut hair: parted near, the near side swept across the brow, the rest smoothed back to the bun
+    hair = [(14.6, 13.0), (16.0, 7.0), (21.0, 3.6), (28.0, 3.4), (33.6, 6.6), (35.6, 12.0), (35.0, 15.0),
+            (32.0, 11.0), (27.0, 9.4), (22.6, 11.0), (18.6, 13.0), (17.2, 18.0), (15.4, 19.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(15.4, 11.0), (17.0, 7.0), (21.0, 4.6), (24.0, 4.4), (20.0, 7.4), (17.0, 12.0)], H2, clip='hair')
+    p.fill([(32.0, 11.0), (27.0, 9.4), (22.6, 11.0), (18.6, 13.0), (21.0, 9.0), (27.0, 7.4), (34.6, 10.0)], H0,
+           clip='hair')
+    p.line([(20.6, 4.0), (19.6, 8.0)], H0, 0.6, clip='hair')                    # the parting
+
+
+HANNAH_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 14, mouth (22, 27)
+    None: (['_kkkkk', 'kWDDWk', '_mmmm_'], ['kkkk', 'WDDk', '_mm_'], ['_aaaa_'], ['aaa'],
+           ['k_____k', '_kkkkk_', '_______']),
+}
+
+
+def hannah_features(img, expr=None):
+    near, far, brow, fbrow, mouth = HANNAH_EXPR[expr]
+    _clear(img, 22, 27, 7, 3)
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 22, 26, mouth)
+    return img
+
+
+def brannock(p):
+    """Sergeant Brannock: fifties, a slab of a face with a very broad square jaw, a thick neck, a broken
+    boxer's nose, heavy brows over small hard eyes, a flat stern mouth, grey hair cropped to stubble, a
+    scar through the near brow."""
+    p.fill([(11.6, 16.4), (14.6, 15.6), (15.2, 24.0), (12.6, 23.6), (11.2, 20.4)], S2, tag='ear')
+    p.fill([(12.2, 17.6), (13.8, 17.4), (14.0, 22.4), (12.8, 22.2)], S0, clip='ear')
+    face = [(14.6, 12.0), (18.0, 7.0), (24.0, 5.0), (31.0, 5.4), (35.4, 9.4), (36.6, 15.0), (36.4, 22.0),
+            (35.6, 28.6), (32.6, 32.4), (26.0, 34.0), (19.6, 33.2), (15.8, 29.6), (14.6, 22.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(15.8, 29.6), (19.6, 33.2), (26.0, 34.0), (32.6, 32.4), (32.0, 36.0), (17.0, 36.0)], S0, clip='neck')
+    p.fill([(32.4, 9.0), (35.4, 9.4), (36.6, 15.0), (36.4, 22.0), (35.6, 28.6), (32.6, 32.4), (33.4, 24.0),
+            (33.6, 15.0)], S1, clip='face')
+    p.fill([(16.6, 29.4), (19.8, 31.8), (26.0, 32.6), (32.6, 31.0), (32.6, 32.4), (26.0, 34.0), (19.6, 33.2)],
+           S1, clip='face')                                                     # jaw underside
+    p.fill([(16.4, 24.0), (18.4, 23.4), (18.6, 29.0), (16.6, 28.4)], S1, clip='face')       # jaw corner plane
+    p.fill([(17.6, 19.6), (23.0, 19.2), (22.6, 21.2), (18.0, 21.8)], S3, clip='face')       # cheekbone
+    p.fill([(18.6, 8.6), (26.0, 7.2), (26.6, 9.4), (19.4, 10.6)], S3, clip='face')          # brow light
+    p.fill([(18.6, 14.0), (25.0, 13.8), (24.8, 17.6), (19.0, 17.4)], S1, clip='face')       # deep sockets
+    p.fill([(29.0, 14.0), (33.4, 14.2), (33.2, 17.4), (29.2, 17.4)], S1, clip='face')
+    # broken nose: a kinked ridge, a wide flattened tip
+    p.fill([(26.4, 15.0), (28.4, 15.0), (28.0, 18.0), (30.4, 21.4), (31.0, 24.0), (25.4, 24.4), (26.0, 21.0)],
+           S2, clip='face')
+    p.fill([(28.4, 15.0), (29.4, 15.4), (28.8, 18.0), (31.2, 21.4), (31.6, 24.0), (30.0, 24.2), (29.4, 21.0)],
+           S1, clip='face')
+    p.line([(26.2, 15.4), (26.4, 17.8), (27.6, 20.6)], S3, 0.6, clip='face')
+    p.fill([(25.0, 24.0), (31.4, 24.0), (30.6, 25.6), (25.6, 25.6)], S1, clip='face')
+    p.line([(24.6, 25.4), (22.8, 29.4)], S1, 0.6, clip='face')
+    p.line([(31.4, 25.4), (32.6, 28.6)], S1, 0.6, clip='face')
+    # cropped grey hair: a stubble cap, lit on the near side
+    p.fill([(14.4, 13.0), (16.4, 7.0), (22.0, 3.4), (30.0, 3.0), (35.0, 6.4), (36.6, 11.0), (35.4, 10.0),
+            (30.0, 6.6), (24.0, 6.4), (18.6, 8.6), (16.0, 13.0), (15.0, 17.0)], H1, tag='hair')
+    p.fill([(15.0, 11.0), (17.0, 7.0), (22.0, 4.0), (25.0, 4.0), (20.0, 6.6), (16.6, 10.6)], H2, clip='hair')
+    p.fill([(30.0, 6.6), (35.4, 10.0), (36.6, 11.0), (35.0, 7.0), (31.0, 4.6)], H0, clip='hair')
+
+
+BRANNOCK_EXPR = {    # near eye (19, 15), far eye (29, 15), brows row 13, mouth (22, 27)
+    None: (['kkkkkk', 'kWDDkk', '_mmmm_'], ['kkkk', 'DDkk', '_mm_'], ['aaaaaaa'], ['aaaa'], ['_kkkkkkk']),
+}
+
+
+def brannock_features(img, expr=None):
+    near, far, brow, fbrow, mouth = BRANNOCK_EXPR[expr]
+    _clear(img, 22, 27, 8, 1)
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 18, 13, brow)
+    stamp(img, 29, 13, fbrow)
+    stamp(img, 22, 27, mouth)
+    for x, y in ((21, 12), (22, 13), (22, 14)):                       # the old scar through the near brow
+        put(img, x, y, 'h')
+    return img
+
+
+def fenwick(p):
+    """Proctor Fenwick: a thin, careful clerk-official in his thirties, a long narrow face tapering to a pointed
+    chin, hollow cheeks, a long thin nose, a small pursed mouth, iron-grey hair at the temple, a flat-crowned
+    proctor's cap with a short brim, round gold spectacles. Anxious, sad."""
+    p.fill([(15.0, 13.0), (18.4, 12.6), (18.6, 20.0), (16.0, 21.0), (14.6, 17.0)], H1, tag='hair')
+    p.fill([(15.4, 13.4), (17.6, 13.2), (16.2, 16.6)], H2, clip='hair')
+    p.fill([(15.4, 17.0), (18.0, 16.6), (18.6, 23.6), (16.4, 24.0), (15.2, 20.6)], S2, tag='ear')
+    p.fill([(16.0, 18.2), (17.6, 18.0), (17.8, 22.4), (16.6, 22.6)], S0, clip='ear')
+    face = [(17.6, 12.0), (24.6, 10.6), (31.0, 11.2), (33.6, 14.6), (34.0, 19.0), (33.2, 23.4), (31.6, 27.6),
+            (28.8, 31.6), (25.4, 33.8), (22.6, 33.0), (20.0, 30.0), (18.4, 25.0), (17.8, 18.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(20.8, 30.0), (23.0, 33.4), (25.4, 34.4), (28.4, 31.6), (28.0, 35.6), (22.0, 35.6)], S0, clip='neck')
+    p.fill([(29.6, 13.6), (33.0, 14.6), (33.2, 19.0), (32.4, 23.4), (31.0, 27.6), (28.4, 31.6), (29.0, 26.0),
+            (29.8, 19.6)], S1, clip='face')
+    p.fill([(19.4, 22.6), (22.0, 22.0), (21.8, 28.0), (20.2, 27.0)], S1, clip='face')       # hollow cheek
+    p.fill([(19.4, 20.0), (23.6, 19.6), (22.8, 21.4), (19.4, 22.0)], S3, clip='face')
+    p.fill([(27.2, 15.4), (28.8, 15.4), (30.4, 23.4), (29.2, 25.0), (27.8, 23.6)], S1, clip='face')  # long nose
+    p.line([(27.0, 15.8), (27.6, 23.0)], S3, 0.6, clip='face')
+    p.fill([(26.4, 24.6), (30.0, 24.6), (29.6, 25.8), (26.8, 25.8)], S1, clip='face')
+    p.fill([(19.8, 15.6), (25.6, 15.4), (25.4, 18.8), (20.2, 18.8)], S1, clip='face')
+    p.fill([(29.4, 15.6), (32.4, 15.8), (32.2, 18.4), (29.6, 18.4)], S1, clip='face')
+    p.fill([(23.6, 30.6), (26.4, 30.4), (26.0, 32.2), (24.0, 32.2)], S3, clip='face')       # chin point
+    # flat-crowned cap: dark felt, a lit top edge, a short brim over the brow
+    cap = [(15.4, 13.0), (15.0, 5.4), (19.0, 3.0), (27.0, 2.4), (33.0, 3.6), (35.0, 6.4), (35.0, 11.0),
+           (38.6, 12.6), (36.0, 13.8), (26.0, 12.6), (18.6, 13.6)]
+    p.fill(cap, INK, tag='cap')
+    p.fill([(16.0, 5.4), (19.4, 3.6), (27.0, 3.0), (32.6, 4.2), (27.0, 4.8), (19.6, 5.6), (16.4, 8.0)], C1,
+           clip='cap')
+    p.fill([(15.8, 9.4), (35.0, 9.0), (35.0, 10.6), (16.0, 11.2)], C0, clip='cap')         # hat band
+
+
+FENWICK_EXPR = {     # near eye (20, 17), far eye (29, 17), brows row 15, mouth (24, 28)
+    None: (['_kkkk_', 'kWDDWk', '__mm__'], ['kkk', 'WDk'], ['____aa', 'aaaa__'], ['a__'], ['_mkkkm', '______']),
+}
+
+
+def fenwick_features(img, expr=None):
+    near, far, brow, fbrow, mouth = FENWICK_EXPR[expr]
+    _clear(img, 23, 28, 6, 2)
+    stamp(img, 20, 17, near)
+    stamp(img, 29, 17, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 23, 28, mouth)
+    for x, y in ((19, 16), (20, 16), (21, 16), (22, 16), (23, 16), (24, 16), (25, 16), (19, 17), (19, 18),
+                 (26, 17), (26, 18), (20, 19), (21, 19), (22, 19), (23, 19), (24, 19), (25, 19), (27, 17),
+                 (28, 16), (29, 16), (30, 16), (31, 16), (32, 17), (32, 18), (29, 19), (30, 19), (31, 19),
+                 (18, 17), (17, 17)):
+        put(img, x, y, '@')
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'sallow', 'solenne', 'tamsin'}
+DONE = {'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
 
 
 def express(key, base, expr):
@@ -586,7 +905,10 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+
+
+OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
 
 
 def build(key, expr=None):
@@ -599,7 +921,7 @@ def build(key, expr=None):
         C.head = lambda v, p, s: paint(p)
         C.stamp_features = lambda *a, **k: None
         C.backhair = lambda *a, **k: None
-        img, v, p = C.build_face(key, dict(spec, spectacles=False), expr)    # painters draw their own
+        img, v, p = C.build_face(key, dict(spec, spectacles=False, **OVERRIDES.get(key, {})), expr)   # painters draw their own
     finally:
         C.head, C.stamp_features, C.backhair = saved
     feats(img, expr)
