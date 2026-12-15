@@ -16,7 +16,8 @@ import ts_seabed  # noqa: E402
 import ts_port  # noqa: E402
 import ts_wreck  # noqa: E402
 import ts_abbey  # noqa: E402
-import ts_veil  # noqa: E402
+import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
+import ts_veil_city  # noqa: E402
 import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
@@ -42,7 +43,7 @@ TILESETS = [
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('abbey_dk', lambda out: ts_abbey.build_abbey(out, 'abbey_dk')),
     ('abbey_up', lambda out: ts_abbey.build_abbey(out, 'abbey_up')),
-    ('veil', ts_veil.build_veil),
+    ('veil', lambda out: ts_veil_city.build_veil(out, 'veil')),    # Veil painted whole, cut at the canal
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
     ('seabed_shoals', lambda out: ts_seabed.build_seabed(out, 'seabed_shoals')),
     # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)
@@ -66,6 +67,7 @@ TILESETS = [
     ('wreck_wet', lambda out: ts_wreck.build_wreck(out, 'wreck_wet')),   # her flooded decks (early-art r2)
     ('interior_port', lambda out: ts_interior.build_interior(out, 'interior_port')),   # Gallow (early-art r1)
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
+    ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
 ] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
 # Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
 ] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS]
