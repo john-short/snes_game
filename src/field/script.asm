@@ -415,6 +415,20 @@ ScrActor:
 ++
  rts
 +
+ cmp #$E0
+ bcc +
+ cmp #$E4
+ bcs +
+ and #$0003              ; $E0+member: the member's `cast` sprite (stage.asm)
+ asl a
+ tax
+ lda cast_slot,x
+ tax
+ bne ++
+ jsl StFreeSlotL         ; not cast (not in the party): an idle slot, so the op touches nobody
+++
+ rts
++
  asl a
  tax
  rts
@@ -1123,6 +1137,10 @@ OpStage:               ; sub-op, args: cutscene staging (field/stage.asm, bank $
  rts
 ScrFetchL:             ; long entries for stage.asm
  jsr ScrFetch
+ rtl
+ScrActorL:             ; X = actor * 2 (self and follower resolved); A = X
+ jsr ScrActor
+ txa
  rtl
 ActorSetFrameL:
  jsr ActorSetFrame
