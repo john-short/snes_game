@@ -55,6 +55,14 @@ silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, 
 fenwick, orme, tidewife (every human speaker). Eyes on finished faces are three rows: a `k` lid, white-iris-white
 (`WDW`, `WyW`...) and a lower row with the pupil. Wick follows Interlude B ("broad and grey-bearded"); Tamsin's
 coat is the darker naval navy of docs/ART_STYLE.md section 2, so she separates from Mira's sea blue.
+r9: every finished face has its own eye style and mouth (applied once to the maps: almond, round, level,
+hooded, narrow, old, spectacles); the portrait backdrop is slate `#424c66` (`NAVY` in cast_construct, the wolves'
+palettes too), not the box navy, so navy coats stand off it; `rims()` lifts the shoulder line under the outline one
+cloth tone, the back edge of the face one skin tone, and shades the underside of the jaw.
+r10: look-alike pairs split by structure and colour: per-face interior noses (straight, snub, broken, long, hook,
+button), brow weight, jutting chin (Brannock), freckles and chestnut hair (Hannah), hollow cheek (Tobiah), darker
+pepper hair (Wick); Ash has a torn ear, a scar through the eye and an oxblood coat (osk_portrait ASH/ASH_EDITS).
+Pushing the nose past the far cheek silhouette at this yaw reads as a growth, not a nose: keep noses interior.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
@@ -377,7 +385,7 @@ Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the wea
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
-apart (42-44 px within a column, a figure plus ears), feet on the backdrop floor (y 94-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+apart (42-44 px within a column, a figure plus ears), feet rows 92, 113, 134, 152: the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
 plus half a figure, or a back-column striker walks through a neighbour.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
@@ -470,6 +478,8 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
+The VWF font also has codes `$80-$83` (`VWF_ICONS`: poison, sleep, swallowed, KO icons, drawn from the UI tiles) for
+the battle status canvas; strings never contain them.
 
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
   ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the

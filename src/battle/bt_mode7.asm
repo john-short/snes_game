@@ -5,7 +5,7 @@
 ; the Mode 7 plane; the party stays on sprites. The screen is split: HDMA ch1
 ; writes BGMODE 1 for lines 0-31 (the top message window on BG3: "Enemies
 ; appear!", art and action names such as Beam Sweep, target names), BGMODE 7
-; for lines 32-159 and BGMODE 1 for 160-223, where the text layer shows the
+; for lines 32-151 and BGMODE 1 for 152-223, where the text layer shows the
 ; command and status windows as usual. While an arts/items list is up (top
 ; window rows 0-7) the top band grows to 64 lines (M7ModeList; BtM7Tick picks
 ; the table every frame from bt_mcur).
@@ -178,15 +178,16 @@ BtM7Init:
  jsl BtM7Tick
  rts
 
-; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-159, 1 from 160
+; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-151, 1 from 152
+; (the status window's top edge, bt_draw BTS_WROW)
 M7ModeTable:
- .db $20, $09, $7F, $07, $01, $07, $01, $09, $00
+ .db $20, $09, $78, $07, $01, $09, $00
 ; the same while a list fills top window rows 0-7: Mode 1 on lines 0-63
 M7ModeList:
- .db $40, $09, $60, $07, $01, $09, $00
+ .db $40, $09, $58, $07, $01, $09, $00
 ; the victory results panel (window rows 0-8): Mode 1 on lines 0-79
 M7ModePanel:
- .db $50, $09, $50, $07, $01, $09, $00
+ .db $50, $09, $48, $07, $01, $09, $00
 
 ; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
 BtM7Punch:

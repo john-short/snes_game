@@ -146,29 +146,51 @@ MnSlotWord:
 ; ---------------------------------------------------------------------------
 ; File screen. m_mode: 0 save, 1 load. Returns carry clear when a file
 ; was saved / loaded, carry set when cancelled.
+;
+; Layout (UI re-review pass): header rows 0-3; the file list rows 4-10, one
+; line a file at rows 5, 7, 9 ("File n", "Chapter n", play time); the
+; selected file's details rows 11-27: its chapter title, the four party
+; faces (the 48x48 dialogue portraits, OBJ tiles 256-447, OBJ palettes 4-7,
+; saved and put back), name and level under each, location, time and gold.
 ; ---------------------------------------------------------------------------
+FS_ROW0 = 5                 ; first list row (a file every 2 rows)
+FS_DROW = 11                ; detail window top row
+FS_FACE_Y = (FS_DROW + 4) * 8
+FS_PALSAVE = $7EA500        ; OBJ palettes 4-7 while the faces borrow them (menu pool area, ui-fix)
+FS_PALBUF = pal_buf + (128 + 4 * 16) * 2
+
 MnFileScreen:
  .ai16
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
+ jsl FaceOff             ; a dialogue face's tiles and palette go back first
+ stz m_faces
+ ldx #126
+-
+ lda FS_PALBUF,x
+ sta.l FS_PALSAVE,x
+ dex
+ dex
+ bpl -
  MWIN 0, 0, 32, 4
  jsr MnFileHeader
+ MWIN 0, 4, 32, 7
  stz m_slot
 -
- jsr MnDrawFile
+ jsr MnDrawFileLine
  inc m_slot
  lda m_slot
  cmp #3
  bne -
- ; start on the most recent valid file? simply file 1
+ ; start on file 1
  stz m_slot
+ jsr MnDrawDetail
 @loop:
  lda #1
  sta t0
  lda m_slot
  jsr MnFileRow
- inc a
  sta t1
  jsr MnCursor
  jsr MnFrame
@@ -183,6 +205,7 @@ MnFileScreen:
 ++
  sta m_slot
  jsr MnSfxCursor
+ jsr MnDrawDetail
  bra @loop
 +
  bit #PAD_UP
@@ -194,12 +217,14 @@ MnFileScreen:
 ++
  sta m_slot
  jsr MnSfxCursor
+ jsr MnDrawDetail
  bra @loop
 +
  lda pad_pressed
  bit #PAD_B
  beq +
  jsr MnSfxCancel
+ jsr MnFileExit
  sec
  rts
 +
@@ -221,19 +246,21 @@ MnFileScreen:
  jsr MnWriteSlot
  lda #SFX_SAVE
  jsr MnSfx
- jsr MnDrawFile
+ jsr MnDrawFileLine
+ jsr MnDrawDetail
  lda #1
  sta t0
  lda #1
  sta t1
  lda #30
  sta t2
- lda #1
+ lda #2
  sta t3
  jsl Bg3FillRect
  MPRINT MStrSaved, 2, 1
  lda #50
  jsr MnWait
+ jsr MnFileExit
  clc
  rts
 @load:
@@ -246,7 +273,26 @@ MnFileScreen:
  jsr MnSfxConfirm
  lda m_slot
  jsr MnReadSlot
+ jsr MnFileExit
  clc
+ rts
+
+; Leaving the file screen: faces off (one frame without them), OBJ palettes 4-7 back.
+MnFileExit:
+ .ai16
+ stz m_faces
+ jsr MnFrame
+ ldx #126
+-
+ lda.l FS_PALSAVE,x
+ sta FS_PALBUF,x
+ dex
+ dex
+ bpl -
+ A8
+ lda #1
+ sta pal_dirty
+ A16
  rts
 
 ; The header line: "Save to which file?" / "Continue which journey?"
@@ -332,53 +378,39 @@ MnConfirmOverwrite:
  sta t0
  lda m_slot
  jsr MnFileRow
- inc a
  sta t1
  jsr MnCursor
  sec
  rts
 
-; first row of file A's window
+; list row of file A
 MnFileRow:
  .ai16
  asl a
- asl a
- asl a
  clc
- adc #4
+ adc #FS_ROW0
  rts
 
-; Draw file m_slot's window.
-MnDrawFile:
+; File m_slot's list line: "File n", then "Chapter n" and the play time, or "- Empty -".
+MnDrawFileLine:
  .ai16
  lda m_slot
  jsr MnFileRow
- sta m_tmp+2
- stz t0
+ sta m_tmp+6
+ lda #3
+ sta t0
  sta t1
- lda #32
+ lda m_tmp+6
+ sta t1
+ lda #28
  sta t2
- lda #8
+ lda #1
  sta t3
- jsl DrawWindow
- ; hide its portraits
- lda m_slot
- asl a
- asl a
- asl a
- tax
- ldy #4
--
- jsr MnHidePortrait
- inx
- inx
- dey
- bne -
+ jsl Bg3FillRect
  MATTR PAL_GOLD
  lda #3
  sta t0
- lda m_tmp+2
- inc a
+ lda m_tmp+6
  sta t1
  LPTR MStrFile, ptr0
  jsl PrintStr
@@ -388,22 +420,122 @@ MnDrawFile:
  adc #'0'
  jsl PrintChar
  MATTR PAL_WHITE
+ lda #11
+ sta t0
+ lda m_tmp+6
+ sta t1
  lda m_slot
  jsr MnSlotValid
  bcc +
- lda #14
- sta t0
- lda m_tmp+2
- clc
- adc #3
- sta t1
  MATTR PAL_GREY
  LPTR MStrEmpty, ptr0
  jsl PrintStr
  MATTR PAL_WHITE
  rts
 +
- ; party portraits
+ LPTR MStrChapter, ptr0
+ jsl PrintStr
+ jsr MnSlotChapter
+ clc
+ adc #'0'
+ jsl PrintChar
+ ; play time, right of the line
+ ldy #play_frames - save_start
+ jsr MnSlotWord
+ sta m_total
+ ldy #play_frames - save_start + 2
+ jsr MnSlotWord
+ sta m_total+2
+ lda #23
+ sta t0
+ lda m_tmp+6
+ sta t1
+ jsr MnPrintTime
+ rts
+
+; A = the chapter (1-8) file m_slot has reached: the last of FsChapFlags
+; that is set in its flags (a chapter's arrival or the previous one's end).
+MnSlotChapter:
+ .ai16
+ ldx #0
+@f:
+ phx
+ lda.l FsChapFlags,x
+ pha
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc #flags - save_start
+ tay
+ jsr MnSlotWord
+ and #$00FF
+ sta t5
+ pla
+ and #$0007
+ tax
+ lda t5
+ cpx #0
+ beq +
+-
+ lsr a
+ dex
+ bne -
++
+ plx
+ and #1
+ bne @hit
+ inx
+ inx
+ cpx #FsChapFlagsEnd - FsChapFlags
+ bcc @f
+@hit:
+ txa
+ lsr a
+ eor #$FFFF
+ sec
+ adc #8                  ; 8 - index (1 when none is set)
+ rts
+
+FsChapFlags:
+ .dw F_C8_ARRIVED, F_CH6_END, F_CH5_END, F_CH4_END, F_CH3_END, F_COURT_SEEN, F_FLATS_SEEN
+FsChapFlagsEnd:
+
+FsChapNames:
+ .dw MStrCh1 & $FFFF, MStrCh2 & $FFFF, MStrCh3 & $FFFF, MStrCh4 & $FFFF
+ .dw MStrCh5 & $FFFF, MStrCh6 & $FFFF, MStrCh7 & $FFFF, MStrCh8 & $FFFF
+
+; The selected file's detail window (rows 11-27).
+MnDrawDetail:
+ .ai16
+ stz m_faces
+ jsl OamClear            ; the old faces go while the new tiles upload
+ MWIN 0, FS_DROW, 32, 17
+ lda m_slot
+ jsr MnSlotValid
+ bcc +
+ MATTR PAL_GREY
+ MPRINT MStrNoJourney, 9, FS_DROW + 8
+ MATTR PAL_WHITE
+ rts
++
+ ; chapter title (gold)
+ jsr MnSlotChapter
+ dec a
+ asl a
+ tax
+ lda.l FsChapNames,x
+ sta ptr0
+ lda #^FsChapNames
+ sta ptr0+2
+ MATTR PAL_GOLD
+ lda #2
+ sta t0
+ lda #FS_DROW + 2
+ sta t1
+ jsl PrintStr
+ MATTR PAL_WHITE
+ ; the party: face, name, level
  stz m_tmp+4             ; member index
 @pt:
  ldy #party - save_start
@@ -425,62 +557,43 @@ MnDrawFile:
  lda m_tmp+6
  and #$00FF
  cmp #$00FF
- beq @ptnext
- pha
- lda m_tmp+4
- asl a
- asl a
- sta t0
- lda m_tmp+4
- asl a
- asl a
- asl a
- asl a
- clc
- adc t0                  ; i*20
- clc
- adc #24
- sta t0
- lda m_tmp+2
- clc
- adc #3
- asl a
- asl a
- asl a
- sta t1
- lda m_slot
- asl a
- asl a
- clc
- adc m_tmp+4
+ bne +
+ jmp @ptnext
++
+ sta m_tmp+6             ; char id
  asl a
  tax
- pla
- jsr MnSetPortrait
-@ptnext:
- inc m_tmp+4
+ lda.l FsCharFace,x
+ ldx m_tmp+4
+ jsr MnFaceLoad
+ ; name (col 2 + 7i, under the face)
  lda m_tmp+4
- cmp #4
- bne @pt
- ; leader name and level
- ldy #party - save_start
- jsr MnSlotWord
- and #$00FF
- sta m_tmp+6
- lda #14
+ asl a
+ asl a
+ asl a
+ sec
+ sbc m_tmp+4
+ clc
+ adc #2
  sta t0
- lda m_tmp+2
- inc a
+ sta m_tmp+8
+ lda #FS_DROW + 10
  sta t1
  lda m_tmp+6
  jsr MnPrintCharName
- lda #24
+ ; Lv
+ lda m_tmp+8
  sta t0
+ lda #FS_DROW + 11
+ sta t1
  MATTR PAL_GOLD
  LPTR MStrLv, ptr0
  jsl PrintStr
  MATTR PAL_WHITE
- inc t0
+ lda m_tmp+8
+ clc
+ adc #3
+ sta t0
  lda m_tmp+6
  xba
  lsr a
@@ -492,44 +605,292 @@ MnDrawFile:
  and #$00FF
  ldx #2
  jsl PrintNum
+@ptnext:
+ inc m_tmp+4
+ lda m_tmp+4
+ cmp #4
+ beq +
+ jmp @pt
++
  ; location
+ MATTR PAL_GOLD
+ MPRINT MStrLocation, 2, FS_DROW + 13
+ MPRINT MStrTime, 2, FS_DROW + 15
+ MPRINT MStrGold, 17, FS_DROW + 15
+ MATTR PAL_WHITE
  ldy #save_map - save_start
  jsr MnSlotWord
  jsr MnMapNamePtr
- lda #14
+ lda #9
  sta t0
- lda m_tmp+2
- clc
- adc #3
+ lda #FS_DROW + 13
  sta t1
- lda #17                 ; cols 14-30 (31 is the frame)
- sta t2
- jsr MnPrintWrap
- ; time (row 6: a location may take rows 3-4)
- MATTR PAL_GOLD
- lda #14
- sta t0
- lda m_tmp+2
- clc
- adc #6
- sta t1
- LPTR MStrTime, ptr0
  jsl PrintStr
- MATTR PAL_WHITE
+ ; time and gold
  ldy #play_frames - save_start
  jsr MnSlotWord
  sta m_total
  ldy #play_frames - save_start + 2
  jsr MnSlotWord
  sta m_total+2
- lda #19
+ lda #6
  sta t0
- lda m_tmp+2
- clc
- adc #6
+ lda #FS_DROW + 15
  sta t1
  jsr MnPrintTime
+ ldy #gold - save_start
+ jsr MnSlotWord
+ sta m_total
+ ldy #gold - save_start + 2
+ jsr MnSlotWord
+ sta m_total+2
+ lda #21
+ sta t0
+ lda #FS_DROW + 15
+ sta t1
+ jsr MnNum32
  rts
+
+FsCharFace:
+ .dw FACE_MIRA, FACE_OSK, FACE_PELL, FACE_TAMSIN
+
+; Load face A (FACE_* id) for party member X (0-3): its palette into OBJ
+; palette 4+X, its 36 tiles to OBJ tiles 256 + (X&1)*6 + (X>>1)*96 (6 rows of
+; 6, 16x16 sprite layout); m_faces gets bit X. Clobbers t0-t7.
+MnFaceLoad:
+ .ai16
+ pha
+ txa
+ sta t7                  ; member
+ ; tile base
+ and #1
+ sta t2
+ asl a
+ clc
+ adc t2                  ; (X&1)*3
+ asl a                   ; *6
+ sta t3
+ lda t7
+ and #2
+ beq +
+ lda #96
++
+ clc
+ adc t3
+ adc #256
+ sta t3                  ; first tile
+ ; record offset = id * 74
+ pla
+ asl a
+ sta t1                  ; id*2
+ asl a
+ asl a
+ sta t0                  ; id*8
+ asl a
+ asl a
+ asl a                   ; id*64
+ clc
+ adc t0
+ adc t1
+ sta t0                  ; record
+ ; palette -> OBJ palette 4 + member
+ tax
+ lda.l FaceTable,x
+ tax
+ lda t7
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                   ; * 32 bytes
+ tay
+ lda #16
+ sta t1
+-
+ lda.l FacePals,x
+ sta FS_PALBUF,y
+ inx
+ inx
+ iny
+ iny
+ dec t1
+ bne -
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ ; tiles: one 32-byte DMA each (36), the queue waits when full
+ lda t0
+ inc a
+ inc a
+ sta t1                  ; next tile word in FaceTable
+ stz t2                  ; row
+@row:
+ stz t4                  ; column
+@col:
+ ldx t1
+ lda.l FaceTable,x
+ sta dmaq_arg_src
+ lda #32
+ sta dmaq_arg_len
+ lda t2
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc t4
+ adc t3
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #VRAM_OBJ_TILES
+ sta dmaq_arg_vaddr
+ A8
+ lda #^FaceTiles
+ sta dmaq_arg_src+2
+ A16
+ jsl DmaQueueVram
+ inc t1
+ inc t1
+ inc t4
+ lda t4
+ cmp #6
+ bcc @col
+ inc t2
+ lda t2
+ cmp #6
+ bcc @row
+ ; shown from the next frame
+ lda t7
+ tax
+ lda #1
+ cpx #0
+ beq +
+-
+ asl a
+ dex
+ bne -
++
+ tsb m_faces
+ rts
+
+; OAM for the file screen's faces (MnDrawPortraits, after the portraits):
+; 9 16x16 sprites each at x = 16 + 56i, y = FS_FACE_Y.
+MnDrawFaces:
+ .ai16
+ lda m_faces
+ bne +
+ rts
++
+ lda t4                  ; menu loops keep values in t4-t6 across MnFrame
+ pha
+ lda t5
+ pha
+ lda t6
+ pha
+ ldx #0
+@m:
+ lda m_faces
+ and.l FsBit,x
+ beq @next
+ phx
+ ; x, palette, tile base (as MnFaceLoad)
+ txa
+ lsr a
+ sta t7
+ asl a
+ asl a
+ asl a
+ sec
+ sbc t7                  ; 7i
+ asl a
+ asl a
+ asl a                   ; 56i
+ clc
+ adc #16
+ sta t4                  ; left
+ lda t7
+ and #1
+ sta t5
+ asl a
+ clc
+ adc t5
+ asl a
+ sta t5                  ; (i&1)*6
+ lda t7
+ and #2
+ beq +
+ lda #96
++
+ clc
+ adc t5
+ sta t5                  ; tile - 256
+ lda t7
+ clc
+ adc #4
+ xba
+ asl a                   ; palette << 9
+ ora #$3100              ; priority 3, name table 2
+ ora t5
+ sta t6                  ; attr | tile of the top-left 16x16
+ stz t5                  ; sprite row
+@r:
+ lda t5
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #FS_FACE_Y - 1
+ sta t1
+ lda t4
+ sta t0
+ lda t5
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                   ; row * 32 tiles
+ clc
+ adc t6
+ sta t2
+ ldy #3
+-
+ phy
+ lda #1
+ jsl OamPut
+ ply
+ lda t0
+ clc
+ adc #16
+ sta t0
+ inc t2
+ inc t2
+ dey
+ bne -
+ inc t5
+ lda t5
+ cmp #3
+ bcc @r
+ plx
+@next:
+ inx
+ inx
+ cpx #8
+ bcc @m
+ pla
+ sta t6
+ pla
+ sta t5
+ pla
+ sta t4
+ rts
+
+FsBit:
+ .dw 1, 2, 4, 8
 
 ; Print the location name at [ptr0] at (t0,t1) in at most two lines of
 ; t2 columns, so it never runs into the window frame and wraps around the
@@ -633,6 +994,16 @@ MStrLoadWhich: .db "Continue which journey?", 0
 MStrSaved: .db "Your journey has been saved.", 0
 MStrFile: .db "File ", 0
 MStrEmpty: .db "- Empty -", 0
+MStrNoJourney: .db "No journey saved here.", 0
+MStrChapter: .db "Chapter ", 0
+MStrCh1: .db "Brindle Isle", 0
+MStrCh2: .db "The Dry Flats", 0
+MStrCh3: .db "The Sunken Abbey", 0
+MStrCh4: .db "Veil Academy", 0
+MStrCh5: .db "Fort Corvane", 0
+MStrCh6: .db "The Five Towers", 0
+MStrCh7: .db "The Seabed Gate", 0
+MStrCh8: .db "The Deep Clock", 0
 MStrOverwrite: .db "Overwrite File ", 0
 MStrYes: .db "Yes", 0
 MStrNo: .db "No", 0
