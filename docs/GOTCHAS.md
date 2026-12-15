@@ -210,8 +210,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Gallow is two maps too (`gallow` town, `gallow_harbour` below the wall, Dec 15): harbour y = old y - 22
   (`ch2.HARBOUR_DY`). Anything arriving from outside (the Flats, the world-map dock, the Corvane scene,
   Durrow's `go_durrow`) lands on `gallow_harbour`; the inn, chandlery and office doors are on `gallow`.
-  `gallow_harbour` is cropped from `ch2.gallow_source()` (the old map, port tileset, never written): edit the
-  harbour there. Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
+  `gallow_harbour` is painted (tools/art/ts_gallow_harbour.py; its rows 0-3 are copied from the town's rows
+  22-25, so change the quay edge in gallow_layout and both follow). The Corvane scene's `clear` copies ground
+  cells over the slid launch: keep the harbour mud 64-px periodic and the cells it names plain (anchors in the
+  module docstring). Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
   copies `gallow` (26 rows: `flood 25`).
 - Maps fill `$B0-$BF` (then `$FC`, mapc `MAP_BANKS`) and a map's metatile table costs 17 bytes a cell kind (a painted town: ~7 KB). mapc
   shares one table between maps whose metatile lists are identical (ep_gallow/gallow, ep_veil/veil, ...): an
