@@ -383,7 +383,9 @@ WaitFrame:
  A8
  bra @nolight
 +
- lda hdmaen_shadow
+ lda bt_on               ; a Mode 7 battle has em_on 0 and its own ch3 windows:
+ bne @nolight            ; the field's light/cloud build must not run there
+ lda hdmaen_shadow       ; (CloudBuild ate half of every Warden frame, FX review r3)
  and #$08
  beq +
  jsl LightBuild          ; lantern light follows the player

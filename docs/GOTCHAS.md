@@ -587,13 +587,26 @@ merge, since an edit to the same line by two threads keeps both versions.
   up from it; the ray builder draws both rays in one mirrored pass (ray 2 = `2*mid` minus ray 1), split in two
   halves on alternate frames (`fx_racc` carries the accumulator). FxShRays' scratch must stay clear of `fx_s+26`
   (FxWindows' dissolve count) and `fx_s+30` (no-publish flag).
+- **Battle FX review r3 fixes (Dec 15, round 5):**
+  - `paltint` used to recompute its 16-colour lerp every frame forever once finished: after Arm of Frost's shatter
+    the arms fight ran at 50% for the rest of the fight. FxPalTint now stops at the end and steps every other frame.
+  - `FxTargetsMid` left FxDivS's quotient in A, so rays and cones sat at the SUM of the targets' x (Lighthouse's rays
+    were off screen; Radiance's sat right of the enemies). FxDivS returns in A: store it.
+  - WaitFrame ran the field's `LightBuild`/`CloudBuild` in Mode 7 battles (em_on 0 and ch3 on): half of every
+    Warden frame. Skipped while `bt_on`.
+  - A template's frame count must not pass its shape's frames (frame k = tile + 2k): `boomsmoke` asked SMOKE for 3
+    of 2 and drew a flame's foot over an icicle ("blue cup"). battle_fx.py asserts it (SHAPE_FRAMES).
+  - Enemy hit flash (t5 >= 32) is `(c >> 1) + 15` per channel, not a `$7FFF` fill: flat white silhouettes.
+  - Particle dx/vx are mirrored for an enemy caster (FxMirror), tiles are not: an enemy muzzle needs `MUZZLER`
+    and a negative dx. Guns' plain attacks use FX_HIT_GUN (`GUN_ENEMIES` -> EnemyGunTable).
+  - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
 - **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
   (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right
   for enemies; `muzzle` faces left for the party) and drifting smoke (`esmoke`): FX['cannon'] (Ch7 art review r2).
 - **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
   song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
 - **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
-  `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/4, green and blue halved), then
+  `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/8, green and blue x3/4: halved after review r3), then
   restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
 
