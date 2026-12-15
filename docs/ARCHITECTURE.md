@@ -314,7 +314,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
   `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
-  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop.
+  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop. Above the ring the same two windows draw a
+  great gear's toothed rim behind the face (art r5). The ring sits in lines 135-152: the status window covers 152 down.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as

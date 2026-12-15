@@ -170,7 +170,7 @@ def keepers():
 
 
 def wells():
-    m = room_map('clock_wells', encounters='clock_quiet')
+    m = room_map('clock_wells', encounters='well_quiet')
     for x in (14, 15, 16, 17):
         m.warp(x, 33, 'clock_keepers', 38, 14, 'left')
     for (x, y) in ((15, 19), (16, 19), (15, 20), (16, 20)):

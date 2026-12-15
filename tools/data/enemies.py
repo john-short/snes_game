@@ -528,7 +528,8 @@ ENCOUNTER_GROUPS = {
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),   # escapement, gears (brass)
     'clock_shaft': ('clock_conduit', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),  # the pendulum shaft (the Regulator)
     'clock_solo': ('clock_well', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
-    'clock_quiet': ('clock_conduit', []),       # Hall, wells, crown: scripted fights only
+    'clock_quiet': ('clock_conduit', []),       # Hall, crown: scripted fights only
+    'well_quiet': ('clock_well', []),           # the wells: scripted solo fights on their own backdrop (art r5)
     'heart_quiet': ('heart', []),               # the heart: the Warden on the clock face
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
     'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only
