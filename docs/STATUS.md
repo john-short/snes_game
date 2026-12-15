@@ -10,6 +10,17 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
+- First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
+- Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
+- The Skerry, Gale and Mire relight scenes end by taking the party out to their isle (fadeout + warp), like the Lantern and
+  the Rime: no walking every floor back down. play_ch6 / play_ch6_mire wait for the isle instead of walking.
+- Map flag `early` (4096): no random fights once CH6_END is set. Gull Cave 1-3 and the den have it, so Chapter 7's walk
+  back through them at L40 is quiet (gull_4 keeps its Gate fights).
+- Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
+  longer 30+ minutes in.
+- CONTENT.md has the measured chapter minutes and level bands.
+
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
@@ -620,8 +631,8 @@ What changed and why: docs/ECONOMY.md.
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
 - **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
-  iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
-  quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  iron, glass; one weakness each), won when three fall (formation rule `win=3`, was 2 until whole-game play r1). Phase 2 `warden`: the face, won at a
+  quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1; below half it strikes (Pendulum, Last Light; Tick dropped). Then `heal` and phase 3 `warden_song`: Orla alone, every
   other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
   `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
   boss can say a last line (`E(..., last=)`).
@@ -1074,6 +1085,15 @@ What changed and why: docs/ECONOMY.md.
   freed the tiles: skerry_out 907, rime_out 968. The Rime mirror floor's remembered runner is narrower and set on
   the hall's own ice blue, so it reads as a carpet under the ice rather than a pipe. Checked in game and fine:
   Hask, Gale isle and interiors, shelf_edge, rime_top. World-map edge fixed earlier; Mire fog is the main build's.
+- Round 4 (Ch5-6 field art review r1, milestones/ch56-field-art-r1/): fort night palettes use
+  `tileset.grey_night_colour` (a third of the saturation, less blue): in-game S 0.43-0.49 -> 0.26-0.28. A 'worn'
+  cobble floor (ts_fort.worn_tex) runs down the gate road's middle. The yard roofs' black slot was a paint_room bug
+  (decal cells wholly over the mass fell back to the void piece; fixed for every painted room). The Kestrel cabin is
+  `night` with a shafts lamp pool instead of `dark` (luma 0.06 -> 0.21). Lamp pools have a ragged 2-line rim.
+  Isle shafts have styles: Skerry 'ember' (darker basalt, long blocks, glowing slits with a spill) plus two warm
+  lamp pools on its ground; Rime 'rime' (frost crust, snow ledge and icicles every 16 px). Aurora windowing is the
+  battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method). World map ice (m7world): a ragged
+  edge at two scales with floes, ice kit chars by var (pressure ridge, crack, drift) and drift fields as tone 2.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

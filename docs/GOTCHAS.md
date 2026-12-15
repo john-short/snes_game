@@ -796,6 +796,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- ts_fort.paint_room: a decal (roof, tower) laid over the mass used to leave those pixels classed as mass, so
+  room_cells gave any cell wholly inside the decal the shared mass/void piece: the fort yard roofs showed a black
+  slot in-game while the room preview looked right. Decal pixels now set cls 2. Check build/maps_png, not the preview.
+- The room preview (build/room_<room>.png) is the day canvas: night-baked sets (NIGHT_SETS) only show their real
+  colours in build/maps_png or in game. Measure saturation in game (warp-poke capture), not in the preview.
 - **Battle RAM is full** (`bt_ram_end` $1DF0 of $1E00, Dec 15). The pendulum's per-slot word reuses `b_upl` (party-only)
   for enemy slots, and EmSMul's scratch is em_h/em_v. Look for a party-only or enemy-only array to share before
   adding one.
@@ -822,3 +827,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
 - Battle rig head `tilt`: positive rolls the face UP, so a KO head with positive tilt stares at the sky and reads as
   alive. A hung head needs a negative tilt (-0.9 to -1.1).
+- **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
+  Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
+  keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.

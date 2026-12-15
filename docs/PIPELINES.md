@@ -109,7 +109,7 @@ and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep thei
 (Ama, Ambry, Corvane, Durrow, Hannah, Hob, Orla, Pell, Tamsin, Teo, Tidewife, Wick, Wren) won only the Tidewife
 (3-0); the hand-cleaned maps beat it 3-0 or 2-1 everywhere else (readers: "hard split lighting, blotchy pale
 patches"). Full-cast blind read after r15 (same strict prompt as r14): OVERALL 6 from all three readers, mean of
-per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. `Scaled(p, k)` enlarges a head about
+per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. Costume pass (r16, `tools/art/costume.py`): accents drawn over the coat pixels of a finished map (`python3 tools/art/costume.py KEY` prints the edited map to paste into `MAPS`; run it once, the map is the source) and a wider coat ramp (C0 about 25% darker, C2 about 25% lighter, set in `CAST` pal). Won 3-0 each: Brannock red sash, Durrow gold piping and brass buttons, Wick gold piping, Vash gold commodore's sash, Fenwick's grey coat to plum (readers: the grey-blue coat sank into the slate background). Widening alone on Tamsin and Corvane read as no change (tie-break votes), so they were left as they were. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -180,7 +180,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `style='ember'|'rime'` gives the Skerry/Rime shafts their own masonry. Floor kind `worn` (ts_fort) is a quiet, flattened cobble for the middle of roads and yards. `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the

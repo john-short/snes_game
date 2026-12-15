@@ -120,6 +120,7 @@ def gears():
         m.trigger(13, y, 'c8_hollow', 'unless GR_HOLLOW')
     m.chest(9, 13, 'tide_draught', 2)               # A's north island (spoke N-S from the south island)
     m.chest(27, 14, 'strong_tonic', 3)              # C's north island
+    m.chest(23, 23, 'starglass', 1)                 # Pell's last rod (economy r2): off the main route, under C
     m.init = 'c8_gears_init'
     m.write()
 
@@ -141,6 +142,8 @@ def pendulum():
     for y in range(34, 39):
         m.trigger(9, y, 'p8_regulator', 'unless REGULATOR_BEATEN')
     m.chest(15, 25, 'oil_cask', 2)
+    m.chest(21, 21, 'abyss_trident', 1)             # Osk's (economy r2): east end of ledge 2, back under bob 2
+    m.chest(21, 27, 'dawnsteel', 1)                 # Mira's (economy r2): east end of ledge 3, under bob 3
     m.init = 'p8_init'
     m.write()
 

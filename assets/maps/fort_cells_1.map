@@ -388,4 +388,5 @@ signs:
   14 9 f5_rota
   10 9 f5_prisoner1
   17 9 f5_prisoner2
+  20 13 f5_brazier
 init: f5_cells_init

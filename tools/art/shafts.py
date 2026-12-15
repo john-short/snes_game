@@ -51,7 +51,10 @@ def pool(rx, ry):
         # rim dithers like the style guide's checker band instead of stepping in 8 px stairs
         hw += 3 if (i // 2) % 2 else -3
         if hw >= 1:
-            rows.append((-int(round(hw)), int(round(hw))))
+            # a ragged rim (ch5-6 field art r1: the pools were hard ochre discs): each 2-line row steps
+            # 0-3 px in or out, so the edge reads as a dithered band rather than a drawn ellipse
+            j = (0, 3, 1, 2)[(i // 2) % 4] - 1 if hw > 6 else 0
+            rows.append((-int(round(hw)) - j, int(round(hw)) + (1 - j)))
     return rows
 
 
@@ -63,7 +66,7 @@ def lamp(x, y, win, rx=34, ry=24):
 # extra brightness per map (added to every channel of SUN_R/G/B)
 BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4,
           # Ch5 night maps (palettes baked dark): light.asm @bpool adds NPOOL_R/G + this
-          'MAP_FORT_GATE': 1, 'MAP_FORT_SEAGATE': 1, 'MAP_SHOALS': 1,
+          'MAP_FORT_GATE': 1, 'MAP_FORT_SEAGATE': 1, 'MAP_SHOALS': 1, 'MAP_KESTREL': 1,
           # the Veil Lantern's light beams (tools/maps/ch6_lantern.py): bright on pale marble
           'MAP_LANTERN_1': 3, 'MAP_LANTERN_2': 3, 'MAP_LANTERN_3': 3, 'MAP_LANTERN_4': 3,
           'MAP_GATE_MERIDIAN_TOP': 2}
@@ -97,6 +100,11 @@ SHAFTS = {
     # the Shoals: the halfway shrine's lantern (44, 32) and a lamp left burning on the Kestrel's hull
     'MAP_SHOALS': [lamp(712, 522, 0, 44, 30), lamp(200, 292, 0, 30, 20)],
     'MAP_FORT_SEAGATE': [lamp(88, 118, 0, 38, 26), lamp(408, 118, 2, 38, 26)],
+    # the Skerry isle: ember light on the dark ground (ch5-6 field art r1: the isle sat at saturation
+    # 0.13, no ember key colour): the shrine lamp (npc 15,14) and the lit door under the tower
+    'MAP_SKERRY_ISLE': [lamp(248, 236, 0, 40, 26), lamp(288, 200, 2, 30, 18)],
+    # the Kestrel's cabin: the lamp somebody keeps lit (npc 5,5), a wide pool over the log and cot
+    'MAP_KESTREL': [lamp(92, 118, 0, 70, 44)],
     # the Meridian's quarterdeck: the great lamp in its cage (towers r1, Ch7 art review) throws a warm pool
     # on the deck round the wheel and Corvane's place, so the Key Light has a lamp that is visibly lit
     'MAP_GATE_MERIDIAN_TOP': [lamp(232, 222, 0, 84, 46)],
