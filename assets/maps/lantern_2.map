@@ -341,7 +341,7 @@ map:
   4为主丼ÉÈÈÈÈÉÉÈÈÈÈÈÈÈÈÈÈÈÈÈÈÉ丽举丿4
   44乀乁乂乃乄久乆乇么义乊之乌È乍乎乏乐乑乒乓乔乕乖乗乘44
 npcs:
-  12 16 proctor down still l6_proctor2 if L6_PROCTOR_UP
+  12 16 fenwick down still l6_proctor2 if L6_PROCTOR_UP
   18 28 lantern down still l6_shrine
 warps:
   14 29 lantern_1 14 11 down

@@ -37,12 +37,14 @@ import os
 import sys
 
 # the field maps' banks, packed first-fit biggest first (bank map: docs/ARCHITECTURE.md, owned by the
-# main build thread). $FC was given to the maps on Dec 15 when $B0-$BF filled.
-MAP_BANKS = list(range(0xB0, 0xC0)) + [0xFC]
+# main build thread). The cells and metatile tables are LZR streams since Dec 15 (120 maps fit $B0-$B8);
+# scripts start in the bank after the last map, so the rest of $B0-$BF is theirs.
+MAP_BANKS = list(range(0xB0, 0xC0))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import lzr  # noqa: E402
 
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MOVES = {'still': 0, 'wander': 1, 'pace_h': 2, 'pace_v': 3, 'face': 4, 'chest': 5, 'swing': 6}
@@ -57,50 +59,6 @@ def enc_sym(v):
     if v.isdigit() or v.startswith('ENC_'):
         return v
     return 'ENC_' + v.upper()
-
-
-def rle(data):
-    out = bytearray()
-    i = 0
-    lit = bytearray()
-
-    def flush():
-        nonlocal lit
-        while lit:
-            chunk = lit[:128]
-            out.append(len(chunk) - 1)
-            out.extend(chunk)
-            lit = lit[128:]
-    while i < len(data):
-        j = i
-        while j < len(data) and data[j] == data[i] and j - i < 130:
-            j += 1
-        run = j - i
-        if run >= 3:
-            flush()
-            out.append(0x80 + run - 3)
-            out.append(data[i])
-            i = j
-        else:
-            lit.append(data[i])
-            i += 1
-    flush()
-    return bytes(out)
-
-
-def unrle(data, n):
-    out = bytearray()
-    i = 0
-    while len(out) < n:
-        b = data[i]
-        i += 1
-        if b < 0x80:
-            out += data[i:i + b + 1]
-            i += b + 1
-        else:
-            out += bytes([data[i]]) * (b - 0x80 + 3)
-            i += 1
-    return bytes(out)
 
 
 def parse(path):
@@ -553,9 +511,16 @@ def compile_map(path, autotile=None, shared=None):
                 ch = rows[y][x] if x < len(rows[y]) else ' '
                 raise MapError(f'{name}: no legend for {ch!r} at {x},{y}')
     data, mts = build_cells(name, grid, ts_data)
-    packed = rle(bytes(data))
     assert w * h <= 0x4000, f'{name}: map too large'
-    assert unrle(packed, 2 * w * h) == bytes(data)
+    # the cells (w*h low bytes, then w*h high bytes) and the metatile block (attributes padded to 512, then
+    # 8 tilemap words each) are LZR streams (tools/lzr.py), decoded straight into RAM by LzrDecodeRam
+    cells = bytes(data)
+    packed = lzr.compress(cells)
+    assert lzr.decompress(packed, len(cells))[0] == cells
+    mtblob = bytes(at for _, _, at in mts) + bytes(512 - len(mts))
+    mtblob += b''.join(v.to_bytes(2, 'little') for lo, up, _ in mts for v in lo + up)
+    mtpack = lzr.compress(mtblob)
+    assert lzr.decompress(mtpack, len(mtblob))[0] == mtblob
 
     a = []
     lab = f'Map_{name}'
@@ -564,10 +529,14 @@ def compile_map(path, autotile=None, shared=None):
     for f in ' '.join(s.get('flags', [''])).split():
         fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128, 'storm': 256, 'caustic': 512, 'aurora': 1024, 'encrare': 2048, 'early': 4096}[f]
     a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl & 255}')
-    a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
+    a.append(f' .dl {lab}_cells, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]
     a.append(f' .dw {("SCR_" + init) if init else 0}')
-    a.append(f' .dl {lab}_mt, {lab}_attr')
+    # maps with the very same metatile block (an epilogue copy of a town, painted towns) share one stream
+    own = lab
+    if shared is not None:
+        own = shared.setdefault(mtblob, lab)
+    a.append(f' .dl {own}_mt, 0')
     a.append(f' .dw {len(mts)}')
     a.append(f' .db {fl >> 8}')  # +31 flags high byte (storm 256)
     # npcs (chests become NPCs using the chest sprite; their flag means "opened")
@@ -600,27 +569,16 @@ def compile_map(path, autotile=None, shared=None):
         t = sg.split()
         x, y, scr = t
         a.append(f' .db {x}, {y}\n .dw SCR_{scr}')
-    a.append(f'{lab}_mt:')
-    for lo, up, at in mts:
-        a.append(' .dw ' + ', '.join(f'${v:04X}' for v in lo + up))
-    a.append(f'{lab}_attr:')
-    a.append(' .db ' + ', '.join(str(at) for _, _, at in mts))
-    a.append(f'{lab}_rle:')
+    if own == lab:
+        a.append(f'{lab}_mt:')
+        for i in range(0, len(mtpack), 32):
+            a.append(' .db ' + ', '.join(str(b) for b in mtpack[i:i + 32]))
+    a.append(f'{lab}_cells:')
     for i in range(0, len(packed), 32):
         a.append(' .db ' + ', '.join(str(b) for b in packed[i:i + 32]))
-    size = 32 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)   # header: 6 + 15 + 2 + 6 + 2 + 1 (flags high byte) = 32
-    body = '\n'.join(a) + '\n'
-    # maps with the very same metatile list (an epilogue copy of a town, painted towns) share one table
-    key = (ts, repr(mts))
-    if shared is not None:
-        if key in shared:
-            own = shared[key]
-            body = body.replace(f' .dl {lab}_mt, {lab}_attr', f' .dl {own}_mt, {own}_attr')
-            body = body[:body.index(f'{lab}_mt:')] + body[body.index(f'{lab}_rle:'):]
-            size -= 17 * len(mts)
-        else:
-            shared[key] = lab
-    return name, body, size
+    size = (32 + (len(mtpack) if own == lab else 0) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs)
+            + 1 + 4 * len(signs) + len(packed))   # header: 6 + 15 + 2 + 6 + 2 + 1 (flags high byte) = 32
+    return name, '\n'.join(a) + '\n', size
 
 
 def chest_scripts():
@@ -672,7 +630,7 @@ def main():
     names = []
     bodies = []
     sizes = []
-    shared = {}                                          # (tileset, metatile list) -> map label that holds it
+    shared = {}                     # metatile block -> label of the map whose body holds its stream
     for p in paths:
         name, asm, size = compile_map(p, autotile, shared)
         names.append(' '.join(parse(p).get('name', [name.title()])))

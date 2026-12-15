@@ -139,7 +139,8 @@ try:
     snap('hob bed')
     warp_to(12, 4, 'tolle_1f')
     warp_to(7, 12, 'brindle')
-    go(20, 30)
+    warp_to(20, 22, 'brindle_bay')          # down the harbour stair (Brindle is cut at the sea wall)
+    go(20, 10)
     p.talk_through('right', presses=60)
     for _ in range(60):
         if d.r16('world_on'):

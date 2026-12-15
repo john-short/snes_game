@@ -337,7 +337,7 @@ map:
   <为主丼¼¼¼¼¼¼¼丽¼½¼¼¼½举¼¼¼¼½½¼丿乀乁<
   <<乂乃乄久乆乇么义乊之乌乍乎¼乏乐乑乒乓乔乕乖乗乘乙乚<<
 npcs:
-  12 27 proctor right still l6_proctor unless L6_PROCTOR_UP
+  12 27 fenwick right still l6_proctor unless L6_PROCTOR_UP
   17 27 lantern down still l6_shrine
 warps:
   14 29 veil 23 8 down
