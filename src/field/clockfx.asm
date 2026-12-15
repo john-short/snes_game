@@ -550,9 +550,9 @@ ClockCheck:
 +
  cmp #18
  bcs @next
- lda actor_y              ; the bob's reach: from 40 px above it to 24 px below
- sec
- sbc actor_y,x
+ lda actor_y              ; the bob's reach: the ledge it sweeps, from 40 px above its home row to 24 px
+ sec                      ; below (the home row, not the risen bob: at the ends of a swing the bob rises
+ sbc actor_home_y,x       ; 46 px, and the raised reach caught the party in the wall niches and the stairs)
  clc
  adc #40
  cmp #64
