@@ -76,6 +76,8 @@ that overflows is reported by the assembler.
 | `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
 | `$7EB000-$C7FF` | VWF canvas buffer (`VWF_MAX_TILES` 384 tiles x 16 bytes; was `$7E7000`, 256 tiles) |
 | `$7EA500-$A57F` | file screen: OBJ palettes 4-7 saved while the party faces borrow them (`FS_PALSAVE`) |
+| `$7EA580-$A5BF` | menus: face slots (`MF_X/Y/CT/CH/ID`, 4 words each from `$A580`), `MV_XOFF` `$A5A8`, `MV_CAPN` `$A5AA`, `MV_CAP` `$A5AC`, `MV_CAPBUF` `$A5B0` (16 bytes) |
+| `$7EA600-$A647` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646` |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 | `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads; in battle LzrUpload's (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
@@ -90,9 +92,15 @@ In battle BG1/BG2 maps are 32x32, so `BtInit` moves the BG3 map to `$5400` (`VRA
 NMI uploads `bg3_buf` there) and BG3 tiles 384-511 (`$4C00-$4FFF`) become VWF canvas tiles 256-383 for the
 status window. `FieldSetupPPU`, the title and game over clear `bg3_alt`. Outside battle the pool (`MvAlloc`) stops
 at `VWF_FIELD_TILES` (256), because tiles 384+ are the BG3 map there.
-The file screen shows the selected file's four party faces (the 48x48 dialogue portraits, `MnFaceLoad`) on OBJ
-tiles 256-447 (two 6x6 blocks per 16-tile row) with OBJ palettes 4-7 (saved to `FS_PALSAVE` and restored by
-`MnFileExit`); `MnDrawPortraits` ends in `MnDrawFaces`. It calls `FaceOff` first, so a dialogue face is put back.
+Every menu picture of a hero is its 48x48 dialogue portrait (UI review r2 P2-6): `MnFaceShow` (A = char, X = slot
+0-3, t0/t1 = x/y, t2/t3 = first face row / rows of 8 px) on the main menu (whole), item/art pickers (rows 0-4),
+the Arts header (rows 1-4) and Status (whole), and the file screen. Faces use OBJ tiles 256-447 (two 6x6 blocks per
+16-tile row) with OBJ palettes 4-7; `MF_ID` caches which face a slot holds (`MnFaceForget` in `MnBegin` and
+`MnFileExit`); the file screen saves palettes 4-7 to `FS_PALSAVE` and `MnFileExit` restores them. A whole face is
+nine 16x16 sprites, a cropped one 8x8 sprites. `MnDrawPortraits` ends in `MnDrawFaces`.
+Menu numbers are VWF too: with `mv_on`, `PrintNum` prints its digits right-aligned in the same max(width, digits)
+cells (`PrintRight`, a pixel offset `MV_XOFF` for `MvPrintStr`; width 0 = left-aligned). `MnCapBegin`/`MnCapEnd`
+capture PrintChar/PrintNum output into `MV_CAPBUF` and print it right-aligned (gold, time, Exp.). It calls `FaceOff` first, so a dialogue face is put back.
 Dialogue portraits (src/field/face.asm) use OBJ tiles 256+ (the second name table, 36 tiles, uploaded by DMA queue
 when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` and restored by `FaceOff`, which
 `TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
@@ -110,8 +118,9 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 0-195 | battle victory panel (28x7, `BtVicPanel`) |
 | 168-209 | battle command box (6x7, 11 px rows, window rows 19-27); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 210-215 | battle list cursor column (1x6) |
+| 216-219 | battle status header "HP" / "LP" (two 2x1 canvases, `BtHdrCanvas`, drawn once a battle) |
 | 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list) |
-| 256-381 (battle only) | battle status window (21x6 over cols 9-29, rows 21-26, `BtStatusCanvas`): 12 px rows with cursor, name, HP, LP and ailment icon (VWF codes `$80-$83`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
+| 256-381 (battle only) | battle status window (21x6 over cols 9-29, rows 21-26, `BtStatusCanvas`): 12 px rows with cursor, name, HP, LP and up to two ailment icons (VWF codes `$80-$85`, `BtsIcon`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
 
@@ -400,7 +409,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-31 (the top message window: battle start, art, action and target names), 7 for
-  32-159 and 1 below, so BG3's windows work as usual (`M7ModeList` widens the top band to 64 lines while `bt_mcur` is
+  32-159 and 1 below, so BG3's windows work as usual (`M7ModeList` widens the top band to 88 lines (list and description strip) while `bt_mcur` is
   `$FFFE`, an arts/items list; `BtM7Tick` picks the table each frame). The lens centre sits at line 97; BG1 in the Mode 1 part shows nothing
   (its tile 0 is words `$0000-$000F`, all zero, and the enemy pictures are empty `m7:` placeholders). The enemies'
   palettes 1-4 are the picture's colour segments, so hit flashes and death fades need no new code. `BtM7Tick`

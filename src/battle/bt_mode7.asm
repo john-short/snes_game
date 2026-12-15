@@ -7,7 +7,7 @@
 ; appear!", art and action names such as Beam Sweep, target names), BGMODE 7
 ; for lines 32-151 and BGMODE 1 for 152-223, where the text layer shows the
 ; command and status windows as usual. While an arts/items list is up (top
-; window rows 0-7) the top band grows to 64 lines (M7ModeList; BtM7Tick picks
+; window rows 0-7, description rows 8-10) the top band grows to 88 lines (M7ModeList; BtM7Tick picks
 ; the table every frame from bt_mcur).
 ;  - VRAM words $0000-$3FFF (the BG1/BG2 tile area of a normal battle) hold
 ;    the plane: map in the low bytes, 8bpp chars in the high bytes. Plane row
@@ -238,9 +238,10 @@ BtM7Turret:
 ; (the status window's top edge, bt_draw BTS_WROW)
 M7ModeTable:
  .db $20, $09, $78, $07, $01, $09, $00
-; the same while a list fills top window rows 0-7: Mode 1 on lines 0-63
+; the same while a list is up: Mode 1 on lines 0-87, the list window (rows 0-7) and
+; its description strip (rows 8-10; UI review r2 P2-7: Mode 7 hid it)
 M7ModeList:
- .db $40, $09, $58, $07, $01, $09, $00
+ .db $58, $09, $40, $07, $01, $09, $00
 ; the victory results panel (window rows 0-8): Mode 1 on lines 0-79
 M7ModePanel:
  .db $50, $09, $48, $07, $01, $09, $00
@@ -300,7 +301,7 @@ BtM7Tick:
  AI16
  phx
  phy
- lda #M7ModeTable & $FFFF ; the top band: 32 lines, 64 while a list is up
+ lda #M7ModeTable & $FFFF ; the top band: 32 lines, 88 while a list is up
  ldx bt_mcur
  cpx #$FFFE
  bne +
