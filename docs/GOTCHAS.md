@@ -928,3 +928,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Smears read as motion only when thin and unlined: an outlined filled wedge reads as a new prop (axe head, leaf).
 - The battle-to-field hand-over only sees a `music` op right after `battle` (setflag/clrflag may come between):
   a staging line (`hide`, `cast`, `pose`) in front of it brings the map song back for ~0.5 s. Keep `music` first.
+- A field HDMA channel left running into a battle keeps writing its registers during the battle's forced-blank
+  uploads. The Deep Clock tick writes INIDISP $0F per line, so a battle started mid-wave lost every VRAM upload (field
+  tiles, no boss). `HwPause` (StartBattle) now stops it. Check boss fights played in, not only forced from a state.

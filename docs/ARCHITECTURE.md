@@ -308,13 +308,15 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
   (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
   light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
+- `HwPause` (StartBattle) also stops a running tick wave (ch7 off), or the battle's VRAM uploads are lost.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
   a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
   `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
-  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop.
+  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop. Above the ring the same two windows draw a
+  great gear's toothed rim behind the face (art r5). The ring sits in lines 135-152: the status window covers 152 down.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as

@@ -290,7 +290,7 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
         out[m] = PL[4]
         m2 = (lx == rx + 1) & (ly == ry + 1)
         out[m2] = PL[0]
-    # review r4: plate variants, one plate in five: studded tread plate, a brass inlay band, an oil stain, a crack
+    # review r4: plate variants: studded tread plate, an oil stain, a crack
     for rr in range(H_ // ph + 1):
         for cc in range(W_ // pw + 1):
             v = r.random()
@@ -306,11 +306,8 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
                 m = inside & (((sx + 2 * sy) % 8) == 0) & ((sy % 4) == 1)
                 sub[m] = PL[4]
                 sub[np.roll(m, 1, 0) & inside] = PL[1]
-            elif v < 0.12:                                  # a brass inlay band across the plate
-                yb = ph // 2
-                sub[inside & (sy == yb)] = BR[1]
-                sub[inside & (sy == yb - 1)] = BR[2]
-                sub[inside & (sy == yb + 1)] = BR[0]
+            elif v < 0.12:                                  # (r5: a brass inlay band read as an orphan gold dash)
+                continue
             elif v < 0.17:                                  # an oil stain
                 cx, cy = r.uniform(8, pw - 8), r.uniform(8, ph - 8)
                 d = np.hypot((sx - cx) / r.uniform(5, 9), (sy - cy) / r.uniform(3, 6))
@@ -1335,7 +1332,11 @@ def well_decal(lit=True, kind=None, size=48):
         out[d <= r0 - 5] = PULSE[1]
         out[d <= r0 - 7.5] = PULSE[2]
     else:
-        out[(d <= 11.5) & (ys < c - 4 * k)] = MI[0]        # just the inner lip, then nothing
+        # just the inner lip, then nothing (r5: it read unshaded): the far wall of the shaft a little way down
+        out[(d <= 11.5) & (ys < c - 4 * k)] = MI[0]
+        out[(d <= 11.5) & (ys < c - 7 * k)] = MI[1]
+        out[(d <= 11.5) & (ys < c - 9.5 * k)] = MI[2]
+        out[(d <= 12.2) & (d > 11.5) & (ys > c)] = MI[0]
     if kind != 'flood':
         out[(np.abs(xs - c) < 1.1) & (d <= 12)] = MI[3] if lit else MI[1]
     if kind == 'grate':                                   # Tamsin's: bars across, the seal on the hasp
@@ -1412,6 +1413,22 @@ def well_prop(name):
             a[yy, 3:13 - (yy == 7) * 4] = PL[2]
         a[8:10, 10:13] = BR[1]; a[8, 11] = BR[2]            # the seal at the foot of the notice
         a[27, 5:11] = OUT
+        return _np_canvas(a)
+    if name == 'plaque':                                  # Pell: the dial lock's key plate, engraved (review r5:
+        a = np.zeros((14, 48), int)                       # chalk digits read as debug text)
+        xs, ys = _grid(14, 48)
+        a[:, :] = BR[1]
+        a[0, :] = BR[2]; a[:, 0] = BR[2]; a[13, :] = BR[0]; a[:, 47] = BR[0]
+        for (cx, rr) in ((9, 5), (39, 5)):                 # two ring diagrams, twelve marks each
+            d = np.hypot(xs - cx, (ys - 7) * 1.0)
+            a[np.abs(d - rr) < 0.5] = BR[0]
+            a[np.abs(d - (rr - 2.5)) < 0.45] = BR[0]
+            a[(d < 0.8)] = GLINT
+        for yy in (4, 7, 10):                               # engraved lines of figures between them
+            for xx in range(17, 32):
+                if (xx * 7 + yy * 3) % 5 != 0:
+                    a[yy, xx] = BR[0]
+            a[yy - 1, 17:32] = np.where(a[yy - 1, 17:32] == BR[1], BR[2], a[yy - 1, 17:32])
         return _np_canvas(a)
     if name == 'hook':                                    # Mira's: a lamp hook with nothing on it
         a = np.zeros((28, 16), int)
@@ -1843,6 +1860,7 @@ def rooms():
     R['clock_gears'] = dict(
         w=37, h=34, seed=821, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep', drop=(24, 'works'),
         face_in=[('rect', C(25), C(11), C(30), C(13.5))],
+        inlays=[('glow', C(1) + 8, C(21) + 14, 28, 12)],         # the kept lamp at the pit's edge (art r5)
         floor=[('rect', C(0), C(17), C(7), C(22)), ('rect', C(12), C(17), C(16), C(22)),
                ('rect', C(21), C(17), C(25), C(22)), ('rect', C(30), C(17), C(37), C(22)),
                ('rect', C(8), C(13), C(11), C(17)), ('rect', C(26), C(13), C(29), C(17)),
@@ -1873,7 +1891,8 @@ def rooms():
         features=[(C(12), 'conduit'), (C(20), 'conduit'), (C(3) + 4, 'arch', C(6))],
         decals=[(C(14) - 4, C(34) - 20, spindle_decal()), (C(8), C(4) - 8, beam_decal())],
         block=[(C(14) - 4 + 12, C(34) + 12, C(14) - 4 + 28, C(34) + 28)],
-        inlays=[('glow', C(14), C(36), 40, 20)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
+        inlays=[('glow', C(14), C(36), 40, 20), ('glow', C(4) + 8, C(7) + 14, 28, 12),
+                ('glow', C(22) + 8, C(33) + 14, 28, 12)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
                                                    for a in alc],
         treads=[('rect', C(19), C(13), C(23), C(18)), ('rect', C(3), C(22), C(7), C(27)),
                 ('rect', C(19), C(31), C(23), C(34))] + [('rect',) + a for a in alc],
@@ -1934,13 +1953,14 @@ def rooms():
         # play r2: each well its keeper's place (wells are Osk N, Pell E, Tamsin S, Mira W: ch8.evt w8_dial)
         post_decals=[(C(14), C(12) + 2, puddle_decal(32, 14, 1)), (C(17) - 4, C(11), puddle_decal(18, 12, 2)),
                      (C(17), C(9), well_prop('rope_lamp')),
-                     (C(25), C(21) + 1, chalk_decal(64, 14, 3)), (C(22) + 2, C(18) + 2, chalk_decal(44, 58, 4)),
+                     (C(25) + 8, C(21) + 1, well_prop('plaque')),
                      (C(22), C(27) - 12, well_prop('notice')),
                      (C(6), C(18) - 12, well_prop('hook'))],
         block=wblk + [(C(15), C(19), C(17), C(21)), (C(17) + 2, C(9) + 4, C(18) - 2, C(10) - 2),
                       (C(22) + 4, C(27) + 2, C(23) - 4, C(27) + 14), (C(6) + 4, C(18) + 2, C(7) - 4, C(18) + 14)],
         cast=[(C(3) - 3, C(18) - 3, C(4), C(4), 0.5)],      # Mira's corridor: no light comes out of her well
-        inlays=[('glow', C(x) + 8, C(y) + 8, 30, 22) for k, (x, y) in wells.items() if k != 'w'],
+        inlays=[('glow', C(x) + 8, C(y) + 8, 30, 22) for k, (x, y) in wells.items() if k != 'w']
+               + [('glow', C(11) + 8, C(23) + 14, 28, 12)],        # the kept lamp's pool (art r5)
         treads=[('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
                 ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22))],
         alts=[('lift', dict(decals=[(C(16) - 40, C(20) - 40, dial_decal(40, lift_open=True))],
@@ -1955,7 +1975,7 @@ def rooms():
         decals=[(C(5), C(15) - 8, lift_decal())],
         post_decals=[(C(11) + 8 - 27, C(15) - 22, medallion_decal(26))],
         block=[(C(5), C(15), C(7), C(17))],
-        inlays=[('glow', C(11), C(15), 60, 30)],
+        inlays=[('glow', C(11), C(15), 60, 30), ('glow', C(15) + 8, C(13) + 14, 28, 12)],
         wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
     )
     # ==== the heart: the clock face, the keeper's chair, four lamp stands ====

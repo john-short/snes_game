@@ -194,6 +194,18 @@ HwReset:
 HwPause:
  php
  AI16
+ ; the Deep Clock's tick (clockfx.asm JoltTick) owns ch7 while a wave runs: a battle started mid-wave kept
+ ; ch7 writing INIDISP $0F every line, so the battle's forced-blank VRAM uploads were lost (Ch8 art r5:
+ ; the Regulator fight showed the field's tiles and no boss)
+ lda clk_jt
+ beq +
+ stz clk_jt
+ A8
+ lda hdmaen_shadow
+ and #$7F
+ sta hdmaen_shadow
+ A16
++
  lda hw_live
  beq @done
  stz hw_live
