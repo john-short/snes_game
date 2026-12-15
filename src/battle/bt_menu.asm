@@ -534,8 +534,6 @@ BtListCursor:
 ; the rows, then the cursor (UI review r2 P1-2).
 BtDrawList:
  .ai16
- lda #$FFFE               ; "list up" from the start: in a Mode 7 fight the top band
- sta bt_mcur              ; grows now, not after the canvases fill (BtM7Tick)
  lda #1                  ; cols 1-30, rows 1-8 (TV-safe)
  sta t0
  sta t1
@@ -551,6 +549,10 @@ BtDrawList:
  lda #9
  sta t1
  lda #19
+ ldx m7_on
+ beq +
+ lda #30                 ; Mode 7: the strip's lines are Mode 1 right across, so the box spans them
++                        ; (beside a narrow one the Warden's stage showed black: FX review r6 P1-1)
  sta t2
  lda #3
  sta t3
@@ -665,6 +667,8 @@ BtDrawList:
  jsl VwfMap
  stz vwf_base
  jsr BtListArrows
+ lda #$FFFE              ; "list up": a Mode 7 fight's top band grows with this frame's map upload, not
+ sta bt_mcur             ; before the canvases fill (a black stage above the list: FX review r6 P1-1)
  rts
 
 ; Repaint the list rows on the open list canvas (a scroll): VwfClear + text, no wait.

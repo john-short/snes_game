@@ -225,7 +225,7 @@ FxInit:
  jsr FxClearLines
  A8
  lda m7_on
- bne +
+ bne @m7
  lda #1
  sta fx_h6on
  ; ch6: mode 4 (WH0-WH3), table in $7E
@@ -235,9 +235,11 @@ FxInit:
  sta $4361
  lda #$7E
  sta $4364
+@m7:
  ; ch7: CGADSUB per line, indirect: the stage lines read cgadsub_shadow, the
  ; status window's lines a zero (flashes and tints washed the gaps around the
- ; windows, FX review r4). Not in Mode 7 battles (their own colour math).
+ ; windows, FX review r4). In Mode 7 battles too (FX review r6): BtM7Tick points it
+ ; at the table that matches the mode bands (M7MathTable..).
  lda #$40                 ; indirect, one register
  sta $4370
  lda #<CGADSUB
@@ -264,9 +266,9 @@ FxInit:
 ; status window (lines FX_STAGE_BOT-223).
 FxMathHdma:
  .db 127
- .dw cgadsub_shadow
+ .dw cgadsub_hdma
  .db FX_STAGE_BOT - 127
- .dw cgadsub_shadow
+ .dw cgadsub_hdma
  .db 224 - FX_STAGE_BOT
  .dw ZeroByte & $FFFF
  .db 0

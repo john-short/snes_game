@@ -476,10 +476,10 @@ walk-ups come from behind her instead of out of her sprite.
   `M7_RING_R/G/B`; BtM7Turret sets ch3's bank, $4334, since the ring is in $EB and the turret and wedge are not): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
-  writes BGMODE 1 for lines 0-39 while the top message window is up (rows 1-4: battle start, art, action and target
-  names; `m7_top`, set by MsgShow, cleared by MsgHide; with no message, `M7ModeFull` puts lines 0-151 in Mode 7), 7 for
+  writes BGMODE 1 for lines 8-39 (lines 0-7 stay Mode 7: no window there) while the top message window is up (rows 1-4: battle start, art, action and target
+  names; `m7_top`, set by MsgShow once box and text are mapped, cleared by MsgHide; with no message, `M7ModeFull` puts lines 0-151 in Mode 7), 7 for
   40-151 and 1 below, so BG3's windows work as usual (`M7ModeList` widens the top band to 96 lines (list and description strip) while `bt_mcur` is
-  `$FFFE`, an arts/items list, set as soon as `BtDrawList` starts; `M7ModePanel` 88 lines for the victory panel; `BtM7Tick` picks the table each frame). The lens centre sits at line 97; BG1 in the Mode 1 part shows nothing
+  `$FFFE`, an arts/items list, set when `BtDrawList` has mapped its canvases (the description box spans the full width in Mode 7); `M7ModePanel` 88 lines for the victory panel; `BtM7Tick` picks the table each frame, and points HDMA ch7 (per-line CGADSUB, `M7MathTable..`) at the matching table so colour math stays off the Mode 1 window bands and the status window). The lens centre sits at line 97; BG1 in the Mode 1 part shows nothing
   (its tile 0 is words `$0000-$000F`, all zero, and the enemy pictures are empty `m7:` placeholders). The enemies'
   palettes 1-4 are the picture's colour segments, so hit flashes and death fades need no new code. `BtM7Tick`
   (WaitFrame, `m7_on`) computes the matrix with the CPU multiplier; the NMI writes `m7_a..m7_y` to M7A-M7D/M7X/M7Y.

@@ -161,17 +161,19 @@ def smoke(f):
     return radial(16, fn)
 
 
-def shard(f):
-    """falling ice spike (point down), frame 1 tilted"""
+def shard(f, brass=False):
+    """falling ice spike (point down), frame 1 tilted; brass: a splinter of the Warden's gilt face (FX review r6 P1-2:
+    the face's shards read as icicles)"""
     c = Canvas(16, 16)
+    hi, mid, lo, edge = (PALE, GOLD, AMBER, ORANGE) if brass else (W, ICE, CYAN, BLUE)
     for y in range(15):
         w = 3.2 * (1 - y / 15)
         cx = 7.5 + (y * 0.25 if f else 0)
         for x in range(16):
             d = x - cx
             if abs(d) < w:
-                c.set(x, y + 1, W if d < -w * 0.3 else ICE if d < w * 0.4 else CYAN)
-    c.outline(BLUE)
+                c.set(x, y + 1, hi if d < -w * 0.3 else mid if d < w * 0.4 else lo)
+    c.outline(edge)
     return c
 
 
@@ -419,7 +421,7 @@ A16 = [  # region A: tiles 224-255 (one 16x16 row)
 B16 = [  # region B: tiles 352-511 (five 16x16 rows)
     ('FLAME', [flame(f) for f in range(4)]), ('FIREBALL', [fireball(0), fireball(1)]),
     ('SMOKE', [smoke(0), smoke(1), smoke(2)]),
-    ('SHARD', [shard(0), shard(1)]), ('CRYSTAL', [crystal(f) for f in range(3)]),
+    ('SHARD', [shard(0), shard(1)]), ('GSHARD', [shard(0, True), shard(1, True)]), ('CRYSTAL', [crystal(f) for f in range(3)]),
     ('WAVE', [wave(0), wave(1)]), ('WIND', [wind()]),
     ('BOLT', [bolt(0), bolt(1)]), ('WISP', [wisp(0), wisp(1)]), ('CHEVRON', [chevron()]),
     ('MUZZLE', [muzzle(0), muzzle(1)]), ('MUZZLER', [muzzle(0, True), muzzle(1, True)]), ('RING', [ring()]),
@@ -593,6 +595,7 @@ TEMPLATES = [
     T('bsmoke', OR_RECT, 'SMOKE', 3, 5, 24, count=1, vy=-10, flags=F_ONCE),
     T('bflame', OR_RECT, 'FLAME', 4, 2, 24, count=1, vy=-24),
     T('bshard', OR_RECT, 'SHARD', 2, 2, 30, count=1, vy=-50, ay=6, rvx=40, rvy=20),
+    T('gshard', OR_RECT, 'GSHARD', 2, 2, 30, count=1, vy=-50, ay=6, rvx=40, rvy=20),
     T('bwisp', OR_RECT, 'WISP', 2, 3, 30, count=1, vy=-20, flags=F_BLINK),
     T('bbubble', OR_RECT, 'BUBBLE', 2, 3, 30, count=2, vy=-24, flags=F_SMALL | F_BLINK),
     T('bfeather', OR_RECT, 'STARS', 1, 2, 40, count=2, vx=30, vy=-6, rvx=16, rvy=12, flags=F_SMALL | F_BLINK),
@@ -925,13 +928,15 @@ FX['arm_crush'] = S(   # a Clock arm comes down like a hammer
 FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, stillness, then the face cracks
     # and falls away into the dark (the face phase ended on a plain fade: FX review r4 P2-9). No mosaic (r3).
     ('sfx', 'CLASH'), ('flashslot', 10), ('m7jolt', 30, 6, 1), ('quake', 4, 12), ('wait', 10),
-    ('tint', SUB_STAGE, CW_ALL, 9, 9, 7, 30), ('sfx', 'SWING'), ('m7jolt', 14, -4, 2), ('quake', 2, 3), ('wait', 12),
+    ('tint', SUB_STAGE, CW_ALL, 7, 9, 10, 30), ('sfx', 'SWING'), ('m7jolt', 14, -4, 2), ('quake', 2, 3), ('wait', 12),
     ('sfx', 'SWING'), ('m7jolt', 9, 3, 2), ('quake', 2, 3), ('wait', 20), ('sfx', 'SWING'), ('m7jolt', 5, -2, 2),
-    ('quake', 1, 3), ('wait', 40), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'bshard', 12, 2), ('quake', 3, 10),
+    ('quake', 1, 3), ('wait', 40), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 3, 10),
     ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7jolt', -60, 0, 8), ('wait', 20),
     # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
-    ('tint', SUB_STAGE, CW_ALL, 18, 18, 16, 40), ('wait', 40), ('end',))
+    ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 40), ('wait', 40), ('end',))   # warm dark (r6)
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
+# FX review r6 P2-1: a whole-stage 'flash' in a verse lifted everything to flat grey for a frame; the verses swell
+# their own (window) tint instead
 FX['sing1'] = S(
     ('spawn', 'glim_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24), ('spawn', 'glim_spk'),
     ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
@@ -941,11 +946,11 @@ FX['sing2'] = S(
     ('winoff',), ('end',))
 FX['sing3'] = S(
     ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'glim_up'),
-    ('spawn', 'glim_spk'), ('flash', 8, 6), ('wave', 2, 40), ('wait', 20), ('spawn', 'glim_up'),
+    ('spawn', 'glim_spk'), ('tint', ADD_STAGE, CW_IN, 13, 11, 6, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'glim_up'),
     ('spawn', 'glim_spk'), ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
 FX['sing4'] = S(
     ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16), ('spawn', 'glim_spk'),
-    ('spawn', 'glim_up'), ('wait', 18), ('flash', 10, 4), ('spawn', 'glim_spk'),
+    ('spawn', 'glim_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 17, 14, 7, 4), ('spawn', 'glim_spk'),
     ('spawn', 'glim_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
@@ -998,7 +1003,7 @@ FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'),
 FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top bar read as a missing
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
-FX['victory'] = S(('spawn', 'glim_up'), ('wait', 20), ('spawn', 'glim_spk'), ('wait', 20), ('end',))
+FX['victory'] = S(('spawn', 'glim_up'), ('wait', 12), ('spawn', 'glim_spk'), ('wait', 12), ('end',))   # (r6 P2-4: 50-80 empty frames before Victory)
 FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enemy's Cannon criticals on the
     # party washed the screen near-white and strobed per target (Ch7 tower art r4, photosensitivity)
     ('tint', ADD_STAGE, CW_ALL, 12, 7, 1, 1), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8),
@@ -1008,7 +1013,8 @@ FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enem
 def boss_common_end():
     # the white-out peaks for a frame, then a warm 2/3 white for 6 (14 frames of pure white over a blank
     # stage read as harsh: review r5 P2-7)
-    return [('flash', 31, 1), ('wait', 1), ('erase',), ('flash', 20, 6), ('untint', 24), ('wait', 26),
+    # (r6 P2-2: still ~20 bright frames with bd_generic's ramp; the peak is now 1 + 4 frames over a lower ramp)
+    return [('flash', 28, 1), ('wait', 1), ('erase',), ('flash', 16, 4), ('untint', 16), ('wait', 18),
             ('mosaic', 0, 1), ('end',)]
 
 
@@ -1018,7 +1024,7 @@ FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the t
     ('flashslot', 40), ('sfx', 'CRIT'),
     ('rect', 'bspark', 6, 5), ('rect', 'bexplode', 6, 6), ('quake', 2, 60),
     ('wait', 20), ('sfx', 'FIRE'), ('rect', 'bsmoke', 6, 5), ('wait', 20), ('sfx', 'DISSOLVE'),
-    ('shred', 40, 1), ('rect', 'bexplode', 6, 6), ('tint', ADD_STAGE, CW_ALL, 22, 21, 18, 30), ('wait', 30),
+    ('shred', 40, 1), ('rect', 'bexplode', 6, 6), ('tint', ADD_STAGE, CW_ALL, 11, 9, 5, 30), ('wait', 30),
     *boss_common_end())
 FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
     ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
@@ -1047,7 +1053,7 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 12),
     ('sfx', 'THUD'), ('sink', 6, 10), ('rect', 'dust', 2, 6), ('quake', 1, 8), ('wait', 24),
     ('shred', 26, 2), ('wait', 10), ('flash', 10, 6), ('wait', 18),
-    ('erase',), ('sink', 0, 1), ('wait', 10), ('end',))
+    ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
     ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),
