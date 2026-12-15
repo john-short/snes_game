@@ -38,6 +38,7 @@ M7_SCREEN_X = 88             ; where the lens centre sits on screen
 M7_SCREEN_Y = 97             ; below the 32-line message band (lens radius 62)
 M7_INV_REST = 250            ; 1/zoom at rest (8.8): about 1.02x
 M7_TURRET_MATH = $E0         ; CGADSUB: subtract, half, backdrop only
+M7_RING_MATH   = $20         ; CGADSUB: add, backdrop only (the Warden's gold floor ring, flag 4)
 
 ; Called at the end of BtInit (screen off). Nothing unless formation flag 2.
 BtM7Init:
@@ -158,6 +159,12 @@ BtM7Init:
  lda #$A0                ; colour window = W1 or W2 (WOBJLOG 0 = OR)
  sta WOBJSEL
  stz WOBJLOG
+ lda bt_bflags
+ and #$04
+ beq +
+ lda #$08                ; the clock's ring: W1 XOR W2 (outer ellipse minus inner)
+ sta WOBJLOG
++
  lda hdmaen_shadow
  ora #$08
  sta hdmaen_shadow
@@ -243,12 +250,20 @@ BtM7Turret:
  lda bt_bflags
  and #$0004
  beq +
- lda #M7NoTurretHdma & $FFFF
+ lda #M7ClockRingHdma & $FFFF   ; the Warden: the gold ring round the face's foot (art r4, bank $EB)
  sta light_ptr
+ A8
+ lda #^M7ClockRingHdma
+ sta $4334
+ A16
  rts
 +
  lda #M7TurretHdma & $FFFF
  sta light_ptr
+ A8
+ lda #^M7TurretHdma
+ sta $4334
+ A16
  rts
 
 ; The Warden's face wakes: from a second in, colours 32-127 step from dark to gold (M7ClockSteps, 8 steps of
@@ -383,24 +398,51 @@ BtM7Tick:
  beq @turret
  cmp #M7_TURRET_MATH
  beq @turret
+ cmp #M7_RING_MATH
+ bne +
+ lda bt_bflags
+ and #$04
+ bne @turret             ; the ring's own math, not an art's tint
+ lda #M7_RING_MATH
++
  stz cgwsel_shadow
+ stz coldata2_shadow     ; an art's tint is one channel (BtTint): drop the ring's green and blue
+ stz coldata3_shadow
  lda bt_elem
  cmp #1                  ; light (ElemSfx order)
  bne @mathdone
  lda #$10                ; no math outside the window: the cone only
  sta cgwsel_shadow
+ lda #^M7WedgeHdma
+ sta $4334
  A16
  lda #M7WedgeHdma & $FFFF
  sta light_ptr
  bra @mathdone16
 @turret:
  .a8
- lda #$10
+ lda #$10                ; math only inside the window
  sta cgwsel_shadow
+ lda bt_bflags
+ and #$04
+ bne @ring
  lda #M7_TURRET_MATH
  sta cgadsub_shadow
  lda #$E3                ; minus (3,3,3), then halved
  sta coldata_shadow
+ A16
+ jsr BtM7Turret
+ bra @mathdone16
+@ring:
+ .a8
+ lda #M7_RING_MATH
+ sta cgadsub_shadow
+ lda #$20 | M7_RING_R    ; COLDATA red, green, blue: the ring's gold
+ sta coldata_shadow
+ lda #$40 | M7_RING_G
+ sta coldata2_shadow
+ lda #$80 | M7_RING_B
+ sta coldata3_shadow
  A16
  jsr BtM7Turret
  bra @mathdone16
