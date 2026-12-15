@@ -1030,9 +1030,114 @@ def ama_features(img, expr=None):
     return img
 
 
+class Scaled:
+    """A Paint proxy that scales every point about (cx, cy): lets a painter enlarge a head without retyping it."""
+    def __init__(self, p, k, cx=25.0, cy=20.0):
+        self.p, self.k, self.cx, self.cy = p, k, cx, cy
+
+    def _t(self, pts):
+        return [(self.cx + (x - self.cx) * self.k, self.cy + (y - self.cy) * self.k) for x, y in pts]
+
+    def fill(self, pts, *a, **kw):
+        return self.p.fill(self._t(pts), *a, **kw)
+
+    def line(self, pts, col, w, **kw):
+        return self.p.line(self._t(pts), col, w * self.k, **kw)
+
+
+def ambry(p):
+    """Proctor Ambry: thirties, ambitious and cold, a strong square jaw, a straight nose, narrowed eyes, a thin
+    one-sided smirk, black hair cut short at the temple, a black proctor's cap set square."""
+    p = Scaled(p, 1.1)
+    p.fill([(14.4, 13.0), (17.8, 12.6), (17.6, 19.0), (15.2, 19.6), (14.0, 16.0)], H1, tag='hair')
+    p.fill([(13.8, 16.6), (16.8, 16.0), (17.4, 23.6), (14.8, 23.2), (13.6, 20.0)], S2, tag='ear')
+    p.fill([(14.4, 17.8), (16.0, 17.6), (16.2, 21.8), (15.0, 21.6)], S0, clip='ear')
+    face = [(16.8, 12.4), (24.0, 10.6), (31.0, 11.0), (34.0, 14.4), (34.4, 19.0), (33.6, 24.0), (32.4, 28.0),
+            (29.6, 31.6), (25.6, 33.2), (21.6, 32.0), (19.0, 28.6), (17.6, 23.0), (17.0, 17.4)]
+    p.fill(face, S2, tag='face')
+    p.fill([(19.0, 28.6), (21.6, 32.0), (25.6, 33.2), (29.6, 31.6), (29.0, 35.6), (21.0, 35.6)], S0, clip='neck')
+    p.fill([(30.6, 13.6), (34.0, 14.4), (34.4, 19.0), (33.6, 24.0), (32.4, 28.0), (29.6, 31.6), (30.6, 25.0),
+            (31.4, 18.6)], S1, clip='face')
+    p.fill([(18.4, 22.6), (21.0, 22.0), (20.8, 27.4), (19.0, 26.6)], S1, clip='face')       # hollow cheek
+    p.fill([(19.0, 15.4), (25.4, 15.2), (25.2, 18.6), (19.4, 18.4)], S1, clip='face')
+    p.fill([(29.4, 15.4), (33.0, 15.6), (32.8, 18.4), (29.6, 18.4)], S1, clip='face')
+    p.fill([(27.4, 15.6), (29.0, 15.6), (30.6, 22.8), (29.4, 24.4), (28.0, 23.0)], S1, clip='face')
+    p.fill([(26.4, 24.0), (30.4, 24.0), (30.0, 25.4), (26.8, 25.4)], S1, clip='face')
+    cap = [(15.6, 13.4), (15.2, 5.6), (19.0, 3.0), (27.0, 2.4), (33.0, 3.6), (35.4, 6.4), (35.6, 11.0),
+           (39.0, 12.6), (36.4, 14.0), (26.0, 12.8), (18.6, 13.8)]
+    p.fill(cap, INK, tag='cap')
+    p.fill([(16.2, 5.6), (19.4, 3.6), (27.0, 3.0), (32.6, 4.2), (27.0, 4.8), (19.6, 5.6), (16.6, 8.0)], H1,
+           clip='cap')
+    p.fill([(16.0, 9.4), (35.4, 9.0), (35.4, 10.6), (16.2, 11.2)], C1, clip='cap')         # crimson band
+    p.line([(16.0, 9.6), (35.4, 9.2)], ACC, 0.5, clip='cap')                    # gold piping: rank
+
+
+AMBRY_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 15, mouth (23, 27)
+    None: (['_kkkkk', 'kkWaDk', '__mmm_'], ['kkk', 'aDk'], ['aaaa__', '____aa'], ['aaa'], ['_____k_', '_mkkk__']),
+}
+
+
+def ambry_features(img, expr=None):
+    near, far, brow, fbrow, mouth = AMBRY_EXPR[expr]
+    _clear(img, 22, 28, 8, 2)
+    stamp(img, 18, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 18, 14, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 23, 28, mouth)
+    return img
+
+
+def vash(p):
+    """Captain Vash: thirties, a big bald dome, a heavy brow ridge, a broad flat nose, a black spade beard
+    cut to a point, teeth bared in a grimace through it. A hard, angry naval officer."""
+    p = Scaled(p, 1.05)
+    p.fill([(13.4, 16.6), (16.4, 16.0), (17.0, 23.6), (14.4, 23.2), (13.2, 20.0)], S2, tag='ear')
+    p.fill([(14.0, 17.8), (15.6, 17.6), (15.8, 21.8), (14.6, 21.6)], S0, clip='ear')
+    face = [(16.0, 12.6), (18.4, 7.4), (24.0, 4.6), (30.6, 5.0), (34.6, 9.0), (35.6, 15.0), (35.0, 21.0),
+            (33.6, 26.0), (30.0, 30.0), (24.0, 31.0), (19.6, 29.0), (17.0, 24.0), (16.2, 18.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(31.6, 8.4), (34.6, 9.0), (35.6, 15.0), (35.0, 21.0), (33.6, 26.0), (32.0, 20.0), (32.4, 13.0)],
+           S1, clip='face')
+    p.fill([(19.6, 6.6), (25.0, 5.2), (28.6, 5.8), (24.4, 7.8), (20.6, 9.4)], S3, clip='face')   # dome shine
+    p.fill([(18.4, 12.6), (32.0, 12.0), (32.4, 13.6), (18.8, 14.6)], S1, clip='face')           # brow ridge shadow
+    p.fill([(19.0, 11.2), (26.0, 10.6), (26.0, 12.0), (19.2, 12.6)], S3, clip='face')           # brow ridge light
+    p.fill([(18.8, 14.6), (25.0, 14.2), (24.8, 17.6), (19.2, 17.6)], S1, clip='face')
+    p.fill([(29.0, 14.4), (32.6, 14.6), (32.4, 17.4), (29.2, 17.4)], S1, clip='face')
+    p.fill([(26.4, 15.4), (28.4, 15.4), (30.6, 21.0), (31.0, 23.4), (25.4, 23.6), (26.0, 21.0)], S2, clip='face')
+    p.fill([(28.4, 15.4), (29.2, 15.8), (31.4, 21.0), (31.6, 23.4), (29.8, 23.4)], S1, clip='face')
+    p.fill([(25.0, 22.8), (27.0, 22.6), (27.0, 24.0), (25.2, 24.0)], S0, clip='face')
+    p.fill([(29.4, 22.8), (31.6, 22.8), (31.4, 24.0), (29.6, 24.0)], S0, clip='face')
+    # spade beard: from the cheeks down to a point below the jaw, lit on the near side
+    beard = [(16.4, 21.0), (18.4, 24.0), (21.0, 25.6), (24.0, 24.6), (29.0, 24.6), (32.4, 25.0), (34.6, 21.0),
+             (35.0, 24.0), (33.0, 30.0), (29.0, 35.0), (25.6, 39.0), (22.0, 35.6), (18.0, 30.6)]
+    p.fill(beard, H1, tag='beard')
+    p.fill([(16.4, 21.0), (18.4, 24.0), (21.0, 25.6), (21.6, 30.0), (22.6, 35.6), (18.0, 30.6)], H2, clip='beard')
+    p.fill([(32.4, 25.0), (34.6, 21.0), (35.0, 24.0), (33.0, 30.0), (29.0, 35.0), (25.6, 39.0), (28.0, 32.0)], H0,
+           clip='beard')
+    p.fill([(20.6, 24.4), (24.6, 23.6), (29.6, 23.8), (31.6, 25.6), (26.0, 25.0), (21.4, 26.0)], H1, tag='tache')
+
+
+VASH_EXPR = {     # near eye (19, 15), far eye (29, 15), brows row 13, mouth (22, 26)
+    None: (['kkkkkk', '_kWDkk', '__mm__'], ['kkk', 'Dkk'], ['aaa___', '___aaa'], ['aaa'],
+           ['_________', '_kkkkkkk_', 'k_______k']),
+}
+
+
+def vash_features(img, expr=None):
+    near, far, brow, fbrow, mouth = VASH_EXPR[expr]
+    _clear(img, 22, 26, 9, 3, 'b')
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 19, 13, brow)
+    stamp(img, 29, 13, fbrow)
+    stamp(img, 22, 26, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'ama', 'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'wren'}
+DONE = {'ama', 'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'vash', 'wren'}
 
 
 def express(key, base, expr):
@@ -1041,7 +1146,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
