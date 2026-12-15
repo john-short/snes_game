@@ -789,9 +789,62 @@ def hannah_features(img, expr=None):
     return img
 
 
+def brannock(p):
+    """Sergeant Brannock: fifties, a slab of a face with a very broad square jaw, a thick neck, a broken
+    boxer's nose, heavy brows over small hard eyes, a flat stern mouth, grey hair cropped to stubble, a
+    scar through the near brow."""
+    p.fill([(11.6, 16.4), (14.6, 15.6), (15.2, 24.0), (12.6, 23.6), (11.2, 20.4)], S2, tag='ear')
+    p.fill([(12.2, 17.6), (13.8, 17.4), (14.0, 22.4), (12.8, 22.2)], S0, clip='ear')
+    face = [(14.6, 12.0), (18.0, 7.0), (24.0, 5.0), (31.0, 5.4), (35.4, 9.4), (36.6, 15.0), (36.4, 22.0),
+            (35.6, 28.6), (32.6, 32.4), (26.0, 34.0), (19.6, 33.2), (15.8, 29.6), (14.6, 22.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(15.8, 29.6), (19.6, 33.2), (26.0, 34.0), (32.6, 32.4), (32.0, 36.0), (17.0, 36.0)], S0, clip='neck')
+    p.fill([(32.4, 9.0), (35.4, 9.4), (36.6, 15.0), (36.4, 22.0), (35.6, 28.6), (32.6, 32.4), (33.4, 24.0),
+            (33.6, 15.0)], S1, clip='face')
+    p.fill([(16.6, 29.4), (19.8, 31.8), (26.0, 32.6), (32.6, 31.0), (32.6, 32.4), (26.0, 34.0), (19.6, 33.2)],
+           S1, clip='face')                                                     # jaw underside
+    p.fill([(16.4, 24.0), (18.4, 23.4), (18.6, 29.0), (16.6, 28.4)], S1, clip='face')       # jaw corner plane
+    p.fill([(17.6, 19.6), (23.0, 19.2), (22.6, 21.2), (18.0, 21.8)], S3, clip='face')       # cheekbone
+    p.fill([(18.6, 8.6), (26.0, 7.2), (26.6, 9.4), (19.4, 10.6)], S3, clip='face')          # brow light
+    p.fill([(18.6, 14.0), (25.0, 13.8), (24.8, 17.6), (19.0, 17.4)], S1, clip='face')       # deep sockets
+    p.fill([(29.0, 14.0), (33.4, 14.2), (33.2, 17.4), (29.2, 17.4)], S1, clip='face')
+    # broken nose: a kinked ridge, a wide flattened tip
+    p.fill([(26.4, 15.0), (28.4, 15.0), (28.0, 18.0), (30.4, 21.4), (31.0, 24.0), (25.4, 24.4), (26.0, 21.0)],
+           S2, clip='face')
+    p.fill([(28.4, 15.0), (29.4, 15.4), (28.8, 18.0), (31.2, 21.4), (31.6, 24.0), (30.0, 24.2), (29.4, 21.0)],
+           S1, clip='face')
+    p.line([(26.2, 15.4), (26.4, 17.8), (27.6, 20.6)], S3, 0.6, clip='face')
+    p.fill([(25.0, 24.0), (31.4, 24.0), (30.6, 25.6), (25.6, 25.6)], S1, clip='face')
+    p.line([(24.6, 25.4), (22.8, 29.4)], S1, 0.6, clip='face')
+    p.line([(31.4, 25.4), (32.6, 28.6)], S1, 0.6, clip='face')
+    # cropped grey hair: a stubble cap, lit on the near side
+    p.fill([(14.4, 13.0), (16.4, 7.0), (22.0, 3.4), (30.0, 3.0), (35.0, 6.4), (36.6, 11.0), (35.4, 10.0),
+            (30.0, 6.6), (24.0, 6.4), (18.6, 8.6), (16.0, 13.0), (15.0, 17.0)], H1, tag='hair')
+    p.fill([(15.0, 11.0), (17.0, 7.0), (22.0, 4.0), (25.0, 4.0), (20.0, 6.6), (16.6, 10.6)], H2, clip='hair')
+    p.fill([(30.0, 6.6), (35.4, 10.0), (36.6, 11.0), (35.0, 7.0), (31.0, 4.6)], H0, clip='hair')
+
+
+BRANNOCK_EXPR = {    # near eye (19, 15), far eye (29, 15), brows row 13, mouth (22, 27)
+    None: (['kkkkkk', 'kWDDkk', '_mmmm_'], ['kkkk', 'DDkk', '_mm_'], ['aaaaaaa'], ['aaaa'], ['_kkkkkkk']),
+}
+
+
+def brannock_features(img, expr=None):
+    near, far, brow, fbrow, mouth = BRANNOCK_EXPR[expr]
+    _clear(img, 22, 27, 8, 1)
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 18, 13, brow)
+    stamp(img, 29, 13, fbrow)
+    stamp(img, 22, 27, mouth)
+    for x, y in ((21, 12), (22, 13), (22, 14)):                       # the old scar through the near brow
+        put(img, x, y, 'h')
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
+DONE = {'brannock', 'corvane', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
 
 
 def express(key, base, expr):
@@ -800,7 +853,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops

@@ -935,39 +935,39 @@ MAPS['brannock'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 kk............................................kk
 k..............................................k
-k.................babcbabcbk...................k
-k...............bccabccacbcbk..................k
-k.............bccbbaccccccccbak................k
-k............bccbbcaccccaccccbbk...............k
-k...........bbccbbcaccccabbccbabk..............k
-k...........bcccbbcbbbbbbaaacbbbk..............k
-k..........bbcccbbaaaaaaaallllabbk.............k
-k..........bbcccbaahhhhhhlllllllbk.............k
-k..........bbccllalhhhhhhlllllllllk............k
-k.........bbbcllallhhhbhllllllllllk............k
-k.........bbbcllaalllbbbllllllllllk............k
-k.........bbbbllalllaaaaabllllaablk............k
-k.........kbbblaallbbbbbbblllbbbblk............k
-k..........mmllaallkkkkkklllllkkkmk............k
-k.........mmmllllllmWDkWklllllDkklk............k
-k.........mmmlllllmlmssslllhmlmlllk............k
-k.........mmsllllllllllllllhmlllllk............k
-k.........kmsllllllllllllllhmlllllk............k
-k..........kmlllllllllllllllhmllllkk...........k
-k...........mlllllllllllllllhmllllk............k
-k...........lllllllllllllllhhhmlllmk...........k
-k...........llmllllllllllssssmllllmk...........k
-k...........lllllllllllmllllllllllmk...........k
-k...........lmllllllllllllllllllllmk...........k
-k...........lmllllllllllllllllllllmk...........k
-k...........mmlllllllllskkkkksllllllk..........k
-k...........mmllllllllsllllllllllllllk.........k
-k...........sssllllllllllllllllllllllk.........k
-k...........kssssllllllllllllllllllllk.........k
-k............kkksssllllllllllllllkkk...........k
-k...............sxxxxxxxxxxxxxxxkk.............k
-k.............zzsxxxxxxxxxxxxxxxk..............k
-k.........zzzzzzsxxxxxxxxxxxxxxxyyyyk..........k
+k.....................bbbbbbbbk................k
+k...................bcccbbbbbbbk...............k
+k..................bccbbbbbbbbbaak.............k
+k................bccbbbbbbbbbbaaaak............k
+k...............bccbblllhhlllllaaak............k
+k...............ccchhhhhhhlllllllaak...........k
+k...............cclhhhhhhhllllllmmak...........k
+k..............ccblllllllllllllllmmk...........k
+k..............bbllllllllllllllllmmk...........k
+k..............blllllhlllllllllllmmk...........k
+k.............kbllaaaahaallllaaaammk...........k
+k..............blllmmmhmmllllmmmmmmmk..........k
+k.............lblllkkkkkklllmkkkkmmmk..........k
+k...........lllllllkWDDkklhllDDkkmmmk..........k
+k..........llsllllllmmmmmlhlllmmlmmmk..........k
+k..........lssllllllllllllhlllllllmmk..........k
+k..........lssllllhhhhhllllllmlllmmmk..........k
+k..........klsllllhhhhhllllhlmmllmmmk..........k
+k...........lsllllhhhllllllllmmllmmkk..........k
+k...........klllllllllllllllllmllmmk...........k
+k............kklllllllllllllllmmlmmk...........k
+k..............lmmlllllllmmmmmmllmmk...........k
+k..............lmmllllllmlmmmmmllmmk...........k
+k..............lmmmllllllllllllllmmk...........k
+k..............klmmllllkkkkkkklllmmk...........k
+k...............lmmllllmlllllllllmkk...........k
+k...............kllllllllllllllllkk............k
+k................mllllllllllllllkk.............k
+k...............ssmllllllllllllkk..............k
+k...............sssmmmmmmlmmmmmk...............k
+k...............sxxxxxxxxxxxxxxk...............k
+k.............zzyxxxxxxxxxxxxxxxk..............k
+k.........zzzzzzzxxxxxxxxxxxxxxxyyyyk..........k
 k......zzzzzzzzyz@@@@@@@@@@@@@@@xyyyyyyk.......k
 k...zzzzzzzzyyyyyzyyyyyyyyyyyyyyxxxxyyyyyyk....k
 k.zzzzzzzyyyyyyyyzyyyyyyyyyyyxyyxxxxxxxyyyyyyk.k
@@ -1202,7 +1202,6 @@ def pixels(key):
 # key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
 # M/S skin shadow tones.
 BIG_EYES = {
-    'brannock': ((20, 16), (30, 16), 'D'),
 }
 EYE_SHAPES = {
     None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
