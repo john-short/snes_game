@@ -39,6 +39,8 @@ def main():
     run(PY, 'tools/art/fog.py')
     run(PY, 'tools/art/battle_party.py')
     run(PY, 'tools/art/stage_art.py')
+    run(PY, 'tools/art/hwfx.py')
+    run(PY, 'tools/art/hwchart.py')
     run(PY, 'tools/data/datac.py')
     run(PY, 'tools/credits.py')        # credits pages (assets/scripts/credits.txt)
     run(PY, 'tools/maps/ch1.py')

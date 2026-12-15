@@ -264,6 +264,9 @@ What changed and why: docs/ECONOMY.md.
   never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
   lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
   (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
+  wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
+  with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
@@ -535,6 +538,21 @@ What changed and why: docs/ECONOMY.md.
 - Open: the precinct water is a straight horizontal line (the flood effect), no splash or wade sound; the race has no
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
+
+## Hardware showcase r1 (presentation review r1, part 3; milestones/hw-showcase-r1/, Dec 14)
+- Field hardware-effects engine on free HDMA ch5-7 (field/hwfx.asm): lamp flare (window star + per-line colour
+  add, breathing), sea swell (BG2 H-scroll per line), letterbox (TM per line, text still shows), aurora curtains
+  (two window ribbons, per-line colour), flashback filter (mosaic + sepia).
+- Prologue: rain and lightning now run through the scene, the storm sea heaves under the headland, the lamp's warm
+  flare turns cold blue and dies when the lamp goes out.
+- Ch4 finale: the Codex reading plays over the book's Mode 7 sea chart (field/hwchart.asm): it turns as the
+  passages are read, the five towers light, a chain of lamps runs to the Clock under Brindle, then all go dark
+  and the chart reddens as the camera closes on the Clock. Text stays readable via a BGMODE split.
+- Ch6 finale: aurora over the Rime isle, letterbox on the arrival, Liss's log read as a sepia flashback.
+- Battle re-review r2 fixes: Lighthouse/Radiance/Prism/Glare light shapes visible on pale backdrops, Hermit King
+  sink keeps its colours, hue-true whitening, Riptide wash capped, damage numbers 40 frames.
+- Open: the flare is a flat-coloured star (no radial falloff across a line); aurora only on rime_isle; Mire fog
+  banks thinning floor by floor not yet done; letterbox used only at the Rime arrival so far.
 
 ## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
 - Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
@@ -1017,6 +1035,12 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7 M2 and Ch8 finale audio check (Dec 14): a song-change log through the whole play_ch8 run shows the clock maps,
+  the Regulator, the Warden's arms and face on `warden`, keeper_v1-v4 one per Sing, the ending on ep_night after a
+  silence, the epilogue towns (port, varrin, abbey, road, veil, tamsin, home), keeper at dusk, then `credits` (about
+  150 s of pages, then The End waits) and the title. New SFX: `swing` (a pendulum bob passing, before each p8_bob
+  catch), `clash` (steel before the Corvane duel); the Meridian battery fires `cannon` twice. Room for them: the
+  instrument table holds 56 and the SFX table 48 (driver.asm map; soundbank.py stops past either).
 - Fight-song brightness and SFX levels (Dec 14, renders milestones/sfx-r1): regulator (pizz up an octave,
   woodblock o5, marimba tick, lighter bass and timpani) centroid 534 -> 674 Hz, meridian_guns (horn pad up an
   octave, hats up, kick, bass and timpani down) 503 -> 644 Hz; both in the boss band. SFX levelled on the A-weighted
