@@ -8,7 +8,7 @@
 
 # ===========================================================================
 # The heart, after the song (clock_heart: Orla in the chair at 16,18; the lamp stands at
-# twelve 16,14, three 22,18, six 18,26 and nine 11,21; the party stands at 16,23)
+# twelve 16,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
 # ===========================================================================
 script e8_after
   music keeper_v1           # the Sing song carries on from the fight (audio r2 P2-3)
@@ -42,17 +42,20 @@ script e8_after
   hide osk
   hide pell
   hide tamsin
-  party osk 11 23 18 right
-  party pell 12 16 25 down
-  party tamsin 13 9 18 left
-  text "They go to their lamps. Osk to three, Pell to six, Tamsin to nine. Three small flames come up at the quarters of the great gold face."
+  party osk 11 23 19 left
+  party pell 12 17 25 right
+  party tamsin 13 9 19 right
+  text "They go to their lamps. Osk to three, Pell to six, Tamsin to nine."
+  call tw_clock_heart_lit3   # art r9: the three lamps light (lamp heads and their pools on the dial)
+  text "Three small flames come up at the quarters of the great gold face."
   text "The lamp at twelve stays dark."
   pose 10 none
   text "Then Orla stands up out of the chair."
   move 10 up3
   hide 10
-  spawn 10 orla 16 10 down
+  spawn 10 orla 16 15 up
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
+  call tw_clock_heart_lit4
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
   text "Mira[sad]: I know you will."

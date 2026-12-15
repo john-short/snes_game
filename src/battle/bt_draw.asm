@@ -2261,6 +2261,8 @@ MsgShow:
  .ai16
  phx
  phy
+ lda #1
+ sta m7_top               ; a Mode 7 battle gives lines 0-39 to the window (bt_mode7 BtM7Tick)
  lda #1                  ; window cols 1-30, rows 1-4: inside the TV-safe area
  sta t0
  sta t1
@@ -2367,6 +2369,7 @@ MsgHide:
  .ai16
  phx
  phy
+ stz m7_top
  lda #1
  sta t0
  sta t1

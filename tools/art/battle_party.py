@@ -333,11 +333,15 @@ R11['vic'] = {
                13: dict(fe=(18, 22), fh=(14, 17), w=80, wb=False, be=(30, 27), bh=(28, 32), tilt=0.25,
                         mouth='open', eyes='shut', smoke=False,
                         fk=(21, 36), ff=(18, 41), bk=(29, 37), bf=(32, 42))}}                  # pistol up, a jump
+# r15 (blind 3D A/B: the 10 px pistol held low read as a sword or a club at real size): an 8 px barrel, and at
+# idle she carries it raised at the chest, muzzle up and forward
+R11['grip'] = {'tamsin': {0: dict(fe=(22, 28), fh=(16, 27), w=78)}}
 _OFF = os.environ.get('R11_OFF', '').split(',')
 R14_RIM = 'rim' not in _OFF            # r14: back-light rim on Tamsin and Mira
-R14_PISTOL = 'pistol' not in _OFF      # r14: a 10 px pistol
+R14_PISTOL = 'pistol' not in _OFF      # r14: a longer pistol (10 px; r15: 8 px, flag 'short')
+R15_SHORT = 'short' not in _OFF
 R11_ON = tuple(a for a in ('follow', 'hurt', 'states', 'motion', 'pain', 'tamsin', 'offline', 'sweat',
-                            'oskatk', 'tamatk', 'vic')
+                            'oskatk', 'tamatk', 'vic', 'grip')
                if a not in os.environ.get('R11_OFF', '').split(','))   # R11_OFF=ask,... : A/B builds only
 
 # ---------------------------------------------------------------------------
@@ -756,6 +760,8 @@ DRAW = {'mira': draw_mira, 'osk': draw_osk, 'pell': draw_pell, 'tamsin': draw_ta
 def pose_for(name, i):
     if i == 0 or i == 10:
         p = P(**IDLE.get(name, {}))
+        for ask in R11_ON:                 # r15: idle overrides (key 0) carry into the breath frame
+            p.update(R11[ask].get(name, {}).get(0, {}))
         if i == 10:            # breath: shoulders and head settle a pixel
             for k in ('nk', 'hd', 'fe', 'be', 'fh', 'bh'):
                 x, y = p[k]

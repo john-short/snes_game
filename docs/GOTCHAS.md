@@ -989,3 +989,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - ts_clock `_post` cast shadows: apply `DK[]` only to floor-palette pixels (`col // 16 == 1`). DK on the
   statue standing in its own shadow, combined with the dithered shadow on mixed tiles, turned every keeper
   into a checker pattern for three review rounds (fixed art r8).
+- A clock room's alternate states (`alts`, tw_<room>_<alt>) are stored in the map's hidden rows: the heart has
+  only 64 spare cells, so list just the cells that change (build fails with "N alternate cells but 64 hidden").
+- Mode 7 battles: lines 0-39 are Mode 1 only while the top message window is up (`m7_top`); anything new that
+  draws in window rows 1-4 outside MsgShow must set `m7_top` too, or its text is hidden under the plane.

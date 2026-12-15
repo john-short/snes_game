@@ -214,7 +214,7 @@ def heart():
     for x in (15, 16, 17):
         m.warp(x, 33, 'clock_crown', 10, 9, 'down')
     for x in (15, 16, 17):
-        m.trigger(x, 27, 'h8_start', 'unless WARDEN_BEATEN')   # row 26 holds the six o'clock lamp stand
+        m.trigger(x, 27, 'h8_start', 'unless WARDEN_BEATEN')   # the six o'clock lamp stand is at 18,25 (ts_clock STAND_CELLS)
     m.init = 'h8_init'
     m.write()
 
