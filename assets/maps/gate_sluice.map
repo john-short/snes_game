@@ -961,4 +961,6 @@ signs:
   20 34 c7_lever_1
   5 24 c7_lever_2
   31 20 c7_lever_3
+chests:
+  28 22 tide_draught 2
 init: c7_sluice_init

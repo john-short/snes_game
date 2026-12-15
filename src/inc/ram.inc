@@ -111,8 +111,13 @@ pad_buf:       .res 2     ; nonzero: WaitFrame adds pad_latch to pad_pressed (ba
 bg3_alt:       .res 2     ; nonzero: BG3 map at VRAM_BG3_MAP_BT (battle); NMI uploads bg3_buf there
 vwf_lo2:       .res 2     ; second dirty VWF range: the battle status canvas (BtStatusCanvas), uploaded
 vwf_hi2:       .res 2     ; only when vwf_lo..vwf_hi is empty and bg3_alt is set; VwfSync doesn't wait for it
+bts_new:       .res 10    ; battle status canvas (bt_draw BtsRow): id|absent, hp, mhp, lp, icon|active<<15
+bts_changed:   .res 2
+bts_coff:      .res 2
+bts_diff:      .res 2
+bts_y:         .res 2
 .endv
-.assert vwf_hi2 + 2 <= $0100, "engine vars overflow into $0100"
+.assert bts_y + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200
