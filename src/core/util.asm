@@ -8,14 +8,20 @@ OamClear:
  php
  AI16
  ldx #$0000
- lda #$F000          ; x=0 low, y=$F0 (offscreen)
+ lda #$F000          ; x=0 low, y=$F0 (offscreen); tile/attr left as they are
 -
- sta oam_buf,x
- stz oam_buf+2,x
- inx
- inx
- inx
- inx
+ sta oam_buf,x       ; 8 entries a pass (this ran ~19 lines a frame in battle)
+ sta oam_buf+4,x
+ sta oam_buf+8,x
+ sta oam_buf+12,x
+ sta oam_buf+16,x
+ sta oam_buf+20,x
+ sta oam_buf+24,x
+ sta oam_buf+28,x
+ txa
+ clc
+ adc #32
+ tax
  cpx #512
  bne -
  ldx #$0000
@@ -38,7 +44,8 @@ OamPut:
  phx
  phy
  and #$0001
- sta oam_size
+ asl a
+ sta oam_size        ; size bit, already in place (bit 1)
  ldx oam_index
  cpx #512
  bcs @full
@@ -56,35 +63,29 @@ OamPut:
  A16
  lda t2
  sta oam_buf+2,x
- ; high table bits
+ ; high table: byte n/4 gets (size<<1 | x8) << (n%4)*2, from a table (no shift loop).
+ ; Small and on screen: both bits 0, which OamClear already left (most shadows/digits)
+ lda t0+1
+ and #$0001
+ ora oam_size
+ beq @next
+ sta oam_x8
  txa
  lsr a
- lsr a               ; sprite number
- pha
+ lsr a
  lsr a
  lsr a
  tay                 ; byte index
- pla
- and #$0003
- asl a
- tax                 ; bit shift = (n%4)*2
- lda t0+1
- and #$0001
- sta oam_x8
- lda oam_size
- asl a
- ora oam_x8          ; bit0 = x8, bit1 = size
- cpx #0
- beq @noshift
--
- asl a
- dex
- bne -
-@noshift:
+ txa
+ and #$000C          ; (n%4)*4
+ ora oam_x8
+ tax
  A8
+ lda.l OamHiBits,x
  ora oam_hi,y
  sta oam_hi,y
  A16
+@next:
  lda oam_index
  clc
  adc #4
@@ -94,6 +95,10 @@ OamPut:
  plx
  plp
  rtl
+
+; (n%4)*4 + bits -> bits << (n%4)*2
+OamHiBits:
+ .db $00,$01,$02,$03, $00,$04,$08,$0C, $00,$10,$20,$30, $00,$40,$80,$C0
 
 ; Return a 16-bit pseudo random number in A (xorshift16). Preserves X/Y.
 Rand:
