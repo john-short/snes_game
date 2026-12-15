@@ -53,9 +53,9 @@ def compose(bg, frames, pose, key):
         sx, sy = POS_X[hi] - 14, POS_FEET[hi] - 23 + 19
         for y in range(8):
             for x in range(32):
-                dx, dy = (x + 0.5 - 16) / 16, (y + 0.5 - 4) / 3.2
+                dx, dy = (x + 0.5 - 16) / 16, (y + 0.5 - 4) / 3.4
                 d = dx * dx + dy * dy
-                if d < 0.45 or (d < 1.0 and (x + y) % 2 == 0):
+                if d < 0.9:                      # r8: solid (battle_obj.py)
                     if 0 <= sy + y < img.shape[0] and 0 <= sx + x < img.shape[1]:
                         img[sy + y, sx + x] = (24, 16, 32)
     bg = img.copy()

@@ -36,6 +36,9 @@ BUBBLE_TILE = 100            ; field OBJ tiles 100-103 / 116-119: the two bubble
 LB_R = 12                    ; colour added inside the field beam (warm white)
 LB_G = 11
 LB_B = 7
+LB_FULL_R = 24               ; a still beam (`lightbeam X Y north`...): the whole lamp opened, twice as bright
+LB_FULL_G = 22
+LB_FULL_B = 14
 
 StageOp:                     ; A = sub-op (from OpStage, bank $81)
  php
@@ -716,7 +719,10 @@ StLightBeam:
  asl a                   ; dir << 14: the angle dir * 64 in the high byte
  sta st_lb_ph
  stz st_lb_spd
- bra @lit
+ lda #2                  ; st_lb_on 2: a still beam is the full lamp, added twice as bright (StBeamRegs)
+ sta st_lb_on
+ jsr StBeamRegs
+ rts
 @turn:
  lda st_lb_on
  bne +
@@ -761,12 +767,24 @@ StBeamRegs:
  sta cgwsel_shadow
  lda #$33                ; add: BG1 BG2 OBJ backdrop
  sta cgadsub_shadow
+ lda st_lb_on
+ cmp #2
+ beq @full
  lda #$20 | LB_R
  sta coldata_shadow
  lda #$40 | LB_G
  sta coldata2_shadow
  lda #$80 | LB_B
  sta coldata3_shadow
+ bra @cols
+@full:
+ lda #$20 | LB_FULL_R
+ sta coldata_shadow
+ lda #$40 | LB_FULL_G
+ sta coldata2_shadow
+ lda #$80 | LB_FULL_B
+ sta coldata3_shadow
+@cols:
  stz tmw_shadow
  lda hdmaen_shadow
  and #$F1                ; the lamp is lit: no lantern circle, fog or flood
@@ -1363,6 +1381,21 @@ StSkyOff:
  rts
 +
  stz st_sky
+ ldx #0                  ; this frame's OAM already holds the stars: park them, or they show for a frame
+@park:                   ; over the scene once the window and colour 0 come back
+ lda oam_buf+2,x
+ and #$01FE
+ cmp #SKY_TILE & $01FE
+ bne +
+ lda #$F000
+ sta oam_buf,x
++
+ inx
+ inx
+ inx
+ inx
+ cpx #512
+ bcc @park
  A8
  lda st_sky_tm
  sta tm_shadow

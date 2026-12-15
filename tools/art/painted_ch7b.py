@@ -259,8 +259,12 @@ def admiral_corvane():
     S = [11, 12, 13]
     G = [8, 9, 10]
     p = Paint(60, 58, [C, S, G, [6, 7]])
-    # cloak thrown back, crimson lining
-    p.poly([(18, 16), (6, 20), (2, 50), (10, 54), (18, 44)], lambda x, y: 14 if x > 5 + (y - 20) * 0.12 else 2)
+    # boat-cloak thrown back and flaring out behind him in the wind off the Gate, crimson lining (sprite review r3
+    # P3-15: a final boss read small at 59x58; the flare gives him mass without breaking the 1.5x human height)
+    p.poly([(18, 15), (8, 13), (1, 22), (0, 38), (2, 52), (9, 56), (14, 50), (18, 44)],
+           lambda x, y: 14 if x > 4 + (y - 18) * 0.10 else (2 if x > 1 + (y - 18) * 0.05 else 3))
+    for (x0, y0, x1, y1) in ((6, 24, 4, 46), (11, 26, 9, 50)):          # folds in the lining
+        p.line(x0, y0, x1, y1, 1)
     # legs: white breeches, black boots, a firm stance
     p.tube([(21, 36), (18, 45), (16, 52)], 3.6, 3.0, [6, 6, 7])
     p.tube([(28, 36), (32, 45), (34, 52)], 3.8, 3.2, [6, 7, 7])

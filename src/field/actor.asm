@@ -120,10 +120,15 @@ SprPalSlot:
  lda map_flags
  and #256                ; storm maps keep the last slot (OBJ palette 3) for the rain
  bne @storm
- cpx #16
+ cpx #14
  bcc +
- jsr SprPalReclaim       ; all 8 taken: reuse one no visible actor wears (a cast scene on a busy map)
+ phx                     ; the 8th slot (OBJ palette 3) is the portrait face's while it shows, so
+ jsr SprPalReclaim       ; first reuse one no visible actor wears (a cast scene on a busy map;
+ pla                     ; Osk at Hask wore the face's colours, review r4)
  bcc @reuse
+ tax
+ cpx #16
+ bcc +                   ; slot 7 still free: take it
  ldx #14                 ; more than 8 palettes in view: share the last slot
  bra @found
 @storm:

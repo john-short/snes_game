@@ -56,12 +56,14 @@ def book_moth():
     # back wing (left page), then front wing (right page)
     for (pts, shade) in (([(26, 22), (4, 6), (2, 26), (24, 30)], 0),
                          ([(28, 22), (50, 4), (54, 22), (32, 32)], 1)):
-        p.poly(pts, lambda x, y, s=shade: P[min(4, 2 + s + (1 if (x + 2 * y) % 13 < 4 else 0))])
-    for (x0, y0, x1, dy) in ((6, 10, 22, 2.5), (32, 10, 50, 2.5)):   # lines of text
-        for k in range(6):
-            y = y0 + k * dy + (k % 2)
-            for x in range(x0 + (k % 3), x1 - (k % 2) * 2, 1):
-                if (x * 7 + k * 3) % 5 and p.get(x, y) in P:
+        # flat pages lit toward the spine (sprite review r3 P3-16: diagonal stripe shading and six dotted text
+        # lines a page turned to noise at 1x); three solid lines of text a page, 2 px apart from the edges
+        p.poly(pts, lambda x, y, s=shade: P[3 - s] if abs(x - 27) < 10 else P[2 - s + 1])
+    for (x0, y0, x1, dy) in ((8, 11, 20, 4), (34, 11, 48, 4)):   # lines of text
+        for k in range(3):
+            y = y0 + k * dy
+            for x in range(x0 + (k % 2) * 2, x1 - (k == 2) * 4):
+                if p.get(x, y) in P:
                     p.set(x, y, 10)
     p.blob(9, 12, 2, 2, [11, 11, 12])                         # an illuminated capital
     p.line(4, 6, 26, 22, 13); p.line(50, 4, 28, 22, 13)
@@ -354,7 +356,8 @@ from painted_ch2 import sand_ray, sea_louse  # noqa: E402
 from painted_ch3 import drowned_monk, barnacle_knight  # noqa: E402
 mire_ray = hue_shift(sand_ray, 95, 0.9, 0.75)            # slate-green, darker
 silt_louse = hue_shift(sea_louse, 25, 1.2, 0.85)
-pilgrim_shade = hue_shift(drowned_monk, 70, 0.45, 1.1)   # ash and pale violet: a drowned pilgrim
+pilgrim_shade = hue_shift(drowned_monk, 70, 0.8, 1.3)   # ash and pale violet: a drowned pilgrim (r3 P3-16: lighter
+#                                                          and less grey so it doesn't go to mush at 1x)
 reef_knight = hue_shift(barnacle_knight, -15, 2.6, 1.25)    # coral-red plates
 
 

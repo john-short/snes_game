@@ -179,7 +179,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
 - A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow_town()`).
-- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. Reclaim is tried before slot 7 is handed out, too. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
 - A night map whose palettes are baked (`ts.night`) must keep any colour that has to glow (fire, the lens) in a
@@ -629,6 +629,18 @@ merge, since an edit to the same line by two threads keeps both versions.
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
+- **Battle entry and results panel timing (Dec 15, round 6):**
+  - The entry iris's per-line divide + multiply took ~1.1 frames at big radii, so it ran at 30 fps (47 frames for
+    24 steps). `FxIrisRows` now keeps the half-width with adds only (D = r^2 - d^2 - hw^2) and writes its own
+    mode-1 table of 112 two-line WH0/WH1 entries: ~130 lines a frame, 60 fps. Even one entry per line cost ~220
+    lines (one loop pass is ~1 scanline on this CPU): halve the rows before tuning instructions.
+  - BtInit's black (~19 frames normal, ~23 boss) is mostly the backdrop LZR unpack (~7), the song upload (~4,
+    SpcPlaySong), the status draw (2) and the 2 settle frames. Don't start the song earlier: the bots detect a
+    fight by `spc_song` and seed it there.
+  - The boss tear dims its full white to black (inidisp 15 - 2 a frame) instead of holding white and cutting.
+  - The results panel's count-up rewrites lines 0-1 every frame, and the VWF upload is a single lo..hi range from
+    the lowest dirty tile, capped at 48 tiles when the BG3 map goes up too: lines below never got their turn until
+    the count stopped (half-drawn rows). Sync (`VwfSync`) after drawing the rows, before any per-frame redraw.
 - **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
   (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right
   for enemies; `muzzle` faces left for the party) and drifting smoke (`esmoke`): FX['cannon'] (Ch7 art review r2).
@@ -839,6 +851,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
 
 ## The Deep Clock (art fix r1, Dec 14)
+- An HDMA channel that writes INIDISP (the clock tick, ch7) turns the display on again every line. Left running
+  into a forced-blank load, every VRAM upload is silently lost: the Regulator fight showed the field's tiles and no
+  boss when it started mid-tick (ch8-art-r5). HwPause (called by StartBattle and the menu) now stops the tick; any new
+  INIDISP channel must be stopped there too. A played-in capture finds this; a forced fight from a saved state does not.
 - A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
   `$7E4000`). Varied floors (plates, wear, shadows) eat that fast: align repeated textures to 16 px (the plate
   floor is 32x32 on the room grid) and keep tone variants few, or the map won't compile.
@@ -938,6 +954,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   panel at 88, the status window starts at 152). A hero above it vanishes while a list is open. Stagger sideways,
   don't stack (battle.asm PartyPosX comment).
 - Smears read as motion only when thin and unlined: an outlined filled wedge reads as a new prop (axe head, leaf).
+
+- A camera jump of more than one tile (script `setpos` + `pan`, a warp-less teleport) used to leave stale rows on screen: `StreamMap` jumped straight to the target row and drew only that one. It now steps one row and one column a frame toward the camera; anything else that moves the camera far must let it catch up (a few frames) before a screenshot.
+- The stage `sky` circle covers the top of the screen: a top text box under it was cut to two or three words (Gale telescope, Rime relight). `TextPlace` now forces the bottom box while `st_sky` is set, whatever `boxtop` says.
+- A sign on an open floor cell can't be read: the tap that turns Mira toward it walks her onto it, and she then faces the next cell. Put signs on solid cells (walls, props), as every source map does (the epilogue's coat hook first sat on the lamp room floor).
 - The battle-to-field hand-over only sees a `music` op right after `battle` (setflag/clrflag may come between):
   a staging line (`hide`, `cast`, `pose`) in front of it brings the map song back for ~0.5 s. Keep `music` first.
 - `#dyn` writes every `[ ]` loop out in full: in a song near the 2 KB slot it can add 600 bytes. Use per-section

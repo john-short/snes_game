@@ -377,3 +377,4 @@ signs:
   24 5 f5_bunk_dice
   7 13 f5_bunk_boots
   26 13 f5_bunk_lamp
+init: f5_barracks_init
