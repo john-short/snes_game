@@ -20,9 +20,9 @@
 ;                       and 2 are two ribbons (ch5, WH0-WH3 every 2 lines) and
 ;                       ch6 colours them green with violet hems. The map flag
 ;                       'aurora' (1024) turns it on with the map.
-;  17 memory ON         the flashback filter: the scene breaks into mosaic
-;                       blocks, turns sepia (stage tint 1) and comes back into
-;                       focus; 0 the reverse. Blocks ~1 s.
+;  17 memory ON         the flashback filter: the scene blurs into small mosaic
+;                       blocks (up to 6 px), turns sepia (stage tint 1) and
+;                       comes back into focus; 0 the reverse. ~0.5 s.
 ;  18 chart CMD         the Codex's sea chart (Mode 7, hwchart.asm).
 ;
 ; Rules: glow and aurora need the map's colour math free (not dark, night,
@@ -120,6 +120,7 @@ StAurora:
  rts
 
 ; The flashback filter: mosaic up, the tint changes, mosaic down.
+MEM_MOS = 6              ; one past the largest mosaic size used (size 5 = 6 px blocks)
 StMemory:
  .ai16
  jsl ScrFetchL
@@ -140,13 +141,14 @@ StMemory:
  stz mosaic_shadow
  A16
  rts
-@ramp:                   ; mosaic 1..15 (st_t1 = 1) or 15..0 (st_t1 = -1), two frames a step
+@ramp:                   ; mosaic 1..5 (st_t1 = 1) or 5..0 (st_t1 = -1), three frames a step. Capped at 6 px
+                         ; blocks: 16 px blocks read as garbage tiles (cutscene review r6)
  lda st_t1
  bmi +
  lda #0
  bra ++
 +
- lda #16
+ lda #MEM_MOS
 ++
  sta st_t2
 -
@@ -154,7 +156,7 @@ StMemory:
  clc
  adc st_t1
  sta st_t2
- cmp #16
+ cmp #MEM_MOS
  bcs @done
  asl a
  asl a
@@ -164,6 +166,7 @@ StMemory:
  A8
  sta mosaic_shadow
  A16
+ jsl ScriptFrame
  jsl ScriptFrame
  jsl ScriptFrame
  lda st_t2

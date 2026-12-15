@@ -2045,8 +2045,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Speakers on screen: the Kestrel cabin (Osk and Pell come up the hatch for the nest and the log), ep_gallow (Durrow,
   Teo and Bessa spawned, Teo walks, emotes).
 - ep_morning: Mira kneels, gets up and goes to Hob; the others fan out on arrival. ep_roof: Tamsin beside Imogen.
-- Still open: box over the Gale lens/Rime cage, ep_hook mitten, Tidewives' procession, mosaic transitions, save prompts
-  inside scenes, Bessa's net and Hob's stick props, ships not in the ep_gallow shot.
+- Follow-up (same day): the Gale and Rime relights keep the box at the bottom (lens and beam clear); ep_hook has a
+  coat-hook post (NPC `coathook`, 6,9) and the mitten appears on it (`coathook_m`); the Tidewives walk up the chancel
+  steps past Mira and sit; the flashback `memory` mosaic stops at 6 px blocks (16 px read as garbage tiles). The two
+  "save prompts in a scene" are shrines the player talks to (Rime isle, Meridian), not part of a scene. Still open:
+  Bessa's net and Hob's stick props, ships not in the ep_gallow shot, the boss-entry mosaic before the Hoarfrost
+  (battle FX).
 
 ## Cutscene staging r5 (review r5 6.5/10 fixes, milestones/cutscene-r5, Dec 15)
 - Hask: Osk's palette no longer cycles with the faces (SprPalSlot moves a palette out of slot 7 when matched).
