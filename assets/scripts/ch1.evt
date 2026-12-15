@@ -13,6 +13,10 @@
 script p_prologue
   hide player
   hide 2
+  # the first screen: the storm sea heaving under the headland, the lamp's
+  # warm flare breathing (hwfx.asm)
+  swell 46 3
+  glow 30 3 50 warm
   wait 30
   fadein
   wait 60
@@ -20,6 +24,7 @@ script p_prologue
   text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother Edda had before him."
   hide 1
   show 2
+  glow 30 3 46 cold
   wait 40
   text "For five nights the flame had burned a strange, cold blue."
   flash
@@ -30,10 +35,12 @@ script p_prologue
   flash
   shake 30
   hide 2
+  glow die
   wait 50
   text "...the lamp went out.\pAll across the sea, at the same moment, every light went dark."
   wait 40
   fadeout
+  swell off
   warp tolle_2f 3 5 down
   end
 
@@ -49,6 +56,7 @@ script h_wake
   wait 20
   text "Mira: Mm... the storm's over? It's so quiet.\pNo waves at all."
   move player right face_down
+  emote player question 50
   text "Mira: Father? He'd usually be singing by now. Maybe he's still up at the lamp."
   text "Mira: He sings that song to the lamp every morning, and he's never once taught me the words. 'When the lamp's yours,' he says."
 done:
@@ -186,6 +194,7 @@ script i_rhee
   text "Rhee: Hob was here before dawn asking for lamp oil, white as a sheet. Then off up the hill."
   text "Rhee: If you're going after him, take these. And come back for a hot meal, you hear?"
   ifnot PIN -> gift
+  emote self heart 60
   text "Rhee: ...That's your mother's pin. Oh, love. She'd have gone up those stairs after him too."
   text "Rhee: Tolle women. Hob's mother, Edda, rowed clean out to the Skerry in the great storm. You've got her chin."
 gift:
@@ -249,10 +258,12 @@ script l_lens
 script l_lamp_scene
   if LAMP_SEEN -> done
   setflag LAMP_SEEN
+  emote player question 50
   text "Mira[sad]: Father? ...He's not here."
   text "Mira[surprised]: The lens... it's split in two. What could do that?"
   shake 12
   sfx hit
+  emote player excl 40
   text "A deep thrum rises through the floor, like something huge turning over far below."
   text "Mira[surprised]: There's a draught coming up the stairs. From underneath the tower?\pThe storeroom! Under all those crates."
 done:
@@ -264,6 +275,7 @@ script l_crates
   end
 shove:
   text "The thrum has toppled the crates across the floor. Cold air whistles up from somewhere beneath them."
+  emote player sweat 50
   text "Mira braces her shoulder against the heap..."
   sfx hit
   hide self
@@ -350,6 +362,7 @@ script g_boss
   shake 20
   text "The shell heap at the back of the den shifts. And rises."
   text "A crab the size of a rowboat unfolds its legs, its shell crusted with bottles, bells and broken lanterns."
+  emote player anger 50
   text "Mira[angry]: The harbour lanterns... so that's where they went. Father came down here. If you've hurt him..."
   battle hermit_king
   setflag HERMIT_DEAD
@@ -381,13 +394,18 @@ script g_journal
   sfx keyitem
   hide self
   text "Mira found Hob's Journal!"
+  pose player kneel
+  wait 20
   text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
   text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
+  emote player excl 40
   text "Mira[happy]: He fought it. It snatched his bag... and he got away. He got away."
   text "\"The lamp did not fail. It was smothered. The inspector's guard had shut over the wick like a jaw: black iron, stamped with a fouled anchor. No hand closed it.\""
   text "\"Who would put out a light on purpose? The hum runs east, toward the abbey on its rock. The bells answer the Clock. The answer is there.\""
   text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
   text "Mira[happy]: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
+  pose player none
+  emote player anger 50
   text "Mira[angry]: 'Don't follow.' You don't get to keep me out of this one, Father."
 done:
   end

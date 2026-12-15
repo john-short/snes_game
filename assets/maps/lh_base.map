@@ -19,39 +19,49 @@ legend:
   ? jars
   / sdg_r2
   \ sdg_l3
-  | stone_sh
-  - fws00+barrel
-  _ fws10+sacks
-  ~ fw20+oilcans
-  ^ stairs_up
-  < sdg_r3
-  > stone
-  ( fw31+barrel
-  ) fw30+crate
-  [ stairs_down
-  ] fw31+lamp
-  { fw00+rope
-  } sdg_bl
-  0 fw31+mat
-  1 sdg_br
-  2 swall_bot_l
-  3 swall_bot
-  4 sdoorway
-  5 swall_bot_r
+  | fss30
+  - fss00+barrel
+  _ fss10
+  ~ fss20
+  ^ fss00
+  < fss10+sacks
+  > fs20+oilcans
+  ( stairs_up
+  ) sdg_r3
+  [ fs21
+  ] fs31+barrel
+  { fs01
+  } fs11
+  0 fs31
+  1 fs20
+  2 fs30+crate
+  3 fs00
+  4 fs10
+  5 fs30
+  6 stairs_down
+  7 fs31+lamp
+  8 fs00+rope
+  9 sdg_bl
+  a fs31+mat
+  b sdg_br
+  c swall_bot_l
+  d swall_bot
+  e sdoorway
+  f swall_bot_r
 map:
   ...............
   .,:;;;;;;;;;!=.
   .,+*%*****%*&=.
   .,@$$$$?$$$$/=.
-  .,\|-||||_~^<=.
-  .,>(>>>>>>>>>=.
-  .,>)>>>>>>>>>=.
-  .,>>>>>>>>>>>=.
-  .,>[>>>>>>>>>=.
-  .,>>>>>>>>>]>=.
-  .,>>{>>>>>>>>=.
-  .,}>>>>0>>>>1=.
-  .2333334333335.
+  .,\|-_~|^<>()=.
+  .,[]{}[0{}[0{=.
+  .,12341534153=.
+  .,[0{}[0{}[0{=.
+  .,16341534153=.
+  .,[0{}[0{}[7{=.
+  .,15841534153=.
+  .,90{}[a{}[0b=.
+  .cdddddedddddf.
 npcs:
   3 8 crates down still l_crates unless TRAPDOOR
   9 9 lantern down still l_shrine

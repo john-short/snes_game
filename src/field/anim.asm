@@ -64,6 +64,11 @@ AnimInit:
 AnimTick:
  php
  AI16
+ lda hw_chart            ; the Codex chart has the BG tile area (Mode 7): no tile animation
+ beq +
+ plp
+ rtl
++
  lda anim_ptr
  sta ptr3
  lda anim_ptr+1

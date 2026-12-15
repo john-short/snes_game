@@ -12,7 +12,10 @@ StartBattle:
  pha
  and #$7FFF
  sta bt_form
+ jsl HwPause             ; the field's glow / swell / letterbox channels off (hwfx.asm)
  jsr BtTransition
+ lda #1
+ sta bt_on               ; the NMI leaves ch1/ch2's bank to the battle (world-map fights)
  jsr BtInit
  jsl FxInit
  pla
@@ -37,6 +40,7 @@ StartBattle:
  jsr BdOff
  jsr EmOff
  stz m7_on
+ stz bt_on               ; (before the game over jump too)
  jsr BtWriteBack
  ; defeat without 'canlose': straight to the game over screen
  lda bt_result
@@ -147,6 +151,18 @@ BtInit:
  A8                      ; build keeps stale ones (bank $80 shifts), which scribbles CGRAM
  lda #$09
  sta BGMODE
+ ; the field's VRAM layout and sprite sizes: a fight from the Mode 7 world map
+ ; would otherwise keep its 16x16/32x32 sprites (party garbled) and M7SEL
+ lda #VRAM_OBJ_TILES >> 13      ; 8x8 / 16x16 sprites
+ sta OBSEL
+ lda #(VRAM_BG12_TILES >> 12) | ((VRAM_BG12_TILES >> 12) << 4)
+ sta BG12NBA
+ lda #VRAM_BG3_TILES >> 12
+ sta BG34NBA
+ lda #(VRAM_BG3_MAP >> 8) & $FC
+ sta BG3SC
+ stz M7SEL
+ stz mosaic_shadow
  lda #(VRAM_BG1_MAP >> 8) & $FC          ; 32x32
  sta BG1SC
  lda #(VRAM_BG2_MAP >> 8) & $FC
