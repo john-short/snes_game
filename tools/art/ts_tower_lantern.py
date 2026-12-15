@@ -403,11 +403,15 @@ def rooms():
         inlays=[('rug', C(15), C(21), C(5), C(1.2), 'rect', 'stripe')],
         glass=[(C(12), C(16)), (C(17), C(23))],
         wfeat=[(C(7), 'window_moon'), (C(11), 'banner'), (C(21), 'banner'), (C(24), 'window_moon')])
-    # Floor 4, the Four Lights: one beam from the oculus, three prisms, four receivers at once
+    # Floor 4, the Four Lights: one beam from the oculus, three prisms, four receivers at once.
+    # (Ch6 play r2: the old symmetric floor fell to flip-keep-or-undo.) Now the north-west crystal is lit
+    # as you arrive, and the way to the other two runs through the mirror that lights it: turn ma and it
+    # goes dark (2 -> 1), turn mb and nothing new lights (-> 2), and only then does mc light the last two
+    # (-> 4). md, at the top of that path, is already right (a decoy). No single flip from the start helps.
     R['lantern_4'] = room(28, 30, 207, 9, 13, dict(
-        src=(14, 12, 'd'), mirrors={'ma': (6, 15, 1), 'mb': (11, 22, 1), 'mc': (22, 15, 1), 'md': (17, 22, 1)},
-        prisms=[(14, 15), (6, 22), (22, 22)],
-        receivers={'ra': (3, 22), 'rb': (11, 27), 'rc': (25, 22), 'rd': (17, 27)},
+        src=(14, 12, 'd'), mirrors={'ma': (4, 15, 1), 'mb': (4, 16, 0), 'mc': (8, 22, 0), 'md': (8, 13, 1)},
+        prisms=[(14, 15), (8, 16), (12, 22)],
+        receivers={'ra': (4, 13), 'rb': (24, 15), 'rc': (12, 19), 'rd': (12, 24)},
         block=[(6, 14), (22, 14), (11, 21), (17, 21)]),
         columns=[(6, 14), (22, 14), (11, 21), (17, 21)],
         cables=[[(C(1.8), C(28)), (C(2.4), C(16)), (C(5), C(12.6))], [(C(26.2), C(28)), (C(25.6), C(16)), (C(23), C(12.6))]],
