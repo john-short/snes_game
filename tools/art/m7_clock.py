@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""The Deep Clock's face on Mode 7: one 128x128 8bpp picture, laid out like the
+Argus (m7_argus.py) so battle/bt_mode7.asm can load it in the Warden's second
+phase, and so a field set piece can turn it.
+
+Run: python3 tools/art/m7_clock.py   (build.py runs it)
+Writes build/gfx/m7_clock.asm (included in bank $EF by src/main.asm):
+  M7CLOCK_TILES     number of 64-byte chars (blank char 0 included, <= 256)
+  M7ClockChr        chars, one byte a pixel
+  M7ClockMap        16x16 char numbers (place at plane tiles 40-55, like the Argus)
+  M7ClockPal        colours 16-127 (224 bytes): the face lit gold (the ending turn)
+  M7ClockPalDark    the same 112 colours, the face stopped and dark (phase 2 start)
+and build/gfx/m7_clock.png (preview: lit, dark, turned).
+
+Colour plan (same segments as the Argus, so the battle's per-palette hit flash
+and death fade keep working):
+  17-31   the hands and the centre boss: enemy slot 0 (BG palette 1)
+  33-47   the twelve numerals (slot 1 / BG palette 2)
+  49-63   the minute track and tick marks (slot 2 / BG palette 3)
+  65-79   the enamel dial (slot 3 / BG palette 4)
+  81-95   the iron bezel and its rivets
+  97-111  the outer brass rim
+"""
+import math
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import gfx  # noqa: E402
+
+SIZE = 128
+H0, N0, T0, D0, I0, R0 = 17, 33, 49, 65, 81, 97
+
+BRASS = [(30, 18, 8), (58, 36, 14), (92, 60, 22), (128, 90, 34), (166, 124, 50), (204, 162, 78),
+         (234, 200, 118), (252, 234, 172), (255, 250, 220)]
+IRON = [(10, 10, 14), (22, 22, 30), (38, 38, 48), (58, 58, 70), (84, 84, 98), (116, 116, 130), (156, 156, 168)]
+ENAMEL_LIT = [(60, 44, 26), (96, 72, 40), (138, 106, 60), (178, 142, 86), (210, 178, 116), (232, 206, 148),
+              (246, 228, 184), (252, 244, 214)]
+ENAMEL_DARK = [(6, 8, 14), (10, 12, 22), (14, 18, 30), (20, 24, 40), (26, 30, 50), (32, 38, 60),
+               (40, 46, 70), (50, 56, 82)]
+INK_LIT = [(20, 12, 6), (44, 28, 12), (84, 56, 22), (140, 100, 40), (200, 160, 80), (250, 226, 150)]
+INK_DARK = [(4, 4, 8), (12, 12, 20), (30, 30, 44), (56, 56, 74), (90, 86, 100), (130, 122, 120)]
+
+# 5x7 Roman letters
+GLYPH = {
+    'I': ['111', '010', '010', '010', '010', '010', '111'],
+    'V': ['10001', '10001', '10001', '01010', '01010', '00100', '00100'],
+    'X': ['10001', '01010', '01010', '00100', '01010', '01010', '10001'],
+}
+NUMERALS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
+
+
+def palette(dark=False):
+    pal = [(0, 0, 0)] * 128
+    hands = BRASS if not dark else [tuple(int(v * 0.45) for v in c) for c in BRASS]
+    for i, c in enumerate(hands):
+        pal[H0 + i] = c
+    ink = INK_DARK if dark else INK_LIT
+    for i, c in enumerate(ink):
+        pal[N0 + i] = c
+        pal[T0 + i] = c
+    for i, c in enumerate(ENAMEL_DARK if dark else ENAMEL_LIT):
+        pal[D0 + i] = c
+    for i, c in enumerate(IRON):
+        pal[I0 + i] = c if not dark else tuple(int(v * 0.7) for v in c)
+    rim = BRASS if not dark else [tuple(int(v * 0.5) for v in c) for c in BRASS]
+    for i, c in enumerate(rim):
+        pal[R0 + i] = c
+    return pal
+
+
+def text_mask(word):
+    rows = ['' for _ in range(7)]
+    for k, ch in enumerate(word):
+        for r in range(7):
+            rows[r] += ('0' if k else '') + GLYPH[ch][r]
+    return np.array([[c == '1' for c in row] for row in rows])
+
+
+def draw():
+    c = (SIZE - 1) / 2
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(float)
+    dx, dy = xx - c, c - yy
+    r = np.hypot(dx, dy)
+    th = np.degrees(np.arctan2(dy, dx)) % 360
+    light = np.cos(np.radians(th - 135))
+    img = np.zeros((SIZE, SIZE), dtype=np.int32)
+
+    # enamel dial: radial gradient, a soft lit sheen upper left, guilloche rings
+    dial = r < 50
+    sh = 6.2 - r / 50 * 2.6 + light * 0.9 * (r / 50)
+    sh += 0.6 * (np.sin(r * 1.3) > 0.7)
+    img[dial] = D0 + np.clip(np.round(sh[dial]), 0, 7).astype(int)
+    # minute track: two thin rings with 60 ticks; hour ticks are long
+    track = dial & ((np.abs(r - 48.6) < 0.6) | (np.abs(r - 44.6) < 0.5))
+    img[track] = T0 + 1
+    for m in range(60):
+        a = 90 - m * 6
+        hour = m % 5 == 0
+        r0 = 41.5 if hour else 44.6
+        w = 1.1 if hour else 0.55
+        ra = math.radians(a)
+        for t in np.linspace(r0, 48.6, 14):
+            px, py = c + t * math.cos(ra), c - t * math.sin(ra)
+            img[(np.hypot(xx - px, yy - py) < w) & dial] = T0 + (0 if hour else 1)
+    # numerals, upright (read the way a Mode 7 turn turns them)
+    for h, word in enumerate(NUMERALS):
+        mk = text_mask(word)
+        a = math.radians(90 - h * 30)
+        cx, cy = c + 34 * math.cos(a), c - 34 * math.sin(a)
+        hgt, wid = mk.shape
+        x0, y0 = int(round(cx - wid / 2)), int(round(cy - hgt / 2))
+        for j in range(hgt):
+            for i in range(wid):
+                if mk[j, i]:
+                    img[y0 + j + 1, x0 + i + 1] = N0 + 2          # drop shadow
+        for j in range(hgt):
+            for i in range(wid):
+                if mk[j, i]:
+                    img[y0 + j, x0 + i] = N0 + 0
+    # inner chapter ring
+    ring2 = dial & (np.abs(r - 24.5) < 0.6)
+    img[ring2] = T0 + 2
+
+    # iron bezel with rivets
+    bez = (r >= 50) & (r < 55)
+    bsh = 3 + light * 1.6 - (r - 52.5) * 0.5 * np.sign(light + 0.01)
+    img[bez] = I0 + np.clip(np.round(bsh[bez]), 0, 6).astype(int)
+    for a in range(0, 360, 30):
+        rx, ry = c + 52.5 * math.cos(math.radians(a + 15)), c - 52.5 * math.sin(math.radians(a + 15))
+        d = np.hypot(xx - rx, yy - ry)
+        img[d < 1.3] = I0 + 6
+        img[(d >= 1.3) & (d < 1.9) & bez] = I0 + 0
+    # outer brass rim, bevelled, with a crown at XII
+    rim = (r >= 55) & (r < 62.5)
+    rsh = 4 + light * 2.2 + np.where(r > 61, -1.5, 0) + np.where(r < 56, -1.2, 0)
+    rsh += 0.8 * np.cos(np.radians(th * 24)) * (r > 57) * (r < 60)
+    img[rim] = R0 + np.clip(np.round(rsh[rim]), 0, 8).astype(int)
+    crown = (np.abs(dx) < 4) & (dy > 60) & (dy < 64)
+    img[crown] = R0 + 6
+    img[crown & (np.abs(dx) > 2.8)] = R0 + 2
+
+    # hands: hour at a few minutes to XII, minute just short of it (the Clock
+    # stopped at the last hour). Spade tips, counterweights, a centre boss.
+    def hand(angle, length, tail, width, tipw):
+        a = math.radians(angle)
+        ux, uy = math.cos(a), -math.sin(a)
+        px, py = xx - c, yy - c
+        along = px * ux + py * uy
+        across = px * -uy + py * ux
+        w = np.where(along < length * 0.72, width, tipw * (1 - np.abs(along - length * 0.82) / (length * 0.18)))
+        body = (along > -tail) & (along < length) & (np.abs(across) < np.maximum(w, 0.0))
+        cw = np.hypot(px + ux * tail * 0.8, py + uy * tail * 0.8) < 3.2
+        m = body | cw
+        hs = 5 + np.sign(across) * light * 1.5
+        img[m] = H0 + np.clip(np.round(hs[m]), 2, 7).astype(int)
+        edge = m & (np.abs(across) > np.maximum(w, 0) - 0.7) & ~cw
+        img[edge] = H0 + 1
+    hand(90 + 9, 30, 8, 1.6, 3.6)          # hour
+    hand(90 + 4, 44, 11, 1.1, 2.6)         # minute
+    boss = r < 4.5
+    img[boss] = H0 + np.clip(np.round(5 + light[boss] * 2 - r[boss] * 0.3), 1, 8).astype(int)
+    img[r < 1.5] = H0 + 0
+    # a crack in the enamel (asymmetry so the turn reads) at about VIII
+    rng = np.random.RandomState(8)
+    ang, rad = 215.0, 8.0
+    while rad < 49:
+        a = math.radians(ang)
+        px, py = c + rad * math.cos(a), c - rad * math.sin(a)
+        img[(np.hypot(xx - px, yy - py) < 0.7) & dial] = D0 + 0
+        rad += 1.0
+        ang += rng.uniform(-3, 3.5)
+    return img
+
+
+def to_tiles(img):
+    tiles, lookup, mp = [bytes(64)], {bytes(64): 0}, []
+    for ty in range(SIZE // 8):
+        for tx in range(SIZE // 8):
+            px = bytes(int(v) for v in img[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8].flatten())
+            if px not in lookup:
+                lookup[px] = len(tiles)
+                tiles.append(px)
+            mp.append(lookup[px])
+    if len(tiles) > 256:
+        raise SystemExit(f'm7_clock: {len(tiles)} tiles > 256')
+    return tiles, mp
+
+
+def placeholder(art):
+    """An empty 8x8-cell enemy picture for 'm7:face' whose palette is colours 16-31 (the hands: slot 0),
+    like m7_argus.placeholder, so the battle's hit flash and fade work on the face's hands."""
+    pal = palette()
+    return dict(tiles=bytes(32), map=[0xFFFF] * 64, w=8, h=8,
+                pal=gfx.palette_bytes(pal[16:32]), ntiles=1)
+
+
+def preview(img, path):
+    from PIL import Image
+    lit = Image.fromarray(np.array(palette(), dtype=np.uint8)[img], 'RGB')
+    dark = Image.fromarray(np.array(palette(True), dtype=np.uint8)[img], 'RGB')
+    sheet = Image.new('RGB', (SIZE * 6 + 20, SIZE * 2), (20, 16, 24))
+    sheet.paste(lit.resize((SIZE * 2, SIZE * 2), Image.NEAREST), (0, 0))
+    sheet.paste(dark.resize((SIZE * 2, SIZE * 2), Image.NEAREST), (SIZE * 2 + 10, 0))
+    rot = lit.rotate(35, resample=Image.NEAREST).resize((SIZE * 2, SIZE * 2), Image.NEAREST)
+    sheet.paste(rot, (SIZE * 4 + 20, 0))
+    sheet.save(path)
+
+
+def main():
+    img = draw()
+    tiles, mp = to_tiles(img)
+    out = os.path.join(ROOT, 'build', 'gfx')
+    os.makedirs(out, exist_ok=True)
+
+    def db(data, per=32):
+        return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per]) for i in range(0, len(data), per))
+    L = ['; generated by tools/art/m7_clock.py (included in bank $EF)',
+         f'M7CLOCK_TILES = {len(tiles)}',
+         'M7ClockChr:', db(b''.join(tiles)), 'M7ClockMap:', db(bytes(mp)),
+         'M7ClockPal:', db(gfx.palette_bytes(palette()[16:128])),
+         'M7ClockPalDark:', db(gfx.palette_bytes(palette(True)[16:128]))]
+    open(os.path.join(out, 'm7_clock.asm'), 'w').write('\n'.join(L) + '\n')
+    preview(img, os.path.join(out, 'm7_clock.png'))
+    print(f'm7 clock: {len(tiles)} tiles')
+
+
+if __name__ == '__main__':
+    main()

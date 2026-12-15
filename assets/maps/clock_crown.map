@@ -46,7 +46,7 @@ legend:
   a clock_crown_8_9
   b clock_crown_9_9
   c clock_crown_10_9
-  d plate
+  d clock_crown_11_9
   e clock_crown_12_9
   f clock_crown_13_9
   g clock_crown_14_9
@@ -61,111 +61,179 @@ legend:
   p clock_crown_7_10
   q clock_crown_8_10
   r clock_crown_9_10
-  s plate2
-  t clock_crown_12_10
-  u clock_crown_13_10
-  v clock_crown_14_10
-  w clock_crown_15_10
-  x clock_crown_16_10
-  y clock_crown_17_10
-  z clock_crown_18_10
-  A clock_crown_2_11
-  B clock_crown_3_11
-  C clock_crown_4_11
-  D clock_crown_5_11
-  E clock_crown_6_11
-  F clock_crown_16_11
-  G clock_crown_17_11
-  H clock_crown_18_11
-  I clock_crown_19_11
-  J clock_crown_2_12
-  K clock_crown_3_12
-  L clock_crown_4_12
-  M clock_crown_17_12
-  N clock_crown_18_12
-  O clock_crown_19_12
-  P clock_crown_2_13
-  Q clock_crown_3_13
-  R clock_crown_7_13
-  S clock_crown_8_13
-  T clock_crown_9_13
-  U clock_crown_10_13
-  V clock_crown_11_13
-  W clock_crown_12_13
-  X clock_crown_13_13
-  Y clock_crown_14_13
-  Z clock_crown_18_13
-  ¡ clock_crown_19_13
-  ¢ clock_crown_2_14
-  £ clock_crown_3_14
-  ¤ clock_crown_5_14
-  ¥ clock_crown_6_14
-  ¦ clock_crown_7_14
-  § clock_crown_8_14
-  ¨ clock_crown_9_14
-  © clock_crown_10_14
-  ª clock_crown_11_14
-  « clock_crown_12_14
-  ¬ clock_crown_13_14
-  ® clock_crown_14_14
-  ¯ clock_crown_18_14
-  ° clock_crown_19_14
-  ± clock_crown_2_15
-  ² clock_crown_3_15
-  ³ clock_crown_5_15
-  ´ clock_crown_6_15
-  µ clock_crown_7_15
-  ¶ clock_crown_8_15
-  · clock_crown_9_15
-  ¸ clock_crown_10_15
-  ¹ clock_crown_11_15
-  º clock_crown_12_15
-  » clock_crown_13_15
-  ¼ clock_crown_14_15
-  ½ clock_crown_18_15
-  ¾ clock_crown_19_15
-  ¿ clock_crown_2_16
-  À clock_crown_3_16
-  Á clock_crown_5_16
-  Â clock_crown_6_16
-  Ã clock_crown_7_16
-  Ä clock_crown_8_16
-  Å clock_crown_9_16
-  Æ clock_crown_10_16
-  Ç clock_crown_11_16
-  È clock_crown_12_16
-  É clock_crown_13_16
-  Ê clock_crown_14_16
-  Ë clock_crown_18_16
-  Ì clock_crown_19_16
-  Í clock_crown_3_17
-  Î clock_crown_4_17
-  Ï clock_crown_17_17
-  Ð clock_crown_18_17
-  Ñ clock_crown_3_18
-  Ò clock_crown_4_18
-  Ó clock_crown_5_18
-  Ô clock_crown_16_18
-  Õ clock_crown_17_18
-  Ö clock_crown_18_18
-  × clock_crown_4_19
-  Ø clock_crown_5_19
-  Ù clock_crown_6_19
-  Ú clock_crown_7_19
-  Û clock_crown_14_19
-  Ü clock_crown_15_19
-  Ý clock_crown_16_19
-  Α clock_crown_17_19
-  Β clock_crown_6_20
-  Γ clock_crown_7_20
-  Δ clock_crown_8_20
-  Ε clock_crown_9_20
-  Ζ clock_crown_10_20
-  Η clock_crown_11_20
-  Θ clock_crown_12_20
-  Ι clock_crown_13_20
-  Κ clock_crown_14_20
-  Λ clock_crown_15_20
+  s clock_crown_10_10
+  t clock_crown_11_10
+  u clock_crown_12_10
+  v clock_crown_13_10
+  w clock_crown_14_10
+  x clock_crown_15_10
+  y clock_crown_16_10
+  z clock_crown_17_10
+  A clock_crown_18_10
+  B clock_crown_2_11
+  C clock_crown_3_11
+  D clock_crown_4_11
+  E clock_crown_5_11
+  F clock_crown_6_11
+  G clock_crown_7_11
+  H clock_crown_8_11
+  I clock_crown_9_11
+  J clock_crown_10_11
+  K clock_crown_11_11
+  L clock_crown_12_11
+  M clock_crown_13_11
+  N clock_crown_14_11
+  O clock_crown_15_11
+  P clock_crown_16_11
+  Q clock_crown_17_11
+  R clock_crown_18_11
+  S clock_crown_19_11
+  T clock_crown_2_12
+  U clock_crown_3_12
+  V clock_crown_4_12
+  W clock_crown_5_12
+  X clock_crown_6_12
+  Y clock_crown_7_12
+  Z clock_crown_8_12
+  ¡ clock_crown_9_12
+  ¢ clock_crown_10_12
+  £ clock_crown_11_12
+  ¤ clock_crown_12_12
+  ¥ clock_crown_13_12
+  ¦ clock_crown_14_12
+  § clock_crown_15_12
+  ¨ clock_crown_16_12
+  © clock_crown_17_12
+  ª clock_crown_18_12
+  « clock_crown_19_12
+  ¬ clock_crown_2_13
+  ® clock_crown_3_13
+  ¯ clock_crown_4_13
+  ° clock_crown_5_13
+  ± clock_crown_6_13
+  ² clock_crown_7_13
+  ³ clock_crown_8_13
+  ´ clock_crown_9_13
+  µ clock_crown_10_13
+  ¶ clock_crown_11_13
+  · clock_crown_12_13
+  ¸ clock_crown_13_13
+  ¹ clock_crown_14_13
+  º clock_crown_15_13
+  » clock_crown_16_13
+  ¼ clock_crown_17_13
+  ½ clock_crown_18_13
+  ¾ clock_crown_19_13
+  ¿ clock_crown_2_14
+  À clock_crown_3_14
+  Á clock_crown_4_14
+  Â clock_crown_5_14
+  Ã clock_crown_6_14
+  Ä clock_crown_7_14
+  Å clock_crown_8_14
+  Æ clock_crown_9_14
+  Ç clock_crown_10_14
+  È clock_crown_11_14
+  É clock_crown_12_14
+  Ê clock_crown_13_14
+  Ë clock_crown_14_14
+  Ì clock_crown_15_14
+  Í clock_crown_16_14
+  Î clock_crown_17_14
+  Ï clock_crown_18_14
+  Ð clock_crown_19_14
+  Ñ clock_crown_2_15
+  Ò clock_crown_3_15
+  Ó clock_crown_4_15
+  Ô clock_crown_5_15
+  Õ clock_crown_6_15
+  Ö clock_crown_7_15
+  × clock_crown_8_15
+  Ø clock_crown_9_15
+  Ù clock_crown_10_15
+  Ú clock_crown_11_15
+  Û clock_crown_12_15
+  Ü clock_crown_13_15
+  Ý clock_crown_14_15
+  Α clock_crown_15_15
+  Β clock_crown_16_15
+  Γ clock_crown_17_15
+  Δ clock_crown_18_15
+  Ε clock_crown_19_15
+  Ζ clock_crown_2_16
+  Η clock_crown_3_16
+  Θ clock_crown_4_16
+  Ι clock_crown_5_16
+  Κ clock_crown_6_16
+  Λ clock_crown_7_16
+  Μ clock_crown_8_16
+  Ν clock_crown_9_16
+  Ξ clock_crown_10_16
+  Ο clock_crown_11_16
+  Π clock_crown_12_16
+  Ρ clock_crown_13_16
+  Σ clock_crown_14_16
+  Τ clock_crown_15_16
+  Υ clock_crown_16_16
+  Φ clock_crown_17_16
+  Χ clock_crown_18_16
+  Ψ clock_crown_19_16
+  Ω clock_crown_3_17
+  α clock_crown_4_17
+  β clock_crown_5_17
+  γ clock_crown_6_17
+  δ clock_crown_7_17
+  ε clock_crown_8_17
+  ζ clock_crown_9_17
+  η clock_crown_10_17
+  θ clock_crown_11_17
+  ι clock_crown_12_17
+  κ clock_crown_13_17
+  λ clock_crown_14_17
+  μ clock_crown_15_17
+  ν clock_crown_16_17
+  ξ clock_crown_17_17
+  ο clock_crown_18_17
+  π clock_crown_3_18
+  ρ clock_crown_4_18
+  ς clock_crown_5_18
+  σ clock_crown_6_18
+  τ clock_crown_7_18
+  υ clock_crown_8_18
+  φ clock_crown_9_18
+  χ clock_crown_10_18
+  ψ clock_crown_11_18
+  ω clock_crown_12_18
+  一 clock_crown_13_18
+  丁 clock_crown_14_18
+  丂 clock_crown_15_18
+  七 clock_crown_16_18
+  丄 clock_crown_17_18
+  丅 clock_crown_18_18
+  丆 clock_crown_4_19
+  万 clock_crown_5_19
+  丈 clock_crown_6_19
+  三 clock_crown_7_19
+  上 clock_crown_8_19
+  下 clock_crown_9_19
+  丌 clock_crown_10_19
+  不 clock_crown_11_19
+  与 clock_crown_12_19
+  丏 clock_crown_13_19
+  丐 clock_crown_14_19
+  丑 clock_crown_15_19
+  丒 clock_crown_16_19
+  专 clock_crown_17_19
+  且 clock_crown_6_20
+  丕 clock_crown_7_20
+  世 clock_crown_8_20
+  丗 clock_crown_9_20
+  丘 clock_crown_10_20
+  丙 clock_crown_11_20
+  业 clock_crown_12_20
+  丛 clock_crown_13_20
+  东 clock_crown_14_20
+  丝 clock_crown_15_20
 map:
   ......................
   ......................
@@ -177,17 +245,17 @@ map:
   ......&@$?/\|-_~......
   ....^<>()[]{}01234....
   ...56789abcdefghijk...
-  ...lmnopqrsstuvwxyz...
-  ..ABCDEddddsddsdFGHI..
-  ..JKLsddsdssdddsdMNO..
-  ..PQdddRSTUVWXYdddZ¡..
-  ..¢£d¤¥¦§¨©ª«¬®ddd¯°..
-  ..±²d³´µ¶·¸¹º»¼dsd½¾..
-  ..¿ÀdÁÂÃÄÅÆÇÈÉÊdssËÌ..
-  ...ÍÎddsssdsdddssÏÐ...
-  ...ÑÒÓddddsdddsdÔÕÖ...
-  ....×ØÙÚdddsddÛÜÝΑ....
-  ......ΒΓΔΕΖΗΘΙΚΛ......
+  ...lmnopqrstuvwxyzA...
+  ..BCDEFGHIJKLMNOPQRS..
+  ..TUVWXYZ¡¢£¤¥¦§¨©ª«..
+  ..¬®¯°±²³´µ¶·¸¹º»¼½¾..
+  ..¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐ..
+  ..ÑÒÓÔÕÖ×ØÙÚÛÜÝΑΒΓΔΕ..
+  ..ΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨ..
+  ...Ωαβγδεζηθικλμνξο...
+  ...πρςστυφχψω一丁丂七丄丅...
+  ....丆万丈三上下丌不与丏丐丑丒专....
+  ......且丕世丗丘丙业丛东丝......
   ......................
 npcs:
   15 13 lantern down still n8_shrine
