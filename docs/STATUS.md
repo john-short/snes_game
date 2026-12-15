@@ -269,7 +269,7 @@ What changed and why: docs/ECONOMY.md.
   wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
   with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
 - Boss round 2 (Dec 15): `boss_balance.py --human` (heals late, few items) is the tuning policy; Bilge Queen,
-  Proctor-General, Argus buffed, Warden face HP +20%; every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
+  Proctor-General, Argus buffed, Warden face HP +9% (a revive op now runs between arms and face); every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
   sells a Gunner Coat for Tamsin instead of the Sea Carbine (weaker than Corvane's gift). docs/ECONOMY.md round 2.
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
@@ -332,8 +332,8 @@ What changed and why: docs/ECONOMY.md.
   cliff swings round instead of a box, `clouds` on Brindle; the chapel has flagstones and a morning shaft,
   the lighthouse rooms slit-window shafts (shafts.py); Gallow's paving is one tone (wear is moss only, no
   two-tone patches) and buildings drop a shadow on the street below (`quay_sht`, `cobble_sht`); the
-  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks fore-and-aft; `wreck_wet`: the
-  flooded decks and hold, grey-green sodden planks); the lantern ring's edge wobbles in 2-3 line runs
+  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks; `wreck_wet`: the flooded decks and
+  hold, sodden planks fore-and-aft; painted whole since Dec 15, see below); the lantern ring's edge wobbles in 2-3 line runs
   instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
   in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
   rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
@@ -385,6 +385,13 @@ What changed and why: docs/ECONOMY.md.
   pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
   five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
   tiles, so it is a plain cell-aligned square.
+- The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
+  halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
+  blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
+  barnacles at the waterline on the flooded decks), bulkhead rims on side and south walls, a dark hull mass
+  without stripes, organic sand drifts and bilge pools, ragged holes with splintered rims, a continuous
+  dithered daylight band, round brass portholes and square lit gun ports. Props are the ts_wreck pictures.
+  Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
@@ -450,6 +457,14 @@ What changed and why: docs/ECONOMY.md.
 - Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
   the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
   backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
+- Ch7 art review r2 fixes (Dec 15, milestones/ch7-art-r2/): the camp at the Gate's mouth is a ragged rock throat
+  (`ledge` face, boulders) with the fire lit: its tiles are kept wholly in palette 5 by the room's `hearth` rect
+  (a mixed tile fell into the unify palette and the flames went grey), a warm shafts.py pool, flat bedrolls with
+  kit bags, darker warmer stone (DRESS['gate_mouth'], L 0.37). Gun deck: `bulwark` 9 px with stanchions and lit lip,
+  `ports` behind the guns, `hullside` (wale, lower ports, weed waterline, shadow), `mast` foot and `shrouds`, shot
+  racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
+  2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
+  stair caustic, sluice props, the deck backdrops' repeated window wall.
 - Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
   (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
   for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.
@@ -728,6 +743,10 @@ What changed and why: docs/ECONOMY.md.
   UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
   (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
   command box redraws on the next frame (was 8 blank frames).
+  UI review r2 P2s (Dec 15): Blind/Silence icons and two ailments shown (white: no free BG3 palette to tint);
+  battle Item list scroll arrows; Mode 7 Arts description strip; one hero picture (the 48x48 faces) on the main
+  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF. Open: overscan
+  (text is 8 px from every edge, frames sit at the edge; moving them needs every screen re-laid out).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

@@ -85,7 +85,21 @@ tobiah (lost three times, the old face's clean crown and crisp white beard keep 
 `PAINTERS`. Expressions are checked with a blind ID sheet (each row: neutral, then the four shuffled; readers name
 them): 86/96 at first, 96/96 after Osk's angry got a dark snarl with fangs (white teeth vanish on a cream muzzle),
 Tamsin's happy got a toothed grin and closed-arc eyes, and Tamsin/Sallow's sad got a 3-row frown. A 1-pixel mouth
-change does not carry an emotion at 1x. `Scaled(p, k)` enlarges a head about
+change does not carry an emotion at 1x.
+
+**Lit skulls (`tools/art/skull.py`, r15).** The humanhead landmarks (Face knobs) place a solid of ellipsoids
+(braincase, upper face, maxilla, lower face, jaw line, masseters, cheekbones, brow ridge, chin, ears, neck; nose
+as a separate detail pass so the blur does not erase it), unioned softly in depth (log-sum-exp), with eye
+sockets and sunken cheeks pressed in. Normals come from the depth slope; Lambert light from the upper left plus a
+cavity term, averaged per 48-px pixel and quantised to the skin ramp, then lone pixels join their neighbours.
+`lit_head(p, face, **view)` paints it under a tag (clip with `limit`), `project` gives landmark screen positions
+for features, `fit` makes a view that lands the skull's eyes on painted eyes, `relight`/`relight_map` re-shade
+an existing head. Results (3-reader blind A/B): Sallow's skull repaint (`repaint.sallow3d`, a hood shadow over
+the forehead, a hand hooked nose, 3 tones on the face with S0 only in the nose) won 2-1 after two 0-3 losses
+(the first tries were blotchy, broad-jawed and lit too hard). Relighting the shipped Rhee, Fenwick, Brannock,
+Orme, Tobiah, Vash and Solenne maps lost 21-0: a strong side light splits a 48-px face into a lit half and a
+flat dark half ("half a mask"), and the skull's near ear pops out as a lump. At this size readers want even,
+mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -259,6 +273,13 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
 - Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
   code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
   shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+- Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
+  tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
+  per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
+  (cell names: deck/sand/bilge/gap/shaft/boom/ladder/hatch/props/'hull'); faces, rims, sand drifts and
+  pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
+  of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
+  5 bits per channel (see GOTCHAS).
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -555,7 +576,8 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
-The VWF font also has codes `$80-$83` (`VWF_ICONS`: poison, sleep, swallowed, KO icons, drawn from the UI tiles) for
+The VWF font also has codes `$80-$85` (`VWF_ICONS`: poison, sleep, swallowed, KO from the UI tiles; blind and
+silence from `VWF_ONLY`) for
 the battle status canvas; strings never contain them.
 
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right

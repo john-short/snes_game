@@ -256,14 +256,22 @@ def build_vwf():
     # $80-$83: battle status icons (poison, sleep, swallow, KO) for the battle
     # status canvas; same pictures as the fixed-font UI tiles, '1' = body
     for name in VWF_ICONS:
-        rows = UI[name]
+        rows = UI.get(name) or VWF_ONLY[name]
         bits = [sum(0x80 >> x for x, c in enumerate(r) if c == '1') for r in rows]
         out.append(9)
         out += bytes(bits)
     return bytes(out)
 
 
-VWF_ICONS = ['ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko']   # VWF codes $80-$83
+VWF_ICONS = ['ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko',
+             'ic_blind', 'ic_silence']   # VWF codes $80-$85
+# icons only the VWF has (UI review r2 P2-3: Blind and Silence had none)
+VWF_ONLY = {
+    'ic_blind': ['33333313', '33111133', '31331133', '13311313',     # an eye, struck through
+                 '31133133', '31111333', '13333333', '33333333'],
+    'ic_silence': ['31111133', '13333313', '13131313', '13313313',   # a speech bubble with an X
+                   '13131313', '31111133', '31333333', '13333333'],
+}
 
 
 def preview(path):
