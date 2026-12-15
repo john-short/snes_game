@@ -340,6 +340,9 @@ readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-
 all four so `PAL_HURT` works). Check `build/battle_party_preview.png` (all 4 x 11 frames), or
 `python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
+Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
+`w`), `flash` (pistol muzzle flash), `trail` (wand arc). Give every pose its own silhouette: reviewers judge
+idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
 apart (42-44 px within a column, a figure plus ears), feet on the backdrop floor (y 94-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)

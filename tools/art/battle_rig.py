@@ -98,7 +98,7 @@ def pose_of(name, i):
         ik[s + '_shin'] = (tgt, _bend(sk, base, s + '_thigh', s + '_shin', tgt, knee))
     if w is None and 'weapon' in sk.bones:
         pass
-    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail') if k in p}
+    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail') if k in p}
     pose = Pose(pel, abs=ab, ik=ik, tilt=p['tilt'], w=w, pose_i=i, **misc)
     if i == 6:                          # lying: feet point along the body, not level
         pose.abs['f_foot'] = pose.abs['b_foot'] = -60
@@ -185,7 +185,7 @@ def torso(f, ramp, top_r, bot_r):
     f.hi.tube([a, b], bot_r, top_r, ramp, flat=0.1)
 
 
-def coat_skirt(f, ramp, length, flare, front=True, hem=None):
+def coat_skirt(f, ramp, length, flare, front=True, hem=None, edge=None):
     """Coat tails / robe below the belt: three lit planes hanging from the
     hips along the body axis (front panel lit, back panel in shadow)."""
     pel = f.J.start['spine']
@@ -200,6 +200,8 @@ def coat_skirt(f, ramp, length, flare, front=True, hem=None):
         f.hi.poly([at(0, -0.5, t0), at(0, -0.5, t1), at(0, length, b1), at(0, length, b0)], col)
     if hem is not None:
         f.hi.line([at(0, length - 0.5, -w0 - ff), at(0, length - 0.5, w0 + flare)], hem, 1.0)
+    if edge is not None:                         # the tail's front edge, so it reads as a wedge over the leg
+        f.hi.line([at(0, -0.5, -w0), at(0, length - 0.5, -w0 - ff)], edge, 0.9)
 
 
 # ---------------------------------------------------------------------------
@@ -220,6 +222,10 @@ def weapon_post(f, kind):
     else:
         u = (-1.0, 0.0)
     hand = J['f_fore']
+    if f.pose.get('wb'):                         # cast: the weapon in the back hand, raised out of the way
+        hand = J['b_fore']
+        a = math.radians(180 + f.pose.get('w', 80))
+        u = (math.cos(a), math.sin(a))
     perp = (u[1], -u[0])
     if perp[1] > 0:
         perp = (-perp[0], -perp[1])
@@ -246,18 +252,32 @@ def weapon_post(f, kind):
             cleanup.put(fr, *P(P(tip, 1.5), 0, perp, -2.5), HR[0])
             cleanup.put(fr, *P(hand, -9.5), HR[2])
         elif kind == 'wand':
-            ray(fr, hand, u, -1.5, 7, AC[0], rp, AC[1])
-            tip = P(hand, 8.5)
-            for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (0, -1, LT), (1, 0, CO[2]), (0, 1, CO[2]),
-                              (-1, -1, CO[2]), (-2, -2, LT), (2, -2, CO[2])):
-                cleanup.put(fr, tip[0] + dx, tip[1] + dy, c)
+            ray(fr, hand, u, -1.5, 9, AC[0], rp, AC[1])
+            tip = P(hand, 10.5)
+            if f.pose.get('trail'):                  # strike: a green arc swept behind the tip
+                for k in range(1, 6):
+                    t = math.radians(-18 * k)
+                    rx = (tip[0] - hand[0]) * math.cos(t) - (tip[1] - hand[1]) * math.sin(t)
+                    ry = (tip[0] - hand[0]) * math.sin(t) + (tip[1] - hand[1]) * math.cos(t)
+                    cleanup.put(fr, hand[0] + rx, hand[1] + ry, CO[2] if k < 4 else CO[1])
+            for dx in (-1, 0, 1):                     # sea-glass crystal, 3x3 with a white core
+                for dy in (-1, 0, 1):
+                    cleanup.put(fr, tip[0] + dx, tip[1] + dy, CO[2])
+            cleanup.put(fr, tip[0], tip[1], LT); cleanup.put(fr, tip[0] - 1, tip[1] - 1, LT)
+            cleanup.put(fr, tip[0] - 2, tip[1] - 2, LT); cleanup.put(fr, tip[0] + 2, tip[1] - 2, CO[2])
         elif kind == 'pistol':
-            ray(fr, hand, u, 0.5, 6.0, CO[2], rn, HR[2])
-            cleanup.put(fr, *P(hand, 6.5), O)
-            lock = P(hand, 1.5)
-            cleanup.put(fr, *P(lock, 0, perp, 1), AC[1])
-            cleanup.put(fr, *P(lock, 0, perp, 2), AC[0])
-            ray(fr, hand, (-u[0] * 0.4 - perp[0] * 0.9, -u[1] * 0.4 - perp[1] * 0.9), 0, 3, AC[0])
+            # an L: steel barrel forward, brass lock on top, a wooden grip angled down and back
+            ray(fr, P(hand, 0, perp, 1), u, 0, 7.5, CO[2], rp, HR[2])
+            cleanup.put(fr, *P(P(hand, 8.0), 0, perp, 1), O)
+            cleanup.put(fr, *P(P(hand, 0.5), 0, perp, 2.4), AC[1])
+            g = (-u[0] * 0.5 - perp[0] * 0.85, -u[1] * 0.5 - perp[1] * 0.85)
+            ray(fr, P(hand, 0, perp, 0.5), g, 0, 2.5, AC[0])
+            if f.pose.get('flash'):                  # muzzle flash on the shot
+                m = P(P(hand, 9.5), 0, perp, 1)
+                for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (1, 0, AC[1]), (0, -1, AC[1]), (0, 1, AC[1]),
+                                  (-2, 0, AC[1]), (-1, -1, AC[0]), (-1, 1, AC[0]), (-3, 0, AC[0]),
+                                  (-2, -2, AC[1]), (-2, 2, AC[1])):
+                    cleanup.put(fr, m[0] + dx, m[1] + dy, c)
     f.pre.append(go)
 
 
@@ -353,14 +373,14 @@ def draw_osk(f):
     base = f.along(J.start['spine'], 0, 4)
     mode = f.pose.get('tail', 'rest')
     if mode == 'lash':
-        path = [base, (base[0] + 5, base[1] - 2), (base[0] + 10, base[1] - 5), (base[0] + 13, base[1] - 6)]
+        path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 2), (base[0] + 10, base[1] - 1)]
     elif mode == 'tuck':
         path = [base, (base[0] + 3, base[1] + 4), (base[0] + 3, base[1] + 9)]
     elif mode == 'flat':
         path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
     else:
-        path = [base, (base[0] + 5, base[1] + 1), (base[0] + 9, base[1] + 3), (base[0] + 12, base[1] + 8)]
-    hi.tube(path, 1.4, 2.0, HR)
+        path = [base, (base[0] + 4, base[1] + 2), (base[0] + 7, base[1] + 5), (base[0] + 8, base[1] + 9)]
+    hi.tube(path, 1.2, 1.6, HR)                  # r2: shorter, thinner, low and curved (read as a third leg)
     hi.ellipse(path[-1], 1.4, 1.4, [HR[1], HR[2], LT])
     arm(f, 'b', CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
     leg(f, 'b', TR, TR, r0=3.1, digi=True, paw=HR)
@@ -499,7 +519,7 @@ def draw_tamsin(f):
     J, hi = f.J, f.hi
     arm(f, 'b', CO, SK, cuff=[LT, LT, LT])
     leg(f, 'b', [TR[0], TR[0], TR[1]], [HR[0], HR[0], HR[1]])
-    coat_skirt(f, CO, 5, 0.5, front=False, hem=AC[0])
+    coat_skirt(f, CO, 6, 1.2, front=False, hem=AC[0], edge=CO[0])
     leg(f, 'f', [TR[0], TR[1], TR[1]], [HR[0], HR[1], HR[2]])
     torso(f, CO, 4.0, 3.4)
     for k in range(0, 9):
@@ -525,6 +545,20 @@ def draw_tamsin(f):
     arm(f, 'f', CO, SK, cuff=[LT, LT, LT])
 
 
+def glow_post(f):
+    """Cast: a light gathered in the open free hand (3x3, white core)."""
+    if not f.pose.get('glow'):
+        return
+    x, y = f.J['f_fore']
+    col = AC[1]
+    def go(fr, x=x - 2.0, y=y - 1.0):
+        for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (1, 0, col), (0, -1, LT), (0, 1, col),
+                          (-2, 0, col), (2, 0, col), (0, -2, col), (0, 2, col), (-1, -1, LT), (-1, 1, col),
+                          (1, -1, col), (-3, -3, LT), (2, -3, col), (-3, 2, col)):
+            cleanup.put(fr, x + dx, y + dy, c)
+    f.post.append(go)
+
+
 DRAW = {'mira': draw_mira, 'osk': draw_osk, 'pell': draw_pell, 'tamsin': draw_tamsin}
 KEEP = (O, LT)
 
@@ -534,6 +568,7 @@ def render_frame(name, i):
     """-> (Fig, raw reduced, cleaned before stamps, auto frame before hand edits)"""
     f = Fig(name, i)
     DRAW[name](f)
+    glow_post(f)
     pal = BP.pal16(name)
     raw = reduce.average(f.hi, pal, GROUPS, keep=KEEP, bg_rgb=pal[O])
     c = cleanup.orphans(raw, protect=KEEP)
