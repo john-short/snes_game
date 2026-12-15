@@ -676,3 +676,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- **A legato line re-keys every note, and a KON on a voice still sounding is a click** (warden's trumpet was 3.5
+  clicks/min). Shortening the gate (q7) made it worse. Slur the phrase with `&` (driver `$F8`): only the phrase's
+  first note keys on. Not every repeated-note riff gains: slurring meridian_guns' riff ends raised its count.
+- **A one-shot drum cut by `maxlen` mid-decay clicks on every hit**: maxlen counts AFTER div, so the tom kept 4400
+  source samples and ended at a third of full level. Fade the tail to zero inside the kept length (synth.py tom).
+- `music fade` leaves no song playing (spc_song 0), so a following `music X` of the same song reloads it from the
+  top. keeper_v2/v3 stay in order.txt (append-only) but nothing plays them since the Sing verses unmute keeper_v1.

@@ -798,13 +798,13 @@ FX['deadeye'] = S(
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
 FX['broadside'] = S(
-    ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'muzzle'), ('wait', 6),
+    ('pose', 3), ('sfx', 'CANNON'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'muzzle'), ('wait', 6),
     ('cycle', 1), ('spawn', 'boom'), ('sfx', 'FIRE'), ('quake', 3, 20), ('hitflash', 12), ('shake', 16),
     ('wait', 10), ('spawn', 'boomsmoke'), ('wait', 14), ('cycle', 0), ('pose', 0), ('end',))
 FX['volley'] = S(
     ('sfx', 'THUD'), ('spawn', 'hit2'), ('hitflash', 8), ('quake', 1, 10), ('wait', 16), ('end',))
 FX['cannon'] = S(
-    ('sfx', 'THUD'), ('cycle', 1), ('spawn', 'boom'), ('spawn', 'boomsmoke'), ('quake', 3, 16),
+    ('sfx', 'CANNON'), ('cycle', 1), ('spawn', 'boom'), ('spawn', 'boomsmoke'), ('quake', 3, 16),
     ('hitflash', 10), ('wait', 22), ('cycle', 0), ('end',))
 FX['crush'] = S(
     ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('quake', 3, 14), ('hitflash', 10),
@@ -817,7 +817,7 @@ FX['rewind'] = S(
     ('sfx', 'SHIMMER'), ('mosaic', 6, 10), ('spawn', 'heal_up'), ('wait', 16), ('mosaic', 0, 10),
     ('wait', 12), ('end',))
 FX['pendulum'] = S(
-    ('sfx', 'THUD'), ('wave', 4, 20), ('spawn', 'hit2'), ('quake', 3, 14), ('hitflash', 10),
+    ('sfx', 'SWING'), ('wave', 4, 20), ('spawn', 'hit2'), ('quake', 3, 14), ('hitflash', 10),
     ('wait', 18), ('end',))
 FX['lastlight'] = S(
     ('sfx', 'DARK'), ('win', 1, W_CONE, 26, 0, 0), ('tint', SUB_STAGE, 0x20, 20, 20, 16, 20),

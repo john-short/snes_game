@@ -424,6 +424,13 @@ BtSetupEnemy:
  ora #BF_BEAST
  sta b_flags,x
 +
+ lda t0
+ and #$0008
+ beq +
+ lda b_flags,x
+ ora #BF_BLADE
+ sta b_flags,x
++
  pla                     ; weak (lo) resist (hi)
  pha
  and #$00FF

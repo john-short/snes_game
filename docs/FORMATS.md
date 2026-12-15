@@ -89,7 +89,7 @@ The generator named in each heading is the source of truth: change it and the 65
 ## Game database (tools/data/datac.py)
 `CharInitTable`, `CharStatTable` ([char][level] 8 words), `XpTable`, `ItemTable` (256 x 8), `ItemNames` (16 bytes each),
 `ArtTable` (8 bytes), `ArtNames`, `EnemyTable` (32 bytes, offsets `ENEMY_*` in battle.inc), `EnemyNames`,
-`EnemyTable` flags byte (+23): 1 boss, 2 undead (a heal burns it; on the ally cursor Left jumps to the foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py).
+`EnemyTable` flags byte (+23): 1 boss, 2 undead (a heal burns it; on the ally cursor Left jumps to the foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py), 8 blade (attack plays SFX_SLASH, else THUD; `BLADE_ARTS`).
 `FormationTable` (16 bytes: count, flags (1 = boss), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), rule, 4 x enemy/x/y; rule bits from `F(win=, stop=, sing=, quiet=)`: 0-2 win when that many enemies are down, 8 stop (won when the first enemy is at a quarter HP), 16 sing (Mira's only command is Sing, won at verse 4; the enemies don't act), 32 quiet (no victory screen); battle.inc `RULE_*`), `EnemyLastLine` (a word pointer per enemy, 0 = none: the line BtSay shows when a boss dies, from `E(..., last=)`, two lines of up to 42 characters), `EncGroupTable`.
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
@@ -144,14 +144,19 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
 ## Songs (tools/audio/mml.py)
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
 (0 flat, 1 soft, 2 hall, 3 deep), +5 echo volume R, +6..+21 eight word channel pointers (0 = unused), +22 mask of
-voices SFX may borrow, +23 0. Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
+voices SFX may borrow, +23 voices that start muted (`#mute 3 4 ...`, MML channel numbers; a muted voice keeps
+time but never keys on, and SPC command `$08 mask` (SpcMute) sets the mask while the song plays: the Sing verses
+add layers this way, so the song never restarts). Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
 their slot: field songs to ARAM `$D000` (at most 2 KB), `#slot battle` songs to `$D800` (at most 2 KB).
 In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
 Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
 loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,
 detune, end `$F2`, then `$F3` Hold (gate off: tied segments sound in full), `$F4` Unhold (the next tie segment gates
 normally), `$F5 target ticks` volume slide, `$F6 len semis` pitch slide for following notes (len in 5 ms ticks, 0 off),
-`$F7 clock` noise generator for following notes (`$FF` off). mml.py emits Hold/Unhold around any note it had to split.
+`$F7 clock` noise generator for following notes (`$FF` off), `$F8` Slur (the next note only changes pitch and
+volume: no key-on, so no click, and vibrato runs on; the key-off look-ahead stops at it). MML writes a slur as `&`
+between two notes (`e4 & b4`): the first is held, the second slurs from it. A slur into a different key zone keys
+on anyway (a new recording must start). mml.py emits Hold/Unhold around any note it had to split.
 `#dyn BAR bar:scale[,ramp] ...` (song-wide dynamics) is compile-time only: at each loop bar every channel gets a `$F5`
 slide to scale x its current `v`, later `v`/`w` values are scaled, and any `[ ]` loop a point falls inside is
 written out in full (a loop that sets `o`/`l` or moves the octave is refused).
@@ -190,5 +195,7 @@ costs a directory and instrument entry but no sample bytes, since soundbank.py p
 `strings` plays the cello recording up to A#3 (`strings_lo`), and `cello` plays the violin from D4 (`cello_hi`).
 `fiddle` has a dark top zone from G#5 (`fiddle_hi`: the same violin recording, cut above its 4th-7th harmonic and
 stored at 9 kHz; recorded.SOURCE and TOP_PARTIAL), which `strings` and `cello` also borrow from G5 / G#5. A line
-stays in its zone within 2 semitones of a boundary (mml.ZONE_HYST), so a tune round G5 doesn't flip timbre every note.
-`mml.TOP` is the highest note a bright recording with no dark zone may play (the choir: G5); over it is a compile error.
+stays in its zone within 2 semitones below a boundary (mml.ZONE_HYST, coming down only, so a tune that rises to
+the violin's A5 reaches the dark zone at G#5 as designed), so a tune round G5 doesn't flip timbre every note.
+`mml.TOP` is the highest note each bright recording may play (choir, fiddle and cello_hi G5, strings F#5), checked
+against the zone a note actually resolves to; over it is a compile error.

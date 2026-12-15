@@ -15,6 +15,7 @@ BF_BOSS    = $0008
 BF_UNDEAD  = $0010
 BF_GONE    = $0020      ; enemy picture erased
 BF_BEAST   = $0040      ; claws or beak: its attack plays SFX_CLAW, not SFX_THUD
+BF_BLADE   = $0080      ; sword or cutlass: its attack plays SFX_SLASH (enemy data flag 8)
 
 ; b_status
 ST_POISON  = $0001

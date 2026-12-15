@@ -270,6 +270,14 @@ def is_beast(e):
     return e['art'].split(':')[0] in BEAST_ARTS
 
 
+# Sword and cutlass carriers: their basic attack plays SFX_SLASH (enemy flag 8, BF_BLADE).
+BLADE_ARTS = {'admiral_boss', 'bosun', 'captain', 'knight', 'sailor', 'soldier', 'soldier_boss'}
+
+
+def is_blade(e):
+    return e['art'].split(':')[0] in BLADE_ARTS
+
+
 def curve(level):
     """Base stats for a normal enemy of a level."""
     L = level

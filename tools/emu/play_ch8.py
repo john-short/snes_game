@@ -301,15 +301,16 @@ def heart(p, walk, snap):
     # still a stub), which clears RAM, so look for it before tapping on
     won = False
     for _ in range(900):
-        if d.r8('spc_song') in p.FIGHT:
-            p.battle()                     # raises GameOver if the party falls
-            if p.form_name() == 'warden_song':
-                won = True                 # the song (phase 3) won: the scene then ends at the title
-                break
-            continue
+        # the flag first: e8_after plays keeper_v4, a battle-slot song, outside any fight
         if flag(p, 'WARDEN_BEATEN'):
             won = True
             break
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()                     # raises GameOver if the party falls
+            if p.form_name() == 'warden_song' or flag(p, 'WARDEN_BEATEN'):
+                won = True                 # the song (phase 3) won: the scene then ends at the title
+                break
+            continue
         d.tap('a', after=30)
     if not won:
         raise GameOver(f'the Warden did not happen (at {n.map_name()} {d.pos()})')

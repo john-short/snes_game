@@ -1058,6 +1058,7 @@ script h8_start
   text "Mira[angry]: Osk. Not behind. Beside."
   # the Warden in three phases (CH8_ENDING.md 7.2; enemies.py warden_arms / warden / warden_song)
   battle warden_arms
+  music warden              # the fight's song plays on through the face's rise (no keeper, no restart)
   text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
   shake 40

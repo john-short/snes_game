@@ -274,6 +274,8 @@ OpBattle:
  iny
  lda [scr_ptr],y
  and #$00FF
+ cmp #$00FF             ; `music fade` is not a song to hand over to
+ beq @peeked
  sta after_song
  bra @peeked
 @skip:
@@ -327,6 +329,13 @@ OpChoice:              ; yes/no; jump if "no"
  jmp ScrJumpTo
 OpMusic:
  jsr ScrFetch
+ cmp #$00FF             ; `music fade`: fade the song out (about 1.3 s) instead of a hard cut
+ bne +
+ lda #$00FF
+ jsl SpcFade
+ clc
+ rts
++
  jsl SpcPlaySong
  clc
  rts
