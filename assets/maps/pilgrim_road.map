@@ -257,6 +257,6 @@ signs:
   16 15 pr_mile2
 chests:
   27 53 kelp_wrap 2
-  9 25 whaler_spear 1
+  9 25 oil_cask 2
   25 12 strong_tonic 2
 init: pr_init
