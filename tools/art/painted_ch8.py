@@ -544,14 +544,14 @@ _ARM_RAMPS = {
 # stand side by side (tile columns WARDEN_ARM_TX, all ending on screen row 17) and each paints its own stretch of
 # one plated iron mantle, an arc across the front of the heart's drum, so together they make one body that the
 # limbs grow out of. A fallen arm takes its stretch with it. enemies.py warden_arms pos must match WARDEN_ARM_TX.
-WARDEN_ARM_TX = {'brass': 5, 'frost': 8, 'iron': 11, 'glass': 14}
+WARDEN_ARM_TX = {'brass': 4, 'frost': 7, 'iron': 10, 'glass': 13}   # r4 P2-9: a tile clear of the party
 _ARM_BOTTOM = 136                       # screen y below the mantle (picture bottoms on tile row 17)
 _ARM_OFS = _ARM_BOTTOM - 88             # screen y = canvas y + _ARM_OFS (canvas 24 x 88)
 
 
 def _mantle_y(X):
     """Screen y of the mantle's centre line at screen x: an arch, a back hunched highest in the middle."""
-    return 118 + 0.005 * (X - 88) ** 2
+    return 118 + 0.005 * (X - 80) ** 2
 
 
 def _warden_arm(kind):
@@ -570,7 +570,7 @@ def _warden_arm(kind):
         X = X0 + x
         yc = _mantle_y(X) - _ARM_OFS
         half = 7.5
-        end = min(X - 40, 135 - X)                                  # rounded ends of the whole mantle
+        end = min(X - 32, 127 - X)                                  # rounded ends of the whole mantle
         if end < 6:
             half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))
         top, bot = int(round(yc - half)), min(87, int(round(yc + half)))
@@ -589,10 +589,10 @@ def _warden_arm(kind):
             p.set(x, ys, 11 if X % 6 == 2 else 10)
             p.set(x, ys + 1, 9)
     if kind in ('frost', 'iron'):                                   # the core's vent where the two inner pieces meet
-        vy = _mantle_y(88) - _ARM_OFS
+        vy = _mantle_y(80) - _ARM_OFS
         for x in range(24):
             for y in range(int(vy) - 5, int(vy) + 5):
-                d = ((X0 + x + 0.5 - 88) / 6.5) ** 2 + ((y - vy + 0.5) / 4.2) ** 2
+                d = ((X0 + x + 0.5 - 80) / 6.5) ** 2 + ((y - vy + 0.5) / 4.2) ** 2
                 if d < 1:
                     p.set(x, y, 12 if d < 0.12 else 11 if d < 0.4 else 10 if d < 0.75 else 8)
     sx = 8

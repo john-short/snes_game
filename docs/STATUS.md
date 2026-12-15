@@ -1211,8 +1211,13 @@ What changed and why: docs/ECONOMY.md.
 - P1-4: human bosses (`painted.SWAY`) sway above the hips and lean into their attacks (`bt_motion` mode 3). They
   still have one picture each: no extra frames.
 - P2-6: Corvane's battle picture has grey hair like his portrait.
-- Open: lie emote (Mira/Tamsin/Pell; a rotated-head try read worse), Durrow/Fenwick/Teo/Pell portrait matches,
-  party slot spread and damage-number height, Warden arm sway, the 16 px gutter for five big formations.
+- P2-6: Fenwick's field sprite wears a flat dark cap (`flatcap`) and spectacles (`specs`). Durrow's field sheet
+  already has the portrait's grey beard and black cap (checked).
+- P2-7: damage numbers sit over each hero's own head (battle FX r6 made the same change and its version is the one kept).
+- P2-9: a soft 16 px gutter left of `datac.PARTY_ZONE` in the packing score (gutter pixels 21k -> 5k over all
+  formations), lone large bosses right edge 15 tiles, Warden arms a tile further left (`WARDEN_ARM_TX`).
+- Open: lie emote (Mira/Tamsin/Pell: a 16x24 cell is too short for a lying body; tries read worse), party slot
+  spread (3 px moved 19 more formations into the party zone: reverted), lone 16-tile bosses touch the gutter.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

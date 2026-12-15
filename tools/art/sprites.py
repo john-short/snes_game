@@ -217,7 +217,7 @@ SHEETS = [
     ('brannock', 39, dict(hair='crop', lower='tails', extras=('sash',))),        # red sash (portrait costume pass)
     ('orme', 40, dict(hair='cap', lower='tails', extras=('epaulettes', 'buttons'))),
     ('hannah', 41, dict(hair='bun', lower='dress', extras=('shawl',))),   # her portrait's bun (sprite review r3)
-    ('fenwick', 44, dict(hair='cap', lower='coat', extras=('collar', 'goggles'))),   # Proctor Fenwick
+    ('fenwick', 44, dict(hair='flatcap', lower='coat', extras=('collar', 'specs'))),   # Proctor Fenwick
     ('gun_captain', 45, dict(hair='bicorne', lower='tails', extras=('crossbelt',))),   # Ch7 deck: the Gun Captain
     ('gunner', 46, dict(hair='knit', body='broad', extras=('ramrod',))),          # Ch7 deck: his gun crews
 ]
