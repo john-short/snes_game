@@ -173,8 +173,8 @@ ENEMIES = [
     E('Snow Wisp',    36, 'wisp:ice',     (0.5, 0.5, 0.8, 0.6, 1.0, 1.2), weak='fire light', resist='frost', ai=[(2, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 40), xp=1.5),
     E('Hoar Hare',    36, 'hare:frost',   (0.45, 0.5, 0.7, 0.6, 0.9, 1.4), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 40), xp=1.5),
     # Interlude B: the Tern's company on the Rime Shelf edge (fought only without the Kestrel's crew list)
-    E('Kestrel Hand', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 32), xp=0.6),
-    E('Kestrel Bosun', 39, 'soldier:red', (2.4, 1.1, 1.2, 1.0, 1.0, 1.0), weak='storm', boss=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 256), xp=2),
+    E('Kestrel Hand', 38, 'soldier:navy', (1.1, 0.9, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 32), xp=0.6),
+    E('Kestrel Bosun', 39, 'soldier:red', (2.4, 1.0, 1.2, 1.0, 1.0, 1.0), weak='storm', boss=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 256), xp=2),
     # Gale Rock
     E('Storm Gull',   27, 'gull:storm',   (0.9, 1.1, 0.8, 1.0, 1.0, 1.3), resist='storm', weak='frost', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Gull Feather', 20)),
     E('Volt Jelly',   27, 'jelly:yellow', (1.1, 0.8, 0.9, 1.0, 1.3, 0.9), weak='frost', resist='storm water', ai=[(4, 'Sting'), (1, 'Thunderclap')], drop=('Storm Jar', 30)),
@@ -184,9 +184,9 @@ ENEMIES = [
     E('Tempest Roc',  30, 'roc_boss:storm', (5.85, 1.44, 1.2, 1.02, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (2, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
-    E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 16)),
-    E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Sea Salve', 20)),
-    E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Deep Tonic', 28)),
+    E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 16), xp=0.7),
+    E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Sea Salve', 20), xp=0.7),
+    E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Deep Tonic', 28), xp=0.7),
     E('Mire Mother',  33, 'toad_boss:mire', (6.88, 1.54, 1.1, 1.28, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Tidal Rush'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (2, 'Swallow'), (1, 'Regrow')], drop=('Reed Ring', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
@@ -194,7 +194,7 @@ ENEMIES = [
     E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
     E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 8)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
-    E('The Prime Lens', 36, 'crystal_boss:glass', (3.92, 1.2, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
+    E('The Prime Lens', 36, 'crystal_boss:glass', (3.92, 1.1, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Aurora Staff', 256)),
     E('Reflection',   34, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
     # the frigate Sable's landing party in the Lantern Square (minor boss)
