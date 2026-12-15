@@ -367,7 +367,7 @@ np0:
   text "Fisherman: Fish in the channel again. I knew my hands were right to keep mending."
   end
 np1:
-  text "Fisherman: The frigate's gone off south with her boats short. Whatever she was waiting for, she didn't like it when it came."
+  text "Fisherman: The frigate's taken her boats back aboard and put about. Whatever she was waiting for, she didn't like it when it came."
   end
 
 
