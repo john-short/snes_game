@@ -89,6 +89,11 @@ def save_reading(state):
         open(state + '.read', 'w').write(f'{r.total():.1f}')
 
 
+# PLAY_NOGRIND=1: skip the chain's level-up loops (play_ch1 seabed/gull_1, play_ch4 archive_3,
+# play_ch5 yard), so the chain measures the levels a player gets by just playing on.
+NOGRIND = bool(os.environ.get('PLAY_NOGRIND'))
+
+
 def rom_hash():
     return hashlib.sha1(open(ROM, 'rb').read()).hexdigest()
 
@@ -109,6 +114,27 @@ def save_state(d, state, stamp):
     open(state, 'wb').write(d.e.save_state())
     open(stamp, 'w').write(rom_hash())
     save_reading(state)
+    save_emulated(d, state)
+
+
+# ---- emulated time ------------------------------------------------------
+# play_frames only counts field time (battles and menus leave it out), so it understates play.
+# Emulator.frames_run counts every frame; <state>.emu carries the chain total like .read does.
+_EMU = [0.0, 0]          # base frames carried in, emulator frames_run at the script's start
+
+
+def save_emulated(d, state):
+    open(state + '.emu', 'w').write(str(int(_EMU[0] + d.e.frames_run - _EMU[1])))
+
+
+def load_emulated(d, state):
+    _EMU[0] = float(open(state + '.emu').read() or 0) if os.path.exists(state + '.emu') else 0.0
+    _EMU[1] = d.e.frames_run
+
+
+def emulated_line(d):
+    ch = (d.e.frames_run - _EMU[1]) / 3600
+    return f'emulated: {ch:.1f} min this chapter, {_EMU[0] / 3600 + ch:.1f} min total (every frame: battles and menus too)'
 
 
 # ---- deterministic fights (docs/WORKFLOW.md "Deterministic tests") ----------
@@ -311,6 +337,7 @@ class Play:
         p = cls(d, n)
         if os.path.exists(state + '.read'):
             p.reading.base = float(open(state + '.read').read() or 0)
+        load_emulated(d, state)
         p.f0 = p.frames()
         return p
 
@@ -872,6 +899,7 @@ class Play:
         print(f'reading: {r.secs / 60:.1f} min this chapter ({READ_WPM} wpm + {READ_BOX:.0f} s a box); '
               f'this chapter with reading {ch + r.secs / 60:.1f} min; '
               f'total with reading {self.frames() / 3600 + r.total() / 60:.1f} min')
+        print(emulated_line(self.d))
         st = self.stats
         print(f'result: {"END OF CHAPTER" if ok else "FAILED"}  lv {[self.lv(m) for m in self.party()]}  '
               f'battles {st["battles"]} (won {st["won"]})  tonics {st["tonics"]}  mends {st["mend"]}  '
