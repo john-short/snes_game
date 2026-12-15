@@ -363,3 +363,8 @@ w_cls:         .res 2
 m7_top:        .res 2
 .endv
 .assert m7_top + 2 <= $0200, "m7_top overflows into OAM shadow"
+; a whole-canvas clear (VwfOpen / VwfClear) is waiting: the NMI sends it before the BG3 map (nmi.asm)
+.virtual m7_top + 2
+vwf_clr:       .res 2
+.endv
+.assert vwf_clr + 2 <= $0200, "vwf_clr overflows into OAM shadow"
