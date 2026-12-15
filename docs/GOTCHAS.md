@@ -187,6 +187,13 @@ merge, since an edit to the same line by two threads keeps both versions.
   are blank when a test loads an old `build/chN_end.state`. Copy them in from build/gfx/font.chr after
   `load_state`, or let the chain make a fresh state.
 
+- Veil is two maps (`veil` north of the canal, `veil_quay` south, Dec 14). Anything that enters Veil from
+  outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
+  the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
+  north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
+  is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
+
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Song slots are 2 KB each (field `$D000`, battle `$D800`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
@@ -273,7 +280,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -760,6 +767,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- A 2 px weapon line whose second pixel sits on a diagonal offset (perpendicular rounded to (1,-1)) leaves a gap every
+  other pixel: at 1x it reads as a ladder or a fork. Offset along the axis nearest the perpendicular (battle_rig
+  `weapon_post`, battle party r3).
+- Offline review sheets that paste sprites over a backdrop must also draw what the engine adds (the party's ground
+  shadows from `BtDrawShadows`), or blind reviewers report "no shadow, the heroes float" (battle party r3 review).
 - `pose` on an actor whose sheet has no pose frames does nothing (it stands): before staging r3 Orla, Vash, Liss,
   the Hask elders, the Proctor, Pike and Brannock all ignored their poses. Add the sheet to `NPC_POSE_SHEETS`
   (tools/art/emotes.py), or check a new pose in stage_test.

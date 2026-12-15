@@ -726,20 +726,26 @@ def build_interior(outdir=None, name='interior'):
 
     # ---- doors and stairs ----
     def mat_draw(cv):
-        # a worn coir mat in the floor's own tones (early-art r3: the blue mat with gold bars read as a UI
-        # marker): rounded corners, a woven diagonal, a frayed edge, a soft shadow below
-        cv.rect(2, 5, 12, 9, F_OUT)
-        cv.rect(3, 4, 10, 11, F_OUT)
-        cv.rect(3, 5, 10, 9, PL[2])
-        for y in range(5, 14):
-            for x in range(3, 13):
+        # daylight spilling in through the open door below: a warm wedge on the boards, widest at
+        # the threshold and broken into a checker band as it fades (STYLE_GUIDE: dither as edges)
+        for y in range(16):
+            half = 4 + y * 4 // 15
+            for x in range(16):
+                d = abs(x * 2 - 15) // 2
+                if d < half and (y >= 5 or K.cheq(x, y) < (y + 1) / 6):
+                    if cv.px[y][x] == 0 and not (d == half - 1 and (x + y) & 1):
+                        cv.px[y][x] = PL_HI
+        # a worn coir mat in the light, in the floor's own tones (early-art r3: a rug-coloured mat with
+        # gold bars read as a UI marker): woven, a frayed edge, a soft shadow below
+        cv.rect(4, 8, 8, 7, F_OUT)
+        cv.rect(5, 9, 6, 5, PL[2])
+        for y in range(9, 14):
+            for x in range(5, 11):
                 if (x + y) % 3 == 0:
                     cv.set(x, y, PL[3])
                 elif (x - y) % 4 == 0:
                     cv.set(x, y, PL[1])
-        for x in (4, 7, 11):
-            cv.set(x, 14, PL[2])                      # fraying
-        cv.hline(3, 15, 10, F_DEEP)
+        cv.set(6, 14, PL[2]); cv.set(9, 14, PL[2])     # fraying
     m = Canvas(16, 16); mat_draw(m)
     ts.add('mat', wood, upper=m, attr=DOOR, upper_pri=False, base='floor')
     for pre, top, out, day in (('', WTOP, W_OUT, GLASS[1]), ('s', STOP, S_OUT, S_LIGHT)):

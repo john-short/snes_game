@@ -90,7 +90,7 @@ ScrOps:
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
  .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet, OpRelight
- .dw OpStage
+ .dw OpStage, OpRevive
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -359,6 +359,10 @@ OpLeave:
  rts
 OpHeal:
  jsl PartyHealAll
+ clc
+ rts
+OpRevive:
+ jsl PartyReviveSome
  clc
  rts
 OpShop:

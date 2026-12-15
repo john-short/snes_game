@@ -177,6 +177,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    the `pit_deep` machinery in the void above their walls, the crown uses `ember_low` (`_desat(ember, 0.4)`),
    and `keep_cycles` (end of `_post`) pulls every 8x8 tile holding cycled slots into that palette, so
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
+   `_grey_plates` pulls the ground palette's plate/seam/shadow/wear slots of `brass`, `ember` and `ember_low`
+   45% toward grey so floors stay under the 0.35 ground saturation budget; brass and glow slots keep their colour.
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
@@ -235,6 +237,23 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `fw..+<prop>`. mapkit.floor_field (called by Map.write) swaps plain `floor`/`floor_sh`/`floor_lit`/
    `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
    allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
+
+## A painted town (tools/art/vc_kit.py; Veil city, Dec 14)
+For a town that must not look tiled, paint it whole and let the cutter find the tiles:
+- `vc_kit.Scene` holds three RGB layers the size of the map: `base` (ground, BG lower), `mid` (props,
+  windows, chimneys, prop shadows: BG upper without priority) and `over` (canopies, awnings, lamp heads:
+  BG upper with priority), plus cell attributes. `to_tileset` packs the colours into 7 palettes
+  (`pack_palettes`, greedy + refinement; flame colours pinned to palette 7 for the lamp cycle), cuts 16x16
+  cells, dedupes them and returns the grid; `add_anim` frames get their own tiles.
+- Tile budget rules that made it fit (1024 tiles, 512 metatiles a map): textures periodic in world
+  coordinates (16 or 32 px) so plain ground dedupes; props, windows and doors on `mid`, snapped to the 8 px
+  grid (windows to y = 6 mod 16), so every instance shares tiles whatever is under it; building shadows
+  darken only the ground (`apply_shadow` skips solid pixels); prop shadows are a flat checker on `mid`.
+- Too big for one tileset: paint the whole town once (`painted()` caches it) and cut windows
+  (`ts_veil_city.WINDOWS`, `vc_kit.sub_scene`) into separate maps with their own tilesets, joined by warps.
+- Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
+  code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
+  shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -414,11 +433,21 @@ skeleton per hero (`PROP`: fixed bone lengths, so a limb never changes length be
 cel tones, reduced, cleaned, then 1 px details are stamped (eyes, brows, buttons, weapons). Osk's head is the
 portraits' wolf armature (`rig/armature/wolfhead.py`) turned three-quarters left (`OSK_VIEW`, ears 1.3x for 1x
 readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-shifted ramps, same slot layout for
-all four so `PAL_HURT` works). Check `build/battle_party_preview.png` (all 4 x 11 frames), or
+all four so `PAL_HURT` works). Per backdrop the game loads `scene_palette` (tint toward the scene's key colour; on
+backdrops darker than luma 70 the outline lifts to a dark tone of the scene's hue, `INK_LIFT`). Check the party over
+every backdrop with `python3 tools/art/party_backdrop_check.py OUTDIR [pose]` (full screens, 3x crops, contrast per
+hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 `python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
-`w`), `flash` (pistol muzzle flash), `trail` (wand arc). Give every pose its own silhouette: reviewers judge
+`w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
+from weapon angle `W` to the weapon's angle now, light at the blade, checker at its tail), `streak=N` (speed lines
+beside a thrust), `smoke` (powder puff off the muzzle). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
+follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
+of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
+5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
+victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
+harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px

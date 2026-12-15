@@ -117,6 +117,7 @@ def play_lantern(p):
     scene(lambda: flag('L6_ARRIVED'), 200)
     need('L6_ARRIVED', 'the Veil arrival')
     p.snap('veil under the guns')
+    cross_canal(p, 'veil')                               # the quays -> over the Great Bridge -> the square
     go(23, 8)
     for _ in range(3):
         p.go(23, 7)                                      # the open doorway: Solenne, then "Climb?" -> yes
@@ -176,10 +177,28 @@ def play_lantern(p):
     p.snap('lantern lit, square held')
 
 
-def leave_veil(p):
-    """From the Lantern Square down the Sea Lane to the quay steps and aboard."""
+def cross_canal(p, to):
+    """Walk over the Great Bridge between the square (`veil`) and the quays (`veil_quay`)."""
     d, n = p.d, p.n
-    p.go(25, 44)
+    for _ in range(4):
+        if n.map_name() == to:
+            return
+        if n.map_name() == 'veil':
+            p.go(23, 21)
+            d.step('down')
+        else:
+            p.go(23, 2)
+            d.step('up')
+        d.wait(60)
+    if n.map_name() != to:
+        raise GameOver(f'could not cross the canal to {to} (at {n.map_name()} {d.pos()})')
+
+
+def leave_veil(p):
+    """From the Lantern Square over the Great Bridge, down Sea Lane to the quay steps and aboard."""
+    d, n = p.d, p.n
+    cross_canal(p, 'veil_quay')
+    p.go(25, 22)
     for _ in range(3):
         d.step('down')
         for _ in range(40):

@@ -173,7 +173,7 @@ def from_lantern(p):
         raise GameOver(f'docked at {n.map_name()}, not Brindle')
     # the Rime Light path wakes at home (c7_home heals); this one rests at the inn
     p.warp_to(25, 7, 'inn')
-    p.go(4, 6)
+    p.go(11, 8)                                       # Rhee, behind her bar
     p.talk_through('up', presses=60)
     p.warp_to(7, 12, 'brindle')
 
