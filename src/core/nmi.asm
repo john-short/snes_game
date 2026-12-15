@@ -29,6 +29,8 @@ Nmi:
  sta INIDISP         ; force blank during uploads (we are in vblank anyway)
 
  ; ---- OAM ----
+ lda oam_hold            ; a frame handed over halfway through its OAM build (DmaQueueCommon): keep the last
+ bne @nooam
  stz OAMADDL
  stz OAMADDH
  lda #$00            ; 1 reg write once
@@ -42,6 +44,7 @@ Nmi:
  stx DAS0L
  lda #$01
  sta MDMAEN
+@nooam:
 
  ; ---- palette ----
  ; colours only inside vblank: HDMA ch4 (the window gradient) writes CGADD on every picture line, forced blank
@@ -436,7 +439,10 @@ DmaQueueCommon:
  and #$00FF
  beq @ok
 @wait:
- jsl WaitFrame
+ lda #1                    ; this wait can come halfway through building the frame's OAM (an actor's new frame
+ sta oam_hold              ; queued after a face's tiles in DrawActors): the NMI keeps the last whole OAM, or the
+ jsl WaitFrame             ; actors not drawn yet vanish for a frame (cutscene review r10, the clock heart emote)
+ stz oam_hold
  bra @retry
 @ok:
  lda dmaq_bytes

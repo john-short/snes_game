@@ -368,3 +368,8 @@ m7_top:        .res 2
 vwf_clr:       .res 2
 .endv
 .assert vwf_clr + 2 <= $0200, "vwf_clr overflows into OAM shadow"
+; nonzero: a WaitFrame from inside a frame's build (DmaQueueVram over budget): the NMI keeps the last OAM
+.virtual vwf_clr + 2
+oam_hold:      .res 2
+.endv
+.assert oam_hold + 2 <= $0200, "oam_hold overflows into OAM shadow"

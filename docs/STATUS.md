@@ -2110,7 +2110,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   face waits a frame for the hole to close. New BOXSTALE check (gate --full, with the palette check).
 - Meridian: Osk and Tamsin stay on until the battle flash takes them. Rime top: box up top for Osk's line. ep_morning:
   Mira walks to Hob's chair while she sings and kneels beside him.
-- Open: the clock heart emote vanish (not reproduced outside the chain), box over the tower-top lamps, ep_gallow /
+- Clock heart emote vanish: a DMA queue wait halfway through DrawActors handed a half-built OAM to the NMI; the NMI
+  now keeps the last OAM for such a frame (`oam_hold`). Reproduced and checked in the Ch8 chain.
+- Open: box over the tower-top lamps, ep_gallow /
   Kestrel narrated actions, static holds, conversation distance at the Gale top.
 
 ## Cutscene staging r9 (review r9 6.7/10 fixes, milestones/cutscene-r9, Dec 15)

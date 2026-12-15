@@ -207,6 +207,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   left a face's hole in the box under narration, review r10). TextShow syncs the clear before the first header, and a
   page that drops a face (`TextFaceOff`) waits a frame for the hole to close before drawing, so a box never shows the old page with its first 48 tiles blank (the r9 "half-line"). An empty dirty range
   (lo > hi) restarts at the next drawn tile (it used to keep the last page's hi: ~127 tiles every typing frame).
+- `DmaQueueVram` over budget waits a frame (`WaitFrame`), and that can come halfway through a frame's OAM build
+  (an actor's new frame queued after a face's tiles in DrawActors); it sets `oam_hold` so that NMI keeps the last
+  whole OAM (review r10: Mira and Tamsin vanished for a frame at the clock heart).
 - DMA queue: `DmaQueueVram`, `DmaQueueVramCol`, `DmaQueueCgram`. Entry = vaddr.w, src.l, len.w, flags.
   Use `FlushQueueNow` during forced blank.
 - After NMI, `WaitFrame` reads the joypad: `pad_held`, `pad_pressed` (new this frame), and `pad_repeat`
