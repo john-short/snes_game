@@ -40,7 +40,7 @@ script b6_tern
   face player up
   party tamsin 0 15 21 up
   party osk 0 17 21 up
-  party pell 0 16 22 up
+  party pell 0 18 21 up
   move player up4
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
   move tamsin up4
@@ -117,14 +117,16 @@ talk:
 stood:
   setflag IB_STOOD
   fadeout
-  setpos player 14 12
+  setpos player 13 13
   face player up
-  setpos tamsin 13 12
-  face tamsin up
-  setpos osk 15 12
-  face osk left
-  setpos pell 12 12
+  setpos tamsin 15 12
+  face tamsin left
+  setpos osk 11 10
+  face osk right
+  setpos pell 11 12
   face pell right
+  setpos 13 9 12
+  face 13 right
   music camp
   fadein
   text "A fire on the sand in the Tern's lee. Hannah makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."
