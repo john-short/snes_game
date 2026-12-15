@@ -113,7 +113,7 @@ map:
   ..XXXXXXXXXXXXXXXXXX..
   ......................
 npcs:
-  14 13 teo up still w_teo
+  14 13 teo up still w_teo unless TEO_SAVED
 warps:
   10 3 wreck_2 25 16 down
 triggers:

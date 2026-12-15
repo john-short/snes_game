@@ -109,7 +109,8 @@ def gate():
     m.write()
 
     # ---- the Drowned Stair ----
-    m = room_map('gate_stair', 8, music='SONG_GATE', flags='clouds caustic')   # light through the held sea
+    # (Ch7 art r2) the caustic draws 16 small drifting ripples (shafts.CAUSTIC), not the cloud plates
+    m = room_map('gate_stair', 8, music='SONG_GATE', flags='clouds caustic')
     for x in (13, 14):
         m.warp(x, 8, 'gull_4', 17, 30, 'up')
         m.warp(x, 39, 'gate_causeway', 5, 30, 'up')

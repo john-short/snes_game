@@ -465,6 +465,10 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Ch7 art r2 leftovers (Dec 15): the stair's `caustic` draws its own 24 thin drifting ripples (shafts.CAUSTIC,
+  `CausticSet` in light.asm) instead of the cloud plates; the sluice's pads are rectangular lock platforms on the
+  16 px grid with a ledge face, lever chains to the walls, sunk slabs and weed (gate_hi 1019 -> 772 tiles); the deck
+  backdrops' glass wall varies by bay (cracked pane, weed, silt, a dimmed pane; the quarterdeck sees it half a bay along).
 - Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
   (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
   for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.

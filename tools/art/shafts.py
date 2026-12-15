@@ -55,6 +55,29 @@ def pool(rx, ry):
     return rows
 
 
+def ripple(seed):
+    """A caustic ripple: a thin curved rope of light 22-40 px long and 6-10 lines tall."""
+    r = __import__('random').Random(seed)
+    n = r.randint(3, 4)
+    ln = r.randint(40, 72)
+    bend = r.choice((-1, 1)) * r.uniform(4, 9)
+    rows = []
+    for i in range(n):
+        t = (i + 0.5) / n
+        c = bend * math.sin(math.pi * t) + (t - 0.5) * r.uniform(-14, 14)
+        hw = ln / 2 * math.sqrt(max(0.15, 1 - (2 * t - 1) ** 2)) * (1.0 if 0 < i < n - 1 else 0.7)
+        rows.append((int(round(c - hw)), int(round(c - hw + max(3, hw * 0.5)))) if i == 0 else (int(round(c - hw)), int(round(c + hw))))
+    return rows
+
+
+def _caustic():
+    r = __import__('random').Random(7013)
+    out = []
+    for k in range(24):
+        out.append((r.randrange(512), k * 21 + r.randrange(0, 4), 0 if k % 2 == 0 else 2, ripple(100 + k)))
+    return out
+
+
 def lamp(x, y, win, rx=34, ry=24):
     """A pool centred on map pixel (x, y)."""
     return (x, y - ry, win, pool(rx, ry))
@@ -67,6 +90,8 @@ BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4,
           # the Veil Lantern's light beams (tools/maps/ch6_lantern.py): bright on pale marble
           'MAP_LANTERN_1': 3, 'MAP_LANTERN_2': 3, 'MAP_LANTERN_3': 3, 'MAP_LANTERN_4': 3,
           'MAP_GATE_MERIDIAN_TOP': 2}
+
+CAUSTIC = _caustic()
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
@@ -152,6 +177,13 @@ def main():
         maps.append((mp, base, BRIGHT.get(mp, 0)))
         fl = list(flags) + ['$FFFF'] * (4 - len(flags))
         beams.append(f' .dw {mp}, {base}, {n * 8}, ' + ', '.join(fl))
+    # (Ch7 art r2) the Drowned Stair's caustic: many small ripples drifting with the clouds code, not
+    # the cloud plates. Window 0 and window 2 alternate in 32-line bands of the 512 px field, so a window
+    # never holds two ripples on one line (CloudBuild merges same-window spans on a line)
+    a.append(f'CausticSet = {off}')
+    a.append(f'CausticLen = {len(CAUSTIC) * 8}')
+    emit(CAUSTIC, len(CAUSTIC), 'c')
+    off += len(CAUSTIC) * 8
     assert off < 0x8000
     a.append('ShaftMaps:')
     for mp, o, br in maps:
