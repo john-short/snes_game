@@ -423,6 +423,18 @@ def tempest_roc():
     S = [2, 3, 4, 5, 6]
     P = [6, 7, 8]
     p = Paint(128, 104, [S, P])
+    def _feather_edges(x, y, a, L, ramp, k):
+        # sprite review r2: the wings read as planks. Each feather gets a lit leading edge (upper left), an
+        # ink parting on its trailing side so the fingers separate, and a darker tip every other feather.
+        nx, ny = -math.sin(a), math.cos(a)                      # the feather's trailing-side normal
+        if ny < 0:
+            nx, ny = -nx, -ny
+        x1, y1 = x + math.cos(a) * L, y + math.sin(a) * L
+        p.line(round(x - nx), round(y - ny), round(x1 - nx * 0.5), round(y1 - ny * 0.5), min(ramp[-1] + 1, 7))
+        p.line(round(x + nx * 2), round(y + ny * 2), round(x1 + nx), round(y1 + ny), 1)
+        if k % 2:
+            p.set(round(x1), round(y1), ramp[0])
+
     def wing(root, elbow, wrist, nprim, plen, spread, ramp, cov_ramp, base_ang, sec_ang=None):
         """A spread wing: arm (root-elbow-wrist), a covert mass, then long
         separate primaries fanned from the wrist and secondaries along the arm."""
@@ -437,6 +449,7 @@ def tempest_roc():
             a = (base_ang + 0.6 if sec_ang is None else sec_ang) - f * 0.3
             L = plen * 0.55
             p.tube([(x, y), (x + math.cos(a) * L, y + math.sin(a) * L)], 2.6, 1.6, ramp)
+            _feather_edges(x, y, a, L, ramp, k)
         # primaries: long fingers fanned from the wrist, slight gaps between
         for k in range(nprim):
             f = k / (nprim - 1)
@@ -445,14 +458,15 @@ def tempest_roc():
             a = base_ang + 0.3 - f * spread
             L = plen * (0.8 + 0.35 * math.sin(f * math.pi))
             p.tube([(x, y), (x + math.cos(a) * L, y + math.sin(a) * L)], 2.4, 0.9, ramp)
-        p.tube([root, elbow, wrist], 4.2, 2.8, cov_ramp)                       # the arm's covert ridge
+            _feather_edges(x, y, a, L, ramp, k)
+        p.tube([root, elbow, wrist], 3.2, 2.2, cov_ramp)                       # the arm's covert ridge
         for k in range(10):                                                    # covert scallops
             f = k / 9
             x = root[0] + (wrist[0] - root[0]) * f
             y = root[1] + (wrist[1] - root[1]) * f
             p.blob(x + math.cos(base_ang) * 4, y + math.sin(base_ang) * 4, 3.2, 2.4, cov_ramp[:3], rot=base_ang)
     # far wing: up and back to the upper left (dark)
-    wing((54, 50), (36, 30), (22, 12), 6, 18, 1.1, [2, 2, 3], [2, 2, 3, 3], math.pi * 1.05)
+    wing((54, 50), (38, 34), (24, 20), 6, 20, 1.4, [2, 2, 3], [2, 2, 3, 3], -1.9, sec_ang=-1.8)
     # tail fan, low left
     for k in range(6):
         a = math.pi - 0.2 + k * 0.12
@@ -463,7 +477,7 @@ def tempest_roc():
     for k in range(5):                                              # breast barring
         p.line(60 + k * 3, 58 + k, 64 + k * 3, 72 - k, 6)
     # near wing: huge, spread up and to the right
-    wing((62, 52), (82, 28), (100, 8), 7, 24, 1.1, [3, 4, 5], [3, 4, 5, 6], 4.2, sec_ang=3.5)
+    wing((62, 52), (80, 34), (98, 20), 7, 26, -1.5, [3, 4, 5], [3, 4, 5, 6], -2.4, sec_ang=-2.3)
     # lightning crackling along the wing
     rng = random.Random(902)
     x, y = 66, 44
