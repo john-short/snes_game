@@ -266,8 +266,8 @@ map:
   .......丘丙业丛东丝丞丟.......
   .........丠両y丢.........
 warps:
-  10 25 skerry_3 11 12 down
-  11 25 skerry_3 12 12 down
+  10 25 skerry_3 11 16 down
+  11 25 skerry_3 12 16 down
 triggers:
   8 19 k6_matron
   9 19 k6_matron

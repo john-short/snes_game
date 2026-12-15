@@ -247,6 +247,12 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   Toggles (puzzle redesign, Dec 15): `room_map(pad=PAD[room], undo=(alts...))` adds void rows on top (map y =
+   room y + pad) and, per alternate in `undo`, `tw_<room>_<alt>_undo` copying the base cells back. An `alts` entry's
+   mode is `'walk'` (blocks in its cells come off), `'solid'` (its cells blocked) or `'same'` (look only). Each
+   toggled floor has one `<x>_draw` script (k6_f2_draw, k6_f3_draw, q6_f1_draw) that redraws every state from the
+   flags; the init and every wheel/lever call it. The puzzles' logic is modelled in tools/data/tower_puzzles.py
+   (tests/test_tower_puzzles.py: solvable, no dead ends): change both together.
    The Rime Light has its own layer too, tools/art/ts_tower_rime.py (`rime` dressing; json build/gfx/rime_rooms.json;
    maps in tools/maps/ch6.py `rime()`/`shelf()`). A room may list `ice` cells: `lay_ice` lays the 64-px `ice_sheet`
    over their plain-floor pixels; cells that come out as pure sheet share 16 metatiles (layout letters `A`-`P`,
