@@ -79,8 +79,13 @@ from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
 ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
 `repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl).
-Also done: teo, wren, ama, vash, wick. Painted but not shipped (lost or tied their A/B, old face kept): ambry,
-durrow, tobiah, orme; their painters stay in `PAINTERS` for another pass. `Scaled(p, k)` enlarges a head about
+Also done: teo, wren, ama, vash, wick, and on a second pass with heads scaled up about 15% (`Scaled` 1.15-1.17;
+the losing first tries were small heads on long necks) ambry 3-0, durrow 2-1, orme 3-0. Painted but not shipped:
+tobiah (lost three times, the old face's clean crown and crisp white beard keep winning); his painter stays in
+`PAINTERS`. Expressions are checked with a blind ID sheet (each row: neutral, then the four shuffled; readers name
+them): 86/96 at first, 96/96 after Osk's angry got a dark snarl with fangs (white teeth vanish on a cream muzzle),
+Tamsin's happy got a toothed grin and closed-arc eyes, and Tamsin/Sallow's sad got a 3-row frown. A 1-pixel mouth
+change does not carry an emotion at 1x. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -254,6 +259,13 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
 - Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
   code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
   shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+- Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
+  tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
+  per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
+  (cell names: deck/sand/bilge/gap/shaft/boom/ladder/hatch/props/'hull'); faces, rims, sand drifts and
+  pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
+  of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
+  5 bits per channel (see GOTCHAS).
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:

@@ -241,7 +241,7 @@ ENEMIES = [
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
-    E('The Warden',   45, 'm7:face', (2.64, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+    E('The Warden',   45, 'm7:face', (2.4, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(3, 'Starve Light'), (3, 'Tick'), (2, 'Abyss Gaze'), (1, 'Rewind')]),
     # The Warden's phases (CH8_ENDING.md 7.2): 1 the four arms (any two broken ends it), 2 the face (The Warden
     # above, stopped at 25%), 3 the song (Orla: she doesn't act; Mira sings four verses). Each arm guards
