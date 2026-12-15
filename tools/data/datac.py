@@ -21,7 +21,7 @@ Table formats (all little-endian):
   EnemyTable      n x 32 (see ENEMY_* offsets in src/battle/battle.inc)
   EnemyNames      n x 16
   EnemyLastLine   n x 2: word pointer (same bank) to a boss's last line, 0 = none
-  FormationTable  n x 16: count, flags(1 boss, 2 m7), song, rule (bits 0-2 win count,
+  FormationTable  n x 16: count, flags(1 boss, 2 m7, 4 the m7 picture is the clock face), song, rule (bits 0-2 win count,
                   8 stop at 25%, 16 sing, 32 quiet), 4 x (enemy, x, y)
   EncGroupTable   word pointers (bank $88) to: backdrop, count, formation ids...
 """
@@ -306,7 +306,7 @@ def main():
         pos = fm.get('pos') or layout(fm, arts_info)
         rec = bytearray(16)
         rec[0] = len(fm['enemies'])
-        rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0)
+        rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0) | (4 if fm.get('m7') == 'clock' else 0)
         rec[2] = song_id(fm['song']) if fm['song'] else 0
         rec[3] = (fm.get('win', 0) & 7) | (8 if fm.get('stop') else 0) | (16 if fm.get('sing') else 0) | \
             (32 if fm.get('quiet') else 0)

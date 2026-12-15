@@ -1101,7 +1101,7 @@ script f5_seagate_init
   if CH5_END -> done
   ifnot ARGUS_BEATEN -> done
   setflag CH5_END
-  spawn 10 officer 15 9 up
+  spawn 10 durrow 15 9 up
   spawn 11 teo 17 9 up
   spawn 12 sailor 13 10 up
   spawn 13 sailor 19 10 up
