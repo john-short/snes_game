@@ -299,7 +299,7 @@ def weapon_post(f, kind):
 
 
 def PISTOL_LEN():
-    return 10.0 if BP.R14_PISTOL else 7.0
+    return (8.0 if BP.R15_SHORT else 10.0) if BP.R14_PISTOL else 7.0
 
 
 def hset(f, dx, dy, col):
