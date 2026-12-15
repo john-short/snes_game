@@ -334,6 +334,11 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r9 fixes (review 7.3, milestones/ch8-art-r9/): the Warden's face phase shows the wall on lines 0-39 when
+  no message is up; the heart's lamp stands sit on the XII/III/VI/IX axes and light in the ending (three, then
+  Orla's at twelve) with warm pools; the party and Orla stand beside them; Hall statues lose their shadow
+  boxes (contact shadows); the escapement's west pit holds the escape wheel and anchor (won its blind A/B 3/3).
+  Open: pendulum floor and rods, crown dim, wells floor lamp, sung bloom (battle FX), Mira's chair pose (staging).
 - Art r8 fixes (review 7.2, milestones/ch8-art-r8/; blind A/B per fix, only clear winners shipped): keepers
   redrawn with their own poses and relics, clean stone ramps (the checker was the cast shadow darkening the
   stone), teal rim and verdigris; Hall far works lifted; heart lamp stands bigger and in view, 2 px numerals,
