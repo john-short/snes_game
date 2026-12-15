@@ -322,12 +322,16 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   (world 264,296), always, so they keep one look from the first frame to the last; the dial (ts_clock `face_decal(
   hands=False)`) is painted without them. Minute hand: 8-row segments (`HandTab`/`HandChr`, clockfx_art.py), bright
   gold, tip 102 px out (inside the chapter ring), lean `clk_ha` -42..42 degrees (positive = left of XII; 30 = XI).
-  Hour hand: a broad dark-bronze wedge with an open loop, 6 rows of 16 px strips (`HourTab`/`HourChr`, one strip set
-  per slope), lean `clk_hh` -3..10. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and the glint
+  Each HandTab row (34 bytes) gives every segment its own slope tile and offset, taken from where the true line
+  crosses that segment's bottom and top edges, and `hand_xb(k)` fixes each tile's bottom-edge column, so the
+  segments join exactly (art r16: shared slopes with rounded offsets left jogs).
+  Hour hand: a broad dark maroon hand with bronze edges and an open loop (11-13 px wide, about 60% of the minute hand), 5 rows of 16 px strips (`HourTab`/`HourChr`, one strip set
+  per slope, k -1/0/1), lean `clk_hh` -10..10. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and the glint
   at HOUR_TILE 177-202), the player's palette, after the actors (actors in front), minute before hour (in front).
-  They move in beats (`BeatCurve`: 9 frames, ease-out, overshoot, settle; a glint at the minute tip on landing),
+  They move in beats (`BeatCurve`: a two-frame snap, overshoot, settle; a glint at the minute tip on landing),
   then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0, `CK_RUN` a minute
-  (6 degrees) every RUN_PERIOD frames, hour half a degree. Minute segments whose middle falls in the XII lamp's
+  (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 2 degrees each. Orla stands at 20,15,
+  clear of that path. Minute segments whose middle falls in the XII lamp's
   head (LAMP_*) are skipped, so the hand passes behind it.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five

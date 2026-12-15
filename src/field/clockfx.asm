@@ -239,9 +239,9 @@ ClockFrame:
 ; (r15: painted beams that swapped to a sprite rod read as three styles), so the dial (ts_clock face_decal) is
 ; painted without them. The minute hand leans clk_ha degrees left of XII (negative: right; 30 = XI), the hour
 ; hand clk_hh (10 at rest). They move in beats (r15: "one glide, no Tick, no Tock"): a quick ease-out to the new
-; place with an overshoot and settle (BeatCurve, 9 frames), then a hold. Where they want to be comes from the
+; place with an overshoot and settle (BeatCurve: a two-frame snap, art r16 "Tick eases, Tock snaps"), then a hold. Where they want to be comes from the
 ; ending's flags: none XI/10, CK_TICK 15/5, CK_TOCK XII/0, CK_RUN on from XII a minute (6 degrees) every
-; RUN_PERIOD frames, the hour hand half a degree a minute ("And the Deep Clock turns": it keeps going). Each
+; RUN_PERIOD frames, the hour hand two degrees a minute ("And the Deep Clock turns": it keeps going). Each
 ; landing sparks a warm glint at the minute hand's tip. Where it runs behind the XII lamp's head (LAMP_*), the
 ; minute hand's segments are left out, so it passes behind the lamp instead of over it.
 ; Drawn from the hub (world HAND_HX, HAND_HY): the minute hand first (in front), up in 8-row segments (HandTab),
@@ -250,17 +250,17 @@ ClockFrame:
 ; ROD_TILE, tips at PEND_TILE, the hour strips and glints at HOUR_TILE.
 HAND_HX = 264
 HAND_HY = 296
-HOUR_TILE = 177               ; OBJ tiles 177-202: the hour strips (HOUR_NK sets of HOUR_ROWS * 2), 2 glints
+HOUR_TILE = 177               ; OBJ tiles 177-208: the hour strips (HOUR_NK sets of HOUR_ROWS * 2), 2 glints
 RUN_PERIOD = 40
-RUN_BEATS = 7                 ; XII -> 42 degrees right (seven minutes past)
-BEAT_LEN = 9
-BEAT_LAND = 5                 ; the frame the beat reaches its mark (the overshoot follows)
+RUN_BEATS = 5                 ; XII -> I (art r16: Orla stands clear of that path, 19,15)
+BEAT_LEN = 7
+BEAT_LAND = 2                 ; the frame the beat reaches its mark (the overshoot follows)
 GLINT_LEN = 10
 LAMP_X0 = 283                 ; the XII lamp stand's head (ts_clock STAND_FEET[0] 296,240: head 47-32 px up)
 LAMP_X1 = 310
 LAMP_Y0 = 188
-LAMP_Y1 = 212
-BeatCurve: .db 2, 5, 9, 13, 16, 18, 18, 17, 16     ; sixteenths of the move, frame by frame
+LAMP_Y1 = 217
+BeatCurve: .db 9, 16, 19, 19, 17, 16, 16     ; sixteenths of the move: art r16 a two-frame snap, overshoot, settle
 HandFrame:
  .ai16
  lda map_id
@@ -310,8 +310,8 @@ HandFrame:
  eor #$FFFF
  inc a
  sta t3
- lda clk_rb                 ; hour: -beats / 2
- lsr a
+ lda clk_rb                 ; hour: -2 * beats (art r16: the hour hand turns too, visibly)
+ asl a
  eor #$FFFF
  inc a
  sta t4
@@ -419,8 +419,9 @@ HandFrame:
  lda clk_ha
  clc
  adc #HAND_AMAX
- asl a                      ; * 18
+ asl a                      ; * 34
  sta t3
+ asl a
  asl a
  asl a
  asl a
@@ -430,15 +431,15 @@ HandFrame:
  lda.l HandTab,x
  and #$00FF
  sta clk_n                  ; segments
- lda.l HandTab+1,x
- and #$00FF
- sta clk_rod                ; slope tile 0-16
  lda #HAND_HY - 32          ; the lowest segment's top (HAND_R0 + 8 above the hub)
  sec
  sbc cam_y
  sta clk_sy
  ldy #0
 @seg:
+ lda.l HandTab+1,x
+ and #$00FF
+ sta clk_rod                ; this segment's slope tile 0-16 (its own, so the segments join: art r16)
  lda.l HandTab+2,x
  jsr SByte
  clc
@@ -470,6 +471,7 @@ HandFrame:
  jsr HandPut
 +
  inx
+ inx
  lda clk_sy
  sec
  sbc #8
@@ -480,21 +482,20 @@ HandFrame:
  lda clk_hh
  sec
  sbc #HOUR_MIN
- sta t3
  asl a
- asl a
- asl a
- sec
- sbc t3
- tax                        ; X = HourTab row (7 bytes)
- lda.l HourTab,x
- and #$00FF
  sta t3
  asl a
  clc
- adc t3
+ adc t3                     ; * 6
+ tax                        ; X = HourTab row (HOUR_ROWS + 1 bytes)
+ lda.l HourTab,x
+ and #$00FF
  asl a
- asl a                      ; * HOUR_ROWS * 2 (12)
+ sta t3
+ asl a
+ asl a
+ clc
+ adc t3                     ; * HOUR_ROWS * 2 (10)
  clc
  adc #HOUR_TILE
  ora clk_attr
