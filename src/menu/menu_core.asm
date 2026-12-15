@@ -8,6 +8,7 @@
 ; portrait sprites (priority 3) appear over the windows.
 MnBegin:
  .ai16
+ jsl HwPause             ; the field's hardware effects off (LightRestore brings them back)
  lda #PAL_WHITE
  sta m_curattr
  lda #1

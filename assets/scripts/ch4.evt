@@ -712,10 +712,24 @@ script x_ledger
   face 11 up
   wait 20
   text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
+  close
+  # the book's chart of the sea, on the Mode 7 plane, under the reading (hwchart.asm)
+  chart in
   text "'We have built the Clock beneath the sea to keep the tides, as a heart keeps the blood. We have set a Warden in it, a mind of brass and light, to tend its gears forever.'"
+  close
+  chart towers
+  wait 100
   text "'The Warden is wound by light. Five great lanterns on five towers wind it, and it turns their light to time: the tide and the turning season.'"
+  close
+  chart chain
+  wait 70
   text "'Each keeper's lamp on the sea is a link in the chain that carries their light down, as a rope carries the bell's pull.\pOne dark lamp weakens the chain. All dark at once, and the chain is cut.'"
+  close
+  chart dark
+  wait 110
   text "'Let the lanterns never fail. A Warden unwound does not stop. It hungers. It will take its light where it can find it: from the lamps of men, from the stars, from the living.'"
+  close
+  chart out
   face 10 left
   emote 10 sweat 50
   text "Pell[sad]: ...From the living."
