@@ -215,6 +215,18 @@ SpcFade:
  plp
  rtl
 
+; Mute music voices: A = mask (bit v = MML channel v+1). Muted voices keep their
+; place in the song but don't key on (driver cmd $08; the Sing verses).
+SpcMute:
+ php
+ AI16
+ and #$00FF
+ tax
+ lda #$0008
+ jsl SpcCommand
+ plp
+ rtl
+
 ; Sound output: A = 0 stereo, 1 mono (driver cmd $07; Options > Sound)
 SpcMono:
  php

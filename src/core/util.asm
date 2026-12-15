@@ -22,7 +22,8 @@ OamClear:
  clc
  adc #32
  tax
- cpx #512
+ lda #$F000          ; the index math above took A: reload it, or entries 8+ get x=32n, y=0/1 and
+ cpx #512            ; their old tiles show along the top edge (the "stray feet", Ch7 art review r2)
  bne -
  ldx #$0000
 -

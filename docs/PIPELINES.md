@@ -559,7 +559,9 @@ Append new items and shops at the end of their lists (ids are positions; saves a
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
-2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script.
+2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script. `music none` stops it at once; `music fade` fades it out over about 1.3 s (put `wait 30` or more after
+   it before the next scene's song). A Sing-style song that adds layers: `#mute` the later layers and unmute them with
+   SpcMute (FORMATS.md "Songs").
 3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
    fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
    intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.

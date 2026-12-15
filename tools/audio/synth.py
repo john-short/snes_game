@@ -442,6 +442,10 @@ def build_instruments():
     t = np.arange(n) / SR
     fsw = 90 + 60 * np.exp(-t * 20)
     x = np.sin(2 * math.pi * np.cumsum(fsw) / SR) * np.exp(-t * 8)
+    # maxlen 2200 (after div 2) = 4400 source samples cut the tail at a third of
+    # full level: a click on every tom (audio Ch7 M2 review P2-5). Fade it out first.
+    x[3000:4400] *= 0.5 + 0.5 * np.cos(np.linspace(0, math.pi, 1400))
+    x[4400:] = 0
     I.append(Instrument('tom', to_i16(normalize(x) * 0.85), None, 60, div=2, maxlen=2200, ring=True))
     # 15 pizzicato: short pluck, native A3
     x = pluck(45, 9000, rolloff=0.9, pos=0.13, tau1=0.25, hdecay=0.5, fmax=7000, noise_amt=0.06,

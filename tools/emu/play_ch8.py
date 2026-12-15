@@ -386,16 +386,20 @@ def heart(p, walk, snap):
     # the flag is set right after the fight; the scene then ends at the title (EndingSequence is
     # still a stub), which clears RAM, so look for it before tapping on
     won = False
+    # the Sing verses now unmute layers of one song (keeper_v1), so the last fight ends only when the scene
+    # resumes; don't let battle() tap through it (finish), or ending() never sees clock_heart and ep_night
+    p.keep_scene = True
     for _ in range(900):
-        if d.r8('spc_song') in p.FIGHT:
-            p.battle()                     # raises GameOver if the party falls
-            if p.form_name() == 'warden_song':
-                won = True                 # the song (phase 3) won: the scene then ends at the title
-                break
-            continue
+        # the flag first: e8_after plays keeper_v4, a battle-slot song, outside any fight
         if flag(p, 'WARDEN_BEATEN'):
             won = True
             break
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()                     # raises GameOver if the party falls
+            if p.form_name() == 'warden_song' or flag(p, 'WARDEN_BEATEN'):
+                won = True                 # the song (phase 3) won: the scene then ends at the title
+                break
+            continue
         d.tap('a', after=30)
     if not won:
         raise GameOver(f'the Warden did not happen (at {n.map_name()} {d.pos()})')
