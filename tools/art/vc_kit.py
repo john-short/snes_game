@@ -73,6 +73,15 @@ for _k, _v in sorted(RGB.items(), key=lambda kv: kv[0] != 'stone'):
         STEP.setdefault(_c, (_k, _i))
 
 
+def add_ramps(ramps):
+    """Register more named ramps (another painted scene's materials, e.g. the Halvard's timbers)."""
+    for k, v in ramps.items():
+        RAMPS[k] = v
+        RGB[k] = [q15(hx(c)) for c in v]
+        for i, c in enumerate(RGB[k]):
+            STEP.setdefault(c, (k, i))
+
+
 def shade(c, k=1):
     """c darkened k steps along its own ramp (lightened if k < 0)."""
     if c not in STEP:

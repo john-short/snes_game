@@ -279,6 +279,13 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
 - Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
   code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
   shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+- Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
+  tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
+  per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
+  (cell names: deck/sand/bilge/gap/shaft/boom/ladder/hatch/props/'hull'); faces, rims, sand drifts and
+  pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
+  of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
+  5 bits per channel (see GOTCHAS).
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -572,7 +579,8 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
-The VWF font also has codes `$80-$83` (`VWF_ICONS`: poison, sleep, swallowed, KO icons, drawn from the UI tiles) for
+The VWF font also has codes `$80-$85` (`VWF_ICONS`: poison, sleep, swallowed, KO from the UI tiles; blind and
+silence from `VWF_ONLY`) for
 the battle status canvas; strings never contain them.
 
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right

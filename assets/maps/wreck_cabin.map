@@ -5,35 +5,75 @@ encounters: wreck_quiet
 name: The Captain's Cabin
 flags: dark
 legend:
-  . hull
-  , porthole2
-  : porthole
-  ; deck3
-  ! deck
-  = deck2
-  + shaft
-  * seachest
-  % captable
-  & sand
-  @ chain
-  $ bones
-  ? barrel_side
-  / cot
-  \ crate_tipped
+  . hv0
+  , hv1
+  : hv2
+  ; hv3
+  ! hv6
+  = hv5
+  + hv8
+  * hv9
+  % hv10
+  & hv11
+  @ hv12
+  $ hv13
+  ? hv42
+  / hv140
+  \ hv16
+  | hv21
+  - hv18
+  _ hv19
+  ~ hv20
+  ^ hv141
+  < hv142
+  > hv22
+  ( hv14
+  ) hv23
+  [ hv24
+  ] hv25
+  { hv26
+  } hv29
+  0 hv93
+  1 hv143
+  2 hv144
+  3 hv145
+  4 hv28
+  5 hv146
+  6 hv147
+  7 hv148
+  8 hv33
+  9 hv149
+  a hv150
+  b hv36
+  c hv151
+  d hv38
+  e hv152
+  f hv153
+  g hv154
+  h hv106
+  i hv155
+  j hv110
+  k hv156
+  l hv15
+  m hv78
+  n hv157
+  o hv31
+  p hv158
+  q hv111
 map:
   ..................
   ..................
-  .....,...,...,....
-  .....:...:...:....
-  ..;!!!====!=!=;!..
-  ..!!=;=!!!+!!!*!..
-  !!!!!!;=%!!!!!=!..
-  !==!;!!!=!===!=!..
-  !!!!==!!!=!!!!=&..
-  ..!!=!@!=!!!!!;;..
-  ..=!$==!!!=?;=/!..
-  ..=;;!=!!!=;\!!!..
-  ..................
+  ..,:;!=:;!=:;!=+..
+  ..*%&@$%&@$%&@$?..
+  /+\|-_~|-^<|-_~|>.
+  *()[]{}[]012]{34>.
+  5_6[]{}[789a]{b[>.
+  c{}[]{}[d{}[]{}[>.
+  c{e[]{}[]{}[]{fg>.
+  hi)[]{j4]{}[]{}k>.
+  .l)[m8b[]{}no{p4>.
+  .l)[d{}[]{}[q8b[>.
+  ..hhhhhhhhhhhhhh..
   ..................
 npcs:
   3 5 lantern down still w_shrine
