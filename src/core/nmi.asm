@@ -124,8 +124,8 @@ Nmi:
  lda vwf_big             ; one whole 196-tile canvas in this NMI (the results panel's level-up pages: a
  beq +                   ; second canvas has no room; shown in two NMIs the page tore, unmapped it showed
  ldx nmi_ptr+2           ; blank: FX review r7). Not when the map went up too: then the next NMI.
- cpx #160
- bne +
+ cpx #48
+ beq +
  stz vwf_big
  ldx #200
  stx nmi_ptr+2

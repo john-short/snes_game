@@ -372,6 +372,11 @@ BtActArt:
  ldx bt_cur
  lda b_arg,x
  jsr BtAnnounceArt
+ ldx bt_cur               ; the LP spent shows with the caption, not when the hit lands (FX review r8 P2-2)
+ cpx #SLOT_ENEMY*2
+ bcs +
+ jsr BtDrawStatus
++
  jsr BtBuildTargets
  lda bt_ntargets
  bne +

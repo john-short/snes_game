@@ -674,7 +674,8 @@ FX['keeper'] = S(
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_CONE, 18, 0, 0),
     ('tint', SUB_STAGE, 0x20, 12, 10, 6, 10), ('wait', 10),
     ('sfx', 'FIRE'), ('spawn', 'keeper'), ('wave', 3, 30), ('hitflash', 16), ('quake', 2, 16),
-    ('wait', 16), ('untint', 6), ('wait', 6), ('tint', ADD_STAGE, CW_ALL, 14, 8, 1, 2), ('wait', 6),
+    ('wait', 16), ('untint', 6), ('wait', 6), ('tint', ADD_STAGE, CW_ALL, 8, 5, 1, 3), ('wait', 6),   # (r8: 14,8,1 saturated Corvane's coat into gold stripes)
+   
     ('untint', 10), ('wait', 10), ('winoff',), ('pose', 0), ('end',))
 FX['mend'] = S(
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 12, 0, 0),
@@ -935,7 +936,7 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
     ('quake', 1, 3), ('wait', 40), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 3, 10),
     ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7jolt', -60, 0, 8), ('wait', 20),
     # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
-    ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 40), ('wait', 40), ('end',))   # warm dark (r6)
+    ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 20), ('wait', 16), ('end',))   # (r8: ~70 f near-black stall cut)   # warm dark (r6)
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 # FX review r6 P2-1: a whole-stage 'flash' in a verse lifted everything to flat grey for a frame; the verses swell
 # their own (window) tint instead

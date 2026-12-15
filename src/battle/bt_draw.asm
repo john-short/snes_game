@@ -2380,13 +2380,9 @@ MsgShow:
  phy
  ; the text first, uploaded, then the window and the canvas map in one go: drawn
  ; the other way round the box sat empty for 2-4 frames (FX review r4)
- A8
- lda bg3_dirty            ; a pending map upload caps the next NMI at 48 tiles: the new text would
- A16                      ; go up in two halves (r7: target names changing under the ally cursor)
- and #$00FF
- beq +
- jsl WaitFrame
-+
+ ; (no wait for a pending map upload: that frame showed the old caption cleared, a 1-2 frame gap between
+ ; the target and the action captions, FX review r8 P2-1; the NMI sends a 56-tile canvas first, whole,
+ ; and the map a frame later)
  jsr @canvas
  lda #TEXT_ATTR
  jsl VwfPrep

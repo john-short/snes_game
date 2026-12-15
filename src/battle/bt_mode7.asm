@@ -271,8 +271,8 @@ BtM7Turret:
  A16
  rts
 
-; The Warden's face wakes: from a second in, colours 32-127 step from dark to gold (M7ClockSteps, 8 steps of
-; 224 bytes, one every 16 frames). Slot 0's colours 16-31 are the enemy palette, lit from the start (the hands).
+; The Warden's face wakes: from frame 16, colours 32-127 step from dark to gold (M7ClockSteps, 8 steps of
+; 224 bytes, one every 4 frames). Slot 0's colours 16-31 are the enemy palette, lit from the start (the hands).
 ; Called from BtM7Tick inside WaitFrame: no t0-t7; X/Y are saved by the caller.
 BtM7Wake:
  .ai16
@@ -281,17 +281,19 @@ BtM7Wake:
  beq @done
  lda m7_t
  sec
- sbc #60
- bcc @done
- cmp #128
+ sbc #16                 ; FX review r8 P1-3: grey for ~100 frames then a slow warm-up read as a palette
+ bcc @done               ; not loaded; now it wakes as the fight opens, 8 steps in 32 frames, with a lurch
+ cmp #32
  bcs @done
- bit #$000F
+ bit #$0003
  bne @done
- lsr a
- lsr a
  lsr a
  lsr a                   ; step 0-7
  tay
+ bne +
+ lda #24
+ sta m7_punch            ; the face lurches toward the party as it lights
++
  lda #0
 -
  cpy #0
