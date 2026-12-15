@@ -264,11 +264,11 @@ def chevron():
     return c
 
 
-def muzzle(f):
+def muzzle(f, right=False):   # flash of a shot to the left (party); right=True for an enemy's
     def fn(dx, dy, r):
         a = math.atan2(dy, dx)
         rr = [6.5, 7.5][f] * (0.4 + 0.6 * abs(math.cos(a * 2.5)) ** 2)
-        if dx > 2:
+        if (dx < -2) if right else (dx > 2):
             rr *= 0.5
         if r < rr * 0.5:
             return W
@@ -422,7 +422,7 @@ B16 = [  # region B: tiles 352-511 (five 16x16 rows)
     ('SHARD', [shard(0), shard(1)]), ('CRYSTAL', [crystal(f) for f in range(3)]),
     ('WAVE', [wave(0), wave(1)]), ('WIND', [wind()]),
     ('BOLT', [bolt(0), bolt(1)]), ('WISP', [wisp(0), wisp(1)]), ('CHEVRON', [chevron()]),
-    ('MUZZLE', [muzzle(0), muzzle(1)]), ('RING', [ring()]),
+    ('MUZZLE', [muzzle(0), muzzle(1)]), ('MUZZLER', [muzzle(0, True), muzzle(1, True)]), ('RING', [ring()]),
     ('ANCHOR', None),         # 32x32 at the start of row 4 (448/450 + 480/482)
     ('SMOKE3', [smoke(2)]), ('SPLASH', [splash(0), splash(1)]), ('STAR', [star16(0), star16(1)]),
     ('GLOW', [glow(0), glow(1)]),
@@ -575,6 +575,9 @@ TEMPLATES = [
     T('anchor', OR_ABOVE, 'ANCHOR', 1, 2, 16, vy=60, ay=12, dy=-24, size=2),
     T('aim', OR_TGT, 'CROSS', 1, 2, 30, flags=F_BLINK),
     T('muzzle', OR_CASTER, 'MUZZLE', 2, 2, 8, dx=-14, dy=-2, flags=F_ONCE),
+    T('emuzzle', OR_CASTER, 'MUZZLER', 2, 2, 6, dx=22, dy=-4, flags=F_ONCE),     # an enemy gun's flash
+    T('esmoke', OR_CASTER, 'SMOKE', 3, 4, 28, count=2, stagger=3, dx=24, dy=-6, rx=4, ry=3, vx=14, vy=-10,
+      flags=F_ONCE),
     T('boom', OR_TGT, 'FIREBALL', 2, 2, 14, count=3, stagger=4, rx=14, ry=10, flags=F_ONCE),
     T('boomsmoke', OR_TGT, 'SMOKE', 3, 4, 20, count=3, stagger=4, rx=14, ry=10, vy=-8, flags=F_ONCE),
     # boss deaths
@@ -806,10 +809,11 @@ FX['volley'] = S(
 # a gun fires (the Meridian's Long Guns, the fort's guns; towers r1 showcase #10): the muzzle flash as a warm
 # cone window from the gun, the shock running down the screen as a per-line BG1 ripple (enemy-motion hook),
 # a quake, a short white flash, smoke. ~40 frames
-FX['cannon'] = S(
-    ('sfx', 'CANNON'), ('win', 1, W_CONE, 18, 0, 0), ('tint', ADD_STAGE, CW_IN, 16, 10, 2, 3), ('cycle', 1),
-    ('spawn', 'boom'), ('wave', 4, 20), ('quake', 3, 14), ('flash', 14, 5), ('hitflash', 10), ('wait', 8),
-    ('spawn', 'boomsmoke'), ('wait', 10), ('untint', 8), ('wait', 8), ('winoff',), ('cycle', 0), ('end',))
+FX['cannon'] = S(   # muzzle flash at the barrel, a warm (not white) add, a kick, smoke; the shell bursts on the party
+    ('sfx', 'CANNON'), ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 12, 6, 0, 1), ('quake', 2, 6),
+    ('spawn', 'esmoke'), ('wait', 3), ('untint', 8), ('wait', 6),
+    ('cycle', 1), ('spawn', 'boom'), ('wave', 3, 16), ('quake', 3, 12), ('hitflash', 10), ('wait', 8),
+    ('spawn', 'boomsmoke'), ('wait', 18), ('cycle', 0), ('end',))
 FX['crush'] = S(
     ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('quake', 3, 14), ('hitflash', 10),
     ('wait', 18), ('end',))

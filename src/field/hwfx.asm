@@ -885,14 +885,34 @@ AurBuild:
  adc #11
  sta hw_w
  jsr @span
- ; colour: green and violet hems by fold phase
+ ; colour: green and violet hems by fold phase, faded by screen line
+ ; (level 7 above line 48, one level less every 8 lines, 0 from line 104)
  phx
+ lda hw_l
+ sec
+ sbc #48
+ bcs +
+ lda #0
++
+ lsr a
+ lsr a
+ lsr a
+ cmp #7
+ bcc +
+ lda #7
++
+ eor #7                  ; level
+ xba
+ lsr a
+ lsr a                   ; level * 64
+ sta hw_a
  lda hw_y
  clc
  adc hw_at
  lsr a
  lsr a
  and #$003F
+ ora hw_a
  tax
  lda.l AurG,x
  sta hw_a
