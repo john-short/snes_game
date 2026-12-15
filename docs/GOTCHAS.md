@@ -774,10 +774,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
-- Maps fill `$B0-$BE` and scripts start in the bank after the last map (build/maps/last_bank). When the maps
-  spill one more bank the build fails with "overlapping output at C08000" (scripts pushed to `$C0`, the
-  backdrops' bank). mapc now packs maps first-fit; if they still grow past `$BE`, ask the main build thread
-  for a bank.
+- Maps fill `$B0-$B8` (LZR-packed since Dec 15) and scripts start in the bank after the last map
+  (build/maps/last_bank), then spill to `$89`, `$FF`, `$FB`. When everything outgrows those the build fails in scriptc
+  or with "overlapping output"; ask the main build thread for a bank. Map cells and metatile tables in ROM are LZR
+  streams: never read `Map_*_cells` / `Map_*_mt` bytes raw (tools: decompress with lzr.decompress).
 - A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
   the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
   (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.

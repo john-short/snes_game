@@ -3,7 +3,7 @@ tileset: brindle_bay
 music: SONG_VILLAGE
 encounters: brindle
 name: Brindle
-flags: save clouds
+flags: save clouds encrare
 legend:
   . bb0
   , bb1
