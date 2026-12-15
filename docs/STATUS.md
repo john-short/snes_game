@@ -20,6 +20,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
   longer 30+ minutes in.
 - CONTENT.md has the measured chapter minutes and level bands.
+- Chapter 1 pacing (the review counted ~60 fights in the first hour): the six Chapter 1 enemies give twice the XP
+  (enemies.py xp=2.0) and the Brindle seabed and Gull Cave 1-3 are `encrare`. play_ch1 now fights 19 times (was 57),
+  meets the Hermit King at L5 and leaves at L6, with or without its levelling loops.
 
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
@@ -309,6 +312,10 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
+  Gale Rock anchor board, Tobiah's log, the Varrin oar, Liss's red mitten, the Veil books, Odile's basket, Maren's
+  buoy, Pip's cap, the Colls' one lamp, Hob's fish basket, Bran's bundle, the mason's chisel at the empty plinth);
+  wells 48 px and each its companion's (flooded, chalked dial lock, sealed grate, dark with an empty hook).
 - Pendulums are live `swing` actors (build thread); ledge 1's bob is speed 1 (`speed 1 1` in p8_init: half rate, the
   teaching ledge; play_ch8 times it over 512 frames); BtM7Init points ch2 at `M7ClockGlowHdma` for flag 4. The Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
@@ -803,6 +810,13 @@ What changed and why: docs/ECONOMY.md.
   Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
   report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
   the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
+  UI review r3 (7.5/10, milestones/ui-r3) fixes (Dec 15): P1 list latency: VwfPutChar rewritten (one pass, shift
+  table, same pixels), VwfClear by DMA, 160-tile NMI upload: Item list open 18 -> 8 frames, Arts 10 -> 6, scroll
+  15 -> 6 with no torn frame. P2: equip Lck row off the frame; empty command window during actions and at battle
+  start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
+  window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
+  party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
+  136 px). Open: shop per-member change, P3 list.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -847,6 +861,9 @@ What changed and why: docs/ECONOMY.md.
   Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
   from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
   muzzle flash.
+- Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
+  134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
+  6-7); smears are thin unlined crescents traced by the weapon tip.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
