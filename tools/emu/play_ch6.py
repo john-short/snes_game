@@ -287,7 +287,8 @@ try:
     scene(lambda: flag('G6_M3'), 100)
     need('G6_M3', 'the sergeant')
     shrine(8, 12)
-    grind_floor(31, (9, 13), (20, 13), lambda: shrine(8, 12))   # the Mire wants ~31-33
+    if os.environ.get('PLAY_GRIND'):                            # Ch6 play r3: the Roc and the Mire hold without it
+        grind_floor(31, (9, 13), (20, 13), lambda: shrine(8, 12))   # the Mire wants ~31-33
     warp_to(21, 10, 'gale_gallery', 'up')
     scene(lambda: flag('G6_GALLERY'), 100)
     snap('gallery')

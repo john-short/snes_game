@@ -98,7 +98,7 @@ def pose_of(name, i):
         ik[s + '_shin'] = (tgt, _bend(sk, base, s + '_thigh', s + '_shin', tgt, knee))
     if w is None and 'weapon' in sk.bones:
         pass
-    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'lines', 'smoke',
+    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'lines', 'sweat', 'smoke',
                                'brow', 'drop')
             if k in p}
     pose = Pose(pel, abs=ab, ik=ik, tilt=p['tilt'], w=w, pose_i=i, **misc)
@@ -702,13 +702,13 @@ def motion_post(f):
                     dx, dy = x + 0.5 - hand[0], y + 0.5 - hand[1]
                     d = dx * u[0] + dy * u[1]
                     p_ = abs(dx * perp[0] + dy * perp[1])
-                    k = (13.0 - d) / 12.5                 # r12: 0 at the head .. 1 at the hand
-                    if not 0.0 <= k <= 1.0:
-                        continue
-                    if p_ > 6.5 * (1 - k) ** 1.2 + 1.2:   # r12: wider and brighter (blind r11: a token streak)
-                        continue
-                    if fr[y][x] == 0:
-                        fr[y][x] = core if k < 0.3 else mid if k < 0.6 else tail
+                    # r13 (blind r12: the V wake read as an arrowhead): three speed streaks trailing back along
+                    # the shaft from the head, the outer two shorter, each fading from light to mid
+                    for off, ln in ((-3.0, 10.0), (3.0, 10.0), (-5.5, 6.0)):
+                        q = dx * perp[0] + dy * perp[1]
+                        back = 13.0 - d                       # 0 at the head, growing toward the hand
+                        if abs(q - off) < 0.6 and 0.0 <= back <= ln and fr[y][x] == 0:
+                            fr[y][x] = core if back < ln * 0.5 else mid
         f.post.insert(0, wake)
     if f.pose.get('lines'):
         # r12 (pistol snap; a swing smear read as a pistol-whip): three tapered speed lines trailing the forearm
@@ -733,12 +733,30 @@ def motion_post(f):
         f.post.append(smoke)
 
 
+def sweat_post(f):
+    """r13 hurt (blind r12: the pain faces change 2-3 px): two outlined sweat drops flying off the back of the head."""
+    if not f.pose.get('sweat'):
+        return
+    hx, hy = f.J['head']
+    def go(fr, hx=hx, hy=hy):
+        for ox, oy in ((7, -6), (10, -2)):
+            x, y = int(hx + ox), int(hy + oy)
+            for dx, dy, c in ((0, -1, O), (-1, 0, O), (1, 0, O), (0, 0, LT), (0, 1, LT), (-1, 1, O), (1, 1, O), (0, 2, O)):
+                if 0 <= x + dx < W and 0 <= y + dy < H and fr[y + dy][x + dx] == 0:
+                    fr[y + dy][x + dx] = c
+    f.post.append(go)
+
+
 def glow_post(f):
     """Cast: a light gathered in the open free hand (3x3, white core)."""
     if not f.pose.get('glow'):
         return
     x, y = f.J['f_fore']
-    col = AC[1]
+    # r13 (blind r12: one pasted burst for all, Pell's on his hair): each hero's own light; Pell's at the wand tip
+    col = {'mira': CO[2], 'osk': AC[1], 'pell': CO[2], 'tamsin': AC[1]}[f.name]
+    if f.name == 'pell':
+        a = math.radians(f.J.angle('weapon'))
+        x, y = f.J['f_fore'][0] + math.cos(a) * 11.5 + 2.0, f.J['f_fore'][1] + math.sin(a) * 11.5 + 1.0
     def go(fr, x=x - 2.0, y=y - 1.0):
         # r12 (blind r11: a 3-4 px spark): a 3x3 white core, a ring, and long rays
         pts = [(dx, dy, LT) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
@@ -780,6 +798,7 @@ def render_frame(name, i):
     DRAW[name](f)
     glow_post(f)
     motion_post(f)
+    sweat_post(f)
     pal = BP.pal16(name)
     raw = reduce.average(f.hi, pal, GROUPS, keep=KEEP, bg_rgb=pal[O])
     c = cleanup.orphans(raw, protect=KEEP)
