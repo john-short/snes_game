@@ -558,6 +558,26 @@ BtM7Tick:
  adc m7_inv
  sta m7_inv
 @nopunch:
+ ; an Art's jolt (FX op m7jolt): zoom in by m7_fz, turn by m7_fa, both easing to 0
+ lda m7_fz
+ beq @nofz
+ eor #$FFFF
+ sec
+ adc m7_inv
+ sta m7_inv
+ lda m7_fz
+ jsr @ease
+ sta m7_fz
+@nofz:
+ lda m7_fa
+ beq @nofa
+ clc
+ adc m7_ang
+ sta m7_ang
+ lda m7_fa
+ jsr @ease
+ sta m7_fa
+@nofa:
  ; topple: spin up, shrink, drop
  lda #M7_CENTRE - M7_SCREEN_Y
  sta bg1_vofs
@@ -638,6 +658,28 @@ BtM7Tick:
  plx
  plp
  rtl
+; A (signed) -> A - A / 2^(m7_fd+1) (rounded toward 0 at the end); m7_fd >= 8 holds it
+@ease:
+ ldx m7_fd
+ cpx #8
+ bcc +
+ rts
++
+ sta m7_s3
+-
+ cmp #$8000
+ ror a
+ dex
+ bpl -
+ cmp #0
+ bne +
+ lda #0
+ rts
++
+ eor #$FFFF
+ sec
+ adc m7_s3
+ rts
 
 ; A = signed value (|A| <= 256) -> A = A * m7_inv / 256, signed.
 M7MulInv:

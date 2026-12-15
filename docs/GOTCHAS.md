@@ -474,7 +474,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   only ever inlined by `call`.
 - **`DrawMetatileNow` (MapSet, script `copytile`) queues `mt_buf` by address.** Two cells in one frame used to
   both upload the second cell's words (the Mire's sawtooth boards, wrong mirror tiles). It now waits a frame when
-  `mt_buf` is still queued. It is now a ring of `MT_SLOTS` (8) cells in the $1700 block, at most `MT_PER_FRAME`
+  `mt_buf` is still queued. It is now a ring of `MT_SLOTS` (8) cells at $1680, at most `MT_PER_FRAME`
   (4) a frame (16 of the 24 DMA queue entries), so N copied cells take N/4 frames: still keep big swaps behind a
   short fade or white glint, or the redraw shows as rows changing.
 - **Script `shake` (OpShake) scrolls the BG layers only.** Sprites stay put, so actors seem to slide over a shaking
@@ -676,11 +676,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
   song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
 - **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
-  `b_hit >= 13` (the first 4 of the hit's 16 frames) OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and colours 2-15 get a light
-  red cast (red + (31-red)/4, green and blue x 3/4; outline colour 1 untouched), then restored (sprite review r3: the old
-  9-frame cast with green/blue halved read as a whole-body red fill). The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
-  `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/8, green and blue x3/4: halved after review r3), then
-  restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
+  `b_hit >= 14` (the first 3 of the hit's 16 frames) OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and colours 2-15 go
+  half way to white (outline colour 1 untouched), then restored. The old shared PAL_HURT averaged all heroes' colours per
+  index, and the later red casts read as a flat red silhouette (reviews r3, r4).
   Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
 - **Screen tints and flashes stop at the stage (FX review r4 "window wash").** HDMA ch7 writes CGADSUB per line
   (FxMathHdma: `cgadsub_shadow` down to FX_STAGE_BOT = 152, then 0), so colour math never reaches the status
@@ -697,6 +695,16 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Clearing popups doesn't clear OAM**: only BtDrawSprites rebuilds it, and nothing ran a battle frame between
   BtActionEnd and the next caption, so numbers hung into the next action (FX review r4). BtActionEnd now clears the
   popups, hides the caption and runs one BtFrame. Hero numbers 2 and 4 sit 14 px lower (party-wide heals).
+- **Mode 7 fights (the Warden's face) ignore mosaic and additive tints, and have no stage-only colour math** (ch7
+  is the battle CGADSUB table only outside Mode 7): a `flash` there whitens the windows too. Give each Warden Art its own
+  move of the face with `m7jolt` (Tick snaps, Gaze leans in, Starve draws back, Last Light falls away and rushes in,
+  Pendulum sways, Rewind turns back); the face phase ends (FX 'stop') with shards and the face held far away (ease 8).
+  Don't turn the face for long or by much: the numerals jag (art r7).
+- **Captions and the results panel are filled unseen** (VwfPrep, VwfSync), then DrawWindow + VwfMap put box and text up
+  in one BG3 map upload: drawing the box first showed it empty for 2-4 frames (FX review r4).
+- **The hero hurt flash is half-white for 3 frames** (`(c >> 1) + 15` per channel, FxHurtTint), the same as the
+  enemies' hit flash; the red casts read as a flat red silhouette in two reviews.
+- **The boss tear's mosaic is a fine grain (size 0-4)**: blocks up to 16 px read as a crude pixelate (Hoarfrost).
 - **Enemy hit flash**: the first 2 frames go 3/4 of the way to white per channel (`31 - (31-c)/4`, one
   eor/lsr/and/eor per colour: `t5 = 33` in BtWhitenEnemyPal), then the half-white frames; the half flash alone
   read as translucent ghosting on bosses.
@@ -1040,3 +1048,5 @@ merge, since an edit to the same line by two threads keeps both versions.
 - An HDMA channel that writes INIDISP (the Deep Clock tick) lifts forced blank on every line it touches: left running
   into a map load, VRAM DMA lands during display and is dropped (garbled tiles, timing dependent: the review's bisect
   blamed unrelated PRs). Stop such channels before any fade or load (`ClockTickOff`; FieldEnterMap `stz HDMAEN`).
+- Never `walk` and `move` the same actor at once: `move` steps it in its own loop while WalkTick steps it too (double speed, wrong cell). `walkwait` first. A `walk` that is still going when the script ends finishes before the field takes over (RunScript calls WalkFlush), so a long walk at a script's end delays control by its length.
+- `walk` has 6 slots: a 7th concurrent walk is skipped silently (its steps are read past). Set `speed N 1` before a `walk` for a slow procession that lasts through a text box.

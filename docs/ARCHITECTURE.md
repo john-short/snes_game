@@ -365,6 +365,13 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swell). Script commands (scriptc
 `STAGE`): `glow X Y R warm|cold|die|off` (X, Y in map px / 4), `swell ROW AMP|off` (ROW map px / 4),
 `letterbox H|off`, `aurora on|off`, `memory on|off`, `chart in|towers|chain|dark|out`.
+
+**Parallel walks** (`walk ACTOR steps...`, `walkwait`; stage.asm WalkTick): `walk` takes the same steps as `move`
+(up2, face_left, aside_up) but the script goes straight on, so people walk while a text box types and waits. Up to
+6 walks at once (WK_N slots of 16 bytes in the hw RAM block: actor, read index, up to 11 step bytes); a second
+`walk` for the same actor replaces its queue. ScriptFrame calls WalkTick every frame (it saves t0-t7, which
+ScriptFrame's callers count in). `walkwait` holds the script until all walks are done, and RunScript's end does
+the same, so no one is left between cells. StageReset (a new map) drops them.
 - **glow**: a lamp's flare. Colour window 1 per line is a four-point star round a small disc (`GlowW`, radius 0-63,
   tools/art/hwfx.py) and colour math ADDS (CGWSEL `$10`, CGADSUB `$13`: not the backdrop) a colour ch6 writes per line
   (COLDATA twice: red+green, then blue) at the row's level (`GlowL`). It breathes (radius +-2, level 9-16); `die`

@@ -240,7 +240,7 @@ script e8_ep_gallow
   text "The ships that lay in the mud for six weeks are upright at the quay with the tide under them, and somebody on every deck is shouting about it."
   emote 10 excl 30
   text "Durrow: Tonics! Durrow's own! Fair price! I said fair, didn't I? Fair as the tide! Get your tonics here at a fair price, for once in your lives!"
-  move 11 left2 face_down
+  walk 11 left2 face_down
   emote 11 music 40
   text "Teo: Look! Look at it! Don't need the stick! Well, I need the stick a bit. I need the brace. But look, I'm standing on a quay and it's got sea next to it!"
   face 11 left
@@ -251,8 +251,8 @@ script e8_ep_gallow
   # the Tern's people walk in along the quay from the cutter's end (review r7: narrated only)
   spawn 13 wick 26 22 left
   spawn 14 sailor 26 23 left
-  move 13 left5
-  move 14 left4
+  walk 13 left5
+  walk 14 left4
   face 12 right
   text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
 out:
@@ -363,9 +363,9 @@ script e8_ep_veil
   # the clerks file in behind Fenwick during their line (review r7: they were only narrated)
   spawn 8 proctor 13 19 right
   spawn 9 proctor 11 19 right
-  move 15 right2 face_up
-  move 8 right2 face_up
-  move 9 right2 face_up
+  walk 15 right2 face_up
+  walk 8 right2 face_up
+  walk 9 right2 face_up
   text "Behind her, a row of clerks in Proctors' grey are carrying books up the Archive steps. Proctor Fenwick is at the front."
   face 15 right
   text "Proctor Fenwick: We asked to be filed again. Properly, this time. By choice. Under H, for Helped."

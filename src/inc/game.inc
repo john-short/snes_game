@@ -183,7 +183,13 @@ ch_x1:         .res 2     ; ... to these over 128 frames of the phase
 ch_y1:         .res 2
 ch_s1:         .res 2
 dbg_eart:      .res 2     ; test hook (fx_shots --enemy-art): nonzero = every enemy uses Art dbg_eart-1
-mt_buf:        .res 16*MT_SLOTS    ; DrawMetatileNow ring (field/map.asm): 8 words a cell (BG2 2x2, BG1 2x2)
+; parallel walks (stage op `walk`, stage.asm WalkTick): WK_N slots of WK_SZ bytes: +0 actor*2 + 1 (0 = free),
+; +2 read index, +4.. the step bytes as `move` encodes them, $FF-terminated
+wk_slot:       .res 6*16   ; WK_N * WK_SZ
+wk_on:         .res 2      ; slots in use
+wk_tsave:      .res 16     ; t0-t7 across WalkTick (ScriptFrame's callers keep counters in them)
+wk_y:          .res 2      ; WalkTick: the slot being stepped
+wk_d:          .res 2      ; WalkTick: an aside step's first direction
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
@@ -300,7 +306,14 @@ save_dir:      .res 2
 chars:         .res 4*64   ; character records (see CHR_* offsets)
 save_end:
 .endv
-.assert save_end <= $1700, "save RAM too large (hw vars from $1700, game.inc)"
+.assert save_end <= $1680, "save RAM too large (mt_buf from $1680, hw vars from $1700, game.inc)"
+
+; DrawMetatileNow ring (field/map.asm): 8 words a cell (BG2 2x2, BG1 2x2). Low RAM: the DMA reads bank $00.
+.virtual $1680
+mt_buf:        .res 16*MT_SLOTS
+mt_buf_end:
+.endv
+.assert mt_buf_end <= $1700, "mt_buf overflows into hw vars"
 CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
 .assert save_end - save_start <= $800, "checkpoint buffer too small"
 
