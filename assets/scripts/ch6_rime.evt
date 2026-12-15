@@ -21,8 +21,7 @@ script r6_isle_init
   party pell 0 20 33 up
   fadein
   wait 40
-  text "The Rime Light. Three nights over the ice by the lantern mast, the cracks showing black in its beam, the runners singing."
-  text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
+  text "The Rime Light, after three nights over the ice by the lantern mast. It stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
   hide osk
@@ -41,7 +40,6 @@ script r6_isle_talk
   emote osk dots 40
   text "Osk[sad]: ...This was hers."
   text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
-  text "Pell: The almanacs say it was the brightest on the sea. Folk on the Shelf read by it in bed."
   text "Tamsin: An Admiralty station, supplied by sledge from Gale Rock. ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
   emote player dots 40
   text "Mira[sad]: Then I'll ask you to read it to me, after."
@@ -53,7 +51,6 @@ done:
 script r6_house
   text "The station house. The snow has drifted right up over the door, and the door has frozen into its frame."
   text "Through the window, in the light of Mira's lantern: a table laid for two, the plates rimed white; a child's mitten on the chair back, very small, knitted in red."
-  text "Mira looks at it for a long time."
   text "Mira[sad]: ...That's mine. I left it. I was six."
   end
 
@@ -177,13 +174,11 @@ script r6_log
   text "The station log, chained to the desk. The last entries are in a quick, slanting hand that Mira has only ever seen on the back of one of Father's charts."
   text "\"Wind north, falling. Ice making in the sound. Oil enough for the winter. M. asked again today why the light has to go round. Told her: so everybody gets a turn.\""
   text "Mira reads the next line aloud. \"Something in the lamp tonight. Cold in the lens, and the flame burning low and blue, as if something were drinking it. I will sit up with it.\""
-  text "She stops."
   emote player dots 40
-  text "Mira[sad]: Father said the ice. He always said she went out on the ice."
   text "The rest of the page is empty."
   cast pell
   text "Pell[sad]: Mira..."
-  text "Mira[sad]: That's the night. That's the last night. It's all right. I'm all right. I just... I don't want to read the next page down here."
+  text "Mira[sad]: That's the last night. I'm all right. I just don't want to read the next page down here."
   uncast
   end
 again:
@@ -245,11 +240,10 @@ script r6_f3_init
   if R6_F3 -> done
   setflag R6_F3
   fadein
-  text "The gallery under the lamp room. The whole floor is one sheet of ice, polished like a lens, and the meltwater froze in pillars where it came down. The windows are white with frost from the inside."
-  text "Mira puts one boot on it, and the boot keeps going. Out here a step doesn't stop until something stops it."
-  text "It's very quiet. Mira can hear her own breath, and the tick of the ice, and far below, very faint, Osk arguing with somebody."
+  text "The gallery under the lamp room: one sheet of ice, polished like a lens. Mira puts one boot on it, and the boot keeps going. Here a step doesn't stop until something stops it."
+  text "It's very quiet: her own breath, the tick of the ice, and far below, very faint, Osk arguing with somebody."
   text "Mira: ...Hold fast the light, and let it go."
-  text "Her voice is very small in the cold. She says it again anyway, louder, and the ice seems to listen."
+  text "Her voice is very small in the cold. She says it again, louder."
 done:
   end
 

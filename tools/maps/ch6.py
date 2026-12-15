@@ -354,6 +354,7 @@ def shelf():
     sail_row(m, 13, 19, 23, 'w6_sail_shelf')
     for x in range(11, 22):
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
+        m.trigger(x, 21, 'b6_leave', 'if IB_STOOD')           # after the camp: down to the boat, the night run home
     m.set(13, 11, 'brazier')                                   # the picket's fire
     m.npc(15, 9, 'wick', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
     m.npc(20, 12, 'hannah', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
