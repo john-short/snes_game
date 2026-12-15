@@ -359,6 +359,34 @@ BtDrawMember:
  sec
  sbc #23
  sta t1
+ lda b_status,x           ; asleep: a z drifts up from the head, over and over (r9 P1-2)
+ and #ST_SLEEP
+ beq @nz
+ lda t1
+ pha
+ lda bt_frame
+ lsr a
+ lsr a
+ and #$000F               ; 0-15 px risen
+ pha
+ lda t1
+ clc
+ adc #6
+ sec
+ sbc 1,s
+ sta t1
+ pla
+ lsr a
+ clc
+ adc b_x,x                ; drifting right as it rises
+ sta t0
+ lda #FXT_ZED | (4 << 9) | $3000
+ sta t2
+ lda #0
+ jsl OamPut
+ pla
+ sta t1
+@nz:
  ; palette = hero id (BtLoadPal puts the four tinted hero palettes in 0-3);
  ; the hurt flash tints that palette in place (FxHurtTint)
  jsl FxHurtTint
@@ -426,6 +454,12 @@ BtMemberPose:
 +
  lda b_pose,x
  bne @pose
+ lda b_status,x           ; asleep: slumped (the ready stance read as awake: FX review r9 P1-2)
+ and #ST_SLEEP
+ beq +
+ lda #POSE_WEAK
+ rts
++
  lda b_buff,x
  and #BU_GUARD
  beq ++
@@ -579,9 +613,11 @@ BtShowNumberOn:
  lda b_y,x
  sec
  sbc #16                  ; FX review r6 P2-3: at b_y - 6 a boss's number sat on its face for 30 frames
- cmp #40                  ; (under the caption box)
- bpl +
- lda #40
+ bmi ++                   ; (under the caption box: bpl let 30 through, the Warden arms' numbers went
+ cmp #36                  ; under its bottom edge, FX review r9 P1-1)
+ bcs +
+++
+ lda #36
 +
  sta t1
  cpx #SLOT_ENEMY*2
@@ -642,6 +678,14 @@ BtShowNumberOn:
  ply
  pla
  sta t3
+ lda t1                   ; a hero's number stepped up past the caption box: keep it under (r9)
+ bmi +
+ cmp #36
+ bcs ++
++
+ lda #36
+ sta t1
+++
  ; find a free popup
  ldx #0
 -
