@@ -554,7 +554,7 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
+  shaft and the foot of its last ramp. The bobs swing (move `swing`, field/clockfx.asm); a catch (the party on the bob's ledge rows within 18 px) is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. play_ch8 hops niche to niche, timing each hop from one recorded swing (`pendulum()`). The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.

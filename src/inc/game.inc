@@ -178,6 +178,7 @@ ch_s0:         .res 2
 ch_x1:         .res 2     ; ... to these over 128 frames of the phase
 ch_y1:         .res 2
 ch_s1:         .res 2
+dbg_eart:      .res 2     ; test hook (fx_shots --enemy-art): nonzero = every enemy uses Art dbg_eart-1
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
