@@ -690,6 +690,22 @@ MnDrawDetail:
 +
  jsr MnMetaChapter
  bcs @nochap
+ ; "Chapter n: <title>" so it doesn't read as the file's location (UI review r3 P2-5)
+ pha
+ MATTR PAL_GOLD
+ lda #3
+ sta t0
+ lda #FS_DROW + 2
+ sta t1
+ LPTR MStrChapter, ptr0
+ jsl PrintStr
+ lda 1,s
+ clc
+ adc #'0'
+ jsl PrintChar
+ LPTR MStrColonSp, ptr0
+ jsl PrintStr
+ pla
  dec a
  asl a
  tax
@@ -697,11 +713,6 @@ MnDrawDetail:
  sta ptr0
  lda #^FsChapNames
  sta ptr0+2
- MATTR PAL_GOLD
- lda #3
- sta t0
- lda #FS_DROW + 2
- sta t1
  jsl PrintStr
  MATTR PAL_WHITE
 @nochap:
@@ -1301,6 +1312,7 @@ MStrFile: .db "File ", 0
 MStrEmpty: .db "- Empty -", 0
 MStrNoJourney: .db "No journey saved here.", 0
 MStrChapter: .db "Chapter ", 0
+MStrColonSp: .db ": ", 0
 MStrOlderSave: .db "Older save", 0
 MStrOlderBuild: .db "Older build", 0
 MStrCh1: .db "Brindle Isle", 0

@@ -8,7 +8,7 @@
 CFG_SRAM = $701800
 OPT_COUNT = 4
 OPT_ROW0 = 7                    ; first option label row
-OPT_PITCH = 4                   ; rows per option (label, choices, 2 blank)
+OPT_PITCH = 5                   ; rows per option (label, gap, choices, 2 blank; the code multiplies by 5)
 
 ; Read the options from SRAM, or set the defaults (jsl, any DB).
 CfgLoad:
@@ -147,8 +147,9 @@ MnOptions:
  sta t0
  lda m_cur
  asl a
- asl a                   ; * OPT_PITCH
+ asl a
  clc
+ adc m_cur               ; * 5 (label, gap, choices, two blank rows)
  adc #OPT_ROW0
  sta t1
  jsr MnCursor
@@ -244,6 +245,7 @@ MnOptDraw:
  asl a
  asl a
  clc
+ adc m_tmp               ; * 5
  adc #OPT_ROW0
  sta m_tmp+2             ; label row
  lda #4
@@ -259,9 +261,10 @@ MnOptDraw:
  sta ptr0+2
  MATTR PAL_GOLD
  jsl PrintStr
- ; choices on the next row
+ ; choices two rows down: a gap under the label (UI review r3 P2-6)
  lda #5
  sta t0
+ inc m_tmp+2
  inc m_tmp+2
  lda m_tmp
  asl a
@@ -315,7 +318,7 @@ MStrOptSoundC: .db "Stereo", 0, "Mono", 0
 MStrOptWin: .db "Window colour", 0
 WinThemeNamesM: .db "Blue", 0, "Teal", 0, "Plum", 0, "Slate", 0, "Umber", 0
 .assert WIN_THEMES == 5, "update WinThemeNamesM (menu_opts.asm) to match wingrad.py THEMES"
-MStrOptMsgH: .db "How fast dialogue appears.", $0A, "Hold A or B to fill a page.", 0
-MStrOptBattleH: .db "How long battle messages", $0A, "stay on screen.", 0
-MStrOptSoundH: .db "Stereo, or Mono for one", $0A, "speaker.", 0
+MStrOptMsgH: .db "Dialogue speed. Hold A or B to fill a page.", 0
+MStrOptBattleH: .db "How long battle messages stay on screen.", 0
+MStrOptSoundH: .db "Stereo, or Mono for one speaker.", 0
 MStrOptWinH: .db "The colour of every window.", 0

@@ -20,54 +20,60 @@ legend:
   / fws30
   \ fws00
   | fws10
-  - fws00+bedr_top
-  _ fw21
-  ~ fw31
-  ^ fw01
-  < fw11
-  > rug_c
-  ( candles
-  ) chair
-  [ fw01+bedr_bot
-  ] fw20
-  { books
-  } fw00
-  0 fw10
-  1 table_l
-  2 table
-  3 table_r
-  4 fw30
-  5 fw00+lamp
-  6 fw31+keg
-  7 fw01+bedr_top
+  - night
+  _ fw00+bedr_top
+  ~ fw21
+  ^ fw31
+  < fw01
+  > fw11
+  ( rug_c
+  ) candles
+  [ chair
+  ] fw01+bedr_bot
+  { fw20
+  } books
+  0 fw00
+  1 fw10
+  2 table_l
+  3 table
+  4 table_r
+  5 fw30
+  6 fw00+lamp
+  7 fw31+keg
   8 fw30+counter_l
   9 fw00+counter_taps
   a fw10+counter_r
-  b fw00+bedr_bot
-  c fw31+plant
-  d fw31+mat
-  e fw31+trunk
-  f wall_bot_l
-  g wall_bot
-  h doorway
-  i wall_bot_r
+  b fw20+bed_top
+  c night_t
+  d wardrobe_top
+  e fw31+plant
+  f fw31+mat
+  g fw01+stool
+  h fw11+barrel
+  i fw21+bed_bot
+  j fw31+trunk
+  k fw01+wardrobe_bot
+  l wall_bot_l
+  m wall_bot
+  n doorway
+  o wall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!!!!!=!+!=!;.
   .,*%%%*******;.
-  .,&@$?&/\|&/-;.
-  .,_~^<>(>)_~[;.
-  .,]{}0123>]45;.
-  .,_6^<>>>>_~7;.
-  .,]89a]4}0]4b;.
-  .,_c^<_d^<_e^;.
-  .fggggghgggggi.
+  .,&@$?&/\|&-_;.
+  .,~^<>()([~^];.
+  .,{}01234({56;.
+  .,~7<>((((~^<;.
+  .,{89a{501bcd;.
+  .,~e<>~fghijk;.
+  .lmmmmmnmmmmmo.
   ...............
   ...............
 npcs:
   4 7 villager_m2 down still vi_keeper
-  10 8 pell down still vi_pell unless PELL_JOINED
+  9 8 pell down still vi_pell unless PELL_JOINED
 warps:
   7 10 veil 4 15 down
 init: vi_init
