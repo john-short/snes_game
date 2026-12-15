@@ -680,3 +680,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
   the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
   auto-tiling (a stepped wall turned into a 45-degree face): keep a floor margin round stamped pictures.
+- Map banks ($B0-$BF) and script banks share one budget: scripts start in the bank after the last map and spill
+  into `scriptc.SPILL_BANKS`, which were all in use on Dec 15 (scripts reached $EC). mapc now packs maps
+  first-fit (largest first), which saved a bank, and scriptc starts in the spill banks when maps end at $BF
+  (it used to start at $C0, over the backdrops: "overlapping output at C08000"). A map that grows (more unique
+  metatiles) can still run scripts out of room: ask the main build thread for a bank.

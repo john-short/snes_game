@@ -655,7 +655,7 @@ class Compiler:
             lines.append(f"SCR_{name} = {i + 1}")
         # scripts start in the bank after the maps (mapc writes build/maps/last_bank) and must end by $BF
         lb = os.path.join(ROOT, 'build', 'maps', 'last_bank')
-        bank = int(open(lb).read()) + 1 if os.path.exists(lb) else 0xB8
+        bank = nxt(int(open(lb).read())) if os.path.exists(lb) else 0xB8   # maps ending at $BF: start in the spill banks, not $C0 (backdrops)
         lines.append(f'.org ${bank:02X}8000')
         lines.append('ScriptTable:')
         lines.append(' .dl 0                ; id 0 = no script')

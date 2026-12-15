@@ -676,14 +676,24 @@ def main():
             f.write(f' .dw MapName_{n} & $FFFF\n')
         for n, nm in zip(ids, names):
             f.write(f'MapName_{n}:\n .db "{nm}", 0\n')
-        used = 3 * len(ids) + sum(len(x) + 3 for x in names)
-        for body, size in zip(bodies, sizes):
-            if used + size > 0x8000:
-                bank += 1
-                used = 0
-                f.write(f'.org ${bank:02X}8000\n')
-            f.write(body)
-            used += size
+        # first-fit, largest first: a map goes in the first bank with room, so the
+        # gaps an in-order pack leaves at each bank's end are used (one bank
+        # saved on Dec 15; scripts start in the bank after the last map)
+        fill = [3 * len(ids) + sum(len(x) + 3 for x in names)]
+        put = [[]]
+        for i in sorted(range(len(bodies)), key=lambda i: -sizes[i]):
+            for b in range(len(fill) + 1):
+                if b == len(fill):
+                    fill.append(0); put.append([])
+                if fill[b] + sizes[i] <= 0x8000:
+                    fill[b] += sizes[i]; put[b].append(i)
+                    break
+        for b, items in enumerate(put):
+            if b:
+                f.write(f'.org ${0xB0 + b:02X}8000\n')
+            for i in items:
+                f.write(bodies[i])
+        bank = 0xB0 + len(fill) - 1
     with open(os.path.join(outdir, 'last_bank'), 'w') as f:     # scriptc starts in the next bank
         f.write(str(bank))
     print(f'maps: {len(ids)} compiled (banks $B0-${bank:02X})')
