@@ -25,11 +25,17 @@ POSES = ['kneel', 'sit', 'lie', 'armsup', 'lookup', 'hurt', 'bow', 'surprise']
 # sheets that get poses (sprites.SHEETS names): the party and the key NPCs
 POSE_SHEETS = ('mira', 'osk', 'pell', 'tamsin', 'hob', 'corvane', 'abbess', 'solenne', 'sallow', 'wren',
                'teo', 'rhee')
-# People the cutscenes pose (staging r3) get the four poses scripts give NPCs, to save sprite bank space.
-# A sheet without a pose ignores `pose` (the actor keeps standing).
-NPC_POSE_SHEETS = ('vash', 'orla', 'liss', 'robed', 'elder', 'varrin_elder', 'varrin_elder2', 'proctor',
-                   'marine', 'officer', 'soldier', 'wick', 'fishwife', 'villager_m')
-NPC_POSES = (0, 1, 3, 6)          # kneel, sit, armsup, bow (indexes into POSES / BUILDERS)
+# People the cutscenes pose (staging r3) get only the poses their scenes use, to fit the sprite banks.
+# A pose a sheet lacks is $FF in PoseFrame and `pose` leaves the actor standing.
+NPC_POSE_SHEETS = {
+    'vash': ('kneel',), 'orla': ('sit', 'armsup'), 'liss': ('sit', 'armsup'), 'robed': ('bow',),
+    'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'soldier': ('sit',),
+    'marine': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
+}
+
+
+def _npc_poses(name):
+    return sorted(POSES.index(p) for p in NPC_POSE_SHEETS[name])
 
 W, H = 16, 24
 INK, SKIN, SKIN_D, SLEEVE, SLEEVE_D, EYE = 1, 2, 3, 6, 7, 10
@@ -206,7 +212,7 @@ def pose_frames(name, frames):
     if name not in POSE_SHEETS and name not in NPC_POSE_SHEETS:
         return []
     down, up, side = frames[0].px, frames[3].px, frames[6].px
-    builders = BUILDERS if name in POSE_SHEETS else [BUILDERS[i] for i in NPC_POSES]
+    builders = BUILDERS if name in POSE_SHEETS else [BUILDERS[i] for i in _npc_poses(name)]
     return [_canvas(b(down, side, up)) for b in builders]
 
 
@@ -217,7 +223,8 @@ def pose_table(sheet_names):
         if name in POSE_SHEETS:
             out += [9 + i for i in range(len(POSES))]
         elif name in NPC_POSE_SHEETS:
-            out += [(9 + NPC_POSES.index(i)) if i in NPC_POSES else 0xFF for i in range(len(POSES))]
+            have = _npc_poses(name)
+            out += [(9 + have.index(i)) if i in have else 0xFF for i in range(len(POSES))]
         else:
             out += [0xFF] * len(POSES)
     return out

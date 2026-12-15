@@ -381,8 +381,8 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
-   NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead: only kneel, sit, armsup and bow (`NPC_POSES`, 768
-   bytes a sheet, so they fit the sprite banks). Their other poses are `$FF`: the actor stands.
+   NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead, with only the poses their scenes use (192 bytes a
+   pose): the sprite banks have about 10 KB left (Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
 
 Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
 four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
