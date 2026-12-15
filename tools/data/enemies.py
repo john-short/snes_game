@@ -80,12 +80,13 @@ def E(name, level, art, mult=(1, 1, 1, 1, 1, 1), weak='', resist='', ai=None, dr
 
 ENEMIES = [
     # ---- chapter 1: Brindle Isle and Gull Cave (lv 1-4) ----
-    E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
-    E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30)),
-    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 20)),
-    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 16)),
-    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20)),
-    E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
+    # xp=2.0: half as many fights to the same levels (whole-game flow review r1: ~60 fights in Ch1's first hour)
+    E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40), xp=2.0),
+    E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30), xp=2.0),
+    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 20), xp=2.0),
+    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 16), xp=2.0),
+    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20), xp=2.0),
+    E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50), xp=2.0),
     # boss 1
     E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
@@ -514,6 +515,7 @@ ENCOUNTER_GROUPS = {
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
     'gate_cave': ('gate_cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
+    'hold_quiet': ('meridian_hold', []),     # the Meridian's hold (art r3): its own backdrop for the drowned marines
     'meridian_quiet': ('meridian_qd', []),      # the quarterdeck: Corvane's duel on his own deck
     'meridian':  ('meridian', ['meridian1', 'meridian2', 'meridian3', 'meridian2']),   # the Meridian's gun deck (loyal crew)
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),   # escapement, gears (brass)

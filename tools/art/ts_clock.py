@@ -837,7 +837,7 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     out = np.zeros((h, w), int)
     lit = np.clip(0.55 - 0.5 * dx / R - 0.45 * dy / R, 0, 1)
     rim_in = R - 8
-    teeth = 22
+    teeth = 21                        # review r4: 84 cycle stripes round a 40 px rim, 3 px each (22 gave uneven ones)
     tooth = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
     face = d <= R - 3
     out[face & (d > rim_in)] = np.where(lit[face & (d > rim_in)] > 0.6, MB[4],
@@ -860,9 +860,12 @@ def gear_disc(r_cells=2.5, spoke='ns'):
         t = bridge_t + k * math.pi / 3
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
         along = dx * math.cos(t) + dy * math.sin(t)
-        sm = inner & (across < 3.2) & (along > 0)
-        out[sm] = np.where(lit[sm] > 0.5, MB[2], MB[1])
-        out[sm & (across > 2.2)] = MB[0]
+        sm = inner & (np.abs(across) < 3.2) & (along > 0)
+        # review r4: the spokes ride the TEETH cycle too, a band of light sliding across each spoke in the
+        # direction the rim turns, so the whole wheel turns and not just its rim
+        k4s = np.clip(np.floor((across + 2.4) / 1.2), 0, 3).astype(int)
+        out[sm] = np.array(TEETH)[k4s][sm]
+        out[sm & (np.abs(across) > 2.4)] = MB[0]
     # the bridge: a full-width plated spoke through the hub, railed both sides
     if spoke == 'ns':
         along, across = dy, dx
@@ -949,19 +952,24 @@ def lever_decal(thrown=False):
 STATUE_KINDS = {
     # name: (coat flare, hood, hat, arm, extra, tall)
     'orla':    dict(flare=7, hood=False, hat=None, arm='lamp_high', extra='crown', tall=1.0),
-    'edda':    dict(flare=3, hood=False, hat=None, arm='lamp', extra='shawl', tall=0.95),
+    'edda':    dict(flare=3, hood=False, hat=None, arm='lamp', extra='shawl', tall=0.95, lamp2=True),   # a lamp in each hand
     'gale':    dict(flare=2, hood=False, hat='bicorne', arm='glass', extra='epaulette', tall=1.0),
     'tobiah':  dict(flare=2, hood=False, hat='cap', arm='rope', extra='beard', tall=0.9),
-    'varrin':  dict(flare=3, hood=False, hat='ears', arm='staff', extra='tail', tall=1.05),
+    'varrin':  dict(flare=3, hood=False, hat='ears', arm=None, extra='tail', tall=1.05, neck=True),  # lamp on a rope
     'liss':    dict(flare=5, hood=True, hat=None, arm='lamp', extra='scarf', tall=0.95),
     'veil':    dict(flare=6, hood=True, hat=None, arm='book', extra=None, tall=1.0),
-    'mire':    dict(flare=5, hood=False, hat='shawl', arm='basket', extra=None, tall=0.9),
+    'mire':    dict(flare=5, hood=False, hat='shawl', arm='lamp', extra=None, tall=0.88),
     'ilse':    dict(flare=6, hood=False, hat='wimple', arm='staff', extra='cord', tall=1.0),
     'hob':     dict(flare=2, hood=False, hat=None, arm='stick', extra='young', tall=0.92),
     'k1':      dict(flare=4, hood=False, hat='brim', arm='lamp', extra=None, tall=0.95),
     'k2':      dict(flare=3, hood=True, hat=None, arm='book', extra='beard', tall=0.9),
     'k3':      dict(flare=5, hood=False, hat=None, arm='child', extra='shawl', tall=0.95),
     'k4':      dict(flare=2, hood=False, hat='cap', arm='oar', extra=None, tall=1.0),
+    # the bottom row's plaques (ch8.evt k8_statue1-4)
+    'maren':   dict(flare=1, hood=False, hat=None, arm='polelamp', extra='shawl', tall=0.9),     # boathook, pole lamp
+    'pip':     dict(flare=8, hood=False, hat='cap', arm='lamp', extra='young', tall=0.76),       # coat far too big
+    'sisters': dict(flare=2, hood=False, hat=None, arm='lamp_high', extra='shawl', tall=0.95, twin=True),
+    'bran':    dict(flare=3, hood=False, hat=None, arm='lamp', extra=None, tall=1.0, baby=True),
 }
 
 
@@ -1048,6 +1056,11 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
             top = head_cy - (head_r + 6 if arm == 'lamp_high' else -4)
             mask |= (np.abs(xs - ax - 0.5) < 1.3) & (ys >= top) & (ys < sh_y + 8)
             held |= (np.abs(xs - ax - 0.5) <= 2.6) & (ys >= top - 6) & (ys < top)
+        elif arm == 'polelamp':                                # a lamp on a pole (the Shoals buoys)
+            x0 = cx - half.min() - 1.5
+            top = head_cy - head_r - 9
+            held |= (np.abs(xs - x0) < 0.9) & (ys >= top) & (ys < foot)
+            held |= (np.abs(xs - x0) <= 2.4) & (ys >= top - 5) & (ys < top)
         elif arm == 'staff' or arm == 'stick' or arm == 'oar':
             x0 = cx - half.min() - 1.5 if arm == 'staff' else ax + 1
             top = head_cy - head_r - (5 if arm != 'stick' else -8)
@@ -1066,6 +1079,16 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
         elif arm == 'rope':
             held |= (np.hypot(xs - (cx + 4 * s), ys - (sh_y + 12 * s)) <= 3.4) & \
                     (np.hypot(xs - (cx + 4 * s), ys - (sh_y + 12 * s)) > 1.6)
+        if k.get('lamp2'):                                    # Edda: the second lamp, low in the left hand
+            bx = cx - 4.2 * s
+            mask |= (np.abs(xs - bx + 0.5) < 1.3) & (ys >= sh_y + 2) & (ys < sh_y + 8)
+            held |= (np.abs(xs - bx + 0.5) <= 2.6) & (ys >= sh_y + 8) & (ys < sh_y + 14)
+        if k.get('neck'):                                     # a diver's lamp hung round the neck on a rope
+            held |= (np.abs(xs - cx) <= 2.2) & (ys >= sh_y + 5) & (ys < sh_y + 10)
+            held |= (np.abs(np.abs(xs - cx) - (ys - sh_y) * 0.45 - 0.5) < 0.6) & (ys >= sh_y) & (ys < sh_y + 5)
+        if k.get('baby'):                                     # Bran Eske: the baby asleep in the other arm
+            held |= np.hypot(xs - (cx - 4.5 * s), (ys - (sh_y + 9 * s)) * 0.85) <= 3.0 * s
+            held |= np.hypot(xs - (cx - 3.0 * s), ys - (sh_y + 5.5 * s)) <= 1.7 * s
         mask |= held
         # shade the figure: lit upper left, a core shadow down the right, a darker hem
         lit = np.clip(0.7 - 0.55 * (xs - cx) / max(3, half.max()) - 0.25 * (ys - head_cy) / max(10, foot - head_cy), 0, 1)
@@ -1081,6 +1104,9 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
         if arm in ('lamp_high', 'lamp') and held.any():
             lamp_m = held & (np.abs(ys - (ys[held].min() + 3)) < 1.6) & (np.abs(xs - ax - 0.5) < 1.6)
             cv[lamp_m] = FLM[1]
+        if k.get('baby'):                                     # the baby's swaddling in stone, not bronze
+            sw = held & (xs < cx)
+            cv[sw] = np.array(ST)[np.minimum(tone + 1, 5)][sw]
         # edge: the darkest stone on the silhouette (style 3: own darkest step, not ink)
         e = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
         cv[e & ((xs > cx) | (ys > foot - 3))] = S_OUT
@@ -1089,9 +1115,122 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
         cv[py - 9:py, W // 2 - 3:W // 2 + 3] = BZ[1]
         cv[py - 8:py - 3, W // 2 - 2:W // 2 + 2] = FLM[1]
         cv[py - 7, W // 2 - 1] = FLM[2]
+    if not empty and k.get('twin'):
+        # the Sisters Coll: two keepers back to back, one facing each way (the figure and its mirror)
+        fig = cv[:py].copy()
+        mir = fig[:, ::-1]
+        out = np.zeros_like(fig)
+        out[:, :W - 5] = np.where(fig[:, 5:] != 0, fig[:, 5:], 0)
+        m2 = mir[:, :W - 5] != 0
+        tgt = out[:, 5:]
+        tgt[m2 & (tgt == 0)] = mir[:, :W - 5][m2 & (tgt == 0)]
+        cv[:py] = out
     # plinth outline
     cv[py:Hh, 0] = S_OUT; cv[py:Hh, W - 1] = S_OUT; cv[Hh - 1, :] = S_OUT
     return _np_canvas(cv)
+
+
+# ---------------------------------------------------------------------------
+# relics left by the keepers' plinths (play r2: identical statues, no props). 16x16, one cell, drawn in the
+# floor's own palette (brass, greys, glint) so the tiles never mix palettes and Tileset.unify leaves them be;
+# the two red things (Liss's mitten, Maren's buoy) sit on a full 16x16 block of the cloth palette instead.
+# Canon: ch8.evt k8_* plaques and CH8_ENDING.md 4.1.
+_CLOTH_GREY = [P(6, 9), P(6, 10), P(6, 11), P(6, 12), P(6, 13)]
+
+
+def _relic_px():
+    return np.zeros((16, 16), int), _grid(16, 16)
+
+
+def relic_decal(name):
+    a, (xs, ys) = _relic_px()
+    D, B0, B1, B2 = OUT, BR[0], BR[1], BR[2]
+    g = PL
+
+    def box(x0, y0, x1, y1, c):
+        a[y0:y1, x0:x1] = c
+
+    def outline():
+        m = a != 0
+        e = (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~m
+        e[0, :] = e[0, :] & m[1, :]
+        a[e] = D
+    if name == 'sou_wester':           # Edda: her oilskin hat and a storm lantern, from the great storm
+        box(1, 9, 9, 13, B1); box(2, 7, 8, 9, B2); box(1, 12, 9, 13, B0); a[7, 2] = GLINT
+        box(10, 5, 15, 14, B0); box(11, 6, 14, 13, GLINT); box(11, 9, 14, 10, B1); box(11, 4, 14, 5, B1)
+        a[3, 12] = B1; box(10, 14, 15, 15, B0)
+    elif name == 'anchor_board':       # Gale Rock: a little board with the fouled anchor, as in the mess
+        box(1, 2, 15, 14, g[1]); box(2, 3, 14, 13, g[2]); box(2, 3, 14, 4, g[3])
+        box(7, 4, 9, 11, B1); box(5, 5, 11, 6, B1); box(4, 10, 12, 11, B1); a[9, 4] = B1; a[9, 11] = B1
+        a[6, 10] = B2; a[7, 11] = B2; a[8, 12] = B2; a[4, 7] = B2
+        box(1, 14, 15, 15, g[0])
+    elif name == 'logbook':            # Tobiah Wake: the Rime station log, open, and his pipe
+        box(1, 6, 15, 14, g[0]); box(2, 6, 8, 13, WEAR); box(8, 6, 14, 13, GLINT); box(7, 6, 9, 13, g[2])
+        for yy in (8, 10, 12):
+            box(3, yy, 7, yy + 1, g[3]); box(9, yy, 13, yy + 1, g[4])
+        box(11, 2, 15, 4, B0); a[1, 11] = B1; a[2, 11] = B1
+    elif name == 'oar':                # the Varrin keeper: a diver's short oar and a coil of line
+        for t in range(13):
+            a[1 + t, 2 + t] = B1; a[1 + t, 3 + t if 3 + t < 16 else 15] = B0
+        box(10, 10, 15, 15, B1); box(11, 11, 14, 14, B0); a[12, 12] = B2; a[10, 13] = B2
+        a[1, 2] = B2; a[2, 3] = B2
+    elif name == 'mitten':             # Liss Tolle: the red mitten on the stair (palette 6 block)
+        box(0, 0, 16, 16, _CLOTH_GREY[1]); box(0, 0, 16, 2, _CLOTH_GREY[3]); box(0, 8, 16, 10, _CLOTH_GREY[3])
+        box(0, 7, 16, 8, CL_OUT); box(0, 15, 16, 16, CL_OUT); box(0, 10, 16, 15, _CLOTH_GREY[0])
+        box(4, 3, 11, 7, RUN[2]); box(4, 3, 11, 4, RUN[3]); box(10, 2, 13, 5, RUN[2]); a[2, 11] = RUN[3]
+        box(3, 3, 4, 7, RUN[0]); box(4, 6, 11, 7, RUN[0]); a[5, 6] = RUN[3]; box(4, 5, 6, 6, GOLD[1])
+        return _np_canvas(a)
+    elif name == 'books':              # the Veil Lantern's keepers: a stack of books with slips in them
+        box(1, 10, 14, 14, g[1]); box(1, 10, 14, 11, WEAR); box(2, 6, 13, 10, B0); box(2, 6, 13, 7, B1)
+        box(3, 2, 12, 6, g[2]); box(3, 2, 12, 3, GLINT); a[1, 6] = GLINT; a[0, 6] = GLINT; a[5, 10] = GLINT
+        box(1, 14, 14, 15, g[0])
+    elif name == 'basket':             # Odile Sallow: a reed basket, the kind she taught her daughter
+        m = (np.hypot((xs - 7.5) / 6.8, (ys - 10) / 4.5) <= 1) & (ys >= 7)
+        a[m] = np.where(((xs + ys) % 3 == 0)[m], B0, np.where((ys % 2 == 0)[m], B2, B1))
+        box(2, 6, 14, 8, B1); box(2, 6, 14, 7, B2)
+        for t in range(-4, 5):
+            yy = int(round(5 - math.sqrt(max(0, 16 - t * t)))) + 1
+            a[yy, 8 + t] = B0
+    elif name == 'buoy':               # Maren Holt: a striped buoy on its float (palette 6 block)
+        box(0, 0, 16, 16, _CLOTH_GREY[0]); box(0, 12, 16, 16, _CLOTH_GREY[1]); box(0, 15, 16, 16, CL_OUT)
+        m = np.hypot((xs - 7.5) / 5.5, (ys - 7) / 6) <= 1
+        a[m] = np.where(((ys // 3) % 2 == 0)[m], RUN[2], FACE[6])
+        a[m & (xs < 6) & (ys < 6)] = np.where(((ys // 3) % 2 == 0)[m & (xs < 6) & (ys < 6)], RUN[3], FACE[7])
+        box(7, 0, 9, 2, GOLD[0]); a[0, 7] = GOLD[1]
+        return _np_canvas(a)
+    elif name == 'candles':            # the keeper Mira reads past: candle stubs left by somebody
+        for (x0, h) in ((3, 6), (7, 9), (11, 4)):
+            box(x0, 14 - h, x0 + 3, 14, WEAR); box(x0, 14 - h, x0 + 1, 14, GLINT); a[13 - h, x0 + 1] = B2
+            a[12 - h, x0 + 1] = B1
+        box(2, 14, 15, 15, B0)
+    elif name == 'cap':                # Pip Avery: his father's cap, too big, and a wick trimmer
+        box(2, 7, 12, 11, g[1]); box(3, 5, 11, 7, g[1]); box(3, 5, 11, 6, g[3]); box(1, 10, 13, 12, g[0])
+        box(5, 7, 9, 8, B1); box(9, 13, 15, 14, g[3]); a[12, 14] = g[4]; a[14, 9] = g[3]
+    elif name == 'lamp_one':           # the Sisters Coll: the one lamp they shared, set down between them
+        box(5, 3, 11, 14, B0); box(6, 5, 10, 12, GLINT); box(6, 8, 10, 9, B1); box(4, 13, 12, 15, B1)
+        box(6, 2, 10, 3, B1); a[1, 7] = B1; a[1, 8] = B1; a[0, 7] = B2
+    elif name == 'fish_basket':        # Hob: the fish basket from the memory (the baby was Mira)
+        m = (np.abs(xs - 7.5) <= 6.5) & (ys >= 6) & (ys < 14)
+        a[m] = np.where(((xs // 2 + ys) % 2 == 0)[m], B1, B0)
+        box(1, 6, 15, 7, B2); box(1, 13, 15, 14, B0)
+        box(5, 4, 11, 6, g[3]); box(5, 4, 11, 5, GLINT)   # a folded blanket
+    elif name == 'bundle':             # Bran Eske: a swaddling blanket, folded, a wooden rattle on it
+        box(2, 8, 14, 14, WEAR); box(2, 8, 14, 9, GLINT); box(2, 11, 14, 12, g[3]); box(2, 13, 14, 14, g[2])
+        box(9, 5, 12, 8, B1); a[5, 10] = B2; box(7, 7, 9, 8, B0)
+    elif name == 'chisel':             # the empty plinth: the mason's mallet and chisel, white dust
+        box(2, 9, 8, 13, B0); box(2, 9, 8, 10, B1); box(8, 10, 14, 12, B1)
+        for t in range(6):
+            a[4 + t, 9 + t // 2] = g[4]
+        a[3, 9] = GLINT
+        for (x0, y0) in ((1, 14), (4, 15), (10, 14), (13, 13), (6, 14)):
+            a[y0, x0] = WEAR
+    outline()
+    return _np_canvas(a)
+
+
+# by the plinth at statue column x (top row first, as in rooms()): relic name per column
+RELICS_TOP = {8: 'sou_wester', 12: 'anchor_board', 16: 'logbook', 20: 'oar', 24: 'mitten', 28: 'books', 32: 'basket'}
+RELICS_BOT = {8: 'buoy', 12: 'candles', 16: 'cap', 20: 'lamp_one', 24: 'fish_basket', 28: 'bundle', 32: 'chisel'}
 
 
 def statue_shadow(col, F, x0, y0, w, h):
@@ -1099,29 +1238,145 @@ def statue_shadow(col, F, x0, y0, w, h):
     pass
 
 
-def well_decal(lit=True):
+def well_decal(lit=True, kind=None, size=48):
     """A light well seen from above: a brass collar round a shaft going down,
     the counterweight chain; lit = conduit light rising out of it (pulsing),
-    dark = nothing at all, the collar only."""
-    w = h = 32
+    dark = nothing at all, the collar only. Play r2: the wells were small mouths in corridors, so they are
+    48 px now and each is its companion's: kind 'flood' (Osk: water to the brim, lit from below), 'rings'
+    (Pell: the Clockwright dial lock, twelve engraved rings on a wide collar), 'grate' (Tamsin: iron bars
+    with the Admiralty's fouled anchor seal on the hasp), None/dark (Mira's: nothing at all)."""
+    w = h = size
+    c = size / 2
+    k = size / 32
     xs, ys = _grid(h, w)
-    d = np.hypot(xs - 16, (ys - 16) * 1.15)
+    d = np.hypot(xs - c, (ys - c) * 1.15) / k
+    a = np.arctan2(ys - c, xs - c)
     out = np.zeros((h, w), int)
     out[d <= 15] = MB[1]
-    out[(d <= 14) & (xs + ys < 30)] = MB[3]
-    out[(d <= 14) & (xs + ys >= 30)] = MB[2]
+    out[(d <= 14) & (xs + ys < 2 * c - 2)] = MB[3]
+    out[(d <= 14) & (xs + ys >= 2 * c - 2)] = MB[2]
     out[(d <= 13.2) & (d > 12.2)] = MB[4]
-    out[d <= 12] = M_INK
-    if lit:
-        out[d <= 11] = MI[0]
-        out[d <= 8.5] = PULSE[0]
-        out[d <= 6] = PULSE[1]
-        out[d <= 3.5] = PULSE[2]
+    if kind == 'rings':                                   # twelve rings of figures round a wide collar
+        col = (d <= 14) & (d > 9.5)
+        out[col & ((d * 3).astype(int) % 2 == 0)] = MB[1]
+        out[col & ((np.floor((a + math.pi) / (2 * math.pi) * 48) % 4) == 0) & (d > 11)] = MB[5]
+        out[(d <= 9.5) & (d > 8.8)] = MB[4]
+        out[d <= 8.6] = M_INK
     else:
-        out[(d <= 11.5) & (ys < 12)] = MI[0]                # just the inner lip, then nothing
-    out[(np.abs(xs - 16) < 1.1) & (d <= 12)] = MI[3] if lit else MI[1]
+        out[d <= 12] = M_INK
+    if kind == 'flood':                                   # Osk's: brimful, the conduit light under the water
+        out[d <= 12] = PULSE[0]
+        out[d <= 9] = PULSE[1]
+        out[(d <= 6)] = PULSE[2]
+        ring = (np.abs(d - 4) < 0.5) | (np.abs(d - 8) < 0.5) | (np.abs(d - 11.2) < 0.45)
+        out[ring & (ys < c)] = PULSE[3]
+        out[(np.abs(xs - c + 4 * k) < 1.5) & (np.abs(ys - c + 5 * k) < 0.8)] = MB[5]   # a glint
+    elif lit:
+        r0 = 8.6 if kind == 'rings' else 11
+        out[d <= r0] = MI[0]
+        out[d <= r0 - 2.5] = PULSE[0]
+        out[d <= r0 - 5] = PULSE[1]
+        out[d <= r0 - 7.5] = PULSE[2]
+    else:
+        out[(d <= 11.5) & (ys < c - 4 * k)] = MI[0]        # just the inner lip, then nothing
+    if kind != 'flood':
+        out[(np.abs(xs - c) < 1.1) & (d <= 12)] = MI[3] if lit else MI[1]
+    if kind == 'grate':                                   # Tamsin's: bars across, the seal on the hasp
+        bars = (d <= 12.6) & ((((xs - c) / k + 40).astype(int) % 5 == 0) | (((ys - c) / k + 40).astype(int) % 5 == 0))
+        out[bars] = MI[2]
+        out[bars & ((xs + ys) % 4 == 0)] = MI[3]
+        hb = (np.abs(xs - c) <= 3.5 * k) & (np.abs(ys - c - 9 * k) <= 2.5 * k)
+        out[hb] = MB[3]
+        out[hb & (np.abs(xs - c) < 0.9)] = MB[1]          # the anchor's shank on the seal
+        out[hb & (np.abs(ys - c - 9 * k - 1) < 0.6) & (np.abs(xs - c) <= 2.5 * k)] = MB[1]
+        out[hb & (np.abs(ys - c - 9 * k + 1.6) < 0.6) & (np.abs(xs - c) <= 1.2 * k)] = MB[5]
     out[(d > 14.4) & (d <= 15)] = M_INK
     return _np_canvas(out)
+
+
+def puddle_decal(w, h, seed):
+    """Water out of Osk's well on the plates: teal glow sheen with a glint edge (floor palette only)."""
+    r = random.Random(seed)
+    xs, ys = _grid(h, w)
+    m = np.zeros((h, w), bool)
+    for _ in range(4):
+        cx, cy = r.uniform(w * 0.25, w * 0.75), r.uniform(h * 0.3, h * 0.7)
+        m |= np.hypot((xs - cx) / (w * r.uniform(0.18, 0.3)), (ys - cy) / (h * r.uniform(0.18, 0.3))) <= 1
+    out = np.zeros((h, w), int)
+    out[m] = GLOW[0]
+    e = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))
+    out[e] = PL[1]
+    top = m & ~np.roll(m, 1, 0)
+    out[top & (xs % 3 != 0)] = GLINT
+    inner = m & np.roll(m, 2, 0) & np.roll(m, -2, 0) & np.roll(m, 2, 1) & np.roll(m, -2, 1)
+    out[inner & ((xs + 2 * ys) % 7 == 0)] = GLOW[1]
+    return _np_canvas(out)
+
+
+def chalk_decal(w, h, seed):
+    """Pell's working, chalked across the plates round the dial lock: columns of figures, a ring
+    diagram, a long sum that runs out of floor (glint on the plate, floor palette only)."""
+    r = random.Random(seed)
+    out = np.zeros((h, w), int)
+    for x0 in range(2, w - 6, 6):                          # columns of little figures
+        for y0 in range(2, h - 6, 6):
+            if r.random() < 0.8:
+                gl = r.choice(_CHALK)
+                for (dx, dy) in gl:
+                    out[y0 + dy, x0 + dx] = WEAR if r.random() < 0.3 else GLINT
+    for t in range(0, w - 4):                              # the line under the sum
+        if t % 9 != 8:
+            out[h - 3, t + 2] = WEAR
+    cx, cy, rr = w - 12, 7, 5                              # a ring diagram, half finished
+    for k in range(0, 270, 12):
+        x = int(round(cx + rr * math.cos(math.radians(k)))); y = int(round(cy + rr * math.sin(math.radians(k))))
+        if 0 <= x < w and 0 <= y < h:
+            out[y, x] = GLINT
+    return _np_canvas(out)
+
+
+_CHALK = [[(0, 0), (1, 0), (2, 0), (2, 1), (1, 2), (0, 3), (1, 3), (2, 3)],          # 2
+          [(1, 0), (1, 1), (1, 2), (1, 3), (0, 1)],                                   # 1
+          [(0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2), (2, 3)],           # 4
+          [(0, 0), (1, 0), (2, 0), (2, 1), (1, 1), (2, 2), (0, 3), (1, 3), (2, 3)],   # 3
+          [(1, 0), (0, 1), (2, 1), (0, 2), (2, 2), (1, 3)],                           # 0
+          [(0, 1), (1, 1), (2, 1), (1, 0), (1, 2)]]                                   # +
+
+
+def well_prop(name):
+    """Small things by the wells (16 px wide), floor palette only."""
+    if name == 'rope_lamp':                               # Osk: a coil of diving line and a diver's lamp
+        return relic_decal('oar') if False else _rope_lamp()
+    if name == 'notice':                                  # Tamsin: the Admiralty notice on its post
+        a = np.zeros((28, 16), int)
+        a[10:28, 7:9] = BR[0]; a[10:28, 7] = BR[1]
+        a[0:12, 1:15] = PL[0]; a[1:11, 2:14] = WEAR; a[1, 2:14] = GLINT
+        for yy in (3, 5, 7):
+            a[yy, 3:13 - (yy == 7) * 4] = PL[2]
+        a[8:10, 10:13] = BR[1]; a[8, 11] = BR[2]            # the seal at the foot of the notice
+        a[27, 5:11] = OUT
+        return _np_canvas(a)
+    if name == 'hook':                                    # Mira's: a lamp hook with nothing on it
+        a = np.zeros((28, 16), int)
+        a[4:28, 6:8] = BR[0]; a[4:28, 6] = BR[1]
+        a[4, 6:13] = BR[1]; a[5:9, 12] = BR[0]; a[9, 11] = BR[0]
+        a[27, 3:11] = OUT
+        return _np_canvas(a)
+    raise KeyError(name)
+
+
+def _rope_lamp():
+    a = np.zeros((16, 16), int)
+    xs, ys = _grid(16, 16)
+    d = np.hypot(xs - 6, (ys - 10) * 1.3)
+    a[(d <= 5.5) & (d > 1.5)] = BR[1]
+    a[((d <= 5.5) & (d > 1.5)) & ((np.round(d * 2).astype(int) % 2) == 0)] = BR[0]
+    a[(d <= 5.5) & (d > 4.6) & (ys < 9)] = BR[2]
+    a[3:12, 11:15] = PL[0]; a[4:10, 12:14] = GLOW[1]; a[2, 12:14] = BR[1]; a[11, 11:15] = BR[0]
+    m = a != 0
+    e = (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~m
+    a[e] = OUT
+    return _np_canvas(a)
 
 
 def dial_decal(r=40, lift_open=False):
@@ -1567,7 +1822,9 @@ def rooms():
     top_row = [(x, 12) for x in range(8, 33, 4)]
     bot_row = [(x, 19) for x in range(8, 33, 4)]
     top_k = ['edda', 'gale', 'tobiah', 'varrin', 'liss', 'veil', 'mire']
-    bot_k = ['k1', 'ilse', 'k2', 'k3', 'hob', 'k4', None]
+    # the plaques (ch8.evt): Maren Holt, a keeper Mira reads past looking for Ilse (who isn't here), Pip Avery,
+    # the Sisters Coll, Hob, Bran Eske, the empty plinth
+    bot_k = ['maren', 'k2', 'pip', 'sisters', 'hob', 'bran', None]
     for (x, y), kind in zip(top_row + bot_row, top_k + bot_k):
         empty = kind is None
         cv = statue_decal(kind or 'k1', empty=empty)
@@ -1584,7 +1841,10 @@ def rooms():
                ('rect', C(38), C(14), C(40), C(16))],
         features=[(C(2), 'conduit'), (C(37) + 8, 'conduit')],      # review r2: a hall wall, not the pipe grille
         decals=statues + door_shut,
-        block=sblock + [(C(37), C(14), C(38), C(16))],
+        post_decals=[(C(x) + 32, C(12), relic_decal(n)) for x, n in RELICS_TOP.items()]
+                    + [(C(x) + 32, C(19), relic_decal(n)) for x, n in RELICS_BOT.items()],
+        block=sblock + [(C(37), C(14), C(38), C(16))]
+              + [(C(x) + 34, C(y) + 4, C(x) + 46, C(y) + 14) for x in RELICS_TOP for y in (12, 19)],
         inlays=[('glow', C(4), C(15), 44, 26)] + [('glow', C(x) + 8, C(y) + 14, 22, 10) for (x, y) in top_row + bot_row],
         runner=(C(1), C(14) + 2, C(37), C(16) - 2),
         cast=[(C(x) - 4, C(y) + 16 - 50, 26, 50, 0.45) for (x, y) in top_row + bot_row[:-1]],
@@ -1594,7 +1854,8 @@ def rooms():
     )
     # ==== the light wells: a round chamber round the dial, four corridors to the four wells ====
     wells = {'n': (15, 10), 'e': (26, 19), 's': (20, 28), 'w': (4, 19)}   # S sits in an alcove off the entry corridor
-    wdec = [(C(x) - 8, C(y) - 8, well_decal(lit=(k != 'w'))) for k, (x, y) in wells.items()]
+    wkind = {'n': 'flood', 'e': 'rings', 's': 'grate', 'w': None}
+    wdec = [(C(x) - 16, C(y) - 16, well_decal(lit=(k != 'w'), kind=wkind[k])) for k, (x, y) in wells.items()]
     wblk = [(C(x) - 6, C(y) - 6, C(x) + 22, C(y) + 20) for (x, y) in wells.values()]
     R['clock_wells'] = dict(
         w=32, h=34, seed=851, kind='plate', wall='shaft', mass='pit', void_mass='pit', drop=(16, 'machine'),
@@ -1604,7 +1865,15 @@ def rooms():
                ('rect', C(14), C(31), C(18), C(34)), ('rect', C(18), C(26), C(23), C(31))],
         features=[(C(14) + 4, 'conduit', C(9)), (C(13), 'gearwall', C(14))],
         decals=wdec + [(C(16) - 40, C(20) - 40, dial_decal(40))],
-        block=wblk + [(C(15), C(19), C(17), C(21))],
+        # play r2: each well its keeper's place (wells are Osk N, Pell E, Tamsin S, Mira W: ch8.evt w8_dial)
+        post_decals=[(C(14), C(12) + 2, puddle_decal(32, 14, 1)), (C(17) - 4, C(11), puddle_decal(18, 12, 2)),
+                     (C(17), C(9), well_prop('rope_lamp')),
+                     (C(25), C(21) + 1, chalk_decal(64, 14, 3)), (C(22) + 2, C(18) + 2, chalk_decal(44, 58, 4)),
+                     (C(22), C(27) - 12, well_prop('notice')),
+                     (C(6), C(18) - 12, well_prop('hook'))],
+        block=wblk + [(C(15), C(19), C(17), C(21)), (C(17) + 2, C(9) + 4, C(18) - 2, C(10) - 2),
+                      (C(22) + 4, C(27) + 2, C(23) - 4, C(27) + 14), (C(6) + 4, C(18) + 2, C(7) - 4, C(18) + 14)],
+        cast=[(C(3) - 3, C(18) - 3, C(4), C(4), 0.5)],      # Mira's corridor: no light comes out of her well
         inlays=[('glow', C(x) + 8, C(y) + 8, 30, 22) for k, (x, y) in wells.items() if k != 'w'],
         treads=[('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
                 ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22))],

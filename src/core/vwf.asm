@@ -112,6 +112,8 @@ VwfRowAttr:
 
 ; Fill the canvas (vwf_base, vwf_w x vwf_h) with the window background and
 ; mark it for upload. Doesn't wait: a canvas of up to 48 tiles goes up in one NMI.
+VwfFillFF: .db $FF
+
 VwfClear:
  php
  AI16
@@ -138,27 +140,37 @@ VwfClear:
  asl a
  asl a
  asl a
- tax
- lda #$FFFF
+ ; fill by DMA through the WRAM port (a 2.5 KB battle list canvas took ~0.4 frame
+ ; as a store loop). Channel 0 is safe here: the NMI only uses it while
+ ; nmi_ready is set, i.e. inside WaitFrame.
+ cpy #0
+ beq @filled             ; no tiles (a DAS of 0 would move 64 KB)
+ phb
+ SETDB $80               ; the I/O registers (a caller may have DB = $7E)
+ clc
+ adc #vwf_buf & $FFFF
+ sta WMADDL              ; $2181-$2182
+ sty DAS0L               ; bytes
+ lda #VwfFillFF & $FFFF
  ldy vwf_mode
  beq +
- lda #0                  ; clear mode: transparent background
+ lda #ZeroByte & $FFFF   ; clear mode: transparent background
 +
- sta t7
- lda t6
- asl a
- asl a
- asl a
- asl a
- tay
- lda t7
--
- sta.l vwf_buf,x
- inx
- inx
- dey
- dey
- bne -
+ sta A1T0L
+ A8
+ lda #^vwf_buf & 1
+ sta WMADDH
+ lda #$08                ; fixed source, one register
+ sta DMAP0
+ lda #<WMDATA
+ sta BBAD0
+ lda #^VwfFillFF
+ sta A1B0
+ lda #$01
+ sta MDMAEN
+ A16
+ plb
+@filled:
 ; dirty range: merge with tiles another canvas still has waiting
  lda vwf_hi
  cmp vwf_lo
@@ -189,6 +201,13 @@ VwfClear:
  rtl
 
 ; Draw character A at (vwf_x, vwf_y) and advance vwf_x.
+; One pass over the glyph's 9 output pixel rows (8 rows + the shadow's extra row):
+; per row the shadow mask (this row's and the row above's pixels, one pixel right)
+; and the body mask are shifted into a 16-bit pair by table (VwfShiftTab) (high byte: tile vwf_col,
+; low byte: the next tile) and applied to both tiles; the buffer offset steps 2 bytes
+; a row and one canvas tile row at a tile edge, with no per-row address multiply.
+; UI review r3 P1: the old per-row/per-pass routine drew ~7 glyphs a frame, so a
+; full battle list took 17-19 frames. Clobbers t4-t7.
 VwfPutChar:
  php
  AI16
@@ -205,90 +224,32 @@ VwfPutChar:
  asl a
  asl a
  clc
- adc vwf_glyph           ; *9
- tax
- stx vwf_glyph           ; offset of the advance byte
+ adc vwf_glyph
+ sta vwf_glyph           ; offset of the advance byte (9 bytes a glyph)
  lda vwf_x
  and #$0007
- sta vwf_shift
+ xba
+ asl a
+ sta vwf_shift           ; shift * 512: the VwfShiftTab block
  lda vwf_x
  lsr a
  lsr a
  lsr a
  sta vwf_col
- ; shadow pass: rows 0-7 at y and y+1, one pixel to the right
- stz vwf_row
-@shadow:
- ldx vwf_glyph
- inx
- txa
- clc
- adc vwf_row
- tax
- lda.l VwfFont,x
- and #$00FF
- beq @snext
- lsr a                   ; one pixel right
- sta vwf_bits
- lda vwf_row
- clc
- adc vwf_y
- jsr VwfShadowRow
- lda vwf_row
- clc
- adc vwf_y
+ cmp vwf_w
+ bcs @adv                ; pen past the canvas edge: nothing to draw
  inc a
- jsr VwfShadowRow
-@snext:
- inc vwf_row
- lda vwf_row
- cmp #8
- bcc @shadow
- ; body pass
- stz vwf_row
-@body:
- ldx vwf_glyph
- inx
- txa
- clc
- adc vwf_row
- tax
- lda.l VwfFont,x
- and #$00FF
- beq @bnext
- sta vwf_bits
- lda vwf_row
- clc
- adc vwf_y
- jsr VwfBodyRow
-@bnext:
- inc vwf_row
- lda vwf_row
- cmp #8
- bcc @body
- ; advance
- ldx vwf_glyph
- lda.l VwfFont,x
- and #$00FF
- clc
- adc vwf_x
- sta vwf_x
- ply
- plx
- plp
- rtl
-
-; Pixel row A (canvas y): X = buffer offset of tile (vwf_col, y/8) row y%8;
-; returns C set when the row is outside the canvas. Also widens the dirty range.
-VwfRowAddr:
- .ai16
- sta t5
+ cmp vwf_w               ; C set: no tile to the right
+ lda #0
+ rol a
+ sta t7                  ; 1 = the glyph stays in one tile column
+ lda vwf_y
  lsr a
  lsr a
- lsr a                   ; tile row
+ lsr a
+ sta t6                  ; canvas tile row
  cmp vwf_h
- bcs @out
- ; tile index = row * w + col
+ bcs @adv
  tay
  lda vwf_col
 -
@@ -301,134 +262,162 @@ VwfRowAddr:
 +
  clc
  adc vwf_base
- sta t6                  ; tile index
+ asl a
+ asl a
+ asl a
+ asl a
+ sta vwf_off
+ lda vwf_y
+ and #$0007
+ sta t5                  ; pixel row inside the tile
+ asl a
+ clc
+ adc vwf_off
+ sta vwf_off             ; vwf_buf offset of (vwf_col, vwf_y)
+ lda vwf_w
+ asl a
+ asl a
+ asl a
+ asl a
+ sec
+ sbc #16
+ sta vwf_step            ; from past a tile's last row to the next tile row's first
+ stz t4                  ; glyph row above (none)
+ stz vwf_row
+@row:
+ lda #0
+ ldx vwf_row
+ cpx #8
+ bcs +
+ txa
+ clc
+ adc vwf_glyph
+ tax
+ lda.l VwfFont+1,x
+ and #$00FF
++
+ tay                     ; this row's body bits
+ ora t4
+ sty t4
+ beq @next               ; nothing on this pixel row
+ lsr a                   ; shadow: one pixel right
+ asl a                   ; word index
+ ora vwf_shift           ; + shift * 512 (bits 9-11)
+ tax
+ lda.l VwfShiftTab,x
+ sta vwf_s16
+ tya
+ asl a
+ ora vwf_shift
+ tax
+ lda.l VwfShiftTab,x
+ sta vwf_b16
+ ; dirty range: this tile and the next
+ lda vwf_off
+ lsr a
+ lsr a
+ lsr a
+ lsr a
  cmp vwf_lo
  bcs +
  sta vwf_lo
 +
- inc a                   ; the glyph can spill into the next tile
+ inc a
  cmp vwf_hi
  bcc +
  sta vwf_hi
 +
- lda t6
- asl a
- asl a
- asl a
- asl a
- sta t6
- lda t5
- and #$0007
- asl a
- clc
- adc t6
- tax
- clc
- rts
-@out:
- sec
- rts
-
-; Mask (vwf_bits >> vwf_shift) as a 16-bit pair: high byte for the tile at
-; vwf_col, low byte for the next one. Returns it in A.
-VwfMask:
- .ai16
- lda vwf_bits
- xba                     ; bits in the high byte
- ldy vwf_shift
- beq +
--
- lsr a
- dey
- bne -
-+
- rts
-
-; Shadow (colour 2) where the pixel is still background: plane0 &= ~m on
-; pixels with both planes set.
-VwfShadowRow:
- .ai16
- jsr VwfRowAddr
- bcs @done
- jsr VwfMask
- sta t7
+ ldx vwf_off
  A8
- ; tile vwf_col: mask high byte
+ lda vwf_s16+1
  xba
- jsr @one
- ; next tile: low byte
- lda vwf_col
- inc a
- cmp vwf_w
- bcs @skip
+ lda vwf_b16+1
+ jsr VwfApply
+ lda t7
+ bne +
  A16
  txa
  clc
  adc #16
  tax
  A8
- lda t7
- jsr @one
-@skip:
+ lda vwf_s16
+ xba
+ lda vwf_b16
+ jsr VwfApply
++
  A16
-@done:
- rts
-@one:
+@next:
+ inc vwf_row
+ lda vwf_row
+ cmp #9
+ bcs @adv
+ lda vwf_off
+ inc a
+ inc a
+ sta vwf_off
+ inc t5
+ lda t5
+ cmp #8
+ bcc @row
+ stz t5                  ; into the next canvas tile row
+ inc t6
+ lda t6
+ cmp vwf_h
+ bcs @adv
+ lda vwf_off
+ clc
+ adc vwf_step
+ sta vwf_off
+ bra @row
+@adv:
+ ldx vwf_glyph
+ lda.l VwfFont,x
+ and #$00FF
+ clc
+ adc vwf_x
+ sta vwf_x
+ ply
+ plx
+ plp
+ rtl
+
+; One tile byte pair at vwf_buf+X: shadow mask in B (high byte of A), body mask in
+; A (8-bit). Shadow first (colour 2 where the pixel is still background: plane 0
+; cleared where both planes are set; in clear mode plane 1 set where both are 0),
+; then body (colour 1: plane 0 set, plane 1 cleared).
+VwfApply:
  .a8
- sta t4                  ; m
+ sta vwf_tmp             ; body mask
+ xba
+ beq @body
+ sta vwf_tmp+1           ; shadow mask
  lda vwf_mode
  bne @clr
  lda.l vwf_buf,x
- and.l vwf_buf+1,x       ; background pixels (plane0 & plane1)
- and t4
+ and.l vwf_buf+1,x
+ and vwf_tmp+1
  eor #$FF
  and.l vwf_buf,x
  sta.l vwf_buf,x
- rts
-@clr:                    ; clear mode: shadow (colour 2) where the pixel is 0
+ bra @body
+@clr:
  lda.l vwf_buf,x
  ora.l vwf_buf+1,x
  eor #$FF
- and t4
+ and vwf_tmp+1
  ora.l vwf_buf+1,x
  sta.l vwf_buf+1,x
- rts
-
-; Body (colour 1): plane0 |= m, plane1 &= ~m.
-VwfBodyRow:
- .ai16
- jsr VwfRowAddr
- bcs @done
- jsr VwfMask
- sta t7
- A8
- xba
- jsr @one
- lda vwf_col
- inc a
- cmp vwf_w
- bcs @skip
- A16
- txa
- clc
- adc #16
- tax
- A8
- lda t7
- jsr @one
-@skip:
- A16
-@done:
- rts
-@one:
- .a8
- sta t4
+@body:
+ lda vwf_tmp
+ beq @done
  ora.l vwf_buf,x
  sta.l vwf_buf,x
- lda t4
+ lda vwf_tmp
  eor #$FF
  and.l vwf_buf+1,x
  sta.l vwf_buf+1,x
+@done:
  rts
 
 ; Draw zero-terminated string at [ptr0] at the pen; $0A = new line
@@ -593,9 +582,9 @@ VwfNmiUpload:
  sec
  sbc vwf_lo
  inc a                   ; tiles
- cmp #48
+ cmp nmi_ptr+2           ; the cap: 160 tiles, 48 when the BG3 map went up this NMI (nmi.asm)
  bcc +
- lda #48
+ lda nmi_ptr+2
 +
  sta nmi_t0
  asl a

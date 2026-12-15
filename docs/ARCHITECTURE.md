@@ -122,7 +122,12 @@ candidates 4 (rows 18-25), shop 8. Battle: message bar cols 1-30 rows 1-4, lists
 
 ## Variable-width text canvases (core/vwf.asm)
 A canvas is a rectangle of unique BG3 tiles mirrored in `vwf_buf`; glyphs are drawn at any pixel position and the
-dirty tile range is uploaded in NMI (at most 48 tiles a frame). Several canvases can be on screen at once, each
+dirty tile range is uploaded in NMI (at most 160 tiles a frame, 48 when the BG3 map goes up in the same NMI: the cap
+is in `nmi_ptr+2`, set by the NMI). `VwfPutChar` draws a glyph in one pass over its 9 pixel rows (shadow = this
+row | the row above, shifted 1 right; masks shifted by the `VwfShiftTab` table, font.py `build_shift`, 4 KB in bank
+$90; scratch `vwf_off/step/s16/b16/tmp` in direct page), ~5x the old per-row routine. `VwfClear` fills by DMA
+through the WRAM port (channel 0, main code only). A full battle Item list opens in ~8 frames and scrolls in ~6, in
+one NMI (no torn rows: `BtListMenu2` waits a frame before the arrows dirty the map). Several canvases can be on screen at once, each
 with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (reset it to 0 afterwards).
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
@@ -131,7 +136,7 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 168-197 | battle command box (5x6, 9 px rows, window cols 1-7, rows 19-26); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 210-215 | battle list cursor column (1x6) |
 | 216-219 | battle status header "HP" / "LP" (two 2x1 canvases, `BtHdrCanvas`, drawn once a battle) |
-| 234-255 | battle list description strip (22x1, `BtDrawDesc`, col 3 row 10; window rows 9-11 under the list) |
+| 234-250 | battle list description strip (17x1, `BtDrawDesc`, cols 2-18 row 10; window cols 1-19, rows 9-11 under the list, clear of the heroes' turn markers; tests/test_ui_text.py keeps battle descriptions within 136 px) |
 | 256-360 (battle only) | battle status window (21x5 over cols 9-29, rows 21-25, window cols 8-30 rows 19-26, `BtStatusCanvas`): 10 px rows with cursor, name, HP, LP and up to two ailment icons (VWF codes `$80-$85`, `BtsIcon`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
@@ -293,7 +298,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   speed 1 (script op `speed`), half rate, for the teaching ledge) and draws a 32x32 brass bob (OBJ tiles 160-163,
   176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-240, one per slope) up to the pivot, a
   fixed world point 112 px above the home cell (on the face of the ledge above) held by an iron bracket (OBJ
-  tiles 241-242), in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
+  tiles 241-242), in the actor's sprite palette, and a dithered floor shadow under the bob at its home row (OBJ
+  tiles 243-244). In the shaft (`MAP_CLOCK_PENDULUM`) `CameraFollow` aims halfway between the party and the
+  pendulum line (`PEND_CAM_X`), so each bob's whole arc stays on screen. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
   `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
   player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
 - Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps: a band of shade
@@ -306,6 +313,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
   a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
+  `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
+  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as

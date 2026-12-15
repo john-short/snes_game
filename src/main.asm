@@ -96,6 +96,8 @@ BattleObjChr:
 BattleObjChrEnd:
 BattleObjPal:
 .incbin "gfx/battle_obj.pal"
+VwfShiftTab:                 ; 8 x 256 words: (byte << 8) >> shift (font.py build_shift)
+.incbin "gfx/vwf_shift.bin"
 
 .include "gfx/enemies.asm"
 .include "gfx/backdrops.asm"
