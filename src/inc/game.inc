@@ -3,6 +3,8 @@
 ; ---------------------------------------------------------------------------
 NUM_ACTORS = 16
 
+MT_SLOTS = 8                       ; DrawMetatileNow ring (twice MT_PER_FRAME: a slot is reused 2 frames later)
+MT_PER_FRAME = 4                   ; 4 DMA entries a cell: 16 of DMAQ_MAX 24
 .virtual $0800
 ; ---- map ----
 map_id:        .res 2
@@ -47,8 +49,9 @@ actor_cond:    .res NUM_ACTORS*2   ; spawn condition (for re-checking)
 ; ---- buffers for streaming ----
 col_buf:       .res 4*64           ; 4 columns of 32 words (bg2 L, bg2 R, bg1 L, bg1 R)
 row_buf:       .res 4*128          ; 4 rows of 64 words (bg2 T, bg2 B, bg1 T, bg1 B)
-mt_buf:        .res 16
-mt_frame:      .res 2              ; frame_count + 1 when mt_buf was last queued (0 = free)
+mt_frame:      .res 2              ; frame_count + 1 when mt_cnt was last reset
+mt_cnt:        .res 2              ; cells queued this frame (at most MT_PER_FRAME)
+mt_off:        .res 2              ; byte offset of the next ring slot
 stream_col:    .res 2              ; pending column (-1 none)
 stream_row:    .res 2
 ; ---- tileset animation (field/anim.asm) ----
@@ -180,6 +183,13 @@ ch_x1:         .res 2     ; ... to these over 128 frames of the phase
 ch_y1:         .res 2
 ch_s1:         .res 2
 dbg_eart:      .res 2     ; test hook (fx_shots --enemy-art): nonzero = every enemy uses Art dbg_eart-1
+; parallel walks (stage op `walk`, stage.asm WalkTick): WK_N slots of WK_SZ bytes: +0 actor*2 + 1 (0 = free),
+; +2 read index, +4.. the step bytes as `move` encodes them, $FF-terminated
+wk_slot:       .res 6*16   ; WK_N * WK_SZ
+wk_on:         .res 2      ; slots in use
+wk_tsave:      .res 16     ; t0-t7 across WalkTick (ScriptFrame's callers keep counters in them)
+wk_y:          .res 2      ; WalkTick: the slot being stepped
+wk_d:          .res 2      ; WalkTick: an aside step's first direction
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
@@ -296,7 +306,14 @@ save_dir:      .res 2
 chars:         .res 4*64   ; character records (see CHR_* offsets)
 save_end:
 .endv
-.assert save_end <= $1700, "save RAM too large (hw vars from $1700, game.inc)"
+.assert save_end <= $1680, "save RAM too large (mt_buf from $1680, hw vars from $1700, game.inc)"
+
+; DrawMetatileNow ring (field/map.asm): 8 words a cell (BG2 2x2, BG1 2x2). Low RAM: the DMA reads bank $00.
+.virtual $1680
+mt_buf:        .res 16*MT_SLOTS
+mt_buf_end:
+.endv
+.assert mt_buf_end <= $1700, "mt_buf overflows into hw vars"
 CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
 .assert save_end - save_start <= $800, "checkpoint buffer too small"
 

@@ -44,6 +44,7 @@ RunScript:
  jsr (ScrOps,x)
  bcc @loop
 @end:
+ jsl WalkFlush          ; walks still going finish before the field takes over (nobody left between cells)
  jsl TextClose
  stz text_top            ; the box goes back to auto placement (stage op boxtop)
  stz text_mode
@@ -1226,6 +1227,7 @@ ScriptFrame:
  jsl OamClear
  jsl FaceDraw
  jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
+ jsl WalkTick           ; parallel walks (stage op walk): a step a frame under the dialogue
  jsl DrawActors
  jsl ClockFrame         ; the pendulums keep swinging (clockfx.asm)
  jsl StormTick          ; rain and lightning keep going while a script holds the field (storm.asm)

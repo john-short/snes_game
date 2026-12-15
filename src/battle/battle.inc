@@ -244,6 +244,9 @@ m7_s0:       .res 2      ; BtM7Tick scratch (runs inside WaitFrame, so no t0-t7)
 m7_s1:       .res 2
 m7_s2:       .res 2
 m7_s3:       .res 2
+m7_fz:       .res 2      ; FX op m7jolt: signed zoom-in (1/zoom offset, 8.8), eases back to 0
+m7_fa:       .res 2      ; and signed angle offset (256 a turn)
+m7_fd:       .res 2      ; ease: each frame both lose 1/2^m7_fd of themselves
 bt_try:      .res 2      ; BtRandomPartyTarget: tries left before a swallowed member may be picked
 bt_avg_lv:   .res 2      ; victory: the formation's average enemy level (XP gap scale, BtGainXp)
 bt_xp_mem:   .res 4      ; victory: one member's share of bt_xp_sum after the gap scale

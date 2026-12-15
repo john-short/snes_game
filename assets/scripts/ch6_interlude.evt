@@ -283,26 +283,31 @@ script a6_safe
   spawn 11 wren 14 12 up
   spawn 12 tidewife 10 12 up
   spawn 13 tidewife 17 12 up
-  spawn 14 child 15 12 up
+  spawn 14 child 15 13 up
   spawn 15 tidewife 19 12 up
   music abbey
   boxtop off                # the chancel and its people are up top: the box at the bottom, over the water (review r7)
   fadein
-  text "The chancel."
-  close
-  move 14 up5 face_down
-  move 11 up4 face_down
-  move 13 up3 face_down
-  move 10 up4 face_down
-  move 12 up3 face_down
-  move 15 up4 face_left
+  # they walk up during the line (stage op walk: the text runs while they climb), and sit once all are up
+  speed 10 1                # a slow climb: they are still coming up while the line reads
+  speed 11 1
+  speed 12 1
+  speed 13 1
+  speed 15 1
+  walk 14 up6 face_down
+  walk 11 up4 face_down
+  walk 13 up3 face_down
+  walk 10 up4 face_down
+  walk 12 up3 face_down
+  walk 15 up4 face_left
   face player up
+  text "The chancel. The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
+  walkwait
   pose 10 sit
   pose 11 sit
   pose 12 sit
   pose 13 sit
   pose 15 sit
-  text "The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
   text "Below them the water comes up the nave, pew by pew, and stops two steps short of the top, as if somebody had told it where to."
   text "Nobody says anything for a while. Somewhere in the dark the old bells hum, very faintly, the way a glass sings when you run a wet finger round it."
   text "Sister Wren: Everyone. Everyone's here. Mother, everyone's here."

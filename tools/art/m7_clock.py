@@ -205,6 +205,14 @@ def draw():
     boss = r < 4.5
     img[boss] = H0 + np.clip(np.round(5 + light[boss] * 2 - r[boss] * 0.3), 1, 8).astype(int)
     img[r < 1.5] = H0 + 0
+    # art r13 (no menace, 2/3): the hub is an eye. A red-hot iris over the hands' roots, a black slit pupil,
+    # a white-hot glint; the cracks run out from it
+    iris = r < 9.5
+    img[iris] = EMB + 1
+    img[(r >= 8) & (r < 9.5)] = EMB + 0
+    img[iris & (np.hypot(dx / 1.0, dy / 1.0) < 6) & (light > 0.3)] = EMB + 2
+    img[iris & (np.hypot(dx / 2.0, dy / 7.5) < 1)] = N0 + 0
+    img[(np.hypot(dx + 3.2, dy - 3.6) < 1.3)] = EMB + 2
     # a crack in the enamel (asymmetry so the turn reads) at about VIII
     rng = np.random.RandomState(8)
     ang, rad = 215.0, 8.0

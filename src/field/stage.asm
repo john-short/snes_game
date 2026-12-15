@@ -60,6 +60,7 @@ StageOps:
  .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
  .dw StTint, StBoxTop, StRing, StSky, StCalm
  .dw StGlow, StSwell, StLetterbox, StAurora, StMemory, StChart   ; 13-18: hwfx.asm
+ .dw StWalk, StWalkWait                                     ; 19-20: parallel walks
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -811,9 +812,216 @@ StageLight:
  rtl
 
 ; New map: no stage state carries over.
+; ---------------------------------------------------------------------------
+; Parallel walks. `walk ACTOR steps...` queues a walk and the script goes straight on: WalkTick (from
+; ScriptFrame, so every text box, wait and move) steps the walker a frame at a time while the dialogue runs.
+; `walkwait` holds the script until every walk has finished; a script's end does the same (RunScript), so
+; nobody is left between two cells. A second `walk` for the same actor replaces its queue.
+WK_N  = 6
+WK_SZ = 16
+
+StWalk:
+ .ai16
+ jsl ScrActorL               ; X = actor * 2
+ lda actor_flags,x           ; walking ends a held pose (as `move`)
+ and #~AF_POSE & $FFFF
+ sta actor_flags,x
+ txa
+ inc a
+ sta st_t0                   ; actor*2 + 1 (nonzero)
+ ; its own slot if it has one, else a free one; with none free the walk is skipped (the steps are still read)
+ ldy #0
+-
+ lda wk_slot,y
+ cmp st_t0
+ beq @got
+ tya
+ clc
+ adc #WK_SZ
+ tay
+ cpy #WK_N * WK_SZ
+ bcc -
+ ldy #0
+-
+ lda wk_slot,y
+ beq @new
+ tya
+ clc
+ adc #WK_SZ
+ tay
+ cpy #WK_N * WK_SZ
+ bcc -
+ ldy #$FFFF                  ; no room
+ bra @copy
+@new:
+ inc wk_on
+@got:
+ lda st_t0
+ sta wk_slot,y
+ lda #0
+ sta wk_slot+2,y
+@copy:
+ sty st_t1                   ; slot offset, or $FFFF
+ lda #4
+ sta st_t2                   ; write index
+-
+ jsl ScrFetchL
+ sta st_t3
+ ldy st_t1
+ bmi +                       ; (no slot: just read past)
+ lda st_t2
+ cmp #WK_SZ - 1
+ bcs +                       ; full: the rest are dropped (scriptc refuses walks this long)
+ clc
+ adc st_t1
+ tay
+ A8
+ lda st_t3
+ sta wk_slot,y
+ A16
+ inc st_t2
++
+ lda st_t3
+ cmp #$FF
+ bne -
+ ldy st_t1
+ bmi +
+ lda st_t2                   ; terminate the list
+ clc
+ adc st_t1
+ tay
+ A8
+ lda #$FF
+ sta wk_slot,y
+ A16
++
+ rts
+
+StWalkWait:
+ .ai16
+ jsl WalkFlush
+ rts
+
+; Hold until every walk is done.
+WalkFlush:
+ php
+ AI16
+-
+ lda wk_on
+ beq +
+ jsl ScriptFrame
+ bra -
++
+ plp
+ rtl
+
+WalkClear:
+ php
+ AI16
+ ldx #WK_N * WK_SZ - 2
+-
+ stz wk_slot,x
+ dex
+ dex
+ bpl -
+ stz wk_on
+ plp
+ rtl
+
+; One frame of every walk (ScriptFrame, before DrawActors).
+WalkTick:
+ php
+ AI16
+ lda wk_on
+ bne +
+ plp
+ rtl
++
+ ldx #14                     ; keep t0-t7: ScriptFrame's callers count in them
+-
+ lda t0,x
+ sta wk_tsave,x
+ dex
+ dex
+ bpl -
+ ldy #0
+@slot:
+ lda wk_slot,y
+ beq @nexts
+ sty wk_y
+ dec a
+ tax                         ; X = actor * 2
+ lda actor_move,x
+ beq @fetch
+ jsl ActorStep               ; mid-step: one more frame of it
+ bra @nexts_y
+@fetch:
+ lda wk_slot+2,y
+ clc
+ adc wk_y
+ tay
+ lda wk_slot+4,y
+ and #$00FF
+ ldy wk_y
+ cmp #$FF
+ beq @free
+ pha
+ lda wk_slot+2,y
+ inc a
+ sta wk_slot+2,y
+ pla
+ cmp #$20
+ bcs @aside
+ cmp #$10
+ bcs @face
+ jsl ActorTryMove            ; (blocked: the step is skipped, as in `move`)
+ bcs @nexts_y
+ jsl ActorStep
+ bra @nexts_y
+@face:
+ and #$0003
+ sta actor_dir,x
+ jsl ActorSetFrameL
+ bra @nexts_y
+@aside:
+ and #$0003
+ sta wk_d
+ jsl ActorTryMove
+ bcc +
+ lda wk_d
+ eor #$0001
+ jsl ActorTryMove
+ bcs @nexts_y
++
+ jsl ActorStep
+ bra @nexts_y
+@free:
+ lda #0
+ sta wk_slot,y
+ dec wk_on
+@nexts_y:
+ ldy wk_y
+@nexts:
+ tya
+ clc
+ adc #WK_SZ
+ tay
+ cpy #WK_N * WK_SZ
+ bcc @slot
+ ldx #14
+-
+ lda wk_tsave,x
+ sta t0,x
+ dex
+ dex
+ bpl -
+ plp
+ rtl
+
 StageReset:
  php
  AI16
+ jsl WalkClear
  jsl HwReset             ; and no hardware effect (hwfx.asm)
  stz st_sky
  stz cast_slot

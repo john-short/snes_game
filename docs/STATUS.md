@@ -409,6 +409,13 @@ What changed and why: docs/ECONOMY.md.
   and the caption in the bottom box (XII lamp and Orla stay visible), then the turn with no box: both hands land on
   XII as one hand (`face_decal(minute=-90, hour=-90)`, alt 62/64 cells), bell + shake, held 2 s. The Warden face's
   rim is a gear's toothed ring, no winding crown. A/B: Tick 3/3, turned 2/3, caption 2/3, rim 3/3.
+- Art r13 fixes (review 7.4, milestones/ch8-art-r13/): the turn moves first, the caption after. Two bell beats, each a
+  short white glint (`fadewhite 2`/`whitein 10`) over the swap: alt `tick` (minute hand jumps to XI), then `turned`
+  (one full-length hand at XII drawn over the XII lamp's post). DrawMetatileNow now sends 4 cells a frame (ring
+  `mt_buf`), so a 16-cell swap takes 4 frames, all under the glint. Orla stands at 17,15, off the XII line; the
+  shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
+  arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
+  turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
@@ -2053,6 +2060,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Parallel walks (Dec 15, after review r7)
+- New stage ops `walk ACTOR steps...` and `walkwait`: people walk while dialogue runs (ARCHITECTURE "Parallel
+  walks"). Used for the Tidewives' climb to the chancel (during "come up the steps", slow speed), Teo on the Gallow
+  quay, Wick and the cook coming down the quay, and the clerks filing in behind Fenwick (ep_veil).
 
 ## Cutscene staging r7 (review r7 5.5/10 fixes, milestones/cutscene-r7, Dec 15)
 - Lint widened: every frame, stationary actors, TOUCH (no-gap rows). Clean: barracks 1 (Tamsin left, Osk and Pell a
