@@ -220,13 +220,13 @@ PendOne:
  ; (script `speed`) swings at half rate, once every 512 frames (play r2: the first ledge teaches)
  lda actor_speed,x
  cmp #1
- bne +
+ bne @fullrate
  lda frame_count
- lsr a
- bra ++
-+
+ lsr a                   ; speed 1: half rate
+ bra @phase
+@fullrate:
  lda frame_count
-+
+@phase:
  clc
  adc actor_home_y,x
  and #$00FF

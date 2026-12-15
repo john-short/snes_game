@@ -222,6 +222,7 @@ no:
 # Hask
 # ===========================================================================
 script h6_init
+  pose 4 sit               # the diver on the dry coral
   if HASK_SEEN -> done
   setflag HASK_SEEN
   fadein
