@@ -9,7 +9,7 @@
 ; with a violin double). ~91 s.
 #tempo 84
 #gain 0.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 56 38 34 1
+#echo 3 56 38 34 1
 #sfxvoices 7 8
 #def TA c4 f4 a-2 | g4. f8 e4 c4 | d-4 f4 b-2 | a-4. g8 f2 | f4 a-4 > c4 < b-8 a-8 | g4 > d-4 c2 < | b-8 a-8 g8 f8 e4 g4 | f1 |
 #def TB > d-2 < a-4 f4 | g2. e4 | f4 e-4 d-4 c4 | d-2 < a-2 > | b-4 a-4 g4 f4 | e4 f4 g4 a-4 | b-2 a-4 b-4 | > c1 < |

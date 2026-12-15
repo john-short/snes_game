@@ -490,9 +490,10 @@ class _AnyInst(dict):
         return 0
 
 
-SONG_BASES = {'field': 0xD000, 'battle': 0xD800}
+SONG_BASES = {'field': 0xD800, 'battle': 0xE000}
 SONG_MAX = {'field': 0x800, 'battle': 0x800}
-MAX_EDL = 4          # echo buffer $E000-$FFFF (driver.asm ARAM map; 5 until the flute zones needed the room)
+MAX_EDL = 3          # echo buffer $E800-$FFFF (driver.asm ARAM map; 5 until the flute zones, 4 until the sound bank
+                     # filled again on Dec 15: the 2 KB went to samples)
 
 
 def song_slot(text):
