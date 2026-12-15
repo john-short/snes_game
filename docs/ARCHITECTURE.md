@@ -35,9 +35,8 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart) |
+| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$FC`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 49 tileset banks, about 400 KB free. `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
 | `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
-| `$E9`, `$EA`, `$F0-F5`, `$FC`, `$EE-EF` | **free** since Dec 15 (ask the main build thread): battle backdrops before LZR packing (`$E9` was reserved for the Meridian's deck and quarterdeck, `$EA` held clock_conduit and heart); every backdrop now packs into `$C0-CF` |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |

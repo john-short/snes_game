@@ -15,6 +15,7 @@ FIXED = {
     0xE1: 'Mode 7 world', 0xE2: 'Mode 7 world', 0xE3: 'Mode 7 world', 0xE4: 'Mode 7 world',
     0xE5: 'Mode 7 world', 0xE6: 'Mode 7 world', 0xED: 'portraits', 0xF7: 'portraits', 0xFE: 'battle FX',
     0xDF: 'Codex Mode 7 chart', 0xEB: 'Deep Clock showcase (clockfx, Mode 7 clock)',
+    0xF1: 'battle hero extra frames (battle party thread)',
 }
 
 
