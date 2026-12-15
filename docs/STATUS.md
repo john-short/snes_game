@@ -1010,8 +1010,11 @@ What changed and why: docs/ECONOMY.md.
   head (was a near copy of the planted beat; keep the frame top >= 3 px after HOP); Mira's follow-through carries
   the blade on near level (pointing down read as sheathing).
 - Battle party r10b: on dark backdrops (key luma < 70) scene_palette lifts every hero body colour on a gamma
-  curve (battle_party.DARK_GAMMA 0.8) before the outline lift; party_backdrop_check body contrast +17 on den,
+  curve (battle_party.DARK_GAMMA, now 0.72) before the outline lift; party_backdrop_check body contrast +17 on den,
   cave, fort, gate_cave, clock_conduit (blind r9: Tamsin's navy and Osk sank on dark stages).
+  Blind r10 6/7/6 (milestones/battle-party-r10/review/r10.md). All three: Tamsin's pistol smear read as a
+  hatchet/pistol-whip, so her pose 11 is now the arm snapping out to aim (no smear); Osk's wind-up crouches 2 px
+  deeper; his follow-through keeps the shaft level (a dropped tip read as tripping); DARK_GAMMA 0.8 -> 0.72.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
