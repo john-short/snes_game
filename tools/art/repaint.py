@@ -1244,6 +1244,102 @@ def wick_features(img, expr=None):
     return img
 
 
+def tobiah(p):
+    """Tobiah: an old scholar-priest in his seventies, a high bald crown with white tufts at the sides, a long
+    drooping nose, sorrowful heavy-lidded eyes, a short white beard, hollow temples."""
+    p = Scaled(p, 1.14, 25.0, 18.0)
+    p.fill([(13.4, 16.6), (16.4, 16.0), (17.0, 23.6), (14.4, 23.2), (13.2, 20.0)], S2, tag='ear')
+    p.fill([(14.0, 17.8), (15.6, 17.6), (15.8, 21.8), (14.6, 21.6)], S0, clip='ear')
+    face = [(16.2, 13.0), (18.2, 7.0), (24.0, 4.0), (30.4, 4.4), (34.4, 8.4), (35.4, 14.0), (35.0, 20.0),
+            (34.0, 25.0), (31.0, 30.0), (25.0, 32.0), (20.0, 30.4), (17.4, 26.0), (16.4, 20.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(31.6, 8.0), (34.4, 8.4), (35.4, 14.0), (35.0, 20.0), (34.0, 25.0), (32.0, 20.0), (32.4, 13.0)],
+           S1, clip='face')
+    p.fill([(19.6, 6.6), (25.0, 5.0), (28.6, 5.6), (24.4, 7.6), (20.6, 9.0)], S3, clip='face')   # crown shine
+    p.fill([(17.0, 11.0), (19.0, 10.6), (19.2, 15.0), (17.4, 15.4)], S1, clip='face')           # hollow temple
+    p.line([(20.0, 10.0), (26.0, 9.4)], S1, 0.5, clip='face')                    # brow furrow
+    p.fill([(19.0, 14.4), (25.0, 14.2), (24.8, 17.8), (19.4, 17.6)], S1, clip='face')
+    p.fill([(29.4, 14.4), (33.0, 14.6), (32.8, 17.4), (29.6, 17.4)], S1, clip='face')
+    p.fill([(26.6, 15.0), (28.4, 15.0), (31.2, 22.4), (30.6, 25.0), (28.0, 25.4), (27.4, 22.0)], S2, clip='face')
+    p.fill([(28.4, 15.0), (29.2, 15.4), (31.8, 22.4), (31.2, 25.0), (29.8, 25.0)], S1, clip='face')
+    p.line([(26.4, 15.4), (27.2, 21.4)], S3, 0.6, clip='face')
+    p.fill([(26.4, 24.6), (28.6, 24.6), (28.4, 25.8), (26.6, 25.8)], S0, clip='face')
+    # white tufts above the ears
+    p.fill([(14.0, 15.0), (14.6, 10.6), (17.6, 9.0), (18.4, 13.0), (17.0, 17.0), (15.0, 18.0)], H1, tag='tuft')
+    p.fill([(14.4, 12.0), (16.0, 10.0), (17.0, 11.6), (15.0, 14.0)], H2, clip='tuft')
+    p.fill([(34.6, 10.0), (36.4, 12.6), (36.0, 17.0), (35.0, 15.0)], H0, tag='tuft2')
+    # short white beard
+    beard = [(17.4, 23.0), (19.4, 26.0), (22.0, 27.4), (25.0, 26.6), (29.6, 26.6), (32.6, 26.0), (34.4, 23.0),
+             (34.0, 27.0), (31.6, 31.6), (26.0, 34.6), (21.0, 33.0), (18.0, 29.0)]
+    p.fill(beard, H1, tag='beard')
+    p.fill([(17.4, 23.0), (19.4, 26.0), (22.0, 27.4), (22.0, 31.6), (21.0, 33.0), (18.0, 29.0)], H2, clip='beard')
+    p.fill([(32.6, 26.0), (34.4, 23.0), (34.0, 27.0), (31.6, 31.6), (26.0, 34.6), (29.0, 30.0)], H0, clip='beard')
+    p.fill([(22.0, 26.4), (26.0, 25.8), (30.4, 26.0), (31.2, 27.4), (26.4, 27.0), (22.6, 27.6)], H1, tag='tache')
+
+
+TOBIAH_EXPR = {     # near eye (19, 15), far eye (29, 15), brows row 13, mouth (23, 28)
+    None: (['___kkk', '_kkDWk', '__mmm_'], ['kkk_', 'WDkk'], ['____aa', '_aaa__'], ['a__'], ['_skkks_', '_______']),
+}
+
+
+def tobiah_features(img, expr=None):
+    near, far, brow, fbrow, mouth = TOBIAH_EXPR[expr]
+    _clear(img, 22, 29, 8, 2, 'b')
+    stamp(img, 18, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 18, 13, brow)
+    stamp(img, 29, 13, fbrow)
+    stamp(img, 23, 29, mouth)
+    return img
+
+
+def orme(p):
+    """Captain Orme: thirties, a lean hard face, a long straight jaw shadowed with stubble, a scar across the far
+    cheek, a straight nose, a cold smirk, dark brown hair under a peaked officer's cap with a gold badge."""
+    p = Scaled(p, 1.06)
+    p.fill([(13.8, 16.6), (16.8, 16.0), (17.4, 23.6), (14.8, 23.2), (13.6, 20.0)], S2, tag='ear')
+    p.fill([(14.4, 17.8), (16.0, 17.6), (16.2, 21.8), (15.0, 21.6)], S0, clip='ear')
+    p.fill([(14.6, 12.6), (17.8, 12.0), (17.6, 17.6), (15.4, 18.0)], H1, tag='temple')
+    face = [(16.8, 12.0), (24.0, 10.4), (31.0, 10.8), (34.2, 14.0), (34.6, 19.0), (34.0, 24.0), (32.6, 28.4),
+            (29.6, 32.0), (24.6, 33.6), (20.4, 32.2), (18.0, 28.6), (16.8, 22.0), (16.4, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(18.0, 28.6), (20.4, 32.2), (24.6, 33.6), (29.6, 32.0), (29.0, 35.6), (20.0, 35.6)], S0, clip='neck')
+    p.fill([(30.8, 13.0), (34.2, 14.0), (34.6, 19.0), (34.0, 24.0), (32.6, 28.4), (29.6, 32.0), (31.0, 25.0),
+            (31.6, 18.0)], S1, clip='face')
+    p.fill([(17.6, 22.6), (19.6, 22.0), (19.4, 28.0), (17.8, 27.0)], S1, clip='face')       # hollow cheek
+    # stubble on the jaw and chin: one tone down, as a soft plane
+    p.fill([(18.6, 25.0), (21.0, 26.6), (24.0, 26.6), (29.0, 26.2), (31.6, 25.6), (32.6, 28.4), (29.6, 32.0),
+            (24.6, 33.6), (20.4, 32.2), (18.4, 28.6)], S1, clip='face')
+    p.fill([(18.8, 15.4), (25.0, 15.2), (24.8, 18.6), (19.2, 18.4)], S1, clip='face')
+    p.fill([(29.4, 15.4), (33.0, 15.6), (32.8, 18.4), (29.6, 18.4)], S1, clip='face')
+    p.fill([(27.0, 15.6), (28.6, 15.6), (30.2, 22.6), (29.2, 24.0), (27.8, 22.6)], S1, clip='face')
+    p.fill([(26.2, 23.6), (30.0, 23.6), (29.6, 25.0), (26.6, 25.0)], S1, clip='face')
+    p.line([(31.4, 19.4), (33.6, 23.6)], S3, 0.6, clip='face')                  # scar on the far cheek
+    # peaked cap: dark crown, black band, gold badge, peak
+    p.fill([(15.0, 9.0), (16.6, 4.6), (22.0, 2.0), (30.0, 2.0), (35.0, 4.6), (36.0, 8.6), (25.0, 8.0)], C0,
+           tag='crown')
+    p.fill([(17.0, 5.0), (22.0, 2.6), (28.0, 2.6), (22.6, 4.4), (17.6, 7.0)], C1, clip='crown')
+    p.fill([(15.0, 8.6), (36.0, 8.0), (36.0, 11.0), (15.4, 12.6)], INK, tag='band')
+    p.fill([(23.4, 8.4), (26.0, 8.2), (26.0, 10.6), (23.6, 10.8)], ACC, clip='band')
+    p.fill([(17.4, 12.0), (36.0, 10.6), (39.0, 12.6), (33.6, 14.0), (22.0, 14.2)], DEEP, tag='peak')
+
+
+ORME_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 14, mouth (23, 28)
+    None: (['kkkkkk', 'kWDDkk', '_mmmm_'], ['kkk', 'DDk'], ['aaaaa_', '_____a'], ['aa_'], ['______k', '_skkkk_']),
+}
+
+
+def orme_features(img, expr=None):
+    near, far, brow, fbrow, mouth = ORME_EXPR[expr]
+    _clear(img, 22, 28, 8, 2, 'm')
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 23, 28, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
 DONE = {'ama', 'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'vash', 'wick', 'wren'}
@@ -1255,7 +1351,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
