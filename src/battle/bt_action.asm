@@ -1128,6 +1128,8 @@ BtEnemyLunge:
  lda b_flags,x
  and #BF_BOSS
  beq @minor
+ lda #1                  ; sprite review r7 P1-2: a drawn wind-up (painted.POSES; nothing for the rest)
+ jsr BtEnemyPose
  ldy #4
 -
  dec b_offx,x
@@ -1138,6 +1140,8 @@ BtEnemyLunge:
  lda #6
  jsr BtWait
  ldx bt_cur
+ lda #2                  ; ... and the drawn thrust
+ jsr BtEnemyPose
  ldy #5
 -
  lda b_offx,x
@@ -1230,6 +1234,8 @@ BtEnemyBack:
  bra -
 +
  stz b_offx,x
+ lda #0                  ; back to the idle picture
+ jsr BtEnemyPose
  rts
 
 ; Run battle frames until the effect script ends.

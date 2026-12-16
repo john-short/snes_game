@@ -22,6 +22,36 @@ from painted_ch1 import Paint, _pal
 INK = '#181018'
 
 
+class _Shift:
+    """A Paint seen through an offset (dx, dy, changeable between strokes): a posed picture moves whole parts
+    (Corvane's upper body leaning) without redrawing their coordinates."""
+    def __init__(self, p, dx, dy):
+        self.p, self.dx, self.dy = p, dx, dy
+
+    def set(self, x, y, c):
+        self.p.set(x + self.dx, y + self.dy, c)
+
+    def line(self, x0, y0, x1, y1, c):
+        self.p.line(x0 + self.dx, y0 + self.dy, x1 + self.dx, y1 + self.dy, c)
+
+    def blob(self, cx, cy, *a, **k):
+        if k.get('mask'):
+            m, dx, dy = k['mask'], self.dx, self.dy
+            k['mask'] = lambda x, y: m(x - dx, y - dy)
+        self.p.blob(cx + self.dx, cy + self.dy, *a, **k)
+
+    def tube(self, pts, *a, **k):
+        self.p.tube([(x + self.dx, y + self.dy) for x, y in pts], *a, **k)
+
+    def poly(self, pts, f):
+        dx, dy = self.dx, self.dy
+        g = (lambda x, y: f(x - dx, y - dy)) if callable(f) else f
+        self.p.poly([(x + dx, y + dy) for x, y in pts], g)
+
+    def finish(self):
+        return self.p.finish()
+
+
 # ===========================================================================
 # Trench enemies
 # ===========================================================================
@@ -242,12 +272,16 @@ def drowned_marine():
     return p.finish(), pal
 
 
-def admiral_corvane():
+def admiral_corvane(pose=0):
     """Admiral Corvane at the Seabed Gate: the man from the field sprite (navy
     coat, white facings, gold piping, cockade bicorne) drawn in hero
     proportions at the human cap (~52 px). Gold epaulettes, a sash with the
     seven stars of the Net, the boat-cloak thrown back, a straight sword
-    levelled at the party and the Meridian's lamp hooked at his belt, still dark."""
+    levelled at the party and the Meridian's lamp hooked at his belt, still dark.
+
+    pose (sprite review r7 P1-2, he slid forward in his idle pose): 0 en garde, 1 the wind-up (leaning back, the
+    sword raised over his shoulder), 2 the thrust (a long lunge, the arm and blade at full stretch). The three
+    share one box (painted.POSES, enemy_gfx crops them together) and swap mid-battle (BtEnemyPose)."""
     pal = _pal([INK,
                 '#141834', '#1e2650', '#2c3a70', '#405498',              # 2-5 navy coat
                 '#c8c8c8', '#f0ecd8',                                  # 6-7 white facings
@@ -258,18 +292,29 @@ def admiral_corvane():
     C = [2, 3, 4, 5]
     S = [11, 12, 13]
     G = [8, 9, 10]
-    p = Paint(60, 58, [C, S, G, [6, 7]])
+    p = _Shift(Paint(78, 72, [C, S, G, [6, 7]]), 0, 14)   # room above for the raised sword, right for the lunge
+    lean = (0, -3, 5)[pose]             # the upper body leans back for the wind-up, forward into the lunge
+    drop = (0, 0, 2)[pose]
+    p.dx, p.dy = lean, 14 + drop
     # boat-cloak thrown back and flaring out behind him in the wind off the Gate, crimson lining (sprite review r3
     # P3-15: a final boss read small at 59x58; the flare gives him mass without breaking the 1.5x human height)
     p.poly([(18, 15), (8, 13), (1, 22), (0, 38), (2, 52), (9, 56), (14, 50), (18, 44)],
            lambda x, y: 14 if x > 4 + (y - 18) * 0.10 else (2 if x > 1 + (y - 18) * 0.05 else 3))
     for (x0, y0, x1, y1) in ((6, 24, 4, 46), (11, 26, 9, 50)):          # folds in the lining
         p.line(x0, y0, x1, y1, 1)
-    # legs: white breeches, black boots, a firm stance
-    p.tube([(21, 36), (18, 45), (16, 52)], 3.6, 3.0, [6, 6, 7])
-    p.tube([(28, 36), (32, 45), (34, 52)], 3.8, 3.2, [6, 7, 7])
-    p.tube([(17, 46), (16, 53)], 3.4, 3.2, [1, 2, 2]); p.blob(15, 55, 4.2, 2.0, [1, 2])
-    p.tube([(33, 46), (34, 53)], 3.6, 3.4, [1, 2, 2]); p.blob(36, 55, 4.4, 2.0, [1, 2])
+    # legs: white breeches, black boots, a firm stance (the lunge: the near foot far forward, the far leg straight back)
+    p.dx, p.dy = 0, 14
+    if pose == 2:
+        p.tube([(22 + lean, 38), (15, 46), (9, 53)], 3.6, 3.0, [6, 6, 7])
+        p.tube([(30 + lean, 38), (40, 44), (45, 52)], 3.8, 3.2, [6, 7, 7])
+        p.tube([(11, 47), (8, 54)], 3.4, 3.2, [1, 2, 2]); p.blob(7, 55, 4.2, 2.0, [1, 2])
+        p.tube([(44, 46), (46, 53)], 3.6, 3.4, [1, 2, 2]); p.blob(48, 55, 4.4, 2.0, [1, 2])
+    else:
+        p.tube([(21 + lean, 36), (18, 45), (16, 52)], 3.6, 3.0, [6, 6, 7])
+        p.tube([(28 + lean, 36), (32, 45), (34, 52)], 3.8, 3.2, [6, 7, 7])
+        p.tube([(17, 46), (16, 53)], 3.4, 3.2, [1, 2, 2]); p.blob(15, 55, 4.2, 2.0, [1, 2])
+        p.tube([(33, 46), (34, 53)], 3.6, 3.4, [1, 2, 2]); p.blob(36, 55, 4.4, 2.0, [1, 2])
+    p.dx, p.dy = lean, 14 + drop
     # coat skirts and body
     p.poly([(17, 30), (32, 30), (37, 46), (30, 42), (24, 38), (18, 42), (13, 44)], lambda x, y: 2 if x < 24 else 3)
     p.blob(24, 25, 8, 10, C, rot=0.05, rim=5)
@@ -310,13 +355,30 @@ def admiral_corvane():
     p.poly([(16, 4), (24, -1), (32, -1), (37, 4), (26, 3)], 1)
     p.line(16, 4, 26, 3, 9); p.line(26, 3, 37, 4, 9)
     p.blob(27, 1, 1.6, 1.4, [14, 7]); p.set(27, 1, 9)
-    # near arm: sword levelled at the party
-    p.tube([(31, 17), (37, 21), (42, 22)], 3.2, 2.8, C, rim=5)
-    p.line(38, 20, 40, 24, 7)                                       # white cuff
-    p.blob(43, 22, 2.0, 1.8, S)
-    p.line(44, 20, 44, 24, 9)                                       # gold guard
-    for x in range(45, 60):
-        p.set(x, 22 - (x - 45) * 0.08, 7); p.set(x, 23 - (x - 45) * 0.08, 15)
+    # near arm and sword: levelled at the party (0), raised back over the shoulder (1), at full stretch (2)
+    if pose == 1:
+        p.tube([(31, 17), (36, 11), (34, 4)], 3.2, 2.8, C, rim=5)
+        p.line(33, 6, 37, 5, 7)                                     # white cuff
+        p.blob(34, 3, 2.0, 1.8, S)
+        p.line(31, 1, 36, 4, 9)                                     # gold guard
+        for t in range(16):                                         # the blade back over his head
+            x, y = 33 - t * 0.85, 2 - t * 0.75
+            p.set(x, y, 7); p.set(x + 1, y, 15)
+    elif pose == 2:
+        p.tube([(31, 17), (40, 19), (49, 20)], 3.2, 2.8, C, rim=5)
+        p.line(45, 18, 46, 22, 7)
+        p.blob(50, 20, 2.0, 1.8, S)
+        p.line(51, 18, 51, 22, 9)
+        for x in range(52, 72):
+            p.set(x, 20, 7); p.set(x, 21, 15)
+        p.set(72, 20, 7)
+    else:
+        p.tube([(31, 17), (37, 21), (42, 22)], 3.2, 2.8, C, rim=5)
+        p.line(38, 20, 40, 24, 7)                                   # white cuff
+        p.blob(43, 22, 2.0, 1.8, S)
+        p.line(44, 20, 44, 24, 9)                                   # gold guard
+        for x in range(45, 60):
+            p.set(x, 22 - (x - 45) * 0.08, 7); p.set(x, 23 - (x - 45) * 0.08, 15)
     return p.finish(), pal
 
 
@@ -432,6 +494,8 @@ PAINTED_CH7B = {
     'eel:abyss': deep_eel,
     'soldier:drowned': drowned_marine,
     'admiral_boss:navy': admiral_corvane,
+    'admiral_boss:navy#1': lambda: admiral_corvane(1),
+    'admiral_boss:navy#2': lambda: admiral_corvane(2),
     'captain:marine': deck_captain,
     'sailor:bosun': signal_bosun,
 }
