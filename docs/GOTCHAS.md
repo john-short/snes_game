@@ -299,6 +299,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   lamp, and the catch script's own niche was in reach, so the party was caught again and again.
 
 ## Testing traps
+- The player walks 12 frames a cell (was 8) since ONBOARDING C9: a bot that counts frames per step must wait for
+  `actor_move` to reach 0, not a fixed 8 frames.
+- An NPC with move `face` turns at random every 1-2 s: a sheet whose facings are different drawings animates for
+  free (tolle_2f's note flutters; lh_base's `crates_lh` uses facing up as "toppled", set by `l_base_init`).
+  PlayerInteract turns an NPC to face the player, so such a script re-sets its facing first.
 - A bot that taps a direction the player is not facing only turns her (PlayerControl `TURN_HOLD`); to walk, hold it
   (`Driver.step` does, it waits for the cell to change). `Driver.face` / `Nav.talk` rely on the turn.
 - **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
@@ -1142,3 +1147,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Hiding part of a sprite line "behind" a background prop by skipping whole 8x8 OBJ pieces inside a box cuts the
   line visibly short (Ch8 art r17: the minute hand lost 15-20 px near the XII lamp and its tip glint floated alone).
   Move the prop out of the path instead, or mask per pixel.
+- The browser bench's WebAssembly snes9x must keep emscripten's in-memory FILESYSTEM: built with `FILESYSTEM=0`
+  it believes an MSU-1 file exists, its save states gain an `MSU` block, and native/wasm states stop loading in
+  each other (`retro_unserialize` fails). Replays across the two also need the same snes9x commit (PLAYTEST.md).
+- The artifact host serves only web file types (.js, .wasm, .json, images...): a `.sfc`/`.bin` is refused at
+  publish, so the bench ships ROMs and states as gzip+base64 JSON.

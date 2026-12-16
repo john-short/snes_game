@@ -20,53 +20,48 @@ legend:
   / hearth_0_1
   \ hearth_1_1
   | jars
-  - shelf_top
-  _ wstairs3_m
-  ~ fws20
-  ^ fws30
-  < fws00
-  > fws10
-  ( fws10+shelf_bot
-  ) wstairs3_b
-  [ fw21
-  ] fw31+basket
-  { fw01
-  } fw11
-  0 fw31
-  1 fw20
-  2 fw30
-  3 rug
-  4 stool
-  5 fwl10
-  6 fw00+pot
-  7 table_l
-  8 table_meal
-  9 table_r
-  a chair
-  b fw10
-  c fw00
-  d fw31+barrel
-  e fw01+oilcans
-  f fw30+plant
-  g fw30+wheel
-  h fw00+rope
-  i fw31+mat
-  j wall_bot_l
-  k wall_bot
-  l doorway
-  m wall_bot_r
+  - wstairs3_m
+  _ fws20
+  ~ fws30
+  ^ fws00
+  < fws10
+  > wstairs3_b
+  ( fw21
+  ) fw31
+  [ fw01
+  ] fw11
+  { fw20
+  } fw30
+  0 rug
+  1 stool
+  2 fwl10
+  3 fw00
+  4 table_l
+  5 table_meal
+  6 table_r
+  7 chair
+  8 fw10
+  9 fw31+barrel
+  a fw01+oilcans
+  b fw30+wheel
+  c fw00+rope
+  d fw31+mat
+  e wall_bot_l
+  f wall_bot
+  g doorway
+  h wall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!=+*!%!&!@$;.
-  .,?/\?|??-??_;.
-  .,~^<>~^<(~^);.
-  .,[]{}[0{}[0{;.
-  .,12334335126;.
-  .,[037893}[0{;.
-  .,123a3a3b12c;.
-  .,[0{}[0{}[de;.
-  .,1fcb12cb1gh;.
-  .,[0{}[i{}[0{;.
-  .jkkkkklkkkkkm.
+  .,?/\?|?????-;.
+  .,_~^<_~^<_~>;.
+  .,()[]()[]()[;.
+  .,{}001002{}3;.
+  .,()04560]()[;.
+  .,{}070708{}3;.
+  .,()[]()[](9a;.
+  .,{}38{}38{bc;.
+  .,()[](d[]()[;.
+  .efffffgfffffh.
 init: e8_ep_home

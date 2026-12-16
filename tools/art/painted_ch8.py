@@ -551,161 +551,156 @@ _ARM_RAMPS = {
 
 # Ch8 art r13 (the arms read as three tentacles with nothing joining them to the drum): the four arm pictures
 # stand side by side (tile columns WARDEN_ARM_TX, all ending on screen row 17) and each paints its own stretch of
-# one plated iron mantle, an arc across the front of the heart's drum, so together they make one body that the
+# one plated mantle, an arc across the front of the heart's drum, so together they make one body that the
 # limbs grow out of. A fallen arm takes its stretch with it. enemies.py warden_arms pos must match WARDEN_ARM_TX.
-WARDEN_ARM_TX = {'brass': 4, 'frost': 7, 'iron': 10, 'glass': 13}   # r4 P2-9: a tile clear of the party
+# Ch8 art r18 (still one small clump at 1x, 6th round): 4-tile columns 32 px apart (was 3 tiles, 24 px), the
+# limbs and tools ~1.4x, each limb its own material (copper, steel, gunmetal, glass) over the shared dark
+# mantle, and a double ink outline so they stand off the brass room.
+WARDEN_ARM_TX = {'brass': 1, 'frost': 5, 'iron': 9, 'glass': 13}   # x 8..135: right edge clear of the party
+_ARM_W = 32
 _ARM_BOTTOM = 136                       # screen y below the mantle (picture bottoms on tile row 17)
-_ARM_H = 104
-_ARM_OFS = _ARM_BOTTOM - _ARM_H          # screen y = canvas y + _ARM_OFS (canvas 24 x _ARM_H)
+_ARM_H = 112
+_ARM_OFS = _ARM_BOTTOM - _ARM_H          # screen y = canvas y + _ARM_OFS (canvas _ARM_W x _ARM_H)
+_ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/colour per arm")
+    'brass': ['#2c120c', '#5a2414', '#8c3c20', '#c06438', '#eaa474'],   # copper
+    'frost': ['#16243c', '#2c4a72', '#4a78a8', '#80acd4', '#c8e6f8'],   # rimed steel
+    'iron':  ['#101014', '#26282e', '#43464e', '#6a6e78', '#a4a8b2'],   # gunmetal
+    'glass': ['#22163a', '#46306e', '#6e58a8', '#a090d8', '#e0d8fc'],   # violet glass
+}
 
 
 def _mantle_y(X):
     """Screen y of the mantle's centre line at screen x: an arch, a back hunched highest in the middle."""
-    return 118 + 0.005 * (X - 80) ** 2
+    return 118 + 0.004 * (X - 72) ** 2
 
 
 def _warden_arm(kind):
-    """One of the Warden's four arms: the trunk's dark bronze with its red core glowing in the joints, growing from
-    a broad plated shoulder out of the shared mantle (see WARDEN_ARM_TX). It rises in three jointed segments and
-    curls over toward the party; the tool at the end tells them apart: a toothed wheel, a three-spined claw, a
-    riveted hook, a long blade."""
-    # Ch8 art r16 (all readers saw the body as steel blue, not the brass works): the body is dark aged bronze,
-    # the tools' brass (13-14) a brighter gold above it so they still pop; 8/15 steel
-    # r17 (the brass blended into the brass room): the body one step darker so it stands off the room in value;
-    # 8 + 15 are cold steel for the talons and the blade, the only cool colour against the brass
-    r = ['#120c0a', '#281a10', '#46301a', '#6c4c22', '#9a7434', '#cca858']
-    pal = _pal([INK] + r + ['#6a8cb0', '#801c0c', '#e04010', '#ff9050', '#ffe0b0'] + ['#d09a30', '#fff080', '#d8f0ff'])
-    BR = [5, 13, 14]
-    STL = [8, 8, 15]
-    M = [2, 3, 4, 5, 6, 7]
-    RED = [9, 10, 11, 12]
-    p = Paint(24, _ARM_H, [M, RED, [8, 15]])
+    """One of the Warden's four arms, growing from a plated shoulder out of the shared dark mantle (see
+    WARDEN_ARM_TX), its red core glowing in the joints. Each limb has its own material and build, and the tool
+    it is named for is big at its tip: the Wheel Arm a copper piston under a brass wheel, the Claw Arm a crouched
+    steel elbow with three talons fanned open, the Hook Arm a gunmetal crane with the hook on a chain, the Blade
+    Arm a short glass neck under a sword standing tallest of all."""
+    pal = _pal([INK] + ['#1c140e', '#3e2c18', '#6c4c26'] + _ARM_LIMB[kind] +
+               ['#801c0c', '#e04010', '#ffb070'] + ['#d09a30', '#fff080', '#f8f8ff'])
+    MN = [2, 3, 4]                       # the mantle
+    M = [5, 6, 7, 8, 9]                  # this limb's material
+    RED = [10, 11, 12]
+    BR = [2, 13, 14]                     # brass
+    p = Paint(_ARM_W, _ARM_H, [MN, M, RED, [13, 14]])
     X0 = WARDEN_ARM_TX[kind] * 8
-    # the mantle: its stretch of the arc, plated, ribbed every 6 px, rivets on top, a red seam along it
-    for x in range(24):
+    for x in range(_ARM_W):              # the mantle: its stretch of the arc, ribbed every 6 px, a rivet every 12
         X = X0 + x
         yc = _mantle_y(X) - _ARM_OFS
-        half = 7.5
-        end = min(X - 32, 127 - X)                                  # rounded ends of the whole mantle
+        half = 8.0
+        end = min(X - 10, 134 - X)
         if end < 6:
             half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))
         top, bot = int(round(yc - half)), min(_ARM_H - 1, int(round(yc + half)))
         for y in range(top, bot + 1):
             t = (y - top) / max(1, bot - top)
-            c = M[4] if t < 0.2 else M[3] if t < 0.45 else M[2] if t < 0.75 else M[1]
+            c = MN[2] if t < 0.25 else MN[1] if t < 0.65 else MN[0]
             if X % 6 == 0:
-                c = M[0] if t > 0.15 else M[2]
-            elif X % 6 == 5 and t > 0.2:
-                c = M[4]
+                c = MN[0] if t > 0.15 else MN[1]
             p.set(x, y, c)
-        if X % 6 == 3 and half > 3:
-            p.set(x, top + 1, M[5])
         if half > 2:
-            ys = int(round(yc + 1))
-            p.set(x, ys, 11 if X % 12 == 2 else 9)
-    if kind in ('frost', 'iron'):                                   # the core's vent where the two inner pieces meet
-        vy = _mantle_y(80) - _ARM_OFS
-        for x in range(24):
-            for y in range(int(vy) - 5, int(vy) + 5):
-                d = ((X0 + x + 0.5 - 80) / 6.5) ** 2 + ((y - vy + 0.5) / 4.2) ** 2
+            p.set(x, int(round(yc + 1)), 11 if X % 12 == 2 else 10)
+    if kind in ('frost', 'iron'):        # the core's vent where the two inner pieces meet (screen x 72)
+        vy = _mantle_y(72) - _ARM_OFS
+        for x in range(_ARM_W):
+            for y in range(int(vy) - 6, int(vy) + 6):
+                d = ((X0 + x + 0.5 - 72) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
                 if d < 1:
-                    p.set(x, y, 12 if d < 0.12 else 11 if d < 0.4 else 10 if d < 0.75 else 9)
-    sx = 8
-    yb = _mantle_y(X0 + sx) - _ARM_OFS                              # where this limb leaves the mantle
-    # roots: two iron roots under the shoulder, from the mantle down into the drum's foot (every picture reaches
-    # the bottom row, so its tile row lines up with the others and the mantle stays one piece)
-    for (dx0, dx1, w0) in ((-3, -6, 2.6), (3, 5, 2.2)):
+                    p.set(x, y, 12 if d < 0.15 else 11 if d < 0.5 else 10)
+    sx = 12
+    yb = _mantle_y(X0 + sx) - _ARM_OFS
+    B = _ARM_H - 1
+    for (dx0, dx1, w0) in ((-4, -8, 3.0), (4, 6, 2.6)):            # two roots down into the drum's foot
         x0, y0 = sx + dx0, _mantle_y(X0 + sx + dx0) - _ARM_OFS + 3
-        B = _ARM_H - 1
-        p.tube([(x0, y0), (sx + (dx0 + dx1) / 2, (y0 + B) / 2), (sx + dx1, B)], w0, 1.2, M, rim=4)
-    # a broad plated shoulder where the limb leaves the mantle, the red seam running up into it
-    p.blob(sx - 1, yb - 5, 7.0, 5.0, M[1:6], rim=4)
-    p.line(sx - 6, yb - 7, sx + 4, yb - 9, 6)
-    p.line(sx - 5, yb - 4, sx + 4, yb - 5, 3)
-    for x in (sx - 4, sx + 2):
-        p.set(x, yb - 8, 7)
-    # Ch8 art r17 (at 1x all readers saw four identical necks, heads too small, veins as wiring): each limb has its
-    # own build and outline, and the tool is about twice the r15 size: the Wheel Arm a telescoping piston under a
-    # 21 px wheel, the Claw Arm a short crouched elbow ending in a wide open grabbing hand, the Hook Arm a crane mast
-    # and jib with the hook hanging on a chain, the Blade Arm a short neck under a sword standing tallest of all.
-    def collar(x, y, r=3.0):
+        p.tube([(x0, y0), (sx + (dx0 + dx1) / 2, (y0 + B) / 2), (sx + dx1, B)], w0, 1.4, MN)
+    p.blob(sx - 1, yb - 6, 8.5, 6.0, M, rim=8)                      # the shoulder, in the limb's material
+
+    def collar(x, y, r=3.6):
         p.blob(x, y, r, r * 0.9, BR, rim=2)
-        p.set(round(x), round(y), 11)
-    j1 = (sx, yb - 6)
-    if kind == 'brass':                                             # Wheel Arm
-        top = (sx + 1, yb - 30)
-        p.tube([j1, top], 4.2, 3.8, M, rim=4)                       # the cylinder
+        p.blob(x, y, 1.4, 1.4, [10, 11])
+        p.set(round(x), round(y), 12)
+    j1 = (sx, yb - 7)
+    if kind == 'brass':                                             # Wheel Arm: copper piston, brass wheel
+        top = (sx + 1, yb - 36)
+        p.tube([j1, top], 5.6, 5.0, M, rim=8)
         for t in (0.3, 0.65):
             y = j1[1] + (top[1] - j1[1]) * t
-            p.line(sx - 3, round(y), sx + 4, round(y), 2)
-        collar(top[0], top[1], 3.6)
-        cx, cy, R = 12, yb - 51, 9.5
-        p.tube([top, (sx + 2, yb - 40)], 1.8, 1.8, [3, 4, 5, 6, 7])  # the bright piston rod
-        for k in range(12):                                         # teeth
-            a_ = 0.1 + k * 2 * math.pi / 12
-            p.blob(cx + math.cos(a_) * (R + 0.9), cy + math.sin(a_) * (R + 0.9), 1.4, 1.4, BR)
-        p.blob(cx, cy, R, R, [5, 13, 13, 14])
-        p.blob(cx, cy, R - 2.4, R - 2.4, [1, 1])                    # the open wheel
+            p.line(sx - 4, round(y), sx + 5, round(y), 5)
+        collar(top[0], top[1], 4.6)
+        p.tube([top, (sx + 3, yb - 50)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
+        cx, cy, R = 18, yb - 64, 12.5
+        for k in range(14):
+            a_ = 0.1 + k * 2 * math.pi / 14
+            p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, BR)
+        p.blob(cx, cy, R, R, [2, 13, 13, 14])
+        p.blob(cx, cy, R - 3.2, R - 3.2, [1, 1])
         for k in range(6):
             a_ = 0.3 + k * math.pi / 3
-            for w_ in (0, 1):
-                p.line(cx, cy, round(cx + math.cos(a_ + w_ * 0.08) * (R - 2)),
-                       round(cy + math.sin(a_ + w_ * 0.08) * (R - 2)), 13)
-        p.blob(cx, cy, 2.6, 2.6, [9, 10, 11]); p.set(cx, cy, 12)
-    elif kind == 'frost':                                           # Claw Arm: low, reaching, a wide open hand
-        el = (sx - 2, yb - 18)
-        wr = (sx, yb - 29)
-        p.tube([j1, el], 4.6, 3.8, M, rim=4)
-        p.tube([el, wr], 3.6, 3.0, M, rim=4)
+            for w_ in (-0.06, 0.06):
+                p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 13)
+        p.blob(cx, cy, 3.4, 3.4, [10, 11]); p.set(cx, cy, 12)
+    elif kind == 'frost':                                           # Claw Arm: low, a wide open steel hand
+        el, wr = (sx - 3, yb - 24), (sx, yb - 38)
+        p.tube([j1, el], 6.0, 5.0, M, rim=8)
+        p.tube([el, wr], 4.8, 4.0, M, rim=8)
         collar(*el)
-        hx, hy = 10, yb - 31
-        for pts in (                                                # three talons fanned open toward the party
-                [(hx, hy - 2), (hx + 2, hy - 8), (hx + 5, hy - 14), (hx + 8, hy - 15)],
-                [(hx + 2, hy - 1), (hx + 7, hy - 3), (hx + 12, hy - 4), (hx + 13, hy - 2)],
-                [(hx + 1, hy + 2), (hx + 6, hy + 5), (hx + 10, hy + 9), (hx + 10, hy + 11)]):
-            p.tube(pts, 2.6, 1.0, STL, rim=15)
-            p.blob(pts[1][0], pts[1][1], 1.4, 1.4, BR)              # a brass knuckle
+        hx, hy = 14, yb - 41
+        for pts in ([(hx, hy - 3), (hx + 1, hy - 13), (hx + 5, hy - 21), (hx + 10, hy - 24)],
+                    [(hx + 3, hy - 1), (hx + 10, hy - 3), (hx + 15, hy - 3), (hx + 17, hy)],
+                    [(hx + 1, hy + 3), (hx + 5, hy + 10), (hx + 10, hy + 15), (hx + 13, hy + 15)]):
+            p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
+            p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
             p.set(round(ex), round(ey), 15)
-        p.blob(hx, hy, 3.8, 3.6, BR, rim=2)                         # the brass palm
-        p.set(hx, hy, 11)
-    elif kind == 'iron':                                            # Hook Arm: a crane
-        mt = (sx, yb - 46)
-        p.tube([j1, (sx - 1, yb - 26), mt], 3.6, 2.6, M, rim=4)    # the mast
-        for y in range(int(mt[1]) + 4, int(yb) - 8, 5):            # lattice rungs
-            p.line(sx - 2, y, sx + 2, y + 2, 2)
-        jt = (21, yb - 49)
-        p.tube([mt, jt], 2.2, 1.8, M, rim=4)                        # the jib
-        collar(*mt, 3.2)
-        collar(jt[0], jt[1], 2.2)
-        for y in range(int(jt[1]) + 2, int(yb - 37)):              # the chain
-            p.set(20, y, 1 if y % 3 == 0 else 13)
-            p.set(21, y, 1 if y % 3 == 1 else 5)
-        bx, by = 20, yb - 37
-        p.tube([(bx, by), (bx, by + 5)], 2.0, 2.0, BR)              # the shank
-        cx, cy, rr = 15.5, by + 9, 5.0
+            p.set(round((ex + pts[-2][0]) / 2), round((ey + pts[-2][1]) / 2), 15)
+        p.blob(hx, hy, 5.0, 4.6, BR, rim=2)
+        p.blob(hx, hy, 1.6, 1.6, [10, 11]); p.set(hx, hy, 12)
+    elif kind == 'iron':                                            # Hook Arm: a gunmetal crane
+        mt = (sx, yb - 62)
+        p.tube([j1, (sx - 1, yb - 34), mt], 4.8, 3.6, M, rim=8)
+        for y in range(int(mt[1]) + 5, int(yb) - 10, 6):
+            p.line(sx - 3, y, sx + 3, y + 2, 5)
+        jt = (29, yb - 66)
+        p.tube([mt, jt], 3.0, 2.4, M, rim=8)
+        collar(*mt, 4.0)
+        collar(jt[0], jt[1], 2.8)
+        for y in range(int(jt[1]) + 3, int(yb - 50)):              # the chain
+            p.set(28, y, 1 if y % 3 == 0 else 13)
+            p.set(29, y, 1 if y % 3 == 1 else 2)
+        bx, by = 28, yb - 50
+        p.tube([(bx, by), (bx, by + 7)], 2.6, 2.6, BR)
+        cx, cy, rr = 21.5, by + 13, 6.8
         arc = [(cx + math.cos(k * math.pi / 8) * rr, cy + math.sin(k * math.pi / 8) * rr) for k in range(0, 9)]
-        p.tube([(bx, by + 5)] + arc, 2.4, 1.6, BR)                 # down and round the bowl
-        p.tube([arc[-1], (cx - rr, cy - 3), (cx - rr + 1.5, cy - 5.5)], 1.6, 0.8, BR)   # up to the point
-        p.set(round(cx - rr + 1.5), round(cy - 5.5), 14)
+        p.tube([(bx, by + 7)] + arc, 3.2, 2.2, BR)
+        p.tube([arc[-1], (cx - rr, cy - 4), (cx - rr + 2, cy - 7.5)], 2.2, 1.0, BR)
+        p.set(round(cx - rr + 2), round(cy - 7.5), 14)
         p.set(round(cx + rr - 1), round(cy + 1), 14)
-    else:                                                           # Blade Arm: a sword standing tallest
-        nk = (sx + 1, yb - 22)
-        p.tube([j1, nk], 4.2, 3.4, M, rim=4)
-        collar(*nk, 3.4)
-        gy = nk[1] - 4
-        for dy, c in ((0, 14), (1, 13), (2, 5)):                   # the brass crossguard
-            p.line(sx - 6, round(gy + dy), sx + 9, round(gy + dy - 1), c)
-        base, tip = (sx + 1.5, gy - 1), (sx + 6, yb - 76)
+    else:                                                           # Blade Arm: a glass sword standing tallest
+        nk = (sx + 1, yb - 28)
+        p.tube([j1, nk], 5.6, 4.6, M, rim=8)
+        collar(*nk, 4.4)
+        gy = nk[1] - 5
+        for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
+            p.line(sx - 9, round(gy + dy), sx + 12, round(gy + dy - 1), c)
+        base, tip = (sx + 2, gy - 1), (sx + 9, 5)
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])
         ux, uy = (tip[0] - base[0]) / L, (tip[1] - base[1]) / L
-        w0 = 3.2
-        pts = [(base[0] - uy * 0 - w0, base[1]), (base[0] + w0, base[1]),
-               (tip[0] - ux * 7 + 1.2, tip[1] - uy * 7), tip, (tip[0] - ux * 7 - 1.6, tip[1] - uy * 7)]
-        p.poly(pts, lambda x, y: 15 if x < base[0] + (y - base[1]) * ux / uy else 8)
-        p.line(round(base[0]) - 1, round(base[1]) - 1, round(tip[0]) - 1, round(tip[1]) + 2, 1)   # the fuller
-        p.blob(base[0], base[1] + 2, 1.8, 1.8, [10, 11]); p.set(round(base[0]), round(base[1]) + 2, 12)
-    return p.finish(), pal
+        w0 = 4.4
+        pts = [(base[0] - w0, base[1]), (base[0] + w0, base[1]),
+               (tip[0] - ux * 9 + 1.6, tip[1] - uy * 9), tip, (tip[0] - ux * 9 - 2.0, tip[1] - uy * 9)]
+        p.poly(pts, lambda x, y: 9 if x < base[0] + (y - base[1]) * ux / uy - 1 else 15 if x < base[0] + (y - base[1]) * ux / uy + 1 else 7)
+        p.blob(base[0], base[1] + 2, 2.2, 2.2, [10, 11]); p.set(round(base[0]), round(base[1]) + 2, 12)
+    c = p.finish()
+    src = c.copy()                     # r18: a second ink ring so the limb stands off the brass room
+    for y in range(c.h):
+        for x in range(c.w):
+            if src.px[y][x] == 0 and any(src.get(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                c.px[y][x] = 1
+    return c, pal
 
 
 def warden_arm_brass():

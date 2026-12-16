@@ -102,7 +102,7 @@ def play_rime(p):
     snap('brindle morning')
     scene(lambda: flag('IB_DONE'), 300)
     need('IB_DONE', 'the Brindle morning')
-    warp_to(12, 4, 'tolle_1f')
+    warp_to(12, 5, 'tolle_1f')
     warp_to(7, 12, 'brindle')
     warp_to(20, 22, 'brindle_bay')          # down the harbour stair (Brindle is cut at the sea wall)
     go(20, 10)

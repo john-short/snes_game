@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Playtest</title>
+<meta name="claude:search" content="A browser game console for playtesting a Super Nintendo style game. The game fills a dark housing; a person plays with the keyboard or a gamepad and can leave a note at the end. Also called an emulator page or test bench.">
+<style>
+:root{color-scheme:dark;--bg:#16171b;--panel:#202227;--ink:#e9e7e2;--dim:#9a9890;--line:#33353c;--acc:#d9a441}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;display:block;box-shadow:0 0 0 1px #000,0 18px 60px rgba(0,0,0,.6)}
+#cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(10,10,12,.72);text-align:center;padding:24px}
+#cover p{margin:0;color:var(--dim)}
+#cover strong{font-size:22px;font-weight:600}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:#555}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.main{background:var(--acc);color:#1a1406;border-color:var(--acc);font-weight:600}
+#bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px 12px}
+#status{color:var(--dim);font-size:13px;margin-inline-start:8px}
+.hide{display:none!important}
+#keys{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px;display:grid;grid-template-columns:auto auto;gap:4px 18px;max-width:calc(100% - 24px)}
+#keys b{font-weight:600;color:var(--acc)}
+#keys h2{grid-column:1/-1;margin:0 0 4px;font-size:14px;font-weight:600;color:var(--dim)}
+#end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,10,12,.85);padding:16px}
+#end div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
+#end label{font-weight:600}
+textarea{font:16px/1.5 inherit;color:var(--ink);background:#15161a;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:140px;resize:vertical;width:100%}
+#end .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* touch pad: shown on touch devices */
+#pad{display:none}
+body.touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body.touch #keysBtn{display:none}
+body.touch #pad{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;gap:10px;flex:1;min-height:0}
+#pad .cl{display:flex;flex-direction:column;align-items:center;gap:14px}
+#pad [data-b]{display:flex;align-items:center;justify-content:center;background:#2a2c33;border:1px solid #3c3f48;color:var(--ink);font-weight:600;border-radius:50%;width:62px;height:62px;font-size:18px}
+#pad [data-b].on,#dpad i.on{background:var(--acc);color:#1a1406;border-color:var(--acc)}
+#pad .sh{border-radius:12px!important;width:88px!important;height:38px!important;font-size:15px!important}
+#pad .sm{border-radius:20px!important;width:78px!important;height:30px!important;font-size:12px!important;font-weight:500!important;color:var(--dim)!important}
+#dpad{position:relative;width:156px;height:156px}
+#dpad i{position:absolute;width:52px;height:52px;background:#2a2c33;border:1px solid #3c3f48}
+#dpad .u{left:52px;top:0;border-radius:10px 10px 0 0}#dpad .d{left:52px;bottom:0;border-radius:0 0 10px 10px}
+#dpad .l{left:0;top:52px;border-radius:10px 0 0 10px}#dpad .r{right:0;top:52px;border-radius:0 10px 10px 0}
+#dpad .c{left:52px;top:52px;border:0}
+#abxy{position:relative;width:170px;height:170px}
+#abxy [data-b]{position:absolute}
+#abxy .x{left:54px;top:0}#abxy .b{left:54px;bottom:0}#abxy .y{left:0;top:54px}#abxy .a{right:0;top:54px}
+body.touch #stage{flex:none;height:min(58vh,75vw)}
+@media (orientation:landscape){
+ body.touch #stage{flex:1;height:auto}
+ body.touch #pad{position:fixed;inset:0;pointer-events:none;padding:10px 12px;background:none}
+ body.touch #pad .cl{pointer-events:auto;opacity:.85}
+ body.touch #bar{position:fixed;top:0;right:0;padding:6px;z-index:2}
+ body.touch #bar button{min-height:32px;padding:2px 10px;font-size:13px}
+}
+@media (max-height:420px){#dpad{width:132px;height:132px}#dpad i{width:44px;height:44px}#dpad .u,#dpad .d,#dpad .c{left:44px}#dpad .l,#dpad .r,#dpad .c{top:44px}
+ #abxy{width:146px;height:146px}#pad [data-b]{width:54px;height:54px}#abxy .x,#abxy .b{left:46px}#abxy .y,#abxy .a{top:46px}#pad .cl{gap:8px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="screen" width="256" height="224"></canvas>
+  <div id="cover">
+    <strong id="coverTitle">Loading…</strong>
+    <p id="coverText">&nbsp;</p>
+    <button id="startBtn" class="main hide">Start</button>
+  </div>
+  <div id="keys" class="hide">
+    <h2>Keyboard</h2>
+    <span>D-pad</span><span><b>Arrow keys</b></span>
+    <span>A / B</span><span><b>X</b> / <b>Z</b></span>
+    <span>X / Y</span><span><b>S</b> / <b>A</b></span>
+    <span>L / R</span><span><b>Q</b> / <b>W</b></span>
+    <span>Start / Select</span><span><b>Enter</b> / <b>Shift</b></span>
+    <h2>Gamepad</h2>
+    <span>Buttons</span><span>by position, as on a Super Nintendo pad</span>
+  </div>
+  <div id="end" class="hide">
+    <div>
+      <label for="note">Anything to add?</label>
+      <textarea id="note"></textarea>
+      <div class="row"><button id="backBtn">Back to the game</button><button id="sendBtn" class="main">Send</button></div>
+      <p id="endMsg" class="hide" style="margin:0;color:var(--dim)"></p>
+    </div>
+  </div>
+</div>
+<div id="pad" aria-hidden="true">
+  <div class="cl"><div data-b="10" class="sh">L</div><div id="dpad"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="c"></i></div><div data-b="2" class="sm">Select</div></div>
+  <div class="cl"><div data-b="11" class="sh">R</div><div id="abxy"><div data-b="9" class="x">X</div><div data-b="1" class="y">Y</div><div data-b="8" class="a">A</div><div data-b="0" class="b">B</div></div><div data-b="3" class="sm">Start</div></div>
+</div>
+<div id="bar">
+  <button id="keysBtn" aria-expanded="false">Keys</button>
+  <button id="fullBtn">Full screen</button>
+  <button id="finishBtn">Finish</button>
+  <span id="status"></span>
+</div>
+<script src="s9x.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>
