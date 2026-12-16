@@ -1305,3 +1305,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   lip borders open floor: the slab draws with no rock mass behind it, and in a dark cave it hangs in the lantern
   ring. Run `no_face_stubs(m, keep)` after `tidy_rock` on every cave map (tools/maps/ch1.py): it opens one-cell
   faces and faces with open floor two cells up. Pass puzzle/neck rock in `keep`.
+- Enemies that share picture rows never use the per-line BG1 scroll (John's playtest p02b: the idle neighbour split
+  in two when the other one lunged): BtSharesLines now covers every enemy, not just bosses, so a lunge becomes the
+  drawn poses or two blinks, and the hit shake (BtDealDamage, BtPhaseSignal, FxOpShake via BtSharesLinesL) is
+  skipped: the flash alone.
+- The lantern circle (LightBuild, dark maps) cost most of a frame: gull_2/gull_3 ran 45-48% of frames late. It now
+  works the 4 window bytes out once per |dy| (LIGHT_ROWS $7E3000, 85 rows; the rim jitter by |dy|), copies them to
+  the 224 lines, and skips the build when centre and flicker are unchanged (LKEY_* $7E3180, reset by
+  LightRestoreCore; fog maps always rebuild, their bands scroll). Both caves are at the lit maps' 3-4% now.
+  Measure per-map field lag by wrapping a play script: nmi_ready == 0 after an emulated frame outside battle.
