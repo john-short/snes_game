@@ -37,12 +37,11 @@ legend:
   2 fs11+pew_l
   3 fs21+pew
   4 fs31+pew_r
-  5 fs31+plant
-  6 mat
-  7 swall_bot_l
-  8 swall_bot
-  9 sdoorway
-  a swall_bot_r
+  5 mat
+  6 swall_bot_l
+  7 swall_bot
+  8 sdoorway
+  9 swall_bot_r
 map:
   ...............
   .,::;:::::;::!.
@@ -55,13 +54,27 @@ map:
   .,)[]{)(]{)[]!.
   .,~}01~(<234<!.
   .,)[]{)(]{)[]!.
-  .,~5<>~(<>~5<!.
-  .,)[]{)6]{)[]!.
-  .788888988888a.
+  .,~^<>~(<>~^<!.
+  .,)[]{)5]{)[]!.
+  .6777778777779.
 npcs:
   8 5 wren down still c_keeper unless JOURNAL
   4 10 villager_f up still c_mourner
 warps:
   7 13 brindle 15 7 down
 signs:
+  5 4 c_candles
+  9 4 c_candles
+  3 7 c_pews
+  4 7 c_pews
+  5 7 c_pews
+  9 7 c_pews
+  10 7 c_pews
+  11 7 c_pews
+  3 9 c_pews
+  4 9 c_pews
+  5 9 c_pews
+  9 9 c_pews
+  10 9 c_pews
+  11 9 c_pews
   7 4 c_altar

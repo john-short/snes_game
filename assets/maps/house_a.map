@@ -19,44 +19,49 @@ legend:
   ? fws00
   / fws10
   \ fws30
-  | fws20+bucket
-  - fw21
-  _ fw31+bed_bot
-  ~ fw01
-  ^ fw11
-  < fw31
-  > fw20
-  ( fw30
-  ) fw00
-  [ chair
-  ] table_l
-  { table_r
-  } fw10
-  0 rug_b
-  1 fw30+lobster_pot
-  2 fw31+fishbox
-  3 fw21+rope
-  4 fw20+mat
-  5 wall_bot_l
-  6 wall_bot
-  7 doorway
-  8 wall_bot_r
+  | fw21
+  - fw31+bed_bot
+  _ fw01
+  ~ fw11
+  ^ fw31
+  < fw20
+  > fw30
+  ( fw00
+  ) chair
+  [ table_l
+  ] table_r
+  { fw10
+  } rug_b
+  0 fw30+lobster_pot
+  1 fw31+fishbox
+  2 fw20+mat
+  3 wall_bot_l
+  4 wall_bot
+  5 doorway
+  6 wall_bot_r
 map:
   .............
   .,:::::::::;.
   .,!=!+!!!*!;.
   .,%%%%%&%%%;.
-  .,@$?/@\?/|;.
-  .,-_~^-<~^-;.
-  .,>()[]{[}>;.
-  .,-<~0000^-;.
-  .,>1)}>()}>;.
-  .,-2~^-<~^3;.
-  .,>()}4()}>;.
-  .56666766668.
+  .,@$?/@\?/@;.
+  .,|-_~|^_~|;.
+  .,<>()[]){<;.
+  .,|^_}}}}~|;.
+  .,<0({<>({<;.
+  .,|1_~|^_~|;.
+  .,<>({2>({<;.
+  .34444544446.
 npcs:
   9 7 fishwife left still a_fisher_wife
 warps:
   6 11 brindle 5 17 down
+signs:
+  3 4 a_bed
+  3 5 a_bed
+  6 6 a_table
+  7 6 a_table
+  3 8 a_pots
+  3 9 a_pots
 chests:
   4 4 lamp_oil 1

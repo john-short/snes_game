@@ -635,6 +635,8 @@ triggers:
   79 53 f_east
   79 54 f_east
   79 55 f_east
+signs:
+  70 30 f_cross
 chests:
   25 26 lamp_oil 2
   60 39 strong_tonic 1

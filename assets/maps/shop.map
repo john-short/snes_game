@@ -38,13 +38,11 @@ legend:
   3 fd30+lobster_pot
   4 fd20+fishbox
   5 fd31+oilcans
-  6 fd11+rope
-  7 fd21+bucket
-  8 fd20+mat
-  9 wall_bot_l
-  a wall_bot
-  b doorway
-  c wall_bot_r
+  6 fd20+mat
+  7 wall_bot_l
+  8 wall_bot
+  9 doorway
+  a wall_bot_r
 map:
   .............
   .,:::::::::;.
@@ -55,10 +53,18 @@ map:
   .,)[]{}012);.
   .,~^<>~^<>~;.
   .,)312)0124;.
-  .,~5<>~^<67;.
-  .,)0128012);.
-  .9aaaabaaaac.
+  .,~5<>~^<>~;.
+  .,)0126012);.
+  .7888898888a.
 npcs:
   5 5 villager_m down still s_bram
 warps:
   6 11 brindle 29 17 down
+signs:
+  3 4 s_stock
+  9 4 s_stock
+  10 4 s_stock
+  10 5 s_stock
+  3 9 s_stock
+  10 8 s_pots
+  3 8 s_pots

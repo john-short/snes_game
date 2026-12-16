@@ -17,7 +17,7 @@ legend:
   @ lensx_0_0
   $ lensx_1_0
   ? lensx_2_0
-  / fss30+bucket
+  / fss30
   \ fs21
   | fs31
   - fs01

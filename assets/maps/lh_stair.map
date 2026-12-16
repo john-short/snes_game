@@ -39,14 +39,12 @@ legend:
   4 fs10+stool
   5 fs20+desk
   6 fs30+candles
-  7 fs31+bucket
-  8 fs01+crate
-  9 stairs_down
-  a sdg_bl
-  b sdg_br
-  c swall_bot_l
-  d swall_bot
-  e swall_bot_r
+  7 stairs_down
+  8 sdg_bl
+  9 sdg_br
+  a swall_bot_l
+  b swall_bot
+  c swall_bot_r
 map:
   ...............
   .,:;;;;;;;;;!=.
@@ -57,14 +55,18 @@ map:
   .,01230124562=.
   .,)}]{)}]{)}]=.
   .,01230123012=.
-  .,)78{)9]{)}]=.
+  .,)}]{)7]{)}]=.
   .,01230123012=.
-  .,a}]{)}]{)}b=.
-  .cddddddddddde.
+  .,8}]{)}]{)}9=.
+  .abbbbbbbbbbbc.
 warps:
   7 9 lh_base 11 5 down
   11 4 lh_lamp 7 8 up
 signs:
+  3 4 l_bunk
+  3 5 l_bunk
+  4 4 l_chest
+  11 6 l_candles
   10 6 l_logbook
 chests:
   11 8 remedy 1

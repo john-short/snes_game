@@ -283,6 +283,7 @@ script b_elder
   text "Old Ennis: When I was a boy, my gran said the sea was wound like a clock.\pThe lanterns turn the key, and the tides tick in and out."
   text "Old Ennis: And somebody minds the works. The first keeper, Orla, who loved her lamp so much she went down to keep it forever."
   text "Old Ennis: Silly story. But look out there, Mira. Something has stopped."
+  text "Old Ennis: Your da saw it too. Went up the lighthouse path before first light, lantern and all."
   end
 later:
   text "Old Ennis: The Abbey bells? The Sunken Abbey, out on its rock past Gallow. The sea took its town three hundred years ago.\pOnly the abbey stood. Nobody could get out there but by boat. Though I suppose you could walk it now."
@@ -369,6 +370,54 @@ np1:
   end
 
 # ---- inn ----
+script a_bed
+  text "Ada and Jory's bed. His boots are under it, caked to the ankle in grey seabed mud."
+  end
+
+script a_table
+  text "Two bowls, one scraped clean. Jory ate like a man who'd walked home across the bottom of the sea."
+  end
+
+script a_pots
+  text "Jory's lobster pots, every one empty and dry. A crab has got into the bottom one anyway and looks very pleased."
+  end
+
+script w_yarn
+  text "A basket of tarred twine for nets, wound into balls as big as Bo's head."
+  end
+
+script w_wheel
+  text "Nell's spinning wheel, a hank of twine half done. She stopped mid-turn when the sea went."
+  end
+
+script w_dresser
+  text "Nell's dresser. A drawing pinned to it in Bo's hand: a huge anchor, and a tiny boat beside it."
+  end
+
+script w_beds
+  text "Nell's bed and Bo's, pushed together. Bo was too frightened of the storm to sleep alone."
+  end
+
+script w_table
+  text "Net floats and a gutting knife on the table. Nell works even at mealtimes."
+  end
+
+script i_beds
+  text "Rhee's guest beds, made up tight for sailors. With the harbour dry, nobody will be needing them."
+  end
+
+script i_tables
+  text "Mugs and crumbs from last night. Half of Brindle sat up here through the storm rather than be alone with it."
+  end
+
+script i_kegs
+  text "Ale and cider. On the end of the keg, a chalk tally: HOB - IIII. Rhee keeps count of everyone."
+  end
+
+script i_trunk
+  text "A sailor's sea chest, roped shut. Its owner came in on the last tide and now can't get out again."
+  end
+
 script i_rhee
   if RHEE_GIFT -> inn
   setflag RHEE_GIFT
@@ -414,6 +463,14 @@ np2:
   end
 
 # ---- shop ----
+script s_stock
+  text "Flour, salt, lamp oil. The prices are chalked fresh this morning, and every one has gone up."
+  end
+
+script s_pots
+  text "Lobster pots and a fish box, bone dry. No catch today, and nobody knows when there'll be another."
+  end
+
 script s_bram
   if GALE_LIT -> np0
   if CH5_END -> np1
@@ -430,6 +487,14 @@ np1:
   goto npshop
 
 # ---- chapel ----
+script c_candles
+  text "A candle for every keeper's lamp in the Lantern Sea, the way the old songs count them. Every one of them has gone out."
+  end
+
+script c_pews
+  text "The pews are worn pale where keepers' families have sat for two hundred years. The Tolles' end is the one by the window."
+  end
+
 script c_keeper
   text "Sister Wren: Don't grieve for the tide, child. The sea has gone home to rest.\pThe Tidewives teach that the lights kept it chained."
   text "Sister Wren: Now it is free. Mother Sallow has called all of us out to the abbey, to give thanks. I leave today."
@@ -464,6 +529,34 @@ script l_logbook
   text "\"2nd night. The flame burns blue, not gold. Oil is fine. Wick is fine.\""
   text "\"3rd night. An Admiralty inspector came to look at the flame. Young, polite, wouldn't meet my eye. Fitted a guard on the wick. Took notes.\""
   text "\"5th night. A hum under the floor, like a great clock.\pThe abbey bells answer the Clock. I am sure of it now.\""
+  end
+
+script l_stores
+  if TRAPDOOR -> gone
+  text "Father's stores: barrels of lamp oil, sacks of wick, cans stacked by the wall. Gaps on the shelf where two cans stood."
+  end
+gone:
+  text "Father's stores. Two cans of oil gone, and a coil of rope."
+  end
+
+script l_desk
+  text "The keeper's desk. A mug of tea, cold, with the spoon still in it. Father left in a hurry."
+  end
+
+script l_bunk
+  text "The keeper's bunk, the blanket thrown back. Father lay down for an hour at most before the storm got him up again."
+  end
+
+script l_chest
+  text "Father's sea chest. His oilskin is gone from the top, and the long boat hook from the side."
+  end
+
+script l_candles
+  text "Stubs of candle, burned right down. He sat up writing by them half the night."
+  end
+
+script l_lampoil
+  text "Oil for the great lamp, carried up two cans at a time every dusk. Father's legs are like rope from these stairs."
   end
 
 script l_lens
@@ -541,6 +634,28 @@ script g_first_bat
   sfx encounter
   battle bat1
 done:
+  end
+
+script g_bats
+  if G1_BATS -> done
+  setflag G1_BATS
+  sfx miss
+  speed 1 4
+  speed 2 4
+  speed 3 4
+  walk 1 right4 face_right
+  walk 2 right4 face_right
+  walk 3 right4 face_right
+  sfx miss
+  walkwait
+  hide 1
+  hide 2
+  hide 3
+done:
+  end
+
+script g_bat_roost
+  text "Cave bats, hanging in a cluster. They squeeze their eyes shut against Mira's lantern."
   end
 
 script g_oilcan

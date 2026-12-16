@@ -661,6 +661,7 @@ def flats():
     for x in range(36, 42):
         m.trigger(x, 38, 'f_hollow', 'unless OSK_JOINED')
     m.trigger(MAWLINE_X[0] - 1, MAWLINE_Y, 'f_mawline', 'if TEO_SAVED')
+    m.sign(MAWLINE_X[0], MAWLINE_Y, 'f_cross')       # face the water at the edge and press A (ONBOARDING C5)
     for y in range(12, 56):                              # the rest of the west bank: point to the cairn
         if y == MAWLINE_Y:
             continue

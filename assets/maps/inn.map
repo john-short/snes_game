@@ -34,26 +34,23 @@ legend:
   } fw31
   0 fw01+keg
   1 fw20
-  2 fw30+lamp
+  2 fw30
   3 fw00
   4 fw10
-  5 fw30
-  6 fw20+keg
-  7 jars
-  8 fw31+bed_top
-  9 fw21+counter_l
-  a fw31+counter_taps
-  b fw01+counter_r
-  c fw30+bed_bot
-  d fw10+table_mugs
-  e fw31+basket
-  f fw11+stool
-  g fw01+plant
-  h fw31+mat
-  i wall_bot_l
-  j wall_bot
-  k doorway
-  l wall_bot_r
+  5 fw20+keg
+  6 jars
+  7 fw31+bed_top
+  8 fw21+counter_l
+  9 fw31+counter_taps
+  a fw01+counter_r
+  b fw30+bed_bot
+  c fw10+table_mugs
+  d fw11+stool
+  e fw31+mat
+  f wall_bot_l
+  g wall_bot
+  h doorway
+  i wall_bot_r
 map:
   ...............
   .,:::::::::::;.
@@ -61,15 +58,27 @@ map:
   .,@@@@@$?@@@@;.
   .,/\|-____/~^;.
   .,<>()[]{[<}0;.
-  .,12341534657;.
-  .,<8()<}()9ab;.
-  .,1c3d1534153;.
-  .,<e(f<}()<}g;.
-  .,15341534153;.
-  .,<}()<h()<}(;.
-  .ijjjjjkjjjjjl.
+  .,12341234526;.
+  .,<7()<}()89a;.
+  .,1b3c1234123;.
+  .,<}(d<}()<}(;.
+  .,12341234123;.
+  .,<}()<e()<}(;.
+  .fggggghgggggi.
 npcs:
   11 6 rhee down still i_rhee
   4 9 sailor up still i_sailor
 warps:
   7 12 brindle 25 8 down
+signs:
+  3 4 i_beds
+  3 5 i_beds
+  3 7 i_beds
+  3 8 i_beds
+  7 5 i_tables
+  8 5 i_tables
+  5 8 i_tables
+  10 6 i_kegs
+  12 5 i_kegs
+  12 4 i_kegs
+  4 4 i_trunk

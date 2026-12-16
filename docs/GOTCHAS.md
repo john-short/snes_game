@@ -345,6 +345,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
+- **No controls or mechanics text anywhere** (John's rule, docs/ONBOARDING.md): no "(Tip: ...)", no button names in
+  dialogue (Teo's sand-yacht lesson, the Hoarfrost and Regulator tips were rewritten in character, Dec 16). A companion
+  may point at a goal or a weakness in their own words; the game never names a button.
 - **Every object a new player can face in the opening rooms answers A** (tolle_2f / tolle_1f: beds, wardrobe, books,
   chair, lamp, trunk, crates, table, clock, pegs, kitchen, stores, plants). The first human playtester pressed A on a
   few silent props, decided only people could be talked to, and never found the desk note that gates the lighthouse

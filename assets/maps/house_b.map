@@ -39,14 +39,11 @@ legend:
   4 fw11
   5 fw30+wheel
   6 stool
-  7 fw20+plant
-  8 fw01+basket
-  9 fw21+basket
-  a fw20+mat
-  b wall_bot_l
-  c wall_bot
-  d doorway
-  e wall_bot_r
+  7 fw20+mat
+  8 wall_bot_l
+  9 wall_bot
+  a doorway
+  b wall_bot_r
 map:
   .............
   .,:::::::::;.
@@ -56,12 +53,22 @@ map:
   .,_~^<_>()[;.
   .,]{}0]{}0];.
   .,_>(123(4_;.
-  .,]5}111607;.
-  .,_>84_>(49;.
-  .,]{}0a{}0];.
-  .bccccdcccce.
+  .,]5}11160];.
+  .,_>(4_>(4_;.
+  .,]{}07{}0];.
+  .89999a9999b.
 npcs:
   5 8 villager_f3 down wander b_weaver
   8 9 child up still b_weaver_kid
 warps:
   6 11 brindle 14 18 down
+signs:
+  5 5 w_yarn
+  3 8 w_wheel
+  6 4 w_dresser
+  9 4 w_beds
+  9 5 w_beds
+  10 4 w_beds
+  10 5 w_beds
+  6 7 w_table
+  7 7 w_table

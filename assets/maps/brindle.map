@@ -487,7 +487,7 @@ map:
 npcs:
   21 12 villager_f left still b_well_woman
   10 20 child right pace_h b_child
-  14 8 elder down still b_elder
+  11 7 elder left still b_elder
   38 11 villager_m down still b_guard_path unless NOTE
   39 12 villager_m left still b_guard_path if NOTE
   25 19 villager_f2 down wander b_gossip
