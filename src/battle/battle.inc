@@ -18,6 +18,7 @@ BF_BEAST   = $0040      ; claws or beak: its attack plays SFX_CLAW, not SFX_THUD
 BF_BLADE   = $0080      ; sword or cutlass: its attack plays SFX_SLASH (enemy data flag 8)
 BF_PHASE   = $0100      ; its second AI table (ai2, half HP) is in use: the change was shown (BtPhaseSignal)
 M7_EYET    = $7E8F90    ; the Warden's eye flare: frames left (FX RAM; BtM7Eye in bt_mode7.asm)
+BT_MISSM   = $7E8F94    ; plain/physical hits: misses rolled before the animation (bit per slot, $8000 = valid; BtPreRollMiss)
 BT_HITNOW  = $7E8F92    ; plain attack: resolve at BtAttackAnim's impact frame (BtImpact; FX RAM)
 M7_EYEN    = 28
 

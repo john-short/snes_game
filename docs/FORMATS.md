@@ -165,7 +165,7 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   victory 10, the song's verses `FX_SING1`-4 (11-14, BtActSing: bigger each verse) and `FX_STOP` 15 (RULE_STOP: played
   once in BtCheckEnd before the fight is won, `RULE_STOPPED` marks it; fx_slot = the first enemy).
   `FX_HIT_GUN` 16: a gun's plain shot (muzzle flash and smoke at the caster), for the enemies in `GUN_ENEMIES`
-  (battle_fx.py, emitted as `EnemyHitTable`: enemy id, FX_* pairs (guns FX_HIT_GUN, the Warden arms FX_HIT_WHEEL/CLAW/HOOK), `$FFFF` ends; BtAttackAnim looks it up).
+  (battle_fx.py, emitted as `EnemyHitTable`: enemy id, FX_*, frames until the effect reaches the target (BtImpact waits; guns FX_HIT_GUN, the Warden arms FX_HIT_WHEEL/CLAW/HOOK), `$FFFF` ends; BtAttackAnim looks it up).
 - Test hook `dbg_eart` (game.inc): nonzero makes every enemy use Art `dbg_eart - 1` (BtEnemyChoose);
   `tools/emu/fx_shots.py --enemy-art NAME` pokes it.
 

@@ -48,6 +48,46 @@ READ_WPM = 180
 READ_BOX = 1.0
 
 
+class ArtFxCheck:
+    """Fails the chain when a hero's Art shows its number without its effect script having run (fx_on never set
+    since that hero's turn began). PR 230 slipped an anonymous label into BtCastAnim and every hero Art skipped
+    its script for a merge; nothing noticed (battle FX thread, Dec 16)."""
+    def __init__(self, e, sym):
+        a = lambda k: sym[k] & 0x1FFFF
+        self.e, self.on, self.cur, self.cmd = e, a('bt_on'), a('bt_cur'), a('b_cmd')
+        self.fx, self.pop, self.st, self.form = a('fx_on'), a('pop_t'), a('b_status'), a('bt_form')
+        self.last_cur, self.seen, self.prev, self.checked = None, False, [0] * 8, 0
+        orig = e.run
+
+        def run(frames=1, buttons=None):
+            if buttons is not None:
+                e.set_buttons(*buttons)
+            for _ in range(frames):
+                orig(1)
+                self.tick()
+        e.run = run
+
+    def tick(self):
+        w = self.e.wram
+        r16 = lambda o: w[o] | (w[o + 1] << 8)
+        if not r16(self.on):
+            self.last_cur = None
+            return
+        cur = r16(self.cur)
+        if cur != self.last_cur:
+            self.last_cur, self.seen = cur, False
+        if r16(self.fx):
+            self.seen = True
+        pops = [r16(self.pop + 2 * k) for k in range(8)]
+        new = any(p and not q for p, q in zip(pops, self.prev))
+        self.prev = pops
+        if new and cur < 8 and (r16(self.cmd + cur) & 0xFF) == 1 and not r16(self.st + cur) & 0x0008:
+            self.checked += 1
+            if not self.seen:
+                sys.exit(f'ARTFX: hero slot {cur // 2} used an Art (formation {r16(self.form)}) and its number came up '
+                         'with no effect script run (fx_on never set): BtCastAnim skipped the hero branch?')
+
+
 class Reading:
     def __init__(self, e, sym):
         self.e = e
@@ -75,6 +115,7 @@ class Reading:
                     if c:
                         self.secs += c
         e.run = run
+        ArtFxCheck(e, sym)
 
     def total(self):
         return self.base + self.secs

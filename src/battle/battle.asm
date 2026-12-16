@@ -157,6 +157,8 @@ BtTransition:
 BtInit:
  .ai16
  stz m7_on
+ lda #0                  ; no pre-rolled misses (FX RAM is not cleared below)
+ sta.l BT_MISSM
  ; clear battle RAM (keeping the formation number)
  lda bt_form
  pha

@@ -696,7 +696,7 @@ merge, since an edit to the same line by two threads keeps both versions.
     of 2 and drew a flame's foot over an icicle ("blue cup"). battle_fx.py asserts it (SHAPE_FRAMES).
   - Enemy hit flash (t5 >= 32) is `(c >> 1) + 15` per channel, not a `$7FFF` fill: flat white silhouettes.
   - Particle dx/vx are mirrored for an enemy caster (FxMirror), tiles are not: an enemy muzzle needs `MUZZLER`
-    and a negative dx. Guns' plain attacks use FX_HIT_GUN (`GUN_ENEMIES` -> EnemyHitTable, which also holds the arms' ARM_HITS).
+    and a negative dx. Guns' plain attacks use FX_HIT_GUN (`GUN_ENEMIES` -> EnemyHitTable, which also holds the arms' ARM_HITS and their arrival frames).
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
@@ -1268,3 +1268,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   BtResolveAll there: number, hurt flash and the hero knock-back come with the blow instead of ~20 frames later
   after the lunge eased home. A crit's FX_CRIT replaces the spark at that point. An enemy's physical Art leaves
   BT_HITNOW clear (its cast script plays first, then BtResolveAll as before).
+- Misses are known before the animation (sprite review r9, Dec 16): BtPreRollMiss rolls a physical action's misses
+  (same odds) into BT_MISSM ($7E8F94: bit per slot, $8000 valid) right after BtBuildTargets; BtHitPhys reads them,
+  and FxOpHitFlash / FxOpShake skip a missed target (FxIsMiss), so a Warden arm no longer flashes and then reads
+  MISS. BtResolveAll clears it. Multi-target misses now roll before the damage rolls (RNG order changed once).
+- EnemyHitTable rows are (enemy id, FX_*, frames to arrive): a travelling plain-attack effect (the arms' cog, talons,
+  hook) holds BtImpact until it reaches the target. Keep battle_fx.py ARM_ARRIVE equal to each script's first wait.
+- Anonymous `+` labels jump to the NEXT `+`, wherever it is: adding a `beq +` / `+` pair inside a block that an
+  earlier `bcc +` skips over silently retargets that branch. PR 230 did this in BtCastAnim and every hero Art lost
+  its effect script (numbers came up with the caption). Use a named label for any branch that skips a block.
+- The chain checks hero Art scripts (playkit.ArtFxCheck, every play_chN via Reading): a hero Art whose number comes
+  up with fx_on never set since that hero's turn began exits with `ARTFX:` (the gate FAILs). It caught the PR 230
+  build on a forced test and passes on the fix.
