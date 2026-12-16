@@ -2274,11 +2274,13 @@ VS_FIVE_S = 1024         ; the finale's last frame: scale (the 1024 px sea exact
 VS_FIVE_X = 512          ; centre (review r5: 1229 showed the sea as a small square with black bars)
 VS_FIVE_Y = 512
 VistaTable:              ; T, P0x P1x, P0y P1y, s0 s1, r0 r1, kind, tide, end
- .dw 880, 860,  56, 56,  40, 40,  256, 480,  0, 4,  0, WorldTide_0_1 & $FFFF, 330
- .dw 870, 200,  56, 56,  -24 & $FFFF, -24 & $FFFF,  256, 420,  0, 4,  0, WorldTide_1_1 & $FFFF, 330
- .dw 440, 950,  0, 0,  70, 72,  256, 400,  0, 4,  0, WorldTide_2_2 & $FFFF, 330
- .dw 600, 300,  0, 0,  0, -10 & $FFFF,  256, 600,  0, 4,  0, WorldTide_3_1 & $FFFF, 330
- .dw 380,  70,  0, 0,  0, -80 & $FFFF,  256, 480,  0, 4,  0, WorldTide_4_1 & $FFFF, 330
+; (review r20: the 1:1 start showed the world map's coarse blocks and the 4-step turn read as a tilted glitch:
+; start at 320 and no turn)
+ .dw 880, 860,  56, 56,  40, 40,  320, 480,  0, 0,  0, WorldTide_0_1 & $FFFF, 330
+ .dw 870, 200,  56, 56,  -24 & $FFFF, -24 & $FFFF,  320, 420,  0, 0,  0, WorldTide_1_1 & $FFFF, 330
+ .dw 440, 950,  0, 0,  70, 72,  320, 400,  0, 0,  0, WorldTide_2_2 & $FFFF, 330
+ .dw 600, 300,  0, 0,  0, -10 & $FFFF,  320, 600,  0, 0,  0, WorldTide_3_1 & $FFFF, 330
+ .dw 380,  70,  0, 0,  0, -80 & $FFFF,  320, 480,  0, 0,  0, WorldTide_4_1 & $FFFF, 330
  .dw 380,  70,  0, (380 - VS_FIVE_X) * 256 / VS_FIVE_S & $FFFF,  -42 & $FFFF, (70 - VS_FIVE_Y) * 256 / VS_FIVE_S & $FFFF,  256, VS_FIVE_S,  0, 0,  1, WorldTide_4_1 & $FFFF, 540
 ; the finale's towers on screen at its last frame (the lamp): the Rime first, then the four answering
 ; (`five` starts 42 px south of the Rime so the plane's top edge is not on screen: review r5 black strip)

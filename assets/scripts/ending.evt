@@ -289,7 +289,8 @@ script e8_ep_gallow
   walk 13 left5
   walk 14 left4
   face 12 right
-  text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
+  # what walks in is what the line names (review r20: the cutter and the cook were narrated off screen)
+  text "Along the quay from the far moorings come the Tern's people: her grey-bearded acting captain, pretending not to be pleased, and a sailor with a pot of the cook's fish stew."
 out:
   music fade
   wait 30
@@ -312,14 +313,15 @@ script e8_ep_hask
   text "The stilt-town stands in the sea again, the way it was built to, water moving green between the stilts and children diving off the walkways."
   pose 10 sit
   pose 11 sit
-  text "On the elders' platform, three figures sit with their feet over the edge and lines in the water: Elder Maro, Elder Senn, and Osk Varr, fishing, badly."
+  text "On the elders' platform, at the edge over the water, three figures are fishing, badly: Elder Maro, Elder Senn, and Osk Varr."
   text "Elder Senn: You're holding it wrong."
   text "Osk[angry]: I'm holding it fine."
   text "Elder Maro: He's holding it like his father did. His father never caught anything either."
   text "Osk[happy]: ...I'll take that."
   text "Elder Maro: And the tide? What does it do now? Does it stay?"
   text "Osk[sad]: Don't know."
-  text "He watches his float bob on the green water for a while."
+  face 12 down
+  text "He looks down at the green water for a while."
   text "Osk[happy]: Don't mind not knowing."
   text "On the tallest stilt in Hask, where there used to be nothing, the elders have hung a lamp. Hask's own light. It's small. It's lit."
   text "Elder Maro: The keeper's girl says somebody has to go down, some winter. Sit the night in the chair."
@@ -446,7 +448,7 @@ script e8_ep_fort
   text "Tamsin[happy]: Log it. Fort Corvane light, lit at dusk. Bearing: everyone."
   ifnot IB_TALKED -> out
   emote 10 music 40
-  text "Down on the quay a ragged cheer goes up, six voices, one of them slightly behind the others: the Tern's crew, saluting the light."
+  text "From the quay below the tower, out of sight, a ragged cheer comes up, six voices, one of them slightly behind the others: the Tern's crew, saluting the light."
   face 10 up
   wait 30
 out:
@@ -598,7 +600,10 @@ script e8_ep_dusk
   text "Mira[happy]: Keeper."
   text "Hob: I've got a question for you. Your mother's question. Every keeper gets asked it once, and then they're a keeper."
   text "Hob: Why does the light go round?"
+  # the lights she looks out at, in the sky circle (review r20: narrated over the lamp room)
+  sky 7 flicker
   text "Mira looks out at the sea: the Skerry, red, low in the east; the Gale, white; the far gold glow over Veil; and all the little lights on all the little islands, coming on one by one as the dark comes down."
+  sky 0
   text "Mira[happy]: So everybody gets a turn."
   wait 90
   music fade
