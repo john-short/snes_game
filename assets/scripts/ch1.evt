@@ -105,6 +105,90 @@ script h_hearth
   text "The fire has been banked with ash to burn low. Father only does that when he expects to be gone a long while."
   end
 
+# Everything a new player presses A on in the first two rooms answers, so they learn
+# that things can be looked at before the note matters (playtest r1). Lines that say
+# Father is away have a later branch: the house is visited again in Chapter 6.
+script h_mira_bed
+  text "Mira's bed, the blanket kicked half off. The tower creaked all night in the storm, and then, near dawn, it went very still."
+  end
+
+script h_wardrobe
+  ifnot CH5_END -> gone
+  text "Mira's coats, and Father's good keeper's coat back on its peg, mended at the shoulder."
+  end
+gone:
+  text "Mira's coats on one side. On Father's side, an empty peg. His good keeper's coat is gone."
+  end
+
+script h_books
+  text "Tide tables going back forty years, three lamp manuals, and a seabird book Mira coloured in when she was six."
+  end
+
+script h_chair
+  ifnot CH5_END -> pushed
+  text "Father's chair, tucked in square under the desk again."
+  end
+pushed:
+  text "Father's chair, shoved back from the desk and left crooked. He got up in a hurry."
+  end
+
+script h_plant
+  text "A pot of sea thrift, Mother's flower. Father keeps it alive through every winter."
+  end
+
+script h_lamp
+  ifnot CH5_END -> cold
+  text "A brass reading lamp, trimmed and full of oil."
+  end
+cold:
+  text "Father's brass reading lamp, cold. He lights it every morning before he goes up the tower. Not today."
+  end
+
+script h_trunk
+  text "Father's sea trunk. Oilskins, spare wick and a tin whistle nobody has played in years. The lid sticks, like always."
+  end
+
+script h_glass
+  text "A crate of lamp glass packed in straw: spare panes for the lantern, in case the wind ever breaks one."
+  end
+
+script h_table
+  ifnot CH5_END -> laid
+  text "The family table, scrubbed pale. Rhee has left a covered pot of soup on it, again."
+  end
+laid:
+  text "Breakfast laid for one: bread, a heel of cheese and a mug of tea gone cold. Father set it out before he left."
+  end
+
+script h_clock
+  text "The kitchen clock, ticking along as if nothing has happened."
+  end
+
+script h_pegs
+  text "Pegs by the stair: Mira's scarf, a coil of rope, and a lantern key on a string."
+  end
+
+script h_kitchen
+  text "Dried herbs, a row of jars and the big black pan that only comes out for fish stew."
+  end
+
+script h_stores
+  text "Keeper's stores: a barrel of lamp oil, cans of more, wick rope, and a spare lens wheel wrapped in sacking."
+  end
+
+script h_basket
+  text "A basket of net floats waiting to be mended. Mira was meant to do them yesterday."
+  end
+
+# The stair head, until the note is read: Mira sees it herself, in passing.
+script h_stair_note
+  emote player excl 40
+  wait 30
+  text "Mira: Hold on. There's a paper on Father's desk. He never leaves the desk untidy."
+  move player left2
+  move player face_up
+  end
+
 # ---- Brindle: signs ----
 script b_sign_inn
   text "BRINDLE INN\nRest for the weary.\nAunt Rhee, keeper."
