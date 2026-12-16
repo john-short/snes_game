@@ -282,7 +282,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   gate) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint off inside it (on a baked-night
   tileset instead CGWSEL `$10` + an add of 7,7,6 light the wedge, and HDMA ch3 goes off: ch1 owns WH0/WH1). `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
   whether the player's line puts them inside (`beam_hit`); `BeamCheck` (main loop) runs `f5_beam` unless the cell
-  north of the player is solid, or the player is on or right below a warp (a doorway), is a shadow. The sweep holds still while a script runs (`field_mode`), so the beam stays
+  north of the player is solid or the player is on or right below a warp (a doorway): those are shadow. The sweep holds still while a script runs (`field_mode`), so the beam stays
   on the player through "the beam stops dead on them", and restarts from its left end afterwards. After the Argus
   fight (`F_ARGUS_BROKEN`) the beam keeps sweeping until the lever (`F_ARGUS_BEATEN`); `f5_beam` then throws the
   player back to the west wall instead of starting a fight. `LightRestore` calls `BeamRestore` last.
