@@ -168,6 +168,8 @@ done:
 
 script l6_proctor
   if L6_PROCTOR_UP -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Proctor: Quine. They said you'd come back. I'm Fenwick. You pulled me out of a drawer in the Index. Filed under Q, for Quarrelsome."
   cast pell
   text "Pell[surprised]: Oh. Oh, it's you. You were very cross."
@@ -187,6 +189,8 @@ done:
 script l6_proctor2
   if L6_PROCTOR2 -> again
   setflag L6_PROCTOR2
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Proctor Fenwick: The prism splits a beam both ways at once. Two crystals here, so you need both halves going somewhere useful."
   text "Proctor Fenwick: The Engine used to do this in a heartbeat. It took me an hour to work out on paper. I'll wait here and be useful in a quiet way."
   end

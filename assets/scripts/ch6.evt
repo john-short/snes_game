@@ -272,6 +272,9 @@ script h6_elder_a
   party osk 0 18 24 up
   party pell 0 22 24 up
   party tamsin 0 24 24 up
+  # box at the bottom: the elders' bench is near the top of the screen (cutscene review r14-r15: hidden under
+  # the top box, which boxtop auto chose because the party stands low)
+  boxtop off
   fadein
   text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
   text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
@@ -336,6 +339,7 @@ script h6_elder_a
   setflag SKERRY_ELDERS
   setflag ELDERS_AWAY
   text "Elder Maro: The Skerry Light stands on the outer reef, south and east, past the fire coral. The vents have been throwing steam since the water left. Bring water-skins. And bring that boat round to the shore below the town. We'll be waiting."
+  boxtop auto
   uncast
   end
 after:
@@ -526,12 +530,16 @@ script k6_valve1
   ask "Turn it?"
   choice -> no
   setflag SK_V1
+  # Osk at the wheel beside her when he turns it (cutscene review r15: the line played with him across the room)
+  cast osk
+  pose osk armsup
   sfx rumble
   shake 16
   text "Osk throws his weight on it. It groans, sticks, and turns."
+  pose osk none
   call tw_skerry_1_cold
   text "Somewhere under the floor, a sluice gate drops. The lava in the channel slows, sinks, and stops, and its skin goes black and hard. Above, inside the walls, something begins to rush and hiss."
-  cast tamsin osk pell
+  cast tamsin pell
   text "Tamsin: That went somewhere. Lava doesn't just stop."
   text "Osk: It went up. The channels run all through the tower. We've sent it to the next floor."
   text "Pell[surprised]: So the next floor is now... worse."
@@ -1043,6 +1051,8 @@ script q6_door
 
 script q6_sentry
   if G6_M1 -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Sentry: Halt. This station is closed by order of the Admiral. Turn your boat round and sail on."
   cast tamsin
   text "Tamsin[happy]: Corporal Dunne. You've grown a moustache. It isn't working."
@@ -1231,6 +1241,8 @@ script q6_orders
 
 script q6_m2
   if G6_M2 -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Marine: Stay there! Stay where you are! I'll, I'll call the sergeant!"
   text "He's sixteen at the outside. His rifle's older than he is, and it's shaking."
   cast tamsin
@@ -1267,6 +1279,8 @@ done:
 
 script q6_stair
   if G6_M3 -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Sergeant: That's far enough, lieutenant."
   text "Sergeant Brannock. Thirty years in, grey to the eyebrows, the sergeant who taught every cadet on this station to tie a bowline and stand a watch, Tamsin among them."
   text "Brannock: I heard the corporal let you in. I heard the boy. I'm not the corporal and I'm not the boy. The Admiral left me an order and I've kept it."

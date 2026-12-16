@@ -366,8 +366,10 @@ script f5_hound
   end
 
 script f5_osk
-  # a step back from the chain post so she isn't on his head (chain lint)
+  # a step back and aside from the chain post so she isn't on his head (chain lint; review r15: a step straight
+  # back still read as one column)
   move player down face_up
+  move player aside_left face_up
   cast tamsin
   text "Osk[surprised]: Mira."
   emote 1 dots 40
@@ -985,16 +987,29 @@ script f5_corvane_map
 # ===========================================================================
 script f5_oubliette
   if HOB_FREED -> done
+  # the map's Hob (actor 1, standing in for the man in the pit) goes: the scene spawns him when he climbs out
+  # (cutscene review r15: two Hobs on screen)
+  hide 1
   music none
   text "The lower cells end at a round pit with a grating over it. A light comes up through the bars: one small, steady flame."
   text "And a voice, low, singing to it: the tune Mira has known all her life from the bottom of the lighthouse stair."
   music keeper
   text "Mira[sad]: Father."
+  move player down2 face_down
   text "The singing stops."
   text "Hob: ...I told you not to follow me."
   text "Mira[happy]: You did. In writing. Twice."
+  # Osk and Tamsin come in either side of the grating (16-18,16-17) and do what the line says (review r15: the
+  # line played with neither on screen)
+  party osk 0 15 11 down
+  party tamsin 0 19 11 down
+  walk osk down4 face_right
+  move tamsin down4 face_left
+  walkwait
+  sfx chain
   text "Osk lifts the grating and Tamsin lowers a rope. Hob comes up it slowly, a candle in a tin cup held in his teeth."
-  spawn 10 hob 17 12 up
+  spawn 10 hob 17 16 up
+  move 10 up2
   text "He puts his arms round her, irons scraping, and holds on."
   text "Hob: The marines talk. You climbed the Archive, Solenne gave you my letter, and you came over the Shoals into the brightest light there is."
   text "Mira[happy]: You said take a friend. I took three."
@@ -1005,6 +1020,8 @@ script f5_oubliette
   text "Hob: Ilse taught me that verse when I was younger than you. ...Thank you for bringing it."
   text "Mira: She taught me the verse too. Hold fast the light, and let it go."
   text "Hob: The sea comes home to those who know. She'd have liked that you had it."
+  # back to the pit's edge to sit (review r15: "sits down on the edge of the pit" played beside Mira)
+  move 10 down face_up
   pose 10 sit
   text "Mira: Father. Upstairs there's a picture of a woman in a keeper's coat, wearing this pin, next to Corvane. The Rime Light."
   text "Hob sits down on the edge of the pit and looks at the candle for a long time."
@@ -1019,6 +1036,7 @@ script f5_oubliette
   text "Hob: No. You're a keeper. I can hear it in how the marines talk about you."
   text "Hob: Come on, then, keeper. Get your old father out of here."
   hide 10
+  uncast
   setflag HOB_FREED
   follow
   music fort
@@ -1127,7 +1145,7 @@ script f5_lever
   text "A big brass lever with a keeper's mark on the handle. She knows it without being told: a lamp's shutter, the biggest she'll ever see."
   ask "Haul on the lever?"
   choice -> no
-  text "She sets both hands on the brass and leans back. (Hold A to haul.)"
+  text "She sets both hands on the brass and leans back."
   haul 2 20
   sfx thud
   shake 12
@@ -1135,7 +1153,6 @@ script f5_lever
   cast pell osk tamsin
   emote pell excl 40
   text "Pell[surprised]: Again! It's going!"
-  text "(Hold A to haul.)"
   haul 2 30
   flash
   shake 8

@@ -46,7 +46,7 @@ MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
 STAGE = {'party': 0, 'emote': 1, 'pose': 2, 'pan': 3, 'fadewhite': 4, 'whitein': 5,
          'lightbeam': 6, 'vista': 7, 'tint': 8, 'boxtop': 9, 'ring': 10, 'sky': 11, 'calm': 12,
          'glow': 13, 'swell': 14, 'letterbox': 15, 'aurora': 16, 'memory': 17, 'chart': 18,
-         'walk': 19, 'walkwait': 20, 'autoface': 21}   # 13+: hwfx.asm
+         'walk': 19, 'walkwait': 20, 'autoface': 21, 'standoff': 22}   # 13+: hwfx.asm
 BEAM_DIRS = {'east': 0, 'south': 1, 'west': 2, 'north': 3}   # lightbeam X Y DIR: still, pointing that way
 GLOWS = {'off': 0, 'warm': 1, 'cold': 2, 'die': 3}
 CHARTS = {'out': 0, 'in': 1, 'towers': 2, 'chain': 3, 'dark': 4}
@@ -479,7 +479,7 @@ class Compiler:
                 for v in steps:
                     b(v)
                 b(0xFF)
-            elif c == 'walkwait':                  # hold until every walk has finished
+            elif c in ('walkwait', 'standoff'):    # no arguments (standoff: step aside from a speaker straight above/below)
                 pass
         except (IndexError, KeyError, ValueError) as e:
             raise ScriptError(f'{where}: bad arguments for {c}: {e}')

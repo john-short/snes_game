@@ -281,7 +281,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   fight (`F_ARGUS_BROKEN`) the beam keeps sweeping until the lever (`F_ARGUS_BEATEN`); `f5_beam` then throws the
   player back to the west wall instead of starting a fight. `LightRestore` calls `BeamRestore` last.
 - Script op `haul GAIN KICK` (OpHaul, script.asm; the lever): a BG3 window with a 14-cell bar (font.py UI tiles
-  `bar_full`/`bar_empty` at $6E/$6F) that fills by GAIN a frame while A is held and sinks by 3 when released;
+  `bar_full`/`bar_empty` at $6E/$6F) that fills by GAIN a frame while A is held and sinks by 1 a frame when released (slow, so taps visibly move it: no control text, review r15);
   every 32 held frames the lever jerks back by KICK (SFX chain, a 3-px jolt). With the beam on, `HaulGutter` zeroes
   the beam's colour on pseudo-random frames, more often as the bar fills; `BeamRestore` at the end. It borrows the
   `slide_*` variables (game.inc `haul_*` aliases).

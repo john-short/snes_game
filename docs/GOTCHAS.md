@@ -864,6 +864,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A tile straight above or below reads as standing on someone's head.** In the 3/4 view an actor one row above
   another overlaps their head sprite (review r14: Mira on Teo, the party on the bell's mouth). `cast`'s NearCells no
   longer uses (0,-1)/(0,+1); hand placements should go beside or diagonal. `chain_lint.py` flags dy < 24 px.
+- **A walk-up talk from below is a stack too.** The player talks to an NPC from the adjacent tile, so a long talk
+  scene plays with her a tile straight under the speaker (review r15: Sallow, the Gale sentry, Brannock, Fenwick).
+  Start talk scenes of more than two boxes with `standoff`. chain_lint's "NPC talk" lines are real for those.
+- **Letterbox with the camera clamped at a map edge.** The bands came out uneven (28/16 px at the Rime isle) and read
+  as the camera running past the map; don't letterbox a scene that starts at a map's top or bottom edge.
 - **`move N aside_X` steps the other way when X is blocked.** A blocked aside step silently goes the opposite
   direction, often onto the actor you meant to clear (wreck hold, abbey vault). Use a plain direction you checked.
 - **Dropping a face: close the box hole first.** TextFaceOff hid the face sprites while the map with the face's hole

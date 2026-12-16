@@ -62,6 +62,7 @@ StageOps:
  .dw StGlow, StSwell, StLetterbox, StAurora, StMemory, StChart   ; 13-18: hwfx.asm
  .dw StWalk, StWalkWait                                     ; 19-20: parallel walks
  .dw StAutoFace                                             ; 21
+ .dw StStandoff                                             ; 22
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -1035,6 +1036,55 @@ StAutoFace:
  .ai16
  jsl ScrFetchL
  sta sp_off
+ rts
+
+; standoff: a talk scene opened from a tile straight above or below the speaker (the 3/4 view draws that as one
+; standing on the other's head: cutscene review r15) steps the player one tile aside (left, else right, else back) and turns
+; her back toward the speaker. From beside the speaker, or for a non-talk script, it does nothing.
+StStandoff:
+ .ai16
+ ldx scr_actor
+ beq @done
+ lda actor_tx,x
+ cmp actor_tx
+ bne @done
+ lda actor_ty,x
+ sec
+ sbc actor_ty
+ cmp #1
+ beq @below
+ cmp #$FFFF
+ bne @done
+ lda #1                  ; speaker above: face up afterwards
+ bra +
+@below:
+ lda #0                  ; speaker below: face down
++
+ pha
+ ldx #0
+ lda #2                  ; left
+ jsl ActorTryMove
+ bcc @walk
+ ldx #0
+ lda #3                  ; right
+ jsl ActorTryMove
+ bcc @walk
+ lda 1,s                 ; both sides blocked (Ama behind her barrels): a step back from the speaker instead
+ eor #$0001
+ ldx #0
+ jsl ActorTryMove
+ bcs @face
+@walk:
+ jsl ScriptFrame
+ ldx #0
+ jsl ActorStep
+ bcc @walk
+@face:
+ pla
+ ldx #0
+ sta actor_dir
+ jsl ActorSetFrameL
+@done:
  rts
 
 StSpeaker:
