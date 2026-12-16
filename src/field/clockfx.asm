@@ -568,7 +568,8 @@ BLOOM_TOCK = 4                ; first big sustained light (r20's stepping beats 
 BLOOM_PULSE = 5               ; r23: dimmer, and the outer ring sits them out (HandBloom)
 BLOOM_HOLD = 13               ; the hold breathes between this and 16 after the last minute's full flash (r22: 11 strobed)
 HOLD_FLASH = 40              ; frames of full light before it settles to BLOOM_HOLD
-HOLD_END = 120               ; and the frame the breath stops (all full again before the fade, ~165 f after the bloom)
+HOLD_END = 120               ; and the frame the breath stops (all full again before the fade; r24 tried 150 to
+                             ; breathe to the fade: lost the A/B 1/3)
 BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
 BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every fourth frame, (frame_count / 4) & 7
 ; the golds it blooms toward (r19: one yellow (31,26,12) read olive half way): 0 amber for the outer rings, 3 a
@@ -626,9 +627,7 @@ BloomBeat:
  sta clk_rise
  rts
 +
- lda #BLOOM_TOCK + 2         ; a minute of the run: a pulse eases up out of the hub and falls back (HandBloom)
- sta clk_lv
- lda #BLOOM_TOCK + BLOOM_PULSE
+ lda #BLOOM_TOCK + BLOOM_PULSE   ; a minute of the run: a pulse eases up out of the hub and falls back (HandBloom)
  sta clk_bl
  rts
 
@@ -662,6 +661,9 @@ HandBloom:
  sta clk_bl
  bra @nohold
 @pulse:
+ lda frame_count            ; before the bloom the level moves every second frame (art r24: the pulse's attack
+ lsr a                      ; reached the rings as a one-sample jump): ~10 frames up, ~10 down
+ bcc @lvdone
  lda clk_lv                 ; before the bloom (art r22: the run's pulses snapped in 4 f): a pulse rises to its
  cmp clk_bl                 ; peak a step a frame, then the target drops back to Tock's level
  bne @nohold

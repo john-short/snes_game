@@ -372,7 +372,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
   Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that eases up a step
-  a frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back (art r22: `@pulse` in HandBloom); any colour under half way (f < 9)
+  every second frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back the same way (art r24: a step a frame reached the
+  rings as a one-sample jump) (art r22: `@pulse` in HandBloom); any colour under half way (f < 9)
   warms toward an ember amber (BloomTgt row 6: a part-way lerp to the bloom's gold read olive), and the outer ring
   (BloomTab ring 3: bars, numerals, lattice) stays at Tock's level until the bloom (art r23: pulses lit it and spent
   the payoff); the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
@@ -382,9 +383,13 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 6 frames a step, not 2,
   while `clk_bsv` is set, and every fourth step `FadeEmber` (util.asm) takes one off the green and blue of the
   bloom's bright colours (BloomTab, red >= 20; art r23: the dark ground going red read as a disc, every second step
-  ended blood red), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
+  ended blood red), all the bloom colours once brightness is under 7 and every sprite colour (art r24: the ground
+  drifted khaki in the tail and the party went grey before the dial), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
   Tock put a glint on the point (none on the run). At the run's rests near XII (`EXACT_LEANS` 0/-6/-12/-18, art r22; was
-  every lean within 10 degrees) each minute segment is the true line row by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
+  every lean within 10 degrees) each minute segment is the true line row by row, the tip too; art r24 draws them as
+  a 3 px line (white core in the middle) whose two rows either side of each 1 px jog get one more gold pixel toward
+  the other run (a 4 px bridge, `_pattern_rows`; the pattern key holds the rows above and below the segment), and the
+  tip is a 1 px white point on the full line (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
   HandTab rows are 22 bytes. The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
 - On MAP_CLOCK_HEART the boss tear's burn (bt_fx.asm FxTear) is crimson (green v/4, no blue), not lantern gold, so
   the battle entries there don't flood the dial gold before the finale's bloom (Ch8 art r22).
