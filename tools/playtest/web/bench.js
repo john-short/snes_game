@@ -1,7 +1,7 @@
 // Playtest bench: runs a scenario (ROM + optional start state) in snes9x (WebAssembly), records every input per
 // frame plus sampled game state, and saves it to the artifact's db as it goes. See docs/PLAYTEST.md.
 {
-const VERSION = 'bench-2';
+const VERSION = 'bench-3';
 const CHUNK_MS = 20000;          // flush a chunk this often
 const SHOT_EVERY = 1800;         // frames between screenshots (30 s)
 const SYNC_EVERY = 300;          // frames between WRAM CRCs (replay sync check)
@@ -349,7 +349,7 @@ function draw() {
   cx.putImageData(img, 0, 0);
 }
 function tick(t) {
-  if (state !== 'running' && state !== 'ending') return;
+  if (state !== 'running' && state !== 'ending' && state !== 'snap') return;
   requestAnimationFrame(tick);
   if (paused) { lastT = t; return; }
   acc += Math.min(100, t - lastT) * fps / 1000; lastT = t;
@@ -411,6 +411,54 @@ $('sendBtn').addEventListener('click', async () => {
   const m = $('endMsg'); m.classList.remove('hide');
   m.textContent = ok ? 'Thank you. Everything is saved; you can close this page.' : 'Thank you. Saving did not work from here; please leave this page open a little longer.';
   $('sendBtn').disabled = true;
+});
+
+// ---- snapshot: picture of the screen + drawing + comment, saved to notes/<sid>-<nn> ----
+let snapN = 0, snapBase = null, snapStrokes = [], snapColor = '#ff3b3b', snapFrame = 0, snapDraw = null;
+const scv = $('snapCv'), scx = scv.getContext('2d');
+function snapRedraw() {
+  scx.imageSmoothingEnabled = false; scx.drawImage(snapBase, 0, 0, 512, 448);
+  scx.lineCap = scx.lineJoin = 'round'; scx.lineWidth = 5;
+  for (const s of snapStrokes) {
+    scx.strokeStyle = s.c; scx.fillStyle = s.c; scx.beginPath();
+    if (s.p.length === 1) { scx.arc(s.p[0][0], s.p[0][1], 3, 0, 7); scx.fill(); continue; }
+    s.p.forEach(([x, y], i) => i ? scx.lineTo(x, y) : scx.moveTo(x, y)); scx.stroke();
+  }
+}
+function snapXY(e) { const r = scv.getBoundingClientRect(); return [(e.clientX - r.left) * 512 / r.width, (e.clientY - r.top) * 448 / r.height]; }
+scv.addEventListener('pointerdown', e => {
+  e.preventDefault(); scv.setPointerCapture(e.pointerId);
+  snapDraw = { id: e.pointerId, s: { c: snapColor, p: [snapXY(e)] } }; snapStrokes.push(snapDraw.s); snapRedraw();
+});
+scv.addEventListener('pointermove', e => { if (snapDraw && e.pointerId === snapDraw.id) { snapDraw.s.p.push(snapXY(e)); snapRedraw(); } });
+const snapEnd = e => { if (snapDraw && e.pointerId === snapDraw.id) snapDraw = null; };
+scv.addEventListener('pointerup', snapEnd); scv.addEventListener('pointercancel', snapEnd);
+document.querySelectorAll('#snap .sw').forEach(b => b.addEventListener('click', () => {
+  snapColor = b.dataset.c; document.querySelectorAll('#snap .sw').forEach(o => o.setAttribute('aria-pressed', o === b));
+}));
+$('snapUndo').addEventListener('click', () => { snapStrokes.pop(); snapRedraw(); });
+$('snapClear').addEventListener('click', () => { snapStrokes = []; snapRedraw(); });
+$('snapBtn').addEventListener('click', () => {
+  $('snapBtn').blur();
+  if (state !== 'running') return;
+  snapBase = document.createElement('canvas'); snapBase.width = 256; snapBase.height = 224;
+  snapBase.getContext('2d').drawImage(cv, 0, 0, 256, 224);
+  snapStrokes = []; snapFrame = frame; $('snapNote').value = '';
+  state = 'snap'; setPaused(true, 'snap'); logEvent('snap_open', snapN + 1);
+  $('snap').classList.remove('hide'); snapRedraw();
+});
+function snapClose(why) { $('snap').classList.add('hide'); state = 'running'; setPaused(false, why); }
+$('snapCancel').addEventListener('click', () => { logEvent('snap_cancel', null); snapClose('snap'); });
+$('snapSave').addEventListener('click', async () => {
+  const n = ++snapN, id = sid + '-' + String(n).padStart(2, '0');
+  const doc = { sid, n, frame: snapFrame, t_ms: Math.round(performance.now() - t0), at: new Date().toISOString(),
+    comment: $('snapNote').value.slice(0, 5000), strokes: snapStrokes.length, watch: { ...watchPrev },
+    img: scv.toDataURL('image/jpeg', 0.85) };
+  logEvent('snap', n); snapClose('snap');
+  let ok = false;
+  try { if (!db && !dbFailed) await getDb(); if (db) { await db.doc('notes/' + id).set(doc); ok = true; } } catch (e) { console.warn('snap', e); }
+  if (!ok) try { localStorage.setItem('pt-note-' + id, JSON.stringify(doc)); } catch (e) {}
+  status(ok ? 'Snapshot saved' : 'Snapshot kept in this browser');
 });
 
 boot();
