@@ -293,6 +293,6 @@ warps:
   4 0 fort_cells_1 31 16 up
   5 0 fort_cells_1 31 16 up
 triggers:
-  16 11 f5_oubliette unless HOB_FREED
+  16 11 f5_oub_l unless HOB_FREED
   17 11 f5_oubliette unless HOB_FREED
-  18 11 f5_oubliette unless HOB_FREED
+  18 11 f5_oub_r unless HOB_FREED
