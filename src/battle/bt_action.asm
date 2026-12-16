@@ -496,16 +496,10 @@ BtActArt:
  jmp BtActionEnd
 +
  jsr BtPreRollMiss       ; a physical Art's misses are known before its script flashes the targets
- ; physical arts: an enemy lunges first (its motion), then every art plays its
- ; own effect script; a hero's script carries its wind-up and strike poses
- lda bt_kind
- cmp #AK_PHYS
- bne +
- ldx bt_cur
- cpx #SLOT_ENEMY*2
- bcc +
- jsr BtAttackAnim
-+
+ ; every art plays its own effect script (an enemy lunges into it in BtCastAnim; a hero's script carries its
+ ; wind-up and strike poses). A physical enemy Art once ran BtAttackAnim first too: since its plain hit grew a
+ ; thrown shot and a spark (PR 226/236) that was a whole plain attack with no number before the Art (FX review
+ ; r13 P2-8: the Hook Arm's Pendulum threw a bob and sparked on a hero, then swung)
  jsr BtCastAnim
 @go:
  jsr BtResolveAll
@@ -1107,9 +1101,7 @@ BtCastAnim:
  ; the peak and the caster eases back while it plays. Mode 7 bosses move on their own plane.
  lda m7_on
  bne @m7cast
- lda #16                 ; two white blinks: this one acts (for side-by-side Warden arms too)
- sta b_flash,x
- jsr BtEnemyLunge
+ jsr BtEnemyLunge        ; (no white blinks first: white is a hit, FX review r13 P1-1; every enemy moves now)
  ldx bt_cur
 @m7cast:
  lda b_arg,x
@@ -1157,7 +1149,7 @@ BtEnemyLunge:
  jsr BtSharesLines       ; sprite review r7 P1-1: a lunge is a BG1 scroll per scanline, so an enemy
  bcc +                   ; sharing its lines with another (the Warden arms side by side) would drag it
  lda.l BT_POSE1,x        ; along: r8 P1-1 it acts in place with its drawn poses (painted.POSES), wind-up
- beq @blink              ; then strike, held until BtEnemyBack; without poses it blinks twice
+ beq @tiles              ; then strike, held until BtEnemyBack; without poses it steps out of its cells
  lda #1
  jsr BtEnemyPose
  lda #8
@@ -1168,11 +1160,8 @@ BtEnemyLunge:
  lda #4
  jsr BtWait
  rts
-@blink:
- lda #16
- sta b_flash,x
- lda #12
- jsr BtWait
+@tiles:
+ jsr BtEnemyTileLunge
  rts
 +
  lda b_flags,x
@@ -1218,6 +1207,47 @@ BtEnemyLunge:
  jsr BtFrame
  dey
  bne -
+ rts
+
+; Battle FX review r13 P1-1 (PR 244's two white blinks read as the attacker being hit, 3/3, and the lunge won a
+; blind A/B 9/9): an enemy sharing its rows with a neighbour can't scroll, so it steps out of its own BG1 cells
+; instead: back one tile (8 f), then two tiles at the party, a tile a frame, held until BtEnemyBack. Its cells
+; are moved in the map (BtEnemyCells); the neighbours are redrawn under it, so none is dragged or split.
+BtEnemyTileLunge:
+ .ai16
+ ldx bt_cur
+ lda #$FFFF
+ jsr BtEnemyCells
+ lda #8
+ jsr BtWait
+ ldx bt_cur
+ lda #0
+ jsr BtEnemyCells
+ jsr BtFrame
+ ldx bt_cur
+ lda #1
+ jsr BtEnemyCells
+ jsr BtFrame
+ ldx bt_cur
+ lda #2
+ jsr BtEnemyCells
+ jsr BtFrame
+ ldx bt_cur
+ rts
+
+; ... and home again, a tile every 2 frames.
+BtEnemyTileBack:
+ .ai16
+-
+ jsr BtFrame
+ jsr BtFrame
+ ldx bt_cur
+ lda.l BT_TLDT
+ beq +
+ dec a
+ jsr BtEnemyCells
+ bra -
++
  rts
 
 ; Carry set if enemy X's picture shares a tile row with another living enemy's (the Warden arms, side-by-side
@@ -1280,6 +1310,10 @@ BtSharesLines:
 BtEnemyBack:
  .ai16
  ldx bt_cur
+ lda.l BT_TLDT
+ beq +
+ jmp BtEnemyTileBack
++
  lda.l BT_POSE1,x
  bne @posed
 -
@@ -1849,9 +1883,12 @@ BtDealDamage:
  lda #6
  jsr BtWait
 +
+ lda.l BT_NOPOP          ; a heal burning undead: its number is already up (BtHealBurn)
+ bne +
  lda bt_temp+2
  lsr a
  jsr BtShowNumberOn
++
  ldx bt_temp+2
  cpx #SLOT_ENEMY*2
  bcs +
@@ -1882,6 +1919,10 @@ BtDealDamage:
  sta b_flash,x
  stz b_shk,x
 @eldone:
+ lda.l BT_NOPOP
+ beq +
+ stz b_flash,x
++
  jsr BtElemSfx
  jsr BtM7Hurt            ; (the Warden's Mode 7 face: knocked back and twisted, sprite review r5)
 ++
@@ -1972,7 +2013,10 @@ BtHeal:
  and #BF_UNDEAD
  beq +
  jsr BtHealBurn
- jmp BtDealDamage
+ jsr BtDealDamage
+ lda #0
+ sta.l BT_NOPOP
+ rts
 +
  jsr BtAddHp
  rts
@@ -1990,9 +2034,31 @@ BtHealBurn:
  lsr a
  jsr BtShowNumberOn
  stz bt_heal
- lda #18
+ ; ... and that same number turns gold in place as the burn takes it: no second number, no white flash
+ ; (FX review r13 P1-3: the green number, then a gold one with a hit flash, read as heal-then-hurt, 3/3)
+ lda #16                  ; (past its bounce: it sits still from here)
  jsr BtWait
- jsr BtClearPopups
+ ldx #0
+-
+ lda pop_t,x
+ beq +
+ lda pop_val,x
+ cmp bt_dmg
+ bne +
+ lda pop_pal,x
+ cmp #(PAL_FX << 9) | $3000
+ bne +
+ lda #(4 << 9) | $3000    ; weakness gold
+ sta pop_pal,x
+ lda #POP_FRAMES - 16
+ sta pop_t,x
++
+ inx
+ inx
+ cpx #16
+ bne -
+ lda #1
+ sta.l BT_NOPOP           ; BtDealDamage: no number, no flash (the recoil and SFX_WEAK stay)
  lda #1
  sta.l BT_ELFX
  lda bt_ntargets

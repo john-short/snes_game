@@ -733,6 +733,9 @@ merge, since an edit to the same line by two threads keeps both versions.
     SpcPlaySong), the status draw (2) and the 2 settle frames. Don't start the song earlier: the bots detect a
     fight by `spc_song` and seed it there.
   - The boss tear dims its full white to black (inidisp 15 - 2 a frame) instead of holding white and cutting.
+  - The boss tear's opening burn must rise, not cut (Ch8 art r29: navy to full red-orange in one frame, 3/3): it
+    peaks at 15 (FxTearBurn), frames 0-3 ease from the map's own colour math (saved at FxTear start), and a
+    half-add tint (night) keeps the half bit for the whole tear so the scene doesn't double in brightness.
   - The results panel's count-up rewrites lines 0-1 every frame, and the VWF upload is a single lo..hi range from
     the lowest dirty tile, capped at 48 tiles when the BG3 map goes up too: lines below never got their turn until
     the count stopped (half-drawn rows). Sync (`VwfSync`) after drawing the rows, before any per-frame redraw.
@@ -1290,6 +1293,19 @@ merge, since an edit to the same line by two threads keeps both versions.
   MISS. BtResolveAll clears it. Multi-target misses now roll before the damage rolls (RNG order changed once).
 - EnemyHitTable rows are (enemy id, FX_*, frames to arrive): a travelling plain-attack effect (the arms' cog, talons,
   hook) holds BtImpact until it reaches the target. Keep battle_fx.py ARM_ARRIVE equal to each script's first wait.
+- An enemy whose picture shares tile rows with a neighbour can't lunge by BG1 scroll (the neighbour splits, p02b)
+  and two white blinks read as it being hit (FX review r13, 3/3; the lunge won a blind A/B 9/9). It steps out of its
+  own BG1 cells instead (BtEnemyTileLunge / BtEnemyCells): back a tile, two tiles at the party, home a tile per 2
+  frames. BtEnemyCells clears its cells by palette bits, redraws every other present enemy at home, then draws it
+  at the offset in front, and moves b_x with it (shadow, effect origins). BT_TLDT ($7E8F96) holds the offset.
+  White on an enemy is for hits only: the old cast double-blink is gone.
+- A physical enemy Art goes through BtCastAnim only. It used to run BtAttackAnim first, which since PR 226/236 is a
+  whole plain attack (thrown shot, spark, no number): the Hook Arm's Pendulum threw a bob before swinging (r13).
+- FxMirror negates an OR_CASTER particle's dx/vx when the caster is an enemy: write enemy templates with vx < 0
+  to fly at the party (hookswing vx=+160 flew off screen left, sprite review r10). OR_SHOT goes straight to the
+  target; its TP_DX/DY offset the start from the caster's centre (unmirrored): the Wheel Arm's cog leaves its wheel.
+- A heal on undead (BtHealBurn) shows one number: the green heal number turns gold in place (pop_pal, held past its
+  bounce) and BtDealDamage runs with BT_NOPOP ($7E8F98): no second number, no white flash (r13 P1-3).
 - Anonymous `+` labels jump to the NEXT `+`, wherever it is: adding a `beq +` / `+` pair inside a block that an
   earlier `bcc +` skips over silently retargets that branch. PR 230 did this in BtCastAnim and every hero Art lost
   its effect script (numbers came up with the caption). Use a named label for any branch that skips a block.
