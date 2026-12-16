@@ -60,6 +60,7 @@ ENEMY_ARTS = [
     ('Lens Flare',   'status', 0, 'light', 'all',  'blind'),
     ('Glint',        'dmg',   50, 'light', 'one',  '-'),
     ('Swallow',      'status', 0, 'water', 'one',  'swallow'),   # the Mire Mother: fire on her frees them
+    ('Tend',         'heal',  40, 'light', 'ally', '-'),     # a drowned monk tends a brother; undead burn (ONBOARDING B5)
 ]
 
 
@@ -110,7 +111,7 @@ ENEMIES = [
     E('Acolyte',      10, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 20)),
     E('Sexton Beetle', 9, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 16)),
     E('Bell Imp',     9,  'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
-    E('Drowned Monk', 10, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Drowned Monk', 10, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge'), (1, 'Tend')], drop=('Smelling Salts', 40)),
     E('Barnacle Knight', 11, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
     E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2

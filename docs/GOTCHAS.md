@@ -623,6 +623,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   math and the Mire by its fog (milestones/towers-r1/scripts: cap.py fields by warp poke, capbt.py one forced
   fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
 
+- Art names are one namespace: `datac.ART_INDEX` is keyed by name over party and enemy Arts together, so an enemy
+  Art can't share a party Art's name (it would steal the index). The monks' heal is `Tend`, drawn with Mend's FX
+  (`battle_fx.ENEMY_FX`). Enemy Art target `ally` (5) = `BtRandomEnemyTarget` (any living enemy, itself included);
+  a heal on an undead target deals the same amount as damage (BtHeal), whoever casts it.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **`world_on` stays set during a fight from the world map** (scripts and the bots read it as "on the world"),
   so world-only NMI work must check `bt_on` too (set by StartBattle after the transition, cleared before WorldReenter): the NMI wrote `w_bank` into ch1/ch2's source bank, and the

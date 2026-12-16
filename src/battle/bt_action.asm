@@ -109,6 +109,12 @@ BtEnemyChoose:
  sta b_target,x
  rts
 +
+ cmp #5                  ; 'ally': a living fellow enemy (maybe itself): Tend on undead burns
+ bne +
+ jsr BtRandomEnemyTarget
+ sta b_target,x
+ rts
++
  jsr BtRandomPartyTarget
  sta b_target,x
  rts
