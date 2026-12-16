@@ -9,6 +9,7 @@
 StartBattle:
  php
  AI16
+ stz a_buf               ; a buffered A press (PlayerControl) is spent
  pha
  and #$7FFF
  sta bt_form
