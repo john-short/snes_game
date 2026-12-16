@@ -348,10 +348,15 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
   tip on landing), then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0,
   `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 2 degrees each. Each
-  beat that lands at or past XII starts `HandRim`: a pair of glints runs clockwise round the hour bars (`RimTab`,
-  radius 100) for 26 frames, so "turns" moves across the whole dial. The XII lamp stands at 328,240 (cell 20,14) and
-  Orla at 21,15, clear of the hands' path (art r17 removed the old LAMP_* skip, which dropped whole 8x8 pieces and
-  left the hand short with its glint floating).
+  beat that lands at or past XII lights the dial (`HandBloom`, art r18): the face's colours (palette 6 colours 6-11
+  and their copies in palette 7, which the chair and stand cells use; `BloomTab`) are lerped toward a warm gold ring
+  by ring, the hub's first and each ring out 4 frames later (`BL_HIST`, the hub's level every second frame; colours
+  saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has no tick). Tock lights it halfway, each
+  minute of the run sends a pulse out, the last minute lights it whole, and it stays lit through the fade (the
+  script closes the box and holds ~3 s). Within 10 degrees of XII each minute segment but the tip is the true line
+  row by row (`EXACT_TILES`, OBJ 106-115/120-127, one per step pattern), so the steps come evenly; the tip glint sits
+  just past the point (HandTab byte 33). The XII lamp stands at 328,240 (cell 20,14) and Orla at 21,15, clear of the
+  hands' path (art r17 removed the old LAMP_* skip, which dropped whole 8x8 pieces and left the hand short).
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and

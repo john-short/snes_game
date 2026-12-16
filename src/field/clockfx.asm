@@ -242,12 +242,13 @@ ClockFrame:
 ; place with an overshoot and settle (BeatCurve: a two-frame snap, art r16 "Tick eases, Tock snaps"), then a hold. Where they want to be comes from the
 ; ending's flags: none XI/10, CK_TICK 15/5, CK_TOCK XII/0, CK_RUN on from XII a minute (6 degrees) every
 ; RUN_PERIOD frames, the hour hand two degrees a minute ("And the Deep Clock turns": it keeps going). Each
-; landing sparks a warm glint at the minute hand's tip; Tock and each minute of the run also send a spark round the
-; dial (HandRim). The XII lamp stands far enough right (ts_clock STAND_FEET[0]) that the hand never crosses it.
+; landing sparks a glint just past the minute hand's tip; Tock and each minute of the run also light the dial gold
+; from the hub out (HandBloom, art r18). The XII lamp stands far enough right (ts_clock STAND_FEET[0]) that the hand never crosses it.
 ; Drawn from the hub (world HAND_HX, HAND_HY): the minute hand first (in front), up in 8-row segments (HandTab),
 ; then the hour hand as rows of 24 px strips (HourTab), in the player's sprite palette, after the actors (so Mira
 ; in the chair stays in front). Tiles take the pendulum's slots (no pendulums in the heart): minute segments at
-; ROD_TILE, tips at PEND_TILE, the hour strips and glints at HOUR_TILE.
+; ROD_TILE, tips at PEND_TILE, near-XII line tiles at 106-115/120-127 (HandXChr), the hour strips and glints at
+; HOUR_TILE.
 HAND_HX = 264
 HAND_HY = 296
 HOUR_TILE = 177               ; OBJ tiles 177-223: the hour strips (HOUR_NK sets of HOUR_ROWS * 3), 2 glints

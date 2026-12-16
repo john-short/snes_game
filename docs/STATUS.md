@@ -416,6 +416,12 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r18 fixes (review 7.3, milestones/ch8-art-r18/; A/B sheets milestones/ch8-art-fix-r18/): the ending pays off,
+  the dial blooms gold from the hub to the rim on Tock and the run (palette lerp, HandBloom) and holds lit before the
+  fade; the minute hand steps evenly near XII (true-line tiles); the r17 rim sparks (stray "+" on XII) are gone and
+  the tip glint sits just past the point in gold only; the spade is wider with a bronze rim. P2: Osk's protest mark
+  is "!" (the anger mark read as a stray X), no lone dark plates in the clock floors, the heart backdrop's drum
+  sits over the arms' new vent (x 72). A/B: payoff 3/3, glint 3/3, line 2/3, XII 2/3.
 - Art r17 fixes (review 6.9, milestones/ch8-art-r17/; A/B sheets milestones/ch8-art-fix-r17/): the minute hand is
   whole in "turns" (the lamp-box skip that cut it short is gone; the XII lamp moved 64 px right, Orla to 21,15), the
   hour hand is a maroon spade with a wide shaft so two hands read at XII, Tick and Tock share one snap with no
