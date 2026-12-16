@@ -314,7 +314,8 @@ def stats(e):
 # x,y = top-left tile of the enemy picture. Flags: boss (no escape), noflee.
 # If x is None the compiler lays the enemies out automatically.
 # ---------------------------------------------------------------------------
-def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False, lamp=False):
+def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False, lamp=False,
+      bottom=None):
     """pos: [(x, y)] top-left tiles to override datac.layout; m7: a Mode 7
     battle (battle/bt_mode7.asm, formation flag 2); m7='clock' uses the Warden's clock face
     (flag 4) in place of the Argus lens.
@@ -323,9 +324,10 @@ def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=Fals
     first enemy drops to 25% HP (it doesn't die); sing: Mira's only command is
     Sing, the others hold, the enemies don't act, won on the fourth verse;
     quiet: no fanfare, no EXP or gold (the script carries on); lamp: at half HP the first enemy lights a
-    lamp (once): weak to light from then on, +25% attack (Corvane's duel, battle.asm BtCheckEnd)."""
+    lamp (once): weak to light from then on, +25% attack (Corvane's duel, battle.asm BtCheckEnd).
+    bottom=n: with pos, datac sets each y so the picture ends on tile row n (its height changes with its art)."""
     return dict(name=name, enemies=enemies, boss=boss, song=song, pos=pos, m7=m7, win=win, stop=stop,
-                sing=sing, quiet=quiet, lamp=lamp)
+                sing=sing, quiet=quiet, lamp=lamp, bottom=bottom)
 
 
 FORMATIONS = [
@@ -474,7 +476,7 @@ FORMATIONS = [
     F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
-    F('warden_arms', ['Wheel Arm', 'Claw Arm', 'Hook Arm', 'Blade Arm'], boss=True, song='warden', win=3, quiet=True, pos=[(1, 7), (5, 7), (9, 6), (13, 4)]),   # three of four (was two: too short to threaten); side by side on painted_ch8.WARDEN_ARM_TX columns, all ending on row 17, so their mantle pieces join into one body (Ch8 art r13)
+    F('warden_arms', ['Wheel Arm', 'Claw Arm', 'Hook Arm', 'Blade Arm'], boss=True, song='warden', win=3, quiet=True, pos=[(1, 0), (5, 0), (9, 0), (13, 0)], bottom=18),   # three of four (was two: too short to threaten); side by side on painted_ch8.WARDEN_ARM_TX columns, all ending on row 17, so their mantle pieces join into one body (Ch8 art r13)
     F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
     F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True, pos=[(3, 2)]),   # sprite review r7: a tile off the left edge (the dark pillar there swallowed her arms)
     F('bat1', ['Cave Bat']),                                  # Gull Cave's first fight, fixed (ONBOARDING C10)
