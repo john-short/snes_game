@@ -742,7 +742,7 @@ BtActRun:
  .ai16
  inc bt_runs
  lda bt_bflags
- and #$0001
+ and #$0001 | BFL_NOFLEE
  bne @fail
  ; chance = 96 + 48 * attempts (of 256)
  lda bt_runs

@@ -51,6 +51,7 @@ RULE_WIN   = $0007          ; won once this many enemies are down (0 = all)
 RULE_STOP  = $0008          ; won when the first enemy drops to 25% HP
 RULE_SING  = $0010          ; Mira's only command is Sing; the others hold; enemies don't act
 RULE_QUIET = $0020          ; no fanfare, EXP or gold: the script carries on
+BFL_NOFLEE = $0100          ; bt_bflags: a scripted story fight (StartBattle A bit 14): Run is refused like a boss's
 RULE_STOPPED = $0040        ; set at run time: the stop sequence (FX_STOP) has played
 RULE_LAMP  = $0080          ; the first enemy lights a lamp at half HP: weak to light, +25% attack (Corvane's duel)
 RULE_LIT   = $0100          ; set at run time: the lamp is lit

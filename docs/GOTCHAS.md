@@ -1287,3 +1287,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   up and fx_on was never set during that turn exits with `ARTFX:` (the gate FAILs). Turns where the hero is
   silenced or poisoned are skipped (BtEndRound sets bt_cur for the poison tick and shows a number with no script). It caught the PR 230
   build on a forced test and passes on the fix.
+- Story fights can't be fled (cutscene review r19, Dec 16): OpBattle passes StartBattle bit 14, StartBattle masks the
+  formation with $3FFF and sets BFL_NOFLEE ($0100) in bt_bflags, and BtCmdRun/BtActRun refuse it ("There is no
+  escape!"). No per-formation flag: every scripted `battle` is covered, random encounters (field.asm, world.asm)
+  stay escapable. tests/test_story_fights.py guards the wiring.

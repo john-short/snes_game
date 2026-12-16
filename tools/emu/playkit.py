@@ -59,9 +59,11 @@ class ArtFxCheck:
         a = lambda k: sym[k] & 0x1FFFF
         self.e, self.on, self.cur, self.cmd = e, a('bt_on'), a('bt_cur'), a('b_cmd')
         self.fx, self.pop, self.st, self.form = a('fx_on'), a('pop_t'), a('b_status'), a('bt_form')
+        self.fxpc, self.last_pc = a('fx_pc'), None
+        self.song, self.vic, self.hp = a('spc_song'), sym['SONG_VICTORY'], a('b_hp')
         self.last_cur, self.seen, self.prev, self.checked = None, False, [0] * 8, 0
         self.art_pop = self.silent = False
-        self.form_id = 0
+        self.form_id = self.art = 0
         orig = e.run
 
         def run(frames=1, buttons=None):
@@ -82,22 +84,26 @@ class ArtFxCheck:
             self.last_cur, self.seen, self.art_pop, self.silent = cur, False, False, False
         if not on:
             return
-        if r16(self.fx):
+        pc = r16(self.fxpc)               # a script short enough to start and end inside one frame leaves fx_on
+        if r16(self.fx) or pc != self.last_pc:   # clear at every sample: FxStart moving fx_pc counts too
             self.seen = True
+        self.last_pc = pc
         pops = [r16(self.pop + 2 * k) for k in range(8)]
         new = any(p and not q for p, q in zip(pops, self.prev))
         self.prev = pops
         if cur < 8:
-            if r16(self.st + cur) & (0x0008 | POISONISH):   # silenced: no Art; poisoned: BtEndRound's tick
-                self.silent = True                          # sets bt_cur and shows a number with no script
-            if new and (r16(self.cmd + cur) & 0xFF) == 1:
-                self.art_pop, self.form_id = True, r16(self.form)
+            if r16(self.st + cur) & (0x0008 | POISONISH) or not r16(self.hp + cur):   # silenced: no Art; poisoned:
+                self.silent = True        # BtEndRound's tick sets bt_cur and shows a number with no script (a tick
+                                          # that kills clears the status the same frame: hence HP 0 too)
+            if new and (r16(self.cmd + cur) & 0xFF) == 1 and w[self.song] != self.vic:   # (the results panel's
+                # level-up gains are popups over each hero with bt_cur set: BtVicPanel)
+                self.art_pop, self.form_id, self.art = True, r16(self.form), r16(self.cmd + cur + 16) & 0xFF
 
     def judge(self):
         if self.last_cur is not None and self.last_cur < 8 and self.art_pop and not self.silent:
             self.checked += 1
             if not self.seen:
-                sys.exit(f'ARTFX: hero slot {self.last_cur // 2} used an Art (formation {self.form_id}) and its number '
+                sys.exit(f'ARTFX: hero slot {self.last_cur // 2} used Art {self.art} (formation {self.form_id}) and its number '
                          'came up with no effect script run in that turn (fx_on never set): BtCastAnim skipped the hero branch?')
 
 
@@ -625,11 +631,11 @@ class Play:
                     self.stats['tonics'] += 1
                     items_used += 1
                     queued[tonic] = queued.get(tonic, 0) + 1
-                elif not boss and not tonic and (who != 0 or lp < 4) and any(
+                elif not (d.r16('bt_bflags') & 0x0101) and not tonic and (who != 0 or lp < 4) and any(
                         d.r16('b_hp', 2 * k) for k in range(size)) and all(
                         d.r16('b_hp', 2 * k) * 100 < d.r16('b_mhp', 2 * k) * 35
                         for k in range(size) if d.r16('b_hp', 2 * k)):    # any(): all([]) is True
-                    self.command(4)                                                  # Run: no heals left,
+                    self.command(4)                                                  # Run (never offered in a boss or story fight: BFL_NOFLEE): no heals left,
                     self.stats['runs'] = self.stats.get('runs', 0) + 1               # everyone under 35%
                 elif who == 0 and lp >= 4 and self.form_name() == 'hoarfrost':
                     self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Mend on the foe:
