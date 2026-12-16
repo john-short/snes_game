@@ -295,6 +295,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   lamp, and the catch script's own niche was in reach, so the party was caught again and again.
 
 ## Testing traps
+- A bot that taps a direction the player is not facing only turns her (PlayerControl `TURN_HOLD`); to walk, hold it
+  (`Driver.step` does, it waits for the cell to change). `Driver.face` / `Nav.talk` rely on the turn.
 - **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
   vblank, the game runs at 30 fps or less and a 1-2 frame tap (drive.tap) can fall between reads. Dec 14: battles ran
   at 15-30 fps (BdBuild about a scanline per line, plus EmBuild, FX and sprites), and Rime isle ran at 30 (aurora build).
@@ -334,6 +336,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
+- **Every object a new player can face in the opening rooms answers A** (tolle_2f / tolle_1f: beds, wardrobe, books,
+  chair, lamp, trunk, crates, table, clock, pegs, kitchen, stores, plants). The first human playtester pressed A on a
+  few silent props, decided only people could be talked to, and never found the desk note that gates the lighthouse
+  path. Teach by response, never by a controls tip. A story gate on a prop also needs an in-world nudge where the
+  player would otherwise walk past it (tolle_2f `h_stair_note`: Mira spots the note at the stair head, `unless NOTE`).
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
   (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames for PartyPosX 160/212/186/238; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). Wide beasts are drawn narrower (`painted.WIDE_MAX`) and the back row may stand up to `LIFT_MAX` tiles further back (cost `LIFT_COST` px a tile); pixels in the 16 px band left of the zone (`GUTTER`) count `GUTTER_W` (0.25) each, a soft margin (sprite review r4); `LARGE_RIGHT` is 15 tiles (x 120) since r4. 5 formations (bosses 13-15 tiles wide with an add, crypt1, vash) still can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named

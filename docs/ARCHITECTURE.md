@@ -181,6 +181,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - **Title** (menu/title.asm): New Game (`NewGameState`, then `EnterFieldFresh`) or Continue (load a save).
 - **Field** (`FieldMain`, never returns): `PlayerControl`, then `FieldFrame` (NPCs, camera, map streaming,
   OAM, actors, tile animation, `WaitFrame`). Warps are requested by setting `warp_pending`.
+  - Walking (playtest r1, Dec 16): from a standstill a direction other than the facing one only turns the player in
+    place; it walks once held `TURN_HOLD` (5) frames (`walk_hold`, `walk_stand` in game.inc). The facing direction,
+    or a direction still held as a step ends, walks at once, so held walking and corners are unchanged.
   - Battles are a `jsl StartBattle` (A = formation; returns 0 won, 1 lost, 2 fled). A loss without
     `canlose` jumps to `GameOver`.
   - The field menu is `OpenFieldMenu` (bank `$83`). `MnBegin`/`MnEnd` save and restore the field screen.

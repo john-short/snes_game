@@ -61,9 +61,20 @@ map:
   ...............
 warps:
   12 4 tolle_1f 12 5 down
+triggers:
+  12 5 h_stair_note unless NOTE
 signs:
   10 4 h_father_desk
   9 4 s6_hob_bed
   9 5 s6_hob_bed
   4 4 h_dresser
+  3 4 h_mira_bed
+  3 5 h_mira_bed
+  5 4 h_wardrobe
+  7 4 h_books
+  11 4 h_chair
+  3 9 h_plant
+  8 9 h_lamp
+  11 9 h_trunk
+  12 9 h_glass
 init: h_wake
