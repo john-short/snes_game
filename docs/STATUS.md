@@ -1371,6 +1371,15 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Sprite review r10 fixes (milestones/sprites-r10, Dec 16)
+- P1: the kneel is a real kneel, 6 px lower than standing (emotes `KNEEL_DROP`), and the party (Mira, Osk, Pell,
+  Tamsin) has up and side kneel frames: `pose X kneel` picks by the actor's facing (stage.asm StPose,
+  `KneelDirFrame`). So Mira kneeling by Orla's chair shows her back, on one knee. NPC kneels stay down view (the
+  sprite banks are full).
+- P1: the Wheel Arm winds up (the piston crouches 9 px and the wheel turns back against its spin), then drives up.
+- P2: the sung Orla's hair is dark bronze, so her gold face stands apart from it.
+- Open: Hoarfrost chair, Corvane spark/flash (battle FX), large bosses near the party, late palette swaps.
+
 ## Ch8 art r29 sprite fixes (milestones/ch8-art-r29, Dec 16)
 - Hook Arm limb is verdigris bronze (grey gunmetal blended into the grey pillar behind it).
 - Sung Orla's head is drawn 1.3x about the chin (the_warden `T`/`S`/`L` helpers), so the face is ~17 px tall at 1x,

@@ -427,11 +427,13 @@ def the_warden(variant='warden'):
     # warm on the far side, dark lids, brows and mouth
     X, Y = T(cx + 1, 32)
     p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [5, 6, 6, 7], rim=6)
-    p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], 5)
+    # sprite review r10 (sung: face and hair the same gold): her hair is dark bronze when sung, the face stays gold
+    HA, HB, HL = (5, 4, 6) if variant != 'song' else (3, 2, 4)
+    p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], HA)
     for kk in range(4 if variant != 'song' else 3):                 # brass-wire hair falling behind, lit strands
         x0 = cx - 5 + kk * 2 if variant != 'song' else cx - 7 + kk
-        L(x0, 26, x0 - 4, 42, 4 if kk % 2 else 5)
-    L(cx - 4, 25, cx + 5, 24, 6); S(cx - 6, 30, 6)
+        L(x0, 26, x0 - 4, 42, HB if kk % 2 else HA)
+    L(cx - 4, 25, cx + 5, 24, HL); S(cx - 6, 30, HL)
     if variant == 'warden':                                         # the Warden: eyes open, cold
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
@@ -452,8 +454,8 @@ def the_warden(variant='warden'):
             S(x, 39, 5)
         S(cx + 7, 34, 7); S(cx + 6, 35, 7); S(cx + 6, 33, 7)
         S(cx + 5, 32, 7)
-        p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 4)
-        L(cx - 6, 28, cx - 6, 39, 4); L(cx - 5, 30, cx - 5, 37, 3)
+        p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 3)
+        L(cx - 6, 28, cx - 6, 39, 3); L(cx - 5, 30, cx - 5, 37, 2)
         for ex in (cx + 1, cx + 5):
             S(ex + 1, 33, 4)                                        # r29: a lash under each lid's outer end
         S(cx + 3, 35, 7)                                            # r29: a lit lip line above the mouth
@@ -685,7 +687,7 @@ def _warden_arm(kind, pose=0):
         p.set(round(x), round(y), 12)
     j1 = (sx, yb - 7)
     if kind == 'brass':                                             # Wheel Arm: copper piston, brass wheel
-        lift = (0, 4, -5)[pose]                                    # the piston draws down, then drives up
+        lift = (0, 9, -8)[pose]          # the piston draws down, then drives up (sprite r10: a bigger wind-up)
         top = (sx + 1, yb - 36 + lift)
         p.tube([j1, top], 5.6, 5.0, M, rim=8)
         for t in (0.3, 0.65):
@@ -694,7 +696,8 @@ def _warden_arm(kind, pose=0):
         collar(top[0], top[1], 4.6)
         p.tube([top, (sx + 3, yb - 50 + lift)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
         cx, cy, R = 16, yb - 63 + lift, 11.0   # r23: inside its own 4 columns, clear of the Claw
-        turn = (0.0, math.pi / 8, math.pi / 4)[pose]              # r8: the wheel turns a step per frame
+        turn = (0.0, -math.pi / 7, math.pi / 4)[pose]             # r8: the wheel turns a step per frame (r10: back
+        # against its spin for the wind-up, then forward)
         # Ch8 art r26 (the gold wheel sank into the gold gears behind it): copper teeth, a dark iron rim and
         # bright brass spokes, so its value stands apart from the room's brass
         for k in range(14):

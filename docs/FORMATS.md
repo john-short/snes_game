@@ -74,7 +74,8 @@ The generator named in each heading is the source of truth: change it and the 65
   right-facing frames (idle, step 1, step 2). `PoseFrame` follows the table: 8 bytes a sheet, the frame for each pose
   or `$FF`; then `RightFrame`: 1 byte a sheet, the first right-facing frame, or `$FF` = mirror the left frames
   (custom sheets: the hound, props). Actors facing right use it (ActorSetFrame) and are drawn without H-flip;
-  a held pose is still mirrored.
+  a held pose is still mirrored. Then `KneelDirFrame`: 2 bytes a sheet, the kneel's up frame and side frame (appended
+  after the right-facing frames; emotes.py `KNEEL_FACING_SHEETS`, the party only), or `$FF`.
 - Portraits (bank `$F7`, tools/art/portraits.py): `FacePals` (32 bytes per distinct palette), then `FaceTable`: per
   face `FACE_REC` = 74 bytes, one word palette offset and 36 words of absolute tile addresses (6 rows of 6 tiles,
   row-major) into `FaceTiles`, a deduped pool of 4bpp tiles. Faces that no longer fit `$F7` keep their tiles in
