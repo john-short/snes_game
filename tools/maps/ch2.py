@@ -774,7 +774,17 @@ def gallow_room_maps():
         m.block(tx, ty, [['table_l', 'table_mugs', 'table_r']])
         for bx in range(tx, tx + 3):
             m.set(bx, ty - 1, 'bench'); m.set(bx, ty + 1, 'bench')
-    m.set(14, 9, 'stool'); m.set(14, 8, 'dresser'); m.set(6, 9, 'plant')     # plates by the hearth, not crates
+    m.set(14, 9, 'stool'); m.set(14, 8, 'dresser')     # plates by the hearth, not crates
+    # what answers A (ONBOARDING contract: every reachable prop says something; filler cut)
+    for x in (3, 4, 6, 7):
+        m.sign(x, 5, 'gi_bar')
+    m.sign(11, 2, 'gi_lamp'); m.sign(8, 2, 'gi_window'); m.sign(10, 2, 'gi_pic')
+    for x in (12, 13):
+        m.sign(x, 3, 'gi_hearth')
+    for (tx, ty) in ((10, 7), (3, 8)):
+        for bx in range(tx, tx + 3):
+            m.sign(bx, ty, 'gi_tables')
+    m.sign(14, 4, 'gi_kegs'); m.sign(14, 5, 'gi_kegs'); m.sign(14, 8, 'gi_dresser')
     m.npc(5, 4, 'villager_f', 'down', 'still', 'gi_keeper')
     m.npc(6, 8, 'sailor', 'left', 'still', 'gi_drinker')
     m.npc(13, 7, 'villager_m2', 'left', 'still', 'gi_varrin_talk')
@@ -787,8 +797,15 @@ def gallow_room_maps():
     m.set(5, 2, 'rods'); m.set(6, 2, 'clock'); m.set(7, 2, 'nets'); m.set(9, 2, 'win'); m.set(10, 2, 'chart')
     m.block(3, 6, [['counter_l', 'counter_goods', 'counter_scale', 'counter_r']])
     m.set(9, 4, 'oilcans'); m.set(10, 4, 'rope'); m.set(10, 5, 'barrel')
-    m.set(3, 9, 'lobster_pot'); m.set(10, 9, 'crate'); m.set(10, 8, 'sacks'); m.set(4, 9, 'bucket')
-    m.set(2, 4, 'keg'); m.set(8, 4, 'lamp'); m.set(10, 7, 'fishbox'); m.set(3, 8, 'basket')
+    m.set(3, 9, 'lobster_pot'); m.set(10, 9, 'crate'); m.set(10, 8, 'sacks')
+    m.set(2, 4, 'keg'); m.set(8, 4, 'lamp'); m.set(10, 7, 'fishbox')
+    for x in (3, 4, 6):
+        m.sign(x, 6, 'gs_counter')
+    m.sign(8, 3, 'gs_goods'); m.sign(8, 4, 'gs_lamp')
+    for (x, y) in ((9, 4), (10, 4), (10, 5)):
+        m.sign(x, y, 'gs_oil')
+    for (x, y) in ((3, 9), (10, 9), (10, 8), (10, 7), (2, 4)):
+        m.sign(x, y, 'gs_gear')
     m.npc(5, 5, 'villager_m', 'down', 'still', 'gs_keeper')
     # harbourmaster's office, the ground floor of the tower
     m, dx = interior('gallow_office', 13, 12, "Harbourmaster's Office", exit_to=gout('gallow_office'),
@@ -799,8 +816,11 @@ def gallow_room_maps():
     m.set(3, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(10, 5, 'trunk')
     # the floor: a compass rose let into the flags (ts_gallow_rooms), a chart table and a bench for
     # callers; no cargo in here
-    m.set(3, 8, 'plant'); m.set(10, 8, 'table'); m.set(10, 9, 'stool'); m.set(3, 9, 'bench')
+    m.set(10, 8, 'table'); m.set(10, 9, 'stool'); m.set(3, 9, 'bench')
     m.set(9, 4, 'lamp'); m.set(9, 9, 'wheel')
+    m.sign(6, 5, 'go_desk'); m.sign(3, 4, 'go_ledgers'); m.sign(3, 5, 'go_ledgers')
+    m.sign(10, 5, 'go_trunk'); m.sign(10, 8, 'go_chart')
+    m.sign(9, 9, 'go_wheel'); m.sign(9, 4, 'go_lamp')
     m.npc(8, 5, 'durrow', 'down', 'still', 'go_durrow')
     m.init = 'go_init'
     # the Gristle's cabin: low, cluttered, everything lashed down
@@ -811,7 +831,10 @@ def gallow_room_maps():
     m.set(2, 4, 'bed_top'); m.set(2, 5, 'bed_bot')
     m.set(8, 4, 'trunk'); m.set(8, 5, 'rope'); m.set(6, 4, 'table'); m.set(8, 7, 'fishbox')
     m.set(2, 7, 'lobster_pot')
-    m.set(3, 7, 'bucket'); m.set(8, 6, 'pot')
+    m.set(8, 6, 'pot')
+    m.sign(2, 4, 'gr_bed'); m.sign(2, 5, 'gr_bed'); m.sign(6, 4, 'gr_table')
+    for (x, y) in ((8, 4), (8, 5), (8, 6), (8, 7), (2, 7)):
+        m.sign(x, y, 'gr_gear')
     m.chest(7, 7, 'harpoon')
     m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_INN')        # laid up after the Halvard; gone to Brindle in Ch6
     return rooms

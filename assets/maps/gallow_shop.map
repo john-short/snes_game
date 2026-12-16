@@ -8,81 +8,80 @@ legend:
   , gr1
   : gr2
   ; gr3
-  ! gr121
-  = gr122
-  + gr123
-  * gr124
-  % gr125
-  & gr126
-  @ gr127
-  $ gr128
-  ? gr129
-  / gr130
-  \ gr131
-  | gr132
-  - gr133
-  _ gr134
-  ~ gr135
-  ^ gr136
-  < gr137
-  > gr138
-  ( gr139
-  ) gr140
-  [ gr141
-  ] gr142
-  { gr143
-  } gr144
-  0 gr145
-  1 gr146
-  2 gr147
-  3 gr148
-  4 gr149
-  5 gr150
-  6 gr151
-  7 gr152
-  8 gr153
-  9 gr154
-  a gr155
-  b gr156
-  c gr157
-  d gr158
-  e gr159
-  f gr160
-  g gr161
-  h gr162
-  i gr163
-  j gr164
-  k gr165
-  l gr166
-  m gr167
-  n gr168
-  o gr169
-  p gr170
-  q gr171
-  r gr172
-  s gr173
-  t gr174
-  u gr175
-  v gr176
-  w gr177
-  x gr178
-  y gr179
-  z gr180
-  A gr181
-  B gr182
-  C gr183
-  D gr184
-  E gr185
-  F gr186
-  G gr187
-  H gr188
-  I gr189
-  J gr190
-  K gr191
-  L gr192
-  M gr193
+  ! gr120
+  = gr121
+  + gr122
+  * gr123
+  % gr124
+  & gr125
+  @ gr126
+  $ gr127
+  ? gr128
+  / gr129
+  \ gr130
+  | gr131
+  - gr132
+  _ gr133
+  ~ gr134
+  ^ gr135
+  < gr136
+  > gr137
+  ( gr138
+  ) gr139
+  [ gr140
+  ] gr141
+  { gr142
+  } gr143
+  0 gr144
+  1 gr145
+  2 gr146
+  3 gr147
+  4 gr148
+  5 gr149
+  6 gr150
+  7 gr151
+  8 gr152
+  9 gr153
+  a gr154
+  b gr155
+  c gr156
+  d gr157
+  e gr158
+  f gr159
+  g gr160
+  h gr161
+  i gr162
+  j gr163
+  k gr164
+  l gr165
+  m gr166
+  n gr167
+  o gr168
+  p gr169
+  q gr170
+  r gr171
+  s gr172
+  t gr173
+  u gr174
+  v gr175
+  w gr176
+  x gr177
+  y gr178
+  z gr179
+  A gr180
+  B gr181
+  C gr182
+  D gr183
+  E gr184
+  F gr185
+  G gr186
+  H gr187
+  I gr188
+  J gr189
+  K gr190
+  L gr191
+  M gr117
   N gr118
-  O gr119
 map:
   .............
   .,:::::::::;.
@@ -93,10 +92,24 @@ map:
   .,9abcdefgh;.
   .,ijklmnopq;.
   .,rstuvwtxy;.
-  .,2zABCD45E;.
-  .,FGHIJKHLM;.
-  .NNNNNONNNNN.
+  .,2z4ABC45D;.
+  .,EFGHIJGKL;.
+  .MMMMMNMMMMM.
 npcs:
   5 5 villager_m down still gs_keeper
 warps:
   6 11 gallow 15 6 down
+signs:
+  3 6 gs_counter
+  4 6 gs_counter
+  6 6 gs_counter
+  8 3 gs_goods
+  8 4 gs_lamp
+  9 4 gs_oil
+  10 4 gs_oil
+  10 5 gs_oil
+  3 9 gs_gear
+  10 9 gs_gear
+  10 8 gs_gear
+  10 7 gs_gear
+  2 4 gs_gear

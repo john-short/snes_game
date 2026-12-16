@@ -973,8 +973,8 @@ BtLoadObj:
  lda #128 + PAL_FX * 16
  jsl PaletteLoad
  jsl FxLoadGfx
- LPTR BattleHurtPal, ptr0
- lda #32
+ LPTR BattleObjPal+64, ptr0  ; palette 5: grey digits for resisted hits (onboarding B0; the old red hurt
+ lda #32                  ; palette, BattleHurtPal, is unused since FxHurtTint tints each hero's own)
  sta t0
  lda #128 + PAL_HURT * 16
  jsl PaletteLoad

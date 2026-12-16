@@ -43,7 +43,6 @@ legend:
   8 gr108
   9 gr109
   a gr110
-  b gr111
 map:
   ...........
   .,:::::::;.
@@ -52,12 +51,21 @@ map:
   .,$?/\|?-;.
   .,_~^<>~(;.
   .,)~[<]~{;.
-  .,}01<2~3;.
-  .,4567859;.
-  .aaaabaaaa.
+  .,}~0<1~2;.
+  .,3456748;.
+  .9999a9999.
 npcs:
   3 6 teo up still gr_teo if TEO_INN
 warps:
   5 9 gallow_harbour 4 10 down
+signs:
+  2 4 gr_bed
+  2 5 gr_bed
+  6 4 gr_table
+  8 4 gr_gear
+  8 5 gr_gear
+  8 6 gr_gear
+  8 7 gr_gear
+  2 7 gr_gear
 chests:
   7 7 harpoon 1
