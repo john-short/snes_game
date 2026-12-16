@@ -602,7 +602,7 @@ def bloom_tab(pal_path=os.path.join(ROOT, 'build', 'gfx', 'ts_clock_face.pal')):
             copies = near[:1]
         for j in copies:
             used.add(j)
-            rows.append((112 + j, ring, reach, tgt))
+            rows.append((112 + j, ring | 0x80, reach, tgt))     # art r31: bit 7 = start from the row above's colour
     assert len(rows) <= BLOOM_MAX, f'bloom table {len(rows)} rows > {BLOOM_MAX} (BL_SNAP)'
     return rows
 
@@ -626,6 +626,8 @@ def main():
           f'HAND_XN = {len(EXACT_TILES)}', 'HandXChr:', db(exact_chr()), 'HandXTipChr:', db(exact_chr(True))]
     bt = bloom_tab()
     L_ += [f'BLOOM_N = {len(bt)}', 'BloomTab:'] + [f' .db {a}, {b}, {c}, {d}' for (a, b, c, d) in bt]
+    skip = [1 if any(r[0] == i for r in bt) else 0 for i in range(128)]      # art r31: FadeEmberPale's BG pass skips these
+    L_ += ['BloomSkip:', db(bytes(skip))]
     open(os.path.join(out, 'clockfx.asm'), 'w').write('\n'.join(L_) + '\n')
     preview(os.path.join(out, 'clockfx_bob.png'))
     hands_preview(os.path.join(out, 'clockfx_hands.png'))
