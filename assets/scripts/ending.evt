@@ -289,6 +289,8 @@ script e8_ep_hask
   spawn 12 osk 20 24 down
   pose 12 sit
   music varrin
+  # the sea back under the platform's edge (review r15: "lines in the water" over dry sand)
+  flood 25
   fadein
   text "Hask."
   text "The stilt-town stands in the sea again, the way it was built to, water moving green between the stilts and children diving off the walkways."
@@ -405,23 +407,37 @@ out:
 
 script e8_ep_fort
   hide player
-  spawn 10 tamsin 10 8 up
+  # Tamsin crosses the lamp room to the lens and lights it, and the beam turns (cutscene review r15: the flint, the
+  # beam and the salute were all text over one standing sprite)
+  spawn 10 tamsin 10 13 up
   music tamsin
   tint night
   fadein
   text "Fort Corvane, at dusk."
+  walk 10 up3 face_up
   text "On top of the signal tower, the great lens they called the Argus has been turned on its iron turret to face the sea instead of the yard."
+  walkwait
   text "Lieutenant Tamsin Hale, commanding, who has been offered a captain's rank twice this fortnight and refused it both times, strikes the flint herself."
+  close
+  pose 10 surprise
   sfx fire
   flash
+  lightbeam 10 7 150
+  wait 40
+  pose 10 none
+  face 10 down
   text "The Argus lights, and its beam goes out over the Shoals, and round, and round. Not looking for anyone. Just showing the way in."
   text "Tamsin[happy]: Log it. Fort Corvane light, lit at dusk. Bearing: everyone."
   ifnot IB_TALKED -> out
-  text "Below on the quay, the Tern's crew stand in a ragged line and salute it, all six, Wick slightly out of time."
+  emote 10 music 40
+  text "Down on the quay a ragged cheer goes up, six voices, one of them slightly behind the others: the Tern's crew, saluting the light."
+  face 10 up
+  wait 30
 out:
   music fade
   wait 30
   fadeout
+  lightbeam off
   tint off
   warp ep_roof 17 11 down
 
