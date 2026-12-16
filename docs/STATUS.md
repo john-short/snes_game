@@ -2182,6 +2182,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r15 (review r15 6.7/10 fixes, milestones/cutscene-r15, Dec 16)
+- Walk-up talks: new stage op `standoff` (22). Talk scenes of more than two boxes start with it: when Mira talked
+  from a tile straight above or below the speaker she steps aside and turns back (abbey court Sallow/Wren/rest,
+  refectory Ama, Gale sentry/Pike/Brannock, Fenwick, the Interlude sisters); kennels: a step back and aside.
+- Oubliette: the map's Hob hides (he was a second Hob on screen), Osk and Tamsin walk in either side of the grating
+  for "lifts the grating and lowers a rope", Hob climbs out and sits at the pit's edge.
+- Box placement: bottom box for the Hask elders' bench, the Admiral at Gallow harbour and the Meridian cage; top box for "Mira stops on the landing"; Pell walks up before his Rime-top line. Rime isle: no
+  letterbox (with the camera clamped at the map's bottom the bands came out 28/16 px and read as the map edge).
+- Argus lever: "(Hold A to haul.)" removed (control text). The haul bar now falls 1 a frame, not 3, so taps on A
+  visibly move it and the player finds the hold by pressing.
+- Shown, not narrated: ep_fort (Tamsin crosses to the lens, strikes it, the beam turns; the Tern's salute is heard),
+  ep_hask (the sea under the platform: `flood 25`), Osk at the Skerry valve (cast beside Mira, arms-up pose).
+
 ## Cutscene staging r14 (review r14 6.8/10 fixes, milestones/cutscene-review-r14, Dec 16)
 - Whole-game overlap lint: new `tools/emu/chain_lint.py` wraps any play script and checks every frame with a box
   up for actors stacked on each other (same rule as `stage_test --lint`), naming the map, the script and the

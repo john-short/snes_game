@@ -742,7 +742,8 @@ OpHaul:
  stz haul_t
  lda haul_v
  sec
- sbc #3
+ sbc #1                  ; slow to fall back: taps on A visibly move the bar, so the player finds the lever by
+                         ; pressing it (no control text: cutscene review r15, John's teach-by-play rule)
  bcs +
  lda #0
 +

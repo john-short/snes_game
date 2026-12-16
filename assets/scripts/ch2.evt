@@ -178,6 +178,9 @@ script g_init
   spawn 15 durrow 18 10 up
   spawn 13 corvane 21 6 left
   spawn 12 tamsin 22 5 left
+  # box at the bottom: the Admiral, the lieutenant and the launch are above the party (cutscene review r15: the
+  # Admiral spoke hidden under the top box)
+  boxtop off
   wait 10
   fadein
   wait 40
@@ -228,6 +231,7 @@ script g_init
   hide 15
   fadeout
   hide 14
+  boxtop auto
   fadein
 done:
   end
