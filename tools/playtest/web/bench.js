@@ -1,7 +1,7 @@
 // Playtest bench: runs a scenario (ROM + optional start state) in snes9x (WebAssembly), records every input per
 // frame plus sampled game state, and saves it to the artifact's db as it goes. See docs/PLAYTEST.md.
 {
-const VERSION = 'bench-1';
+const VERSION = 'bench-2';
 const CHUNK_MS = 20000;          // flush a chunk this often
 const SHOT_EVERY = 1800;         // frames between screenshots (30 s)
 const SYNC_EVERY = 300;          // frames between WRAM CRCs (replay sync check)
@@ -110,7 +110,7 @@ function readMask() {
 // ---- recording ----
 const sid = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '') + '-' + Math.random().toString(36).slice(2, 8);
 let rec = null;          // current chunk
-let chunkNo = 0, frame = 0, lastMask = -1, t0 = 0, meta = null, scenario = null, watchPrev = {}, flagsPrev = null;
+let chunkNo = 0, frame = 0, lastMask = -1, t0 = 0, meta = null, scenario = null, watchPrev = {};
 let db = null, dbFailed = false, session = null, pending = [], flushing = false, sentChunks = 0;
 function newChunk() { rec = { n: chunkNo++, from: frame, inputs: [], wall: [], state: [], flags: [], sync: [], events: [], shots: [] }; }
 function logEvent(kind, data) { if (rec) rec.events.push([frame, Math.round(performance.now() - t0), kind, data === undefined ? null : data]); }
@@ -120,15 +120,37 @@ function readWatch(M) {
   const w = M._s9_mem(2), H = M.HEAPU8, row = [frame];
   let changed = false;
   for (const v of meta.watch) {
-    let x = H[w + v.addr]; if (v.size === 2) x |= H[w + v.addr + 1] << 8;
+    let x = 0; for (let k = v.size - 1; k >= 0; k--) x = x * 256 + H[w + v.addr + k];
     row.push(x); if (watchPrev[v.name] !== x) { changed = true; watchPrev[v.name] = x; }
   }
   if (changed) rec.state.push(row);
-  if (meta.flags) {
-    const f = H.subarray(w + meta.flags.addr, w + meta.flags.addr + meta.flags.size);
-    if (!flagsPrev) { flagsPrev = Uint8Array.from(f); rec.flags0 = Array.from(f); }
-    else for (let i = 0; i < f.length; i++) if (f[i] !== flagsPrev[i]) { rec.flags.push([frame, i, f[i]]); flagsPrev[i] = f[i]; }
+  // byte blocks (event flags, inventory): log [frame, index, value] when a byte changes; <key>0 = the block at frame 0
+  for (const b of blocks()) {
+    const f = H.subarray(w + b.addr, w + b.addr + b.size);
+    let prev = blockPrev[b.key];
+    if (!prev) { blockPrev[b.key] = Uint8Array.from(f); rec[b.key + '0'] = Array.from(f); continue; }
+    for (let i = 0; i < f.length; i++) if (f[i] !== prev[i]) { (rec[b.key] = rec[b.key] || []).push([frame, i, f[i]]); prev[i] = f[i]; }
   }
+}
+const blockPrev = {};
+// scenario end point (meta.stop): {map: id} | {flag: index} | {tile: [map, x, y]}; the session ends there
+let stopped = false;
+function checkStop(M) {
+  const st = meta.stop; if (!st || stopped || state !== 'running') return;
+  const w = M._s9_mem(2), H = M.HEAPU8, rd = n => { const v = meta.watch.find(x => x.name === n); return v ? H[w + v.addr] | H[w + v.addr + 1] << 8 : -1; };
+  let hit = false;
+  if (st.map !== undefined) hit = rd('map_id') === st.map && frame > 0;
+  else if (st.flag !== undefined) hit = !!(H[w + meta.flags.addr + (st.flag >> 3)] >> (st.flag & 7) & 1);
+  else if (st.tile) hit = rd('map_id') === st.tile[0] && rd('actor_tx') === st.tile[1] && rd('actor_ty') === st.tile[2];
+  if (!hit) return;
+  stopped = true; logEvent('stop', null);
+  state = 'ending'; setPaused(true, 'stop');
+  $('endHead').classList.remove('hide'); $('backBtn').classList.add('hide');
+  $('end').classList.remove('hide'); flush(false);
+}
+function blocks() {
+  if (meta.blocks) return meta.blocks;
+  return meta.flags ? [{ key: 'flags', addr: meta.flags.addr, size: meta.flags.size }] : [];
 }
 
 async function flush(final) {
@@ -212,7 +234,60 @@ async function fetchBuf(url, label) {
   const ds = new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')));
   return new Uint8Array(await ds.arrayBuffer());
 }
+// ---- debrief view: #debrief-<sid> shows debriefs/<sid> (moments + neutral questions) and saves answers ----
+async function debrief(sid) {
+  document.body.classList.remove('touch'); document.body.classList.add('debrief');
+  const st = $('dbState'), box = $('dbItems');
+  st.textContent = 'Loading…';
+  await getDb();
+  if (!db) { st.textContent = 'This page cannot reach its saved data right now.'; return; }
+  let doc;
+  try { doc = await db.doc('debriefs/' + sid).get(); } catch (e) { st.textContent = 'Could not load the questions.'; return; }
+  if (!doc.exists) { st.textContent = 'Nothing to answer here yet.'; return; }
+  const d = doc.data(), ansRef = db.doc('debrief_answers/' + sid);
+  let answers = {};
+  try { const a = await ansRef.get(); if (a.exists) answers = { ...(a.data().answers || {}) }; } catch (e) {}
+  const items = [...(d.moments || []), { id: 'closing', q: d.closing || 'Anything else you remember?' }];
+  const follow = Array.isArray(d.followups) ? d.followups : [];
+  box.textContent = '';
+  const areas = [];
+  const addItems = list => { for (const m of list) {
+    const fig = document.createElement('figure');
+    if (m.img && String(m.img).startsWith('data:image/jpeg;base64,')) {
+      const im = document.createElement('img'); im.src = m.img; im.alt = 'A moment from your session'; fig.append(im);
+    }
+    const cap = document.createElement('figcaption'), ta = document.createElement('textarea');
+    const id = 'q-' + String(m.id).replace(/[^a-z0-9]/gi, '');
+    cap.textContent = String(m.q || ''); cap.id = id + '-l'; ta.id = id; ta.setAttribute('aria-labelledby', cap.id);
+    ta.value = answers[m.id] || '';
+    ta.addEventListener('input', () => { answers[m.id] = ta.value.slice(0, 5000); queueSave(); });
+    fig.append(cap, ta); box.append(fig); areas.push(ta);
+  } };
+  addItems(items);
+  // stage 2 (funnel): more specific follow-ups appear only after the open questions are done, which then lock
+  if (follow.length) {
+    const lockAll = () => areas.forEach(t => { t.readOnly = true; });
+    const showFollow = () => { lockAll(); next.remove(); addItems(follow); };
+    const next = document.createElement('button');
+    next.className = 'main'; next.id = 'dbNext'; next.textContent = 'Next';
+    next.addEventListener('click', () => { answers._stage = 2; queueSave(); showFollow(); });
+    if (answers._stage === 2) showFollow(); else box.after(next);
+  }
+  st.textContent = '';
+  let timer = null, saving = false, again = false;
+  function queueSave() { clearTimeout(timer); st.textContent = 'Saving…'; timer = setTimeout(save, 1200); }
+  async function save() {
+    if (saving) { again = true; return; }
+    saving = true;
+    try { await ansRef.set({ sid, answers, updated: new Date().toISOString() }); st.textContent = 'Saved'; }
+    catch (e) { st.textContent = 'Saving failed; your text is still here, keep the page open and type again to retry.'; }
+    saving = false; if (again) { again = false; save(); }
+  }
+}
+
 async function boot() {
+  const dm = location.hash.match(/^#debrief-([A-Za-z0-9-]+)$/);
+  if (dm) { debrief(dm[1]); return; }
   try {
     const idx = await (await fetch('scenarios/index.json')).json();
     const want = location.hash.slice(1);
@@ -232,7 +307,7 @@ async function boot() {
     meta.sessionInfo = { bench: VERSION, core: meta.core || '', rom_sha256: romSha, state_sha256: stSha,
       rom_expected: meta.rom_sha256 || null, ua: navigator.userAgent.slice(0, 200),
       screen: screen.width + 'x' + screen.height + '@' + devicePixelRatio, lang: navigator.language,
-      watch: meta.watch || [], flags: meta.flags || null };
+      watch: meta.watch || [], flags: meta.flags || null, blocks: meta.blocks || null };
     if (meta.rom_sha256 && meta.rom_sha256 !== romSha) console.warn('rom hash mismatch');
     resize(); addEventListener('resize', resize);
     state = 'ready';
@@ -261,7 +336,7 @@ function stepFrame() {
   if (m !== lastMask) { rec.inputs.push([frame, m]); lastMask = m; }
   M._s9_run(m);
   pushAudio(M);
-  if (frame % STATE_EVERY === 0) readWatch(M);
+  if (frame % STATE_EVERY === 0) { readWatch(M); checkStop(M); }
   if (frame % SYNC_EVERY === 0) { const w = M._s9_mem(2); rec.sync.push([frame, crc32(M.HEAPU8.subarray(w, w + M._s9_mem_size(2)))]); }
   if (frame % 60 === 0) rec.wall.push([frame, Math.round(performance.now() - t0)]);
   frame++;

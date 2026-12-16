@@ -1147,3 +1147,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   each other (`retro_unserialize` fails). Replays across the two also need the same snes9x commit (PLAYTEST.md).
 - The artifact host serves only web file types (.js, .wasm, .json, images...): a `.sfc`/`.bin` is refused at
   publish, so the bench ships ROMs and states as gzip+base64 JSON.
+- A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
+  runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.
