@@ -17,7 +17,9 @@ script e8_after
   text "In the middle of the face, Orla is sitting in the chair again. She's small now. The light in her is thin, like a lamp at the very end of its wick."
   text "Orla: I didn't know how to stop."
   text "Orla: Nobody came, so I held on. And then I couldn't let go. If I let this go, I thought, it's gone forever. The tide. The stars. Your mother."
-  move player up3
+  # right up to the chair and down on one knee facing her (the kneel now has a back view: sprite review r10;
+  # review r20: knelt a tile short of the chair)
+  move player up4 face_up
   pose player kneel
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."
