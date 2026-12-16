@@ -1299,6 +1299,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   stay escapable. tests/test_story_fights.py guards the wiring.
 - OR_FEET is the bottom of the enemy's picture: for a figure on a pedestal (sung Orla) that is the floor. Her release
   uses 'release_up' (OR_TGT, ry 10) so the lights rise out of her body (Ch8 art r27 P1: two stars on the floor).
+
+- **Cave rock tongues read as floating walls** (playtest p02b): a rock cell with open floor below gets a two-cell
+  face (`rock_face2` over `rock_face`). If the rock run is only two cells tall, the whole run is face and its top
+  lip borders open floor: the slab draws with no rock mass behind it, and in a dark cave it hangs in the lantern
+  ring. Run `no_face_stubs(m, keep)` after `tidy_rock` on every cave map (tools/maps/ch1.py): it opens one-cell
+  faces and faces with open floor two cells up. Pass puzzle/neck rock in `keep`.
 - Enemies that share picture rows never use the per-line BG1 scroll (John's playtest p02b: the idle neighbour split
   in two when the other one lunged): BtSharesLines now covers every enemy, not just bosses, so a lunge becomes the
   drawn poses or two blinks, and the hit shake (BtDealDamage, BtPhaseSignal, FxOpShake via BtSharesLinesL) is
@@ -1308,3 +1314,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   the 224 lines, and skips the build when centre and flicker are unchanged (LKEY_* $7E3180, reset by
   LightRestoreCore; fog maps always rebuild, their bands scroll). Both caves are at the lit maps' 3-4% now.
   Measure per-map field lag by wrapping a play script: nmi_ready == 0 after an emulated frame outside battle.
+- A stage-wide ADD tint lifts every shadow by the same amount: an even mix (Orla's release had 7,6,4) turns a dark
+  scene grey-khaki (Ch8 art r28 P1, frame g/r 0.73 -> 0.80, b/r 0.46 -> 0.52). For "gold", add red and some green
+  and no blue (now 6,3,0: g/r 0.68, b/r 0.32).
