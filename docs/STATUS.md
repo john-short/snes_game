@@ -1359,6 +1359,13 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r28 sprite fixes (milestones/ch8-art-r28, Dec 16)
+- Sung Orla: the face has form (far cheek and jaw shaded, lit cheek, a fringe on the brow, a lock framing the far
+  side, lashes), the dial's 3/4/8/9 o'clock ticks are left out behind her, the kept lights live 18 frames (one
+  floated alone above XII), and her release tints the stage warm gold (8,5,1; 7,6,4 read grey-khaki).
+- Warden arms: 5-7 px gaps between every limb (the hook hangs 4 px further in and swings inside its own columns,
+  the Blade Arm stands at sx 11 with a narrower guard, the Claw's talons stop at x 25).
+
 ## Kneel pose with legs and feet (John's playtest via staging, Dec 16)
 - emotes `kneel` (every sheet that kneels: the party, Vash, Brannock, Wick, Hannah, Hoarfrost) keeps the belt, one
   row of coat tails, then the standing frame's knees (turned out a pixel), boots, ink and shadow on the same ground
