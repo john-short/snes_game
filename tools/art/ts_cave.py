@@ -605,6 +605,12 @@ def build_cave(name='cave', variant='sea', outdir=None):
     for x in range(2, 14):
         if hole.px[4][x] == HOLE:
             hole.px[3][x] = FL[1]
+    # the top of a ladder standing in it, so it reads as a way down you can climb (John, playtest p02b)
+    for (rx, hi, lo) in ((5, DRIFT[0], DRIFT[2]), (10, DRIFT[0], DRIFT[2])):
+        hole.vline(rx, 3, 10, hi); hole.vline(rx + 1, 3, 10, lo)
+        hole.set(rx, 2, DRIFT[1]); hole.set(rx + 1, 2, DRIFT[1])
+    for y in (5, 9):
+        hole.hline(7, y, 3, DRIFT[1])
     ts.add('hole', hole, attr=DOOR)
     lad = Canvas(16, 16)
     lad.vline(4, 0, 16, DRIFT[0]); lad.vline(11, 0, 16, DRIFT[0]); lad.vline(5, 0, 16, DRIFT[2])
