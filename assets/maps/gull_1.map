@@ -114,6 +114,13 @@ warps:
   4 3 lh_base 3 9 down
   33 27 gull_2 4 3 down
   34 27 gull_2 4 3 down
+triggers:
+  2 6 g_first_bat unless G1_BAT
+  3 6 g_first_bat unless G1_BAT
+  4 6 g_first_bat unless G1_BAT
+  5 6 g_first_bat unless G1_BAT
+  6 6 g_first_bat unless G1_BAT
+  10 6 g_first_bat unless G1_BAT
 signs:
   11 10 g_oilcan
 chests:

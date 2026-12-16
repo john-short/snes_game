@@ -67,9 +67,10 @@ map:
   .,d0{}[e{}[0f=.
   .ghhhhhihhhhhj.
 npcs:
-  3 8 crates down still l_crates unless TRAPDOOR
+  3 8 crates_lh down still l_crates unless TRAPDOOR
   9 9 lantern down still l_shrine
 warps:
   7 12 brindle 41 8 down
   11 4 lh_stair 7 8 up
   3 8 gull_1 4 4 down
+init: l_base_init

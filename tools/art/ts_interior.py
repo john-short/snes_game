@@ -275,6 +275,10 @@ def lit(base, col):
             if (abs(dx) < 5 and 3 < y < 14) or (abs(dx) < 6 and 2 < y < 15 and (x + y) & 1):
                 if c.px[y][x] not in (PL[0], FS[0]):
                     c.px[y][x] = col
+                elif c.px[y][x] == PL[0]:
+                    # the board gaps lighten too: with dark gaps between bright boards the patch read as
+                    # a flight of steps (onboarding playtest r1: a new player hunting for the stairs)
+                    c.px[y][x] = PL[2]
     return c
 
 
@@ -852,6 +856,32 @@ def build_interior(outdir=None, name='interior'):
         c.vline(0, 12, 36, cols[2])
         c.hline(0, 47, 16, cols[1])
         return c
+    def stairs_down_tall(base, cols, out):
+        """A stairwell two cells long cut in the floor, going down away from the viewer: the near cell is the
+        top step (walk onto it), the far one drops into the dark. Rails on both sides break the floor pattern."""
+        c = Canvas(16, 32)
+        c.rect(0, 0, 16, 32, out)
+        y = 31
+        k = 0
+        while y > 8:
+            sh = cols[3] if k < 2 else cols[2] if k < 3 else cols[1] if k < 4 else cols[0]
+            x0 = 3 + k // 2                                        # the well narrows as it goes down
+            w = 10 - 2 * (k // 2)
+            c.rect(x0, y - 3, w, 3, sh)
+            if k < 4:
+                c.hline(x0, y - 3, w, cols[3] if k < 2 else cols[2])   # tread nosing in the light
+            c.hline(x0, y - 4, w, out)                             # the drop to the next tread
+            y -= 4; k += 1
+        c.rect(0, 0, 16, 4, out)
+        for x in (1, 14):                                          # rails
+            c.vline(x, 0, 32, cols[3]); c.vline(x + (1 if x == 1 else -1), 0, 32, cols[0])
+        for py in (0, 30):                                         # newel posts at the corners
+            c.rect(0, py, 3, 2, cols[3]); c.rect(13, py, 3, 2, cols[3])
+        c.vline(0, 0, 32, out); c.vline(15, 0, 32, out)
+        return c
+    sd2 = stairs_down_tall(wood, PL, F_OUT)
+    ts.add('wstairs2_t', sd2.sub(0, 0, 16, 16), attr=SOLID)
+    ts.add('wstairs2_b', sd2.sub(0, 16, 16, 16), attr=DOOR)
     st3 = stairs_up_tall(PL, F_OUT)
     ts.add('wstairs3_t', st3.sub(0, 0, 16, 16), attr=SOLID)
     ts.add('wstairs3_m', st3.sub(0, 16, 16, 16), attr=SOLID)

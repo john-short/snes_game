@@ -184,6 +184,10 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   - Walking (playtest r1, Dec 16): from a standstill a direction other than the facing one only turns the player in
     place; it walks once held `TURN_HOLD` (7) frames (`walk_hold`, `walk_stand` in game.inc). The facing direction,
     or a direction still held as a step ends, walks at once, so held walking and corners are unchanged.
+    Speed (`PlayerSpeed`, ONBOARDING C9): walk `WalkTab` 1,1,2 px a frame (12 frames a cell), run on B `RunTab`
+    2,3 (about 6); the follower is given the same speed every frame. Walking into something plays `SFX_BUMP` once per
+    bump (`bump_dir`) and walks Mira in place. An A press in the last `A_BUF_PX` px of a step is kept in `a_buf` and
+    acted on when the step ends (cleared by `RunScript`, `StartBattle` and warps).
   - Battles are a `jsl StartBattle` (A = formation; returns 0 won, 1 lost, 2 fled). A loss without
     `canlose` jumps to `GameOver`.
   - The field menu is `OpenFieldMenu` (bank `$83`). `MnBegin`/`MnEnd` save and restore the field screen.
