@@ -942,9 +942,9 @@ class Play:
                 return True
         return d.pos() == (x, y)
 
-    def warp_to(self, x, y, expect, then=None):
+    def warp_to(self, x, y, expect, then=None, tries=4):
         d, n = self.d, self.n
-        for _ in range(4):                       # a fight on the way can eat the step
+        for _ in range(tries):                   # a fight on the way can eat the step
             self.go(x, y)
             if then:
                 try:

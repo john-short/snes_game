@@ -378,7 +378,7 @@ FadeOut:
  bra ++
 +
  jsr FadeEmber
- lda #6
+ lda #7                   ; (art r25: 96 f read short after the hold: 112)
 ++
  jsl WaitFrames
  pla
@@ -395,7 +395,7 @@ FadeOut:
 ; darkens. Called from FadeOut (A8).
 FadeEmber:
  lda inidisp_shadow       ; every fourth step (one a step went rust red by half way; every second step still ended
- and #3                   ; blood red, art r23: gold -> amber -> black)
+ and #3                   ; blood red, art r23: gold -> amber -> black; r25: every step in the last four ended red)
  cmp #1
  beq +
  rts
@@ -451,11 +451,13 @@ EmberOne:
 +
  sta t1
  lda t0
- and #$7C00               ; blue
- beq +
- sec
- sbc #$0400
+ and #$7C00               ; blue, two a time (art r25: blue kept up with green went plum near black)
+ cmp #$0800
+ bcs +
+ lda #$0800
 +
+ sec
+ sbc #$0800
  ora t1
  sta t1
  lda t0

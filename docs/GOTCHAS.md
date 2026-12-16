@@ -1257,6 +1257,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
   only bright colours.
 
+- **Fort yard beam at the barracks door (play_ch5).** The door cell has no shadow, so the Argus beam can catch
+  Mira on every try at the door. Since repeat catches are one line and a fight (cutscene r17), the bot needs
+  `warp_to(..., tries=10)` there; `Play.warp_to` takes `tries` (default 4).
 - **A state's game-over checkpoint is a second copy of the save block.** `CHECKPOINT` (`$7E3800`) is taken on every map
   entry; poking flags/items/party into WRAM after entry leaves Try Again restoring the old values. Patch both
   (`tools/playtest/capture.py` apply_merge does).

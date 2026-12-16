@@ -180,6 +180,9 @@ EXACT_A = 10
 # near XII (the run's minutes), not every lean within EXACT_A (those show only for a beat's frame); steeper rests
 # don't fit a pattern in 8 px (3 px line, ink each side, 4+ px of travel).
 EXACT_LEANS = (0, -6, -12, -18)
+# Art r25 tried drawing the first lean (1:9.5) 2 px (white + gold, no bridges) so its jogs wouldn't bead: lost the
+# blind A/B 0/3 (it broke into dashes); the 3 px bridged line stays. NARROW_LEANS lists leans drawn 2 px.
+NARROW_LEANS = ()
 EXACT_TILES = list(range(106, 116)) + list(range(120, 128))
 # art r19 (the tip still stepped 14 px at f18276/18300): the tips near XII are true-line patterns too, with the
 # point; OBJ 241-255 (the pendulum's bracket/shadow tiles, unused in the heart)
@@ -199,17 +202,20 @@ def _seg_key(u, ta):
     return tuple(v - c[8] for v in c)
 
 
-def _pattern_rows(p, tip, bridge):
+def _pattern_rows(key, tip, bridge):
     """Per row of the tile: {x relative to the bottom row's centre: colour}. Art r24 ("hand-draw the near-vertical
     leans", 9th round: a 3 px line jogging 1 px read as a staircase with the white swapping sides): at each jog the
     two rows either side of it get one more gold pixel toward the other run, so the line steps through a 4 px
     bridge, and the white core stays in the middle of the gold; the tip is a 1 px white point on a full 3 px line
     (r23's tip narrowed to white + gold on one side, a notch)."""
+    narrow, p = key
     rows = []
     for y in range(8):
         c = p[y + 1]
         if tip and y == 0:
             px = {c: 12}
+        elif narrow:
+            px = {c: 12, c + 1: 13}
         else:
             px = {c - 1: 13, c: 12, c + 1: 13}
             if bridge:
@@ -224,7 +230,7 @@ def _pattern_rows(p, tip, bridge):
 
 
 def _pattern_fit(p, tip):
-    for bridge in (True, False):
+    for bridge in ((False,) if p[0] else (True, False)):
         rows = _pattern_rows(p, tip, bridge)
         lo = min(min(r) for r in rows)
         hi = max(max(r) for r in rows)
@@ -239,8 +245,8 @@ def exact_patterns(tip=False):
         ta = math.tan(math.radians(a))
         n = hand_n(a)
         for i in ((n - 1,) if tip else range(n - 1)):
-            p = _seg_key(HAND_R0 + 8 * i, ta)
-            if (tip or any(p)) and p not in pats:
+            p = (a in NARROW_LEANS, _seg_key(HAND_R0 + 8 * i, ta))
+            if (tip or p[0] or any(p[1])) and p not in pats:
                 pats.append(p)
     assert len(pats) <= len(EXACT_TIP_TILES if tip else EXACT_TILES), len(pats)
     return pats
@@ -291,11 +297,11 @@ def hand_tab():
             off = B - hand_xb(k)
             if a in EXACT_LEANS and i < n:
                 c = _seg_cols(u, ta)
-                p = _seg_key(u, ta)
+                p = (a in NARROW_LEANS, _seg_key(u, ta))
                 if i == n - 1:                            # the tip: a true-line pattern with its point
                     tile = EXACT_TIP_TILES[exact_patterns(True).index(p)]
                     off = c[7] - pattern_xc(p, True)
-                elif any(p):
+                elif p[0] or any(p[1]):
                     tile = EXACT_TILES[pats.index(p)]
                     off = c[7] - pattern_xc(p)
                 else:
@@ -304,7 +310,7 @@ def hand_tab():
             if i == n - 1:
                 # the glint centred on the point (glint tile centre 3,3; r19: 1-3 px clear of it read as floating)
                 if a in EXACT_LEANS:
-                    pc = pattern_xc(_seg_key(u, ta), True) + (c[0] - c[7])
+                    pc = pattern_xc((a in NARROW_LEANS, _seg_key(u, ta)), True) + (c[0] - c[7])
                 else:
                     pc = hand_xb(k) - 7.5 * k / 8.0
                 glint = int(round(pc - 3))

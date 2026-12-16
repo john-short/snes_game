@@ -416,6 +416,9 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r25 fixes (review 7.8, milestones/ch8-art-r25/; A/B sheets milestones/ch8-art-fix-r25/): the centre disc's
+  turn pulse warms toward ember amber, not khaki (3/3); the fade runs 112 frames and blue drops two a time, so the
+  tail stays amber-brown with no plum or grey step (3/3 at 1x and brightened). A 2 px first lean lost 0/3 (dashes).
 - Art r24 fixes (review 7.6, milestones/ch8-art-r24/; A/B sheets milestones/ch8-art-fix-r24/): hand-drawn
   near-vertical minute strips with a 4 px bridge at each jog and a symmetric point (3/3); the turn pulse eases up and
   down a step every 2 frames (3/3); the fade tail warms the dark ground and the sprites too, so nothing drifts khaki

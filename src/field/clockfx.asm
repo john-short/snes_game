@@ -771,8 +771,7 @@ HandBloom:
  sta t5                     ; f (sixteenths) for this colour
  tyx
  lda.l BloomTab+3,x         ; its gold (BloomTgt offset)
- and #$00FF
- bne +                      ; the hub's near-white stays
+ and #$00FF                 ; (art r25: the hub's disc too: its pulse toward the near-white read khaki)
  ldx t5
  cpx #9
  bcs +
