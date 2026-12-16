@@ -357,15 +357,26 @@ BtDrawMember:
  plx
  sta t4
  stz t5                  ; knockback offset
+ stz t1                  ; ... and its drop
  lda b_hit,x
  beq +
  dec b_hit,x
- lsr a                   ; sprite review r8 P1-2 (a 2 px shake read as no reaction): knocked back 6 px
- cmp #6                  ; away from the enemies, easing home over the 16-frame hit (b_hit / 2, at most 6)
+ lsr a                   ; sprite review r8 P1-2 (a 2 px shake read as no reaction): knocked back and down,
+ lsr a                   ; easing home over the 16-frame hit: 3 px back (r9: 6 px pushed Osk over Tamsin)
+ cmp #3                  ; and 2 px down (b_hit / 4 and / 6)
  bcc ++
- lda #6
+ lda #3
 ++
  sta t5
+ lda b_hit,x
+ lsr a
+ lsr a
+ lsr a
+ cmp #2
+ bcc ++
+ lda #2
+++
+ sta t1
 +
  lda b_x,x
  sec
@@ -378,6 +389,8 @@ BtDrawMember:
  lda b_y,x
  sec
  sbc #23
+ clc
+ adc t1                  ; (the hit's drop)
  sta t1
  lda b_status,x           ; asleep: a z drifts up from the head, over and over (r9 P1-2)
  and #ST_SLEEP
@@ -1233,11 +1246,17 @@ BtWhitenEnemyPal:
  phx
  jsr BtEnemyPalPtr
  sty t6
+ lda b_gfx,x             ; the first colour to whiten (EnemyFlashFrom, enemy_gfx: the Warden arms keep
+ tax                     ; their shared mantle dark, sprite review r9)
+ lda.l EnemyFlashFrom,x
+ and #$00FF
+ asl a
+ sta t7
  lda t5
  cmp #33
  bcc @half
  ; the hit's first frames: 3/4 of the way to white per channel (31 - (31-c)/4)
- ldy #2
+ ldy t7
 -
  lda [ptr0],y
  eor #$7FFF
@@ -1263,7 +1282,7 @@ BtWhitenEnemyPal:
  ; the hit flash: half way to white, every channel at once ((c >> 1) + 15
  ; per channel), so the picture keeps its shading (a flat $7FFF fill made a
  ; white silhouette, battle FX review r3) at the cost of a white fill
- ldy #2
+ ldy t7
 -
  lda [ptr0],y
  lsr a
@@ -1283,7 +1302,7 @@ BtWhitenEnemyPal:
  bne -
  bra @dirty
 +
- ldy #2
+ ldy t7
 -
  lda [ptr0],y
  jsr BtLighten

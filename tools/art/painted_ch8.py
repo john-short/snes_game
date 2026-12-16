@@ -693,14 +693,18 @@ def _warden_arm(kind, pose=0):
         p.tube([mt, jt], 3.0, 2.4, M, rim=8)
         collar(*mt, 4.0)
         collar(jt[0], jt[1], 2.8)
-        for y in range(int(jt[1]) + 3, int(yb - 50)):              # the chain
-            p.set(28, y, 1 if y % 3 == 0 else 13)
-            p.set(29, y, 1 if y % 3 == 1 else 2)
-        bx, by = 28, yb - 50
+        # the chain from the crane's tip to the hook's eye (r9: the poses differed by a few pixels): straight down
+        # at rest, swung back 40 degrees for the wind-up, reeled up short and out for the strike
+        top = [(28.0, yb - 43), (15.6, yb - 47), (30.0, yb - 55)][pose]
+        n = int(math.hypot(top[0] - 28.5, top[1] - jt[1] - 3))
+        for k in range(n):
+            x = 28.5 + (top[0] - 28.5) * k / n
+            y = jt[1] + 3 + (top[1] - jt[1] - 3) * k / n
+            p.set(x, y, 1 if k % 3 == 0 else 13)
+            p.set(x + 1, y, 1 if k % 3 == 1 else 2)
+        bx, by = top[0], top[1] - 7
         p.tube([(bx, by), (bx, by + 7)], 2.6, 2.6, BR)
-        cx, cy, rr = 21.5, by + 13, 6.8
-        if pose:                                                    # r8: the hook swings back, then up and out
-            cx, cy = [(0, 0), (14.5, by + 11), (24.0, by + 6)][pose]
+        cx, cy, rr = bx - 6.5, by + 13, 6.8
         arc = [(cx + math.cos(k * math.pi / 8) * rr, cy + math.sin(k * math.pi / 8) * rr) for k in range(0, 9)]
         p.tube([(bx, by + 7)] + arc, 3.2, 2.2, BR)
         p.tube([arc[-1], (cx - rr, cy - 4), (cx - rr + 2, cy - 7.5)], 2.2, 1.0, BR)

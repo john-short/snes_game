@@ -696,7 +696,7 @@ merge, since an edit to the same line by two threads keeps both versions.
     of 2 and drew a flame's foot over an icicle ("blue cup"). battle_fx.py asserts it (SHAPE_FRAMES).
   - Enemy hit flash (t5 >= 32) is `(c >> 1) + 15` per channel, not a `$7FFF` fill: flat white silhouettes.
   - Particle dx/vx are mirrored for an enemy caster (FxMirror), tiles are not: an enemy muzzle needs `MUZZLER`
-    and a negative dx. Guns' plain attacks use FX_HIT_GUN (`GUN_ENEMIES` -> EnemyGunTable).
+    and a negative dx. Guns' plain attacks use FX_HIT_GUN (`GUN_ENEMIES` -> EnemyHitTable, which also holds the arms' ARM_HITS).
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.

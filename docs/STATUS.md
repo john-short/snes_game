@@ -1349,6 +1349,18 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Sprite review r9 fixes (milestones/sprites-r9, Dec 16)
+- P1: an arm's hit flash whitens only its own limb colours (`EnemyFlashFrom`, enemy_gfx `FLASH_FROM`: the arms
+  start at palette index 5, so the shared dark mantle and vent no longer grey into a see-through box).
+- P1: the arms' attacks reach the party: the Wheel throws a cog ring, the Claw rakes three frost shards and the Hook
+  swings its bob to the target (`EnemyHitTable` pairs gfx id -> FX_HIT_WHEEL/CLAW/HOOK in battle_fx). A posed enemy
+  now holds its strike pose until the hit effect ends, then eases back (`BtCastAnim`), so the hit lands while the
+  arm is still out. The Hook's three poses differ (chain drawn to the eye at rest / swung back / thrown up).
+- P2: knockback is 3 px back and 2 px down (min(3, b_hit/4)), so a hit hero no longer covers the one behind.
+  Tamsin shoots straight from her place (no forward strike step).
+- P2: the middle song verses are cream and straw instead of khaki (VERSE 2/3).
+- Open: chair look while fading in, muzzle flash on Osk, MISS after the hit flash (battle FX), late reuse.
+
 ## Sprite review r8 fixes (milestones/sprites-r8 + Ch8 art r25, Dec 16)
 - P1: each Warden arm acts with drawn poses inside its own columns (painted_ch8 `_warden_arm(kind, pose)`): the
   wheel turns and its piston drives, the claw rears and rakes, the hook swings back and up, the sword tilts back
