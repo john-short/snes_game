@@ -377,7 +377,8 @@ M7MathPanel:
  .dw ZeroByte & $FFFF
  .db $00
 
-; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
+; An enemy announces an art: punch the zoom in (called from BtAnnounceArt). The Warden's face also winds
+; up: a quick twist back before the lunge, so its attacks read as a pose and not a camera move (sprite r5).
 BtM7Punch:
  .ai16
  lda m7_on
@@ -387,6 +388,48 @@ BtM7Punch:
  bcc +
  lda #32
  sta m7_punch
+ lda bt_bflags
+ and #$0004
+ beq +
+  lda #$FFF2        ; ~20 degrees back, easing out over ~20 frames
+ clc
+ adc m7_fa
+ sta m7_fa
+  lda #$FFF6        ; and a little away (zoom out) as it draws back
+ clc
+ adc m7_fz
+ sta m7_fz
+ lda #2
+ sta m7_fd
++
+ rts
+
+; Enemy X took damage: the Warden's face is knocked back (zoom out) and twisted, alternating sides by hit,
+; easing back in ~12 frames (sprite review r5 P1: it held one pose when hit). Keeps X.
+BtM7Hurt:
+ .ai16
+ lda m7_on
+ beq +
+ lda bt_bflags
+ and #$0004
+ beq +
+ lda #$FFEC
+ clc
+ adc m7_fz
+ sta m7_fz
+ lda bt_frame
+ and #$0001
+ beq ++
+ lda #7
+ bra +++
+++
+ lda #$FFF9
++++
+ clc
+ adc m7_fa
+ sta m7_fa
+ lda #1
+ sta m7_fd
 +
  rts
 
