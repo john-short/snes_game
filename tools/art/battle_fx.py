@@ -760,10 +760,11 @@ FX['blaze'] = S(
 FX['rime'] = S(
     ('pose', 4), ('sfx', 'FROST'), ('spawn', 'iceshot'), ('wait', 14), ('spawn', 'icehit'),
     ('spawn', 'flakes'), ('hitflash', 8), ('shake', 8), ('wait', 18), ('pose', 0), ('end',))
-FX['hailfall'] = S(
-    ('pose', 4), ('sfx', 'FROST'), ('tint', ADD_STAGE, CW_ALL, 4, 8, 12, 10), ('spawn', 'hail'),
+FX['hailfall'] = S(   # (FX review r13 P2-5: the 4,8,12 wash held ~40 f read as bleached; Ch8 art r30: the small
+    # 'flakes' read as stray white "x" sparks over the arms. A cooler, lower wash that eases out sooner, no flakes)
+    ('pose', 4), ('sfx', 'FROST'), ('tint', ADD_STAGE, CW_ALL, 1, 4, 8, 10), ('spawn', 'hail'),
     ('wait', 18), ('spawn', 'hailbreak'), ('hitflash', 12), ('shake', 14), ('quake', 1, 12),
-    ('spawn', 'flakes'), ('wait', 18), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
+    ('untint', 16), ('wait', 18), ('wait', 10), ('pose', 0), ('end',))
 FX['breath'] = S(
     ('sfx', 'FROST'), ('tint', ADD_STAGE, CW_ALL, 4, 8, 12, 10), ('spawn', 'breath'),
     ('wait', 20), ('spawn', 'flakes'), ('hitflash', 10), ('wait', 14), ('untint', 10),
