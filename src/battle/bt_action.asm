@@ -357,6 +357,15 @@ BtAnnounceArt:
  pla
  jsr MsgArtName
  jsr MsgShow
+ lda.l M7_EYET             ; the Warden's face winds up: its eye swells white-hot with a low rumble before it
+ beq +                     ; strikes (sprite review r6 P1: no reader saw the old tell)
+ lda #SFX_RUMBLE
+ ldx #1
+ jsl SpcSfx
+ lda #20
+ jsr BtWait
+ ldx bt_cur
++
  rts
 StrColon: .db ": ", 0
 

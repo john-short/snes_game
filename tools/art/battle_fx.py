@@ -292,6 +292,18 @@ def ring():
     return radial(16, fn)
 
 
+def bob():
+    """the great pendulum's brass bob (the Warden's Pendulum swings it at its target: sprite review r6 P1)"""
+    def fn(dx, dy, r):
+        if r < 6.6:
+            lit = -dx - dy
+            return PALE if lit > 6 else GOLD if lit > 0 else AMBER if lit > -5 else ORANGE
+        return 0
+    c = radial(16, fn)
+    c.outline(O)
+    return c
+
+
 def splash(f):
     c = Canvas(16, 16)
     for k in range(7):
@@ -427,7 +439,7 @@ B16 = [  # region B: tiles 352-511 (five 16x16 rows)
     ('MUZZLE', [muzzle(0), muzzle(1)]), ('MUZZLER', [muzzle(0, True), muzzle(1, True)]), ('RING', [ring()]),
     ('ANCHOR', None),         # 32x32 at the start of row 4 (448/450 + 480/482)
     ('SPLASH', [splash(0), splash(1)]), ('STAR', [star16(0), star16(1)]),
-    ('GLOW', [glow(0), glow(1)]),
+    ('GLOW', [glow(0), glow(1)]), ('BOB', [bob()]),
 ]
 SMALL = [('BUBBLE', ['bubble0', 'bubble1']), ('STARS', ['star0', 'star1']), ('MOTE', ['mote0', 'mote1']),
          ('NOTE', ['note']), ('ZED', ['zed']), ('DROP', ['drop']), ('EMBER', ['ember0', 'ember1']),
@@ -541,6 +553,9 @@ TEMPLATES = [
     T('revive', OR_ABOVE, 'STAR', 2, 2, 30, count=6, stagger=3, rx=8, vy=24, flags=F_BLINK),
     T('buff_up', OR_FEET, 'CHEVRON', 1, 2, 24, count=3, stagger=6, vy=-28, flags=F_BLINK),
     T('debuff', OR_ABOVE, 'CHEVRON', 1, 2, 24, count=3, stagger=6, vy=28, flags=F_BLINK),
+    # the Warden's pendulum: the bob swings down out of the face in an arc through its target and up the far
+    # side (vy down, ay pulling back up: the lowest point at frame 16), two afterimages behind it
+    T('pendbob', OR_CASTER, 'BOB', 1, 2, 30, count=3, stagger=1, dy=-20, vx=-100, vy=128, ay=-8),
     # fire
     T('fireball', OR_SHOT, 'FIREBALL', 2, 2, 14),
     T('emberfly', OR_SHOT, 'EMBER', 2, 2, 16, count=4, stagger=2, ry=4, flags=F_SMALL),
@@ -904,8 +919,9 @@ FX['warden_tick'] = S(   # the Clock ticks: two snaps of the face, a hand's twit
     ('shake', 10), ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
 FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it, then the blow (no 'flash': Mode 7
     # fights have no stage-only colour math, so a flash whitens the windows too)
-    ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('wave', 6, 34), ('quake', 2, 10), ('wait', 8),
-    ('m7jolt', 0, -20, 3), ('wait', 4), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'),
+    # (sprite review r6 P1: no pendulum ever swung; now the bob swings out of the face through the target)
+    ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('spawn', 'pendbob'), ('wave', 6, 34), ('quake', 2, 10), ('wait', 10),
+    ('m7jolt', 0, -20, 3), ('wait', 6), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'),
     ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 18), ('end',))
 FX['warden_gaze'] = S(   # the face leans in on the one it sees while the world goes dark round them
     ('sfx', 'DARK'), ('win', 1, W_CONE, 16, 0, 0), ('tint', SUB_STAGE, 0x20, 18, 18, 14, 14),
