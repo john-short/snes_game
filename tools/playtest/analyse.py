@@ -168,6 +168,20 @@ def main():
         game_start = next((row[0] for row in r.state if row[1] != m0), r.frames)
     ingame = lambda f: f >= game_start
     busy = lambda st: bool(st.get('field_mode') or st.get('text_open') or st.get('bt_on'))   # not free roam
+    # the Start menu has no WRAM flag of its own: from a Start press in free roam until he walks again counts as
+    # menu time, so A presses there are not "no effect" presses on the map
+    menu_iv, prevm = [], 0
+    for f, m in enumerate(masks):
+        if m & 0x08 and not prevm & 0x08 and ingame(f):
+            st0 = r.state_at(f)
+            if st0 and not busy(st0):
+                pos0 = (st0.get('map_id'), st0.get('actor_tx'), st0.get('actor_ty'))
+                end0 = next((row[0] for row in r.state if row[0] > f and
+                             (tuple(dict(zip(['frame'] + r.names, row)).get(k) for k in ('map_id', 'actor_tx', 'actor_ty'))
+                              != pos0 or row[0] - f > 3600)), r.frames)
+                menu_iv.append((f, end0))
+        prevm = m
+    in_menu = lambda f: any(a0 <= f < b0 for a0, b0 in menu_iv)
     L = []
     P = L.append
     P(f'# Playtest {a.sid}\n')
@@ -248,7 +262,7 @@ def main():
     for f, m in enumerate(masks):
         if m & 0x100 and not prev & 0x100 and ingame(f):
             st = r.state_at(f)
-            if st and not busy(st):
+            if st and not busy(st) and not in_menu(f):
                 later = [r.state_at(min(r.frames - 1, f + k)) for k in (6, 20, 40)]
                 if not any(busy(x) for x in later) and later[-1].get('map_id') == st.get('map_id'):
                     noeff[(st.get('map_id'), st.get('actor_tx'), st.get('actor_ty'), st.get('actor_dir'))].append(f)
@@ -516,7 +530,7 @@ def main():
                 m = masks[f]
                 if m & 0x100 and not prev & 0x100:
                     st = r.state_at(f)
-                    if st and not busy(st):
+                    if st and not busy(st) and not in_menu(f):
                         later = [r.state_at(min(r.frames - 1, f + k)) for k in (6, 20, 40)]
                         out.append((f, any(busy(x) for x in later)))
                 prev = m
