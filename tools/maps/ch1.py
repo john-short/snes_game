@@ -566,9 +566,11 @@ def gull_cave():
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 10), ('driftwood', 5), ('stalagmite', 4), ('kelp', 6),
                         ('mussels', 6), ('bottle', 2)))
     m.warp(4, 3, 'lh_base', 3, 9, 'down')
+    # the way down is a dark hole in the floor, not a floor cell on the map's edge (human playtest p02: never
+    # found, 15 min and 60 A presses on the walls beside it). Every Gull Cave exit is a hole (down) or a
+    # ladder (up) now
     m.warp(33, 27, 'gull_2', 4, 3, 'down')
-    m.warp(34, 27, 'gull_2', 4, 3, 'down')
-    m.set(33, 27, 'floor'); m.set(34, 27, 'floor')
+    m.set(33, 27, 'hole'); m.set(34, 27, 'floor')
     m.chest(7, 22, 'tonic', 2)
     m.chest(20, 8, 'gold', 40)
     # the first fight down here is always one Cave Bat, met leaving the ladder's chamber (ONBOARDING
@@ -581,16 +583,25 @@ def gull_cave():
         m.npc(bx, by, 'bat', 'down', 'still', 'g_bat_roost', 'unless G1_BATS')
     for y in (9, 10, 11, 12):
         m.trigger(9, y, 'g_bats', 'unless G1_BATS')
+    # the second fight is fixed too: one Brine Slime, which gulps a Tonic the first time it's hurt below half
+    # (ONBOARDING B3 by example, playtest p02: he never used his Tonics)
+    for y in range(6, 14):
+        if m.get(15, y) not in ('rock',):
+            m.trigger(15, y, 'g_first_slime', 'unless G1_SLIME')
     # floor 1's identity: daylight through cracks in the roof, gulls nesting,
     # a wrecked rowboat, and a sign that Father came this way
-    for (x, y) in ((5, 5), (17, 10), (30, 12), (32, 23)):
+    for (x, y) in ((5, 5), (17, 10), (30, 12), (33, 25)):   # the last one lights the hole down (p02)
         if all(m.get(x + dx, y + dy) not in ('rock',) and not str(m.get(x + dx, y + dy)).startswith('pool')
                for dx in (0, 1) for dy in (0, 1)):
             pic(m, 'shaft', x, y)
     for (x, y) in ((22, 12), (9, 21), (28, 14), (36, 24)):
         if m.get(x, y) in ('floor', 'floor2', 'floor3', 'pebbles', 'shells'):
             m.set(x, y, 'nest')
+            m.sign(x, y, 'g_nest')               # playtest p02: special-looking things drew A presses
     pic(m, 'wreck', 34, 23)
+    for x in (34, 35, 36):
+        for y in (23, 24):
+            m.sign(x, y, 'g_wreck')
     m.set(11, 10, 'oilcan')
     m.sign(11, 10, 'g_oilcan')
     floor_blocks(m, 1)
@@ -613,11 +624,9 @@ def gull_cave():
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 14), ('moss', 10), ('crystal', 4), ('driftwood', 4),
                         ('mussels', 8), ('kelp', 6), ('bottle', 2)))
     m.warp(4, 2, 'gull_1', 33, 26, 'up')
-    m.warp(5, 2, 'gull_1', 33, 26, 'up')
-    m.set(4, 2, 'floor'); m.set(5, 2, 'floor')
+    m.set(4, 2, 'ladder'); m.set(5, 2, 'floor')
     m.warp(21, 30, 'gull_3', 20, 3, 'down')
-    m.warp(22, 30, 'gull_3', 20, 3, 'down')
-    m.set(21, 30, 'floor'); m.set(22, 30, 'floor')
+    m.set(21, 30, 'hole'); m.set(22, 30, 'floor')
     m.chest(38, 4, 'smoke_pot', 1)
     m.chest(24, 11, 'remedy', 1)                  # on the lake's north-east shore (was on the water)
     m.set(18, 9, 'stones')                        # lantern shrine (heal + save) in the hub,
@@ -650,11 +659,9 @@ def gull_cave():
     cave_dress(m, rnd, (('pebbles', 14), ('shells', 20), ('boulder', 5), ('kelp', 8), ('junk', 6),
                         ('bottle', 4), ('mussels', 6)))
     m.warp(20, 1, 'gull_2', 21, 29, 'up')
-    m.set(20, 1, 'floor'); m.set(21, 1, 'floor')
-    m.warp(21, 1, 'gull_2', 21, 29, 'up')
+    m.set(20, 1, 'ladder'); m.set(21, 1, 'floor')
     m.warp(19, 29, 'gull_boss', 10, 3, 'down')
-    m.warp(20, 29, 'gull_boss', 10, 3, 'down')
-    m.set(19, 29, 'floor'); m.set(20, 29, 'floor')
+    m.set(19, 29, 'hole'); m.set(20, 29, 'floor')
     m.chest(30, 17, 'shell_charm', 1)
     m.chest(24, 8, 'tonic', 3)
     m.set(22, 4, 'stones'); m.npc(22, 4, 'lantern', 'down', 'still', 'g_shrine')      # top of the depths
@@ -675,7 +682,7 @@ def gull_cave():
     pic(m, 'hoard', 9, 9)                         # the heap the Hermit King sleeps in
     cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
     m.warp(10, 2, 'gull_3', 19, 28, 'up')
-    m.set(10, 2, 'floor')
+    m.set(10, 2, 'ladder')
     m.npc(10, 10, 'journal', 'down', 'still', 'g_journal')           # actor 1: shown after the fight
     m.npc(10, 10, 'shell_heap', 'down', 'still', 'g_heap', 'unless HERMIT_DEAD')   # actor 2
     m.init = 'g_den_init'

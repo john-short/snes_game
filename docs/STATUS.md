@@ -419,6 +419,7 @@ What changed and why: docs/ECONOMY.md.
 - Art r25 fixes (review 7.8, milestones/ch8-art-r25/; A/B sheets milestones/ch8-art-fix-r25/): the centre disc's
   turn pulse warms toward ember amber, not khaki (3/3); the fade runs 112 frames and blue drops two a time, so the
   tail stays amber-brown with no plum or grey step (3/3 at 1x and brightened). A 2 px first lean lost 0/3 (dashes).
+  Then the run skips the near-vertical leans: it holds XII a beat and steps straight to -18 (RunMin), 3/3.
 - Art r24 fixes (review 7.6, milestones/ch8-art-r24/; A/B sheets milestones/ch8-art-fix-r24/): hand-drawn
   near-vertical minute strips with a 4 px bridge at each jog and a symmetric point (3/3); the turn pulse eases up and
   down a step every 2 frames (3/3); the fade tail warms the dark ground and the sprites too, so nothing drifts khaki

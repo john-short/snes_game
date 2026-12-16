@@ -364,8 +364,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
   tip on landing), then hold. Marks by flag (ending.evt e8_chair): none 42/15 (`MIN_REST`, `HOUR_REST`), `CK_TICK` 33/15,
-  `CK_TOCK` 0/15, `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 3 degrees
-  each (to XII). Each
+  `CK_TOCK` 0/15, `CK_RUN` a beat every RUN_PERIOD frames for 5 beats, the minute hand by `RunMin` (0, -18, -22, -26, -30:
+  art r25 holds XII a beat, then steps straight to the 1:3 angle, since the near-vertical leans read as a zigzag),
+  the hour hand 3 degrees each (to XII). Each
   beat lights the dial (`HandBloom`, art r18/r19): the face's colours (palette 6 colours 6-11 and their copies in
   palette 7, which the chair and stand cells use; `BloomTab`) are lerped ring by ring toward a gold (`BloomTgt`:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the

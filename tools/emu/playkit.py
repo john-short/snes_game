@@ -523,8 +523,20 @@ class Play:
             form = self.d.r16('bt_form')
         except Exception:
             form = -1
-        return self.fights.run(self._battle_once, form, self.party, self.hp, self.lv,
-                               boss=self.d.r8('spc_song') in self.BOSS_SONGS)
+        r = self.fights.run(self._battle_once, form, self.party, self.hp, self.lv,
+                            boss=self.d.r8('spc_song') in self.BOSS_SONGS)
+        # a fight won with two or more down: patch up before walking on, as a player would (gate on dev
+        # cd6af68d: fort1 won with three down, the next step met fort3 with Mira alone, lost on every seed)
+        try:
+            pty = self.party()
+            down = [m for m in pty if not self.hp(m)[0]]
+            if len(down) >= 2 and self.hp(pty[0])[0] and self.d.r8('spc_song') not in self.FIGHT:
+                self.d.wait(30)
+                print(f'  (patching up after a fight: {len(down)} down)')
+                self.field_heal(40)
+        except Exception as ex:
+            print(f'  (patch-up skipped: {ex})')
+        return r
 
     def _battle_once(self):
         d, S = self.d, self.S
