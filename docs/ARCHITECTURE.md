@@ -373,17 +373,19 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
   Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that eases up a step
   every second frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back the same way (art r24: a step a frame reached the
-  rings as a one-sample jump) (art r22: `@pulse` in HandBloom); any colour under half way (f < 9)
+  rings as a one-sample jump) (art r22: `@pulse` in HandBloom); any colour under half way (f < 9), the hub's disc
+  too (art r25: its pulse toward the near-white read khaki),
   warms toward an ember amber (BloomTgt row 6: a part-way lerp to the bloom's gold read olive), and the outer ring
   (BloomTab ring 3: bars, numerals, lattice) stays at Tock's level until the bloom (art r23: pulses lit it and spent
   the payoff); the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
   every eighth frame between `BLOOM_HOLD` (13) and 16 and the outer ring (BloomTab ring 3) stays full, so only the
   hub's glow, sunburst and chapter band breathe (art r22: the whole dial stepping every 4 frames read as a strobe);
   at `HOLD_END` (120) the breath stops full, so the fade never freezes a dim inner disc (art r23) (`clk_rise` is the hold timer,
-  cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 6 frames a step, not 2,
+  cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 7 frames a step, not 2 (art r25: 112 f),
   while `clk_bsv` is set, and every fourth step `FadeEmber` (util.asm) takes one off the green and blue of the
   bloom's bright colours (BloomTab, red >= 20; art r23: the dark ground going red read as a disc, every second step
-  ended blood red), all the bloom colours once brightness is under 7 and every sprite colour (art r24: the ground
+  ended blood red), all the bloom colours once brightness is under 7 and every sprite colour, blue two a time (art r25: plum near
+  black) (art r24: the ground
   drifted khaki in the tail and the party went grey before the dial), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
   Tock put a glint on the point (none on the run). At the run's rests near XII (`EXACT_LEANS` 0/-6/-12/-18, art r22; was
   every lean within 10 degrees) each minute segment is the true line row by row, the tip too; art r24 draws them as
