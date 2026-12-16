@@ -258,7 +258,7 @@ RUN_PERIOD = 40
 ; hand starts at 42 (seven minutes to), Tick takes it to 27, Tock to XII past the hour hand, which rests at 15 and
 ; only reaches XII on the last minute of the run, as the dial blooms.
 MIN_REST = 42
-MIN_TICK = 27
+MIN_TICK = 33                 ; art r22: at 27 the minute hand's foot ran onto the hour hand's stem
 HOUR_REST = 15
 RUN_BEATS = 5                 ; XII -> I (art r16: Orla stands clear of that path, 19,15)
 BEAT_LEN = 4
@@ -443,7 +443,7 @@ HandFrame:
  lda.l HandTab,x
  and #$00FF
  sta clk_n                  ; segments
- lda #HAND_HY - 32          ; the lowest segment's top (HAND_R0 + 8 above the hub)
+ lda #HAND_HY - HAND_R0 - 8 ; the lowest segment's top (art r22: HAND_R0 16, the hand reaches the hub ring at 42)
  sec
  sbc cam_y
  sta clk_sy
@@ -566,7 +566,7 @@ HandFrame:
 BLOOM_TICK = 2                ; art r21: the beats stay dim, pulses fall back, so the last minute's bloom is the
 BLOOM_TOCK = 4                ; first big sustained light (r20's stepping beats lit the dial ~80% before it)
 BLOOM_PULSE = 6
-BLOOM_HOLD = 11               ; the hold breathes between this and 16 after the last minute's full flash
+BLOOM_HOLD = 13               ; the hold breathes between this and 16 after the last minute's full flash (r22: 11 strobed)
 HOLD_FLASH = 40              ; frames of full light before it settles to BLOOM_HOLD
 BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
 BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every fourth frame, (frame_count / 4) & 7
@@ -575,6 +575,7 @@ BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every fourth frame, (f
 BloomTgt:
  .db 31, 21, 7
  .db 31, 29, 18
+ .db 31, 15, 4                    ; 6: the beats' ember amber (before the bloom)
 ; per colour: CGRAM index, ring (0 = the hub's; each ring further out follows 8 frames later: r19 wants a wave), most of
 ; the way it goes (sixteenths; the inner face stays darker than the rim so the gold hands still read on it). The heart's face
 ; is palette 6 (ts_clock FACE/GOLD after unify: 6-7 gold, 8-11 the face's ground, chapter ring, sunburst, halo);
@@ -624,24 +625,24 @@ BloomBeat:
  sta clk_rise
  rts
 +
- lda clk_bl                 ; a minute of the run: a pulse runs out from the hub and falls back
- clc
- adc #BLOOM_PULSE
+ lda #BLOOM_TOCK + 2         ; a minute of the run: a pulse eases up out of the hub and falls back (HandBloom)
  sta clk_lv
+ lda #BLOOM_TOCK + BLOOM_PULSE
+ sta clk_bl
  rts
 
 HandBloom:
  .ai16
  lda clk_rise               ; the hold (clk_rise: the pendulums' scratch; none in the heart)
- beq @nohold
+ beq @pulse
  cmp #HOLD_FLASH
  bcs +
  inc clk_rise               ; the last minute's full flash, then the hold breathes
  bra @nohold
 +
- lda frame_count            ; in the hold the hub's level moves every fourth frame between BLOOM_HOLD and 16 (a
- and #3                     ; 40-frame breath), so with each ring 8 frames behind the one inside it, bands of light
- bne @lvdone                ; keep running out across the dial (art r20: nothing moved in the 4 s hold)
+ lda frame_count            ; in the hold the hub's level moves every eighth frame between BLOOM_HOLD and 16 (a
+ and #7                     ; ~50-frame breath), so with each ring 8 frames behind the one inside it, bands of light
+ bne @lvdone                ; keep running out across the dial (art r20: nothing moved; r22: every 4th frame strobed)
  lda clk_lv
  cmp clk_bl
  bne @nohold
@@ -653,6 +654,16 @@ HandBloom:
  bra @nohold
 +
  lda #16
+ sta clk_bl
+ bra @nohold
+@pulse:
+ lda clk_lv                 ; before the bloom (art r22: the run's pulses snapped in 4 f): a pulse rises to its
+ cmp clk_bl                 ; peak a step a frame, then the target drops back to Tock's level
+ bne @nohold
+ lda clk_bl
+ cmp #BLOOM_TOCK + 1
+ bcc @nohold
+ lda #BLOOM_TOCK
  sta clk_bl
 @nohold:
  lda clk_lv                 ; the hub's level steps toward the target, one a frame
@@ -729,6 +740,15 @@ HandBloom:
  lda BL_HIST,x
  and #$00FF
  sta t5
+ lda t3                     ; art r22 (the hold strobed: the whole dial stepped at once): once the hold breathes,
+ cmp #6                     ; the outer ring (bars, numerals, bezel, ground) stays full and only the hub's glow,
+ bne +                      ; sunburst and chapter band breathe
+ lda clk_rise
+ cmp #HOLD_FLASH
+ bcc +
+ lda #16
+ sta t5
++
  tyx
  lda.l BloomTab+2,x
  and #$00FF
@@ -737,6 +757,11 @@ HandBloom:
  tyx
  lda.l BloomTab+3,x         ; its gold (BloomTgt offset)
  and #$00FF
+ bne +                      ; the hub's near-white stays
+ ldx clk_rise
+ bne +
+ lda #6                     ; before the bloom the outer rings warm toward an ember amber (art r22: the beats'
++                           ; part-way lerp to the bloom's gold read olive on the dark dial)
  sta clk_cx                 ; (pendulum scratch; none in the heart)
  ldx t4
  lda BL_SNAP,x
