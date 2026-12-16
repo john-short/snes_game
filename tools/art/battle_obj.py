@@ -6,8 +6,9 @@ Tile layout (OBJ tile numbers, 16 per row; the file starts at tile 128):
   160 cursor (16x16) | 162/164/166/168 sparkle | 170/172/174 slash
   204 active-member marker (16x16, row 4)
   192/193/194 ground shadow left / middle / right (8x8)
-Palettes: 6 = green numbers (healing), 7 = white numbers / UI. Same effect colours.
-Output: build/gfx/battle_obj.chr, build/gfx/battle_obj.pal (64 bytes)
+Palettes: 6 = green numbers (healing), 7 = white numbers / UI, then grey numbers (resisted hits, loaded
+into OBJ palette 5). Same effect colours.
+Output: build/gfx/battle_obj.chr, build/gfx/battle_obj.pal (96 bytes)
 """
 import math
 import os
@@ -136,8 +137,10 @@ def main():
     ui[2], ui[3] = '#ffffff', '#b8c0d0'
     fx = list(base)
     fx[2], fx[3] = '#90ff90', '#40b040'
+    grey = list(base)               # palette 5: resisted hits (onboarding B0: a grey, dull number)
+    grey[2], grey[3] = '#9098a8', '#606878'
     pal = []
-    for p in (fx, ui):
+    for p in (fx, ui, grey):
         cols = [hexcol(x) for x in p] + [(0, 0, 0)] * (16 - len(p))
         pal.append(gfx.palette_bytes(cols))
     open(os.path.join(out, 'battle_obj.pal'), 'wb').write(b''.join(pal))

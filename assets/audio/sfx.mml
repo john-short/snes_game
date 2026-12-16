@@ -108,3 +108,9 @@
 #sfx musket
 ; a flintlock: the crack, then the report (Aim, Deadeye, Smoke Shot)
 @square v127 q8 l64 n31 c c n30 c n99 @snare v120 o5 l16 c
+#sfx weak
+; a weakness hit (onboarding B0): a sharp bright crack and a high ping a fourth up, over the hit
+@square v127 q8 l64 n31 c n31 c n30 c n99 @bell v118 o6 l32 b > e
+#sfx tink
+; a resisted hit (onboarding B0): a small dull tink, quiet, no body
+@square v44 q8 l64 n26 c n99 @bell v58 o5 l64 g
