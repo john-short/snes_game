@@ -192,6 +192,7 @@ wk_y:          .res 2      ; WalkTick: the slot being stepped
 wk_d:          .res 2      ; WalkTick: an aside step's first direction
 walk_hold:     .res 2      ; PlayerControl: frames left before a turn-in-place becomes a walk
 walk_stand:    .res 2      ; PlayerControl: nonzero = this frame's input came from a standstill
+hw_void:       .res 2      ; `memory void`: TM (lo) and TMW (bits 8-12) it saved, bit 15 = in use, while the map is hidden
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"

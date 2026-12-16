@@ -23,6 +23,12 @@
 ;  17 memory ON         the flashback filter: the scene blurs into small mosaic
 ;                       blocks (up to 4 px), turns sepia (stage tint 1) and
 ;                       comes back into focus; 0 the reverse. ~0.5 s.
+;                       2 (`memory void`): the same, and at the blur's peak the
+;                       map's layers go (TM = BG3 + OBJ): the memory's people
+;                       stand in a sepia void, for a memory of another place
+;                       (cutscene review r12: the statue hall under narration
+;                       of a lamp room, Hob on a plinth). `memory off` brings
+;                       the map back.
 ;  18 chart CMD         the Codex's sea chart (Mode 7, hwchart.asm).
 ;
 ; Rules: glow and aurora need the map's colour math free (not dark, night,
@@ -129,6 +135,38 @@ StMemory:
  sta st_t1               ; step +1: in
  jsr @ramp
  lda st_t0
+ cmp #2
+ bne @nov
+ lda hw_void             ; void: the map's layers off (once), TM kept for `memory off`
+ bmi @nov
+ lda tmw_shadow          ; TMW too: on a dark map the lantern's window masks sprites outside its circle,
+ and #$001F              ; and the memory's people stood outside it
+ xba
+ sta hw_void
+ lda tm_shadow
+ and #$00FF
+ ora hw_void
+ ora #$8000
+ sta hw_void
+ A8
+ lda #$14                ; BG3 (the box) + OBJ
+ sta tm_shadow
+ stz tmw_shadow
+ A16
+@nov:
+ lda st_t0
+ bne +
+ lda hw_void             ; off: the map comes back under the blur
+ bpl +
+ A8
+ sta tm_shadow
+ xba
+ and #$1F
+ sta tmw_shadow
+ A16
+ stz hw_void
+ lda st_t0
++
  beq +
  lda #1
 +
@@ -185,6 +223,7 @@ HwReset:
  stz hw_lb
  stz hw_lbh
  stz hw_aur
+ stz hw_void
  stz hw_live
  stz hw_en
  stz hw_mode

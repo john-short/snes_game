@@ -439,7 +439,9 @@ script k8_tobiah
   if K8_TOBIAH -> again
   setflag K8_TOBIAH
   text "Far down the row, an old keeper sits on his plinth instead of standing on it. TOBIAH WAKE. THE RIME LIGHT. The flame leans to Mira's hand."
-  memory on
+  # a memory of another place: the hall goes, the people stay (review r12: lamp rooms narrated over the
+  # statue row, Hob standing on a plinth)
+  memory void
   spawn 11 tobiah 16 15 down
   spawn 12 orla 17 15 left
   pose 11 sit
@@ -477,7 +479,9 @@ script k8_liss
   setflag K8_LISS
   text "A woman in a navy keeper's coat, the buttons done up wrong, a tin lantern pin on her collar. LISS TOLLE. THE RIME LIGHT."
   text "Mira stands before it a long time. Then she puts out her hand."
-  memory on
+  # a memory of another place: the hall goes, the people stay (review r12: lamp rooms narrated over the
+  # statue row, Hob standing on a plinth)
+  memory void
   spawn 11 liss 24 15 down
   pose 11 sit
   wait 40
@@ -517,8 +521,10 @@ script k8_hob
   text "Osk[angry]: Him? He's in his bed in Brindle complaining about porridge."
   text "Pell[sad]: Every keeper. Not every dead keeper."
   text "Mira puts out her hand."
-  memory on
-  spawn 11 hob 24 16 up
+  # a memory of another place: the hall goes, the people stay (review r12: lamp rooms narrated over the
+  # statue row, Hob standing on a plinth)
+  memory void
+  spawn 11 hob 24 17 up
   pose 11 kneel
   wait 30
   text "Brindle's lamp room at dawn, the sea right up under the harbour wall. On the floor, in a fish basket, a baby with a great deal of hair is trying to eat her own foot."

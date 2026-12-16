@@ -1448,6 +1448,7 @@ TextShow:
                          ; changes the map: else the box kept the last face's hole while a narration page was
                          ; drawn in lag frames (cutscene review r10, the garbage in the portrait slot)
  jsr TextPageStart
+ stz text_speed
 @loop:
  jsr TextGetc
  beq @done
@@ -1460,15 +1461,26 @@ TextShow:
  ; whole page at once) unless A/B is held
  lda pad_held
  and #PAD_A | PAD_B
- bne @loop
+ bne @fast
  lda cfg_msg
  and #$00FF
- beq @loop
+ beq @fast
  sta text_speed
 -
  jsl ScriptFrame
  dec text_speed
  bne -
+ bra @loop
+@fast:
+ ; a whole page drawn at once takes ~5 frames of glyph work: show it as it goes, a frame every 20 characters,
+ ; so the name and face land first and the box never sits blank through the burst (cutscene review r12: blank
+ ; pages, and a name over the old box map while the face waited)
+ inc text_speed
+ lda text_speed
+ cmp #20
+ bcc @loop
+ stz text_speed
+ jsl ScriptFrame
  bra @loop
 @nl:
  lda vwf_x0
@@ -1486,6 +1498,7 @@ TextShow:
  jsl VwfClear
  jsl VwfSync
  jsr TextPageStart
+ stz text_speed
  bra @loop
 @done:
  plp

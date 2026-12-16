@@ -210,13 +210,16 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   left a face's hole in the box under narration, review r10). TextShow syncs the clear before the first header, and a
   page that drops a face (`TextFaceOff`) waits a frame for the hole to close before drawing, so a box never shows the old page with its first 48 tiles blank (the r9 "half-line"). An empty dirty range
   (lo > hi) restarts at the next drawn tile (it used to keep the last page's hi: ~127 tiles every typing frame).
-- Field upload budget (`NMI_BUDGET`, 2400 bytes; `bg3_alt` 0 only, battles keep their caps): colours, the BG3
+- Field upload budget (`NMI_BUDGET`, 2688 bytes, each queue entry counted at 32; `bg3_alt` 0 only, battles keep their caps): colours, the BG3
   map, text tiles and the DMA queue share it, OAM aside. The queue goes first (it can't be split), the palette's
   512 count, the map waits one NMI when it doesn't fit (`nmi_mapw`: never two running), and the text tiles get
   what is left (at least 8). A clear held back that way keeps `vwf_clr` set, so the map waits for all of it.
   Over budget the NMI ran into the picture and its top lines came out black: a new speaker's page sent the face's
   tiles (1152 queued), its palette, the box map with the face hole and 56 text tiles together and ended on line
-  9-14 (cutscene review r11). Cost: a page can start a frame later.
+  9-14 (cutscene review r11). Cost: a page can start a frame later. When the map waits, the text tiles wait with it
+  (new canvas tiles under the old map showed a speaker's name in the wrong place and colour before the face, r12).
+- TextShow with A/B held (or message speed 0) draws a whole page in one go, ~5 frames of glyph work: it now takes a
+  frame every 20 characters, so the name and face show first and the box isn't left blank through the burst (r12).
 - `DmaQueueVram` over budget waits a frame (`WaitFrame`), and that can come halfway through a frame's OAM build
   (an actor's new frame queued after a face's tiles in DrawActors); it sets `oam_hold` so that NMI keeps the last
   whole OAM (review r10: Mira and Tamsin vanished for a frame at the clock heart).
@@ -407,7 +410,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 ## Field hardware effects (field/hwfx.asm + hwchart.asm, bank $86; stage sub-ops 13-18)
 Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swell). Script commands (scriptc
 `STAGE`): `glow X Y R warm|cold|die|off` (X, Y in map px / 4), `swell ROW AMP|off` (ROW map px / 4),
-`letterbox H|off`, `aurora on|off`, `memory on|off`, `chart in|towers|chain|dark|out`.
+`letterbox H|off`, `aurora on|off`, `memory on|off|void`, `chart in|towers|chain|dark|out`.
 
 **Parallel walks** (`walk ACTOR steps...`, `walkwait`; stage.asm WalkTick): `walk` takes the same steps as `move`
 (up2, face_left, aside_up) but the script goes straight on, so people walk while a text box types and waits. Up to
@@ -442,7 +445,9 @@ walk-ups come from behind her instead of out of her sprite.
   breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`, 8 fade levels x 64 phases: full above screen line 48, gone from line 104, so only the
   sky band glows and the snow and tower brick below stay untinted); anchored to half the camera.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
-  down. Liss's log on rime_top.
+  down. Liss's log on rime_top. `memory void` also hides the map at the blur's peak (TM = BG3 + OBJ, TMW 0, both
+  kept in `hw_void` for `memory off`): the memory's people stand in a sepia void. For memories of another place
+  (clock_keepers: Tobiah, Liss, Hob; cutscene review r12 had lamp rooms narrated over the statue row).
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
   build/gfx/hwchart.asm, bank `$DF`: 255 chars, colours 32-127 so BG3's 0-31 still draw text). ch5 BGMODE per line:
   Mode 7 on lines 0-147, Mode 1 below (the text band; ch7 TM: BG1+OBJ above, BG3 only below); ch4 (the window
