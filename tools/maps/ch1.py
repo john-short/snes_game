@@ -706,7 +706,8 @@ def gull_cave():
     cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
     m.warp(10, 2, 'gull_3', 19, 28, 'up')
     m.set(10, 2, 'ladder')
-    m.npc(10, 10, 'journal', 'down', 'still', 'g_journal')           # actor 1: shown after the fight
+    m.npc(10, 11, 'journal', 'down', 'still', 'g_journal')           # actor 1: shown after the fight, spilled out
+    # in front of the heap (review r20: talked to inside the heap, Mira stood in the nest)
     m.npc(10, 10, 'shell_heap', 'down', 'still', 'g_heap', 'unless HERMIT_DEAD')   # actor 2
     m.init = 'g_den_init'
     for x in range(9, 12):                        # the neck (rows 6-7 are rock either side)

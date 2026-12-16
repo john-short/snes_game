@@ -116,6 +116,13 @@ open answers.
 - **Timing**: 60.0988 Hz by `requestAnimationFrame` with an accumulator (max 4 frames of catch-up); audio is
   32040 Hz resampled with a small rate nudge to keep about 60 ms buffered. The game pauses (and logs it) while the
   tab is hidden or the "Finish" box is open.
+- **Snapshot** (bench-3, John asked Dec 16): a bar button that pauses the game and opens a picture of the screen
+  at 2x (512x448). He draws on it with a finger or the mouse (red/yellow/blue, Undo, Clear), writes a comment and
+  presses Save; the game resumes. Saved to `notes/<sid>-<nn>` (`sid, n, frame, t_ms, at, comment, strokes,
+  watch` (the latest watch values: map and tile), `img` = JPEG data URL of picture + drawing, ~100 KB), or to
+  localStorage `pt-note-<id>` if the db fails. The chunk events log `snap_open`, `snap` / `snap_cancel` and a
+  pause/resume with reason `snap`. While it is open the page state is `snap` (the loop keeps running, paused).
+  Landscape phones put the picture left and the tools right.
 
 ## What is recorded (db of the artifact)
 
@@ -235,6 +242,10 @@ Checked Dec 16 on dev 2cf8627: gull_1 (4,4), flats (9,14 at the cave mouth), gal
    inputs, each member's choices with Art/item names, command-list browsing, lowest HP, healing items held vs
    Item commands used when HP fell below 35%), game overs, menu visits (Start in free roam, cursor moves before walking on), items gained/used,
    expected outcomes (with `expect.json`) and the debrief moments.
+   His snapshots: `db_list` collection `notes`, `as_file: true`, and pass the file with `--notes FILE`; the
+   report lists this session's ones right after his note (time, map + tile, comment) and writes the pictures to
+   `notes/NN.jpg`. They are his own words: read them before anything inferred, and keep them out of debrief
+   questions (he already told us).
 4. Watch for: long idle in free roam (lost), repeated no-effect A on one spot (expects interaction), wall
    pushes (misread the map), going back into a room (looking for something), early menu visits (looking for
    help), fast text paging (not reading), the note.

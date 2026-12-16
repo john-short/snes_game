@@ -378,7 +378,7 @@ try:
             break
         d.tap('a', after=20)
     snap('after boss')
-    go(10, 11); n.talk('up', 1, 40); snap('journal'); n.finish()
+    go(10, 12); n.talk('up', 1, 40); snap('journal'); n.finish()
     print('journal in bag:', d.r8('inventory', S['ITEM_HOBS_JOURNAL']) if 'ITEM_HOBS_JOURNAL' in S else '?')
     go(10, 22); d.step('down'); d.wait(60); n.finish(); d.wait(90); n.finish()
     snap('the flats')
