@@ -564,7 +564,7 @@ _ARM_OFS = _ARM_BOTTOM - _ARM_H          # screen y = canvas y + _ARM_OFS (canva
 _ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/colour per arm")
     'brass': ['#2c120c', '#5a2414', '#8c3c20', '#c06438', '#eaa474'],   # copper
     'frost': ['#16243c', '#2c4a72', '#4a78a8', '#80acd4', '#c8e6f8'],   # rimed steel
-    'iron':  ['#101014', '#26282e', '#43464e', '#6a6e78', '#a4a8b2'],   # gunmetal
+    'iron':  ['#2a2e3a', '#4c5262', '#76808e', '#a4adba', '#dce2ec'],   # pale gunmetal (r20: the dark one sank into the backdrop)
     'glass': ['#22163a', '#46306e', '#6e58a8', '#a090d8', '#e0d8fc'],   # violet glass
 }
 
@@ -611,7 +611,7 @@ def _warden_arm(kind):
                 d = ((X0 + x + 0.5 - 64) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
                 if d < 1:
                     p.set(x, y, 12 if d < 0.15 else 11 if d < 0.5 else 10)
-    sx = 12
+    sx = 9 if kind == 'glass' else 12   # r20: the Blade Arm stands back from Mira
     yb = _mantle_y(X0 + sx) - _ARM_OFS
     B = _ARM_H - 1
     for (dx0, dx1, w0) in ((-4, -8, 3.0), (4, 6, 2.6)):            # two roots down into the drum's foot
@@ -680,13 +680,13 @@ def _warden_arm(kind):
         p.set(round(cx - rr + 2), round(cy - 7.5), 14)
         p.set(round(cx + rr - 1), round(cy + 1), 14)
     else:                                                           # Blade Arm: a glass sword standing tallest
-        nk = (sx + 1, yb - 28)
+        nk = (sx, yb - 28)
         p.tube([j1, nk], 5.6, 4.6, M, rim=8)
         collar(*nk, 4.4)
         gy = nk[1] - 5
         for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
-            p.line(sx - 9, round(gy + dy), sx + 12, round(gy + dy - 1), c)
-        base, tip = (sx + 2, gy - 1), (sx + 9, 5)
+            p.line(sx - 9, round(gy + dy), sx + 9, round(gy + dy), c)
+        base, tip = (sx + 0.5, gy - 1), (sx + 1.5, 5)
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])
         ux, uy = (tip[0] - base[0]) / L, (tip[1] - base[1]) / L
         w0 = 4.4
