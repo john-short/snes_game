@@ -248,8 +248,10 @@ async function debrief(sid) {
   let answers = {};
   try { const a = await ansRef.get(); if (a.exists) answers = { ...(a.data().answers || {}) }; } catch (e) {}
   const items = [...(d.moments || []), { id: 'closing', q: d.closing || 'Anything else you remember?' }];
+  const follow = Array.isArray(d.followups) ? d.followups : [];
   box.textContent = '';
-  for (const m of items) {
+  const areas = [];
+  const addItems = list => { for (const m of list) {
     const fig = document.createElement('figure');
     if (m.img && String(m.img).startsWith('data:image/jpeg;base64,')) {
       const im = document.createElement('img'); im.src = m.img; im.alt = 'A moment from your session'; fig.append(im);
@@ -259,7 +261,17 @@ async function debrief(sid) {
     cap.textContent = String(m.q || ''); cap.id = id + '-l'; ta.id = id; ta.setAttribute('aria-labelledby', cap.id);
     ta.value = answers[m.id] || '';
     ta.addEventListener('input', () => { answers[m.id] = ta.value.slice(0, 5000); queueSave(); });
-    fig.append(cap, ta); box.append(fig);
+    fig.append(cap, ta); box.append(fig); areas.push(ta);
+  } };
+  addItems(items);
+  // stage 2 (funnel): more specific follow-ups appear only after the open questions are done, which then lock
+  if (follow.length) {
+    const lockAll = () => areas.forEach(t => { t.readOnly = true; });
+    const showFollow = () => { lockAll(); next.remove(); addItems(follow); };
+    const next = document.createElement('button');
+    next.className = 'main'; next.id = 'dbNext'; next.textContent = 'Next';
+    next.addEventListener('click', () => { answers._stage = 2; queueSave(); showFollow(); });
+    if (answers._stage === 2) showFollow(); else box.after(next);
   }
   st.textContent = '';
   let timer = null, saving = false, again = false;

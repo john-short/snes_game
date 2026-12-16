@@ -71,9 +71,26 @@ class Rec:
                 getattr(self, k).extend(c.get(k, []))
         self.inv = [x for c in chunks for x in c.get('inv', [])]
         self.inv0 = next((c['inv0'] for c in chunks if c.get('inv0')), None)
+        self.blk = {}
+        for k in ('chr', 'bst', 'bcmd'):
+            init = next((c[k + '0'] for c in chunks if c.get(k + '0')), None)
+            if init:
+                self.blk[k] = (init, sorted(x for c in chunks for x in c.get(k, [])))
         self.frames = max([c.get('to', 0) for c in chunks] + [session.get('frames', 0)])
         self.names = [w['name'] for w in session.get('watch', [])]
         self.wall.sort()
+
+    def block_at(self, key, frame):
+        """a byte block as it was after the sample at `frame` (None if not recorded)"""
+        if key not in self.blk:
+            return None
+        init, diffs = self.blk[key]
+        b = bytearray(init)
+        for fr, i, v in diffs:
+            if fr > frame:
+                break
+            b[i] = v
+        return b
 
     def mask_at(self):
         """per-frame mask list"""
@@ -297,10 +314,66 @@ def main():
     if cur:
         cur['end'] = r.frames; cur['result'] = None; battles.append(cur)
     form_names = {v: k for k, v in sym.items() if k.startswith('FORM_') and isinstance(v, int)}
+    try:
+        sys.path.insert(0, os.path.join(REPO, 'tools', 'data'))
+        import gamedata as G
+        art_name = {v: k for k, v in G.ART_IDS.items()}
+        item_name = {v: k for k, v in G.ITEM_IDS.items()}
+    except Exception:
+        art_name, item_name = {}, {}
+    heal_ids = {i for i, n in item_name.items() if any(w in n for w in ('Tonic', 'Draught', 'Remedy'))}
+    CMDS = ['Fight', 'Arts', 'Item', 'Guard', 'Run', 'Sing']
+    w16 = lambda b, o: b[o] | b[o + 1] << 8
     for b in battles:
         presses_in = sum(1 for f, m in r.inputs if b['start'] <= f < b['end'] and m)
         P(f'- {fmt_t(r.t(b["start"]))} {mname(b["map"])}: {form_names.get(b["form"], b["form"])}, '
           f'{r.t(b["end"]) - r.t(b["start"]):.0f} s, result {b["result"]}, {presses_in} inputs')
+        if 'bcmd' not in r.blk:
+            continue
+        rows = [dict(zip(['frame'] + r.names, row)) for row in r.state if b['start'] <= row[0] < b['end']]
+        choices, browse, prev_m, prev_c = [], 0, None, None
+        low = {}
+        for d in rows:
+            if prev_c is not None and d.get('bt_cursor') != prev_c:
+                browse += 1
+            prev_c = d.get('bt_cursor')
+            m = d.get('bt_member')
+            if prev_m is not None and m != prev_m and prev_m < 8:
+                bc = r.block_at('bcmd', d['frame'])
+                cmd, arg = w16(bc, prev_m), w16(bc, 16 + prev_m)
+                bs0 = r.block_at('bst', d['frame'])
+                if cmd >= len(CMDS) or (bs0 and not w16(bs0, 16 + prev_m)):   # not a party member's choice
+                    prev_m = m
+                    continue
+                what = CMDS[cmd] if cmd < len(CMDS) else f'cmd{cmd}'
+                if cmd == 1:
+                    what += ' ' + str(art_name.get(arg, arg))
+                if cmd == 2:
+                    what += ' ' + str(item_name.get(arg, arg))
+                bs = r.block_at('bst', d['frame'])
+                hp = [(w16(bs, 2 * k), w16(bs, 16 + 2 * k)) for k in range(4)] if bs else []
+                choices.append((d['frame'], prev_m // 2, what, hp))
+            prev_m = m
+            bs = r.block_at('bst', d['frame'])
+            if bs:
+                for k in range(4):
+                    hp, mhp = w16(bs, 2 * k), w16(bs, 16 + 2 * k)
+                    if mhp:
+                        low[k] = min(low.get(k, 1.0), hp / mhp)
+        if choices:
+            P('  - choices: ' + '; '.join(f'{fmt_t(r.t(f))} member {mb}: {w}' for f, mb, w, hp in choices[:24]))
+        P(f'  - command-list cursor moves: {browse}; lowest HP: ' + ', '.join(f'member {k} {v:.0%}' for k, v in low.items()))
+        inv_at = defaultdict(int)
+        if r.inv0:
+            inv_at.update(enumerate(r.inv0))
+        for fr, i, val in r.inv:
+            if fr > b['start']:
+                break
+            inv_at[i] = val
+        held = {item_name.get(i, i): n for i, n in inv_at.items() if n and i in heal_ids}
+        used = sum(1 for f, mb, w, hp in choices if w.startswith('Item'))
+        if low and min(low.values()) < 0.35:
+            P(f'  - fell below 35% HP holding healing items {held or "none"}; Item commands used: {used}')
     for g in gameovers:
         P(f'- **game over** at {fmt_t(r.t(g))}')
     if not battles and not gameovers:
@@ -315,7 +388,7 @@ def main():
             st = r.state_at(f)
             if st and not busy(st):
                 pos = (st.get('map_id'), st.get('actor_tx'), st.get('actor_ty'))
-                moves, end = 0, None
+                moves, end, seen_main = 0, None, {st.get('m_main')}
                 last = (st.get('m_main'), st.get('m_cur'))
                 for row in r.state:
                     if row[0] <= f:
@@ -325,12 +398,15 @@ def main():
                         end = row[0]; break
                     if (d.get('m_main'), d.get('m_cur')) != last:
                         moves += 1; last = (d.get('m_main'), d.get('m_cur'))
+                        seen_main.add(d.get('m_main'))
                 end = end or r.frames
-                menus.append((f, end, moves, st))
+                menus.append((f, end, moves, st, seen_main))
         prev = m
-    for f, end, moves, st in menus:
+    MAIN = ['Items', 'Arts', 'Equip', 'Status', 'Order', 'Options', 'Save']
+    for f, end, moves, st, seen_main in menus:
         P(f'- {fmt_t(r.t(f))} {mname(st.get("map_id"))} ({st.get("actor_tx")},{st.get("actor_ty")}): '
-          f'about {r.t(end) - r.t(f):.0f} s before walking on, {moves} cursor moves')
+          f'about {r.t(end) - r.t(f):.0f} s before walking on, {moves} cursor moves, main-menu rows touched: '
+          + ', '.join(MAIN[x] if isinstance(x, int) and x < len(MAIN) else str(x) for x in sorted(seen_main, key=str)))
     if not menus:
         P('- none')
 
@@ -474,7 +550,7 @@ def main():
             cand.append((n * 4, fr, f'pushed {d} {n}x into {mname(mp)} ({x},{y})'))
     for v in back:
         cand.append((8, v['start'] + 30, f'went back into {mname(v["map"])}'))
-    for f, end, moves, st in menus:
+    for f, end, moves, st, _ in menus:
         cand.append((6 + moves / 4, f + 20, f'opened the menu at {mname(st.get("map_id"))}, {moves} cursor moves'))
     for g in gameovers:
         cand.append((30, g, 'game over'))
@@ -537,6 +613,10 @@ def main():
     if moments:
         import base64, io
         deb = {'sid': a.sid, 'moments': [], 'closing': 'Anything else you remember about this session?'}
+        if os.path.exists(exp_path):
+            fu = json.load(open(exp_path)).get('followups', [])
+            if fu:   # stage 2: shown only after stage 1 is answered and locked (funnel: open questions first)
+                deb['followups'] = [{'id': f'f{i + 1}', 'q': q} for i, q in enumerate(fu)]
         for m in moments:
             item = {'id': m['id'], 't': m['t'], 'q': m['q']}
             shot = os.path.join(out, 'replay', f'{m["frame"]:07d}_debrief_{m["id"]}.png')

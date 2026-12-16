@@ -30,9 +30,13 @@ WEB_FILES = ['index.html', 'bench.js', 's9x.js', 's9x.wasm', 'LICENSE-snes9x.txt
 # (the first five are the route, text_open = a dialogue box is up; then music (battle/victory/game over songs), battle on/formation/result, menu
 # cursors (browsing), gold)
 WATCH = [('map_id', 2), ('actor_tx', 2), ('actor_ty', 2), ('actor_dir', 2), ('field_mode', 2), ('text_open', 2),
-         ('spc_song', 2), ('bt_on', 2), ('bt_form', 2), ('bt_result', 2), ('m_main', 2), ('m_cur', 2), ('gold', 3)]
+         ('spc_song', 2), ('bt_on', 2), ('bt_form', 2), ('bt_result', 2), ('m_main', 2), ('m_cur', 2), ('gold', 3),
+         ('bt_member', 2), ('bt_cursor', 2), ('bt_mcur', 2)]
 FLAGS = ('flags', 128)
-BLOCKS = [('flags', 'flags', 128), ('inv', 'inventory', 256)]   # byte blocks diffed every sample: key, symbol, size
+# byte blocks diffed every sample: key, symbol, size. chr = character records (HP/LP/level, CHR_*), bst = battle
+# b_hp/b_mhp/b_lp (8 words each), bcmd = battle b_cmd/b_arg/b_target (the command each combatant chose)
+BLOCKS = [('flags', 'flags', 128), ('inv', 'inventory', 256), ('chr', 'chars', 256), ('bst', 'b_hp', 48),
+          ('bcmd', 'b_cmd', 48)]
 
 
 def sha(b):
@@ -75,6 +79,7 @@ def main():
     ap.add_argument('--stop', help='end the session here: map:NAME, flag:F_NAME or tile:MAP,X,Y (the page then '
                     'shows a neutral end screen)')
     ap.add_argument('--expect', help='private expected-outcomes JSON (docs/PLAYTEST.md); kept out of the site')
+    ap.add_argument('--protocol', help='private pre-registered test protocol (markdown, docs/PLAYTEST.md)')
     ap.add_argument('--note', default='', help='internal: what this scenario is for (kept out of the site)')
     a = ap.parse_args()
 
@@ -145,6 +150,8 @@ def main():
         exp = json.load(open(a.expect))          # validate before copying
         assert isinstance(exp.get('goals'), list), 'expect file needs a goals list'
         shutil.copy(a.expect, os.path.join(priv, 'expect.json'))
+    if a.protocol:
+        shutil.copy(a.protocol, os.path.join(priv, 'protocol.md'))
 
     idx_path = os.path.join(a.site, 'scenarios', 'index.json')
     idx = json.load(open(idx_path)) if os.path.exists(idx_path) else {'default': None, 'scenarios': []}

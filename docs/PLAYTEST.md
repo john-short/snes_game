@@ -46,6 +46,41 @@ it loads and runs garbage): make the start state on the new build with a bot (`-
 helpers) at the same point, and match what matters from his run (party level, key items) as closely as the bot
 allows; note the differences in the scenario note.
 
+## Pre-registered protocol (per scenario, private, written BEFORE he plays)
+
+John asked for a scientific approach: if he fails, we must be able to tell *why* (e.g. lost a fight with a bag
+of Tonics: didn't know items existed / didn't know what they do / chose wrong / saved them out of loss
+aversion). So every scenario gets `protocol.md` (`make_scenario.py --protocol`) and `expect.json` before the
+link goes out, and we don't edit them after seeing the data (add a dated "post-hoc" section instead).
+
+```markdown
+# Protocol p02 (written <date>, build <commit>)
+## Hypotheses (one per lesson the scenario introduces)
+H1. In the first fight at <35% HP he uses a healing item before dying.
+## Observables (all from the recording)
+- battle choices per member (Fight/Arts <name>/Item <name>/Guard/Run), command-list cursor moves (browsing),
+  lowest HP, healing items held at battle start, Item commands used, result, game over
+- menu visits and which main-menu rows he touched (Items, Arts, Equip, Status, Order, Options, Save)
+- inventory changes with time and place, time split, idles, no-effect presses
+## Competing explanations for a failure, and what tells them apart
+| explanation | recording signature | debrief signal |
+| didn't know items exist | never opened Item in battle, never touched Items in the menu | open answers never mention items |
+| didn't know what they do | opened the Item list (cursor moves) but closed it | follow-up answer is unsure about effects |
+| chose the wrong thing | used a non-healing item / Arts at low HP | describes a different goal |
+| loss aversion | knew (used one earlier / viewed list) but held 3+ at death | says they were saving them |
+## Pass / fail thresholds (also in expect.json)
+H1 passes if an Item command with a healing item happens below 35% HP in fight 1 or 2.
+## Debrief
+Stage 1 (open, on screenshots): picked by analyse.py, neutral.
+Stage 2 follow-ups (expect.json "followups"; shown only after stage 1 is answered and locked):
+"What did you know about the things you were carrying?"  (asks about knowledge, names no item or action)
+```
+
+Rules for questions: stage 1 never names anything; stage 2 may name a broad category the player has
+certainly seen (the things you carried, the menu) but never the intended action, the answer, or that it was
+expected. Stage 1 answers lock before stage 2 appears (funnel debriefing), so specific questions can't colour the
+open answers.
+
 ## Where things are
 
 | what | where |
@@ -59,7 +94,7 @@ allows; note the differences in the scenario note.
 | per-scenario private files (ROM, .sym, start state) | `/mnt/project-files/playtest/scenarios/<id>/` |
 | scenario notes (what each is for: internal) | `/mnt/project-files/playtest/scenarios.json` |
 | analysed recordings | `/mnt/project-files/playtest/recordings/<session id>/` (report.md, route_*.png, replay/, final.state, debrief.json, debrief_notes.json) |
-| expected outcomes (private) | `/mnt/project-files/playtest/scenarios/<id>/expect.json` |
+| expected outcomes + protocol (private) | `/mnt/project-files/playtest/scenarios/<id>/expect.json`, `protocol.md` |
 
 ## How it works
 
@@ -96,9 +131,12 @@ core, bench version, browser, screen, language, the watch list, `frames`, `chunk
   bench-2 watches `map_id, actor_tx, actor_ty, actor_dir, field_mode, text_open, spc_song, bt_on, bt_form,
   bt_result, m_main, m_cur, gold` (player = actor 0). `field_mode` 1 = an event script runs, `text_open` = a
   dialogue box is up, `bt_on` = in battle, `spc_song` tells victory/game over, `m_main`/`m_cur` = menu cursors.
+  Also `bt_member, bt_cursor, bt_mcur` (who is choosing a battle command, command-list cursor).
   `map_id` is stale (0) on the title screen: the analysis counts play from the first map change.
-- `flags` / `inv`: `[frame, byte, value]` when a byte of the event flags (128 bytes) or the inventory (256 item
-  counts) changes; `flags0` / `inv0` = the blocks at frame 0.
+- `flags` / `inv` / `chr` / `bst` / `bcmd`: `[frame, byte, value]` when a byte changes in the event flags (128),
+  inventory (256 item counts), character records (`chars`, 4 x 64, CHR_* offsets: HP, LP, level), battle
+  HP/max HP/LP (`b_hp`.., 48) or battle commands (`b_cmd`/`b_arg`/`b_target`, 48: what each combatant chose);
+  `<key>0` = the block at frame 0. The analysis reads a member's choice when `bt_member` moves on.
 - `sync`: `[frame, crc32(WRAM)]` every 300 frames (after that frame ran): replay desync detector.
 - `wall`: `[frame, ms since start]` every 60 frames (real time, for hesitation in seconds).
 - `events`: `[frame, ms, kind, data]`: start, pause/resume (hidden, finish), blur/focus, input source changes
@@ -158,7 +196,8 @@ python3 tools/playtest/make_scenario.py p01 --commit d2b99615 --stop map:gull_1 
    (reports the first desync) and saves screenshots at map changes, idle spots, no-effect presses and every
    `--every` seconds into `replay/`, plus `final.state` (to continue from where they stopped).
    The report also has: time split (free roam / text box / event / battle), battles (formation, length, result,
-   inputs), game overs, menu visits (Start in free roam, cursor moves before walking on), items gained/used,
+   inputs, each member's choices with Art/item names, command-list browsing, lowest HP, healing items held vs
+   Item commands used when HP fell below 35%), game overs, menu visits (Start in free roam, cursor moves before walking on), items gained/used,
    expected outcomes (with `expect.json`) and the debrief moments.
 4. Watch for: long idle in free roam (lost), repeated no-effect A on one spot (expects interaction), wall
    pushes (misread the map), going back into a room (looking for something), early menu visits (looking for
@@ -183,6 +222,8 @@ must not reveal it (never "why didn't you find the stairs?", which names the tes
 4. The coordinator sends John the link `https://claude.ai/artifact/9F23eGwspbkuw59Enzrr59#debrief-<sid>` with a
    neutral line ("A few questions about your last session"). The page shows each screenshot with its question
    and a text box; answers save as he types to `debrief_answers/<sid>` (`{answers: {m1: ..., closing: ...}}`).
+   If `expect.json` has `followups`, a Next button locks the stage-1 answers and shows them (`f1`, ...;
+   `answers._stage` = 2 once he moved on).
 5. Read them with `db_get` `debrief_answers/<sid>`, add them to the report, and only then decide fixes.
 
 ## Changing the bench
