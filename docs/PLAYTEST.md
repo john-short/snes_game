@@ -191,6 +191,26 @@ python3 tools/playtest/make_scenario.py p01 --commit d2b99615 --stop map:gull_1 
   Do not redeclare capabilities (it declares `db` and `ui`); if you ever must, keep both.
 - Link: `https://claude.ai/artifact/9F23eGwspbkuw59Enzrr59#<id>`.
 
+## Start points from the bots
+
+`tools/playtest/capture.py` runs a chain bot unchanged and saves a state the first time each point is reached
+with the player in control (no event, text box or battle; then it idles until 90 frames of control at full
+brightness on the same map, so a map-entry cutscene or fade is not captured):
+
+```
+python3 tools/build.py
+python3 tools/playtest/capture.py tools/emu/play_ch1.py --at map:gull_1=/tmp/p02.state --at map:flats=/tmp/p03.state
+python3 tools/playtest/capture.py tools/emu/play_ch2.py --at flag:F_OSK_JOINED=/tmp/p04.state   # chains from build/ch1_end.state
+python3 tools/playtest/make_scenario.py p02 --rom build/lantern.sfc --state /tmp/p02.state --stop map:flats ...
+```
+
+All scenarios of a batch must come from the same build as the bot run (a state is only valid on its own ROM).
+`--merge-from REC.json` (a combined `{"session","chunks"}` recording) copies the tester's own end-of-session
+party block, inventory, gold and flags into each saved state, so the next scenario continues from what he did
+(his levels, items kept or spent), not from the bot's run. Only valid when both builds share the WRAM layout of
+`chars`, `inventory`, `gold` and `flags` (compare the .sym values), and only for flags of the part he played.
+Checked Dec 16 on dev 2cf8627: gull_1 (4,4), flats (9,14 at the cave mouth), gallow_harbour after Osk joins (9,9).
+
 ## Read and analyse a recording
 
 1. List sessions: `db_list` slug `42be2a99-ec70-4abe-aebc-3351fbf2e96c`, collection `sessions`, `as_file: true`.
