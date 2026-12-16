@@ -416,6 +416,10 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r23 fixes (review 7.7, milestones/ch8-art-r23/; A/B sheets milestones/ch8-art-fix-r23/): minute hand's white
+  core down the middle so jogs shift the whole line (2/3); turn pulses dimmer and kept off the outer ring, so the
+  bloom is the first full-dial light (2/3); the fade dims the whole dial together, gold -> amber -> black (3/3; the
+  breath now ends before it and FadeEmber spares dark colours); the bloom's start warms through ember, not olive (3/3).
 - Art r22 fixes (review 7.3, milestones/ch8-art-r22/; A/B sheets milestones/ch8-art-fix-r22/): the hold breathes
   only in the hub's glow, every 8 frames (3/3; was a whole-dial strobe); the minute hand starts 16 px out so it meets
   the hub ring at rest (3/3); true-line strips on the run's rests 0/-6/-12/-18 (2/3); the heart's boss tear burns
@@ -2210,6 +2214,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r16 (review r16 7.3/10 fixes, milestones/cutscene-r16, Dec 16)
+- Narrated actions now acted with the existing poses and moves: Osk crouches (kneel) on the Mawline's west bank
+  (he stood in the water), all four on the Argus lever with arms up for the last haul, Tamsin kneels through the
+  shackles line (the pose was cleared before the line), Mira ducks on "Mira, down!", Brannock and Ambry step aside,
+  the old Tidewife sits in her tent, Teo lies pinned in the wreck hold until Osk (kneeling) frees him.
+- Fort yard: the marines' catch bark cycles through four lines (flags YM_A/B/C) instead of one repeated line.
+- Spacing: barracks scene on the open floor west of the bunk (Osk crosses to sit at its foot), wreck hold trio
+  two tiles apart. Off the furniture: keepers' memories warp back to the floor row (16/24,13 and 24,20, not the
+  plinth row), Skerry top Osk goes to the rail (not the lamp pedestal) and Senn comes up off the bottom edge,
+  ep_home Hob sits on the stool at the table's head and Pell on a chair.
+- Ch1 bay black stretches measured (/tmp-style blackrun.py, inidisp per frame): 18-20 frames per fight fade, not
+  padded; the bot fights 11 times on that map, so samples land on them.
 
 ## Cutscene staging r15 (review r15 6.7/10 fixes, milestones/cutscene-r15, Dec 16)
 - Walk-up talks: new stage op `standoff` (22). Talk scenes of more than two boxes start with it: when Mira talked

@@ -159,7 +159,7 @@ def hand_tile(k, tip=False):
         for x in range(8):
             t = x - x0
             if abs(t) <= half:
-                px[y][x] = 12 if t < -half + 1 else 13
+                px[y][x] = 12 if -0.5 <= t < 0.5 or half < 1 else 13   # art r23: the white core in the middle
             elif abs(t) <= half + 1:
                 px[y][x] = INK
         if tip and y == 0:
@@ -226,7 +226,9 @@ def pattern_tile(p, tip=False):
         for x in range(8):
             t = x - c
             if t in w:
-                px[y][x] = 12 if t == w[0] and len(w) > 1 else 13
+                # art r23 (near vertical the white lit edge read as swapping sides at each 1 px jog, 3/3, 8th
+                # round): the white core runs down the middle, gold either side, so a jog shifts the whole line
+                px[y][x] = 12 if t == 0 else 13
             elif t == w[0] - 1 or t == w[-1] + 1:
                 px[y][x] = INK
         if tip and y == 0:

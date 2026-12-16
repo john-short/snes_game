@@ -869,6 +869,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   Start talk scenes of more than two boxes with `standoff`. chain_lint's "NPC talk" lines are real for those.
 - **Letterbox with the camera clamped at a map edge.** The bands came out uneven (28/16 px at the Rime isle) and read
   as the camera running past the map; don't letterbox a scene that starts at a map's top or bottom edge.
+- **A warp back to a statue's talk tile lands on the plinth row.** The keepers' hall plinths are row 12/19; a warp
+  to the statue's own tile put Mira on the plinth (review r16). Warp to the floor row below.
+- **`pose X kneel` straight before `pose X none` shows nothing.** Poses hold only until the next pose/face/move; put
+  the reset after the line that describes the pose (kennels, review r16).
 - **`move N aside_X` steps the other way when X is blocked.** A blocked aside step silently goes the opposite
   direction, often onto the actor you meant to clear (wreck hold, abbey vault). Use a plain direction you checked.
 - **Dropping a face: close the box hole first.** TextFaceOff hid the face sprites while the map with the face's hole
@@ -1142,6 +1146,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   frame (follow-ups 6, 2 frames); keep new Art flashes under that. BtPhaseSignal = FX_PHASE (red stage tint
   swell) + shudder, no white b_flash (read as a hit with no number). BtShowGained skips a 0. Plain "attacks!"
   calls BtM7Punch + BtM7TellHold too. warden_pendulum has no 'wave' (it bent the Warden arms, sprite r7).
+  The song verses (sing1-4) spawn 'sing_up' (EMBER motes from Orla's body): the '+' STARS at her feet read as
+  loose sparkles under her (Ch8 art r23).
 - Warden face tells (sprite review r6, Dec 16): BtM7Punch sets M7_EYET (FX RAM $7E8F90): BtM7Eye (from BtM7Tick
   after BtM7Wake) swells colours 26-28 (slot 0 palette 1: iris + cracks) to white-hot and back over 28 frames,
   M7EyeSteps step 0 = the lit EMBER colours (change both if m7_clock.py EMBER_LIT changes). BtAnnounceArt then
@@ -1232,3 +1238,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Dark amber reads olive/khaki when INIDISP dims it (the Deep Clock's fade): shift the colours toward red as the
   brightness falls (util.asm FadeEmber) and touch only the colours you mean to: warming whole palettes made the
   walls' dithered greys show a red checker.
+- A palette colour shift during a brightness fade (FadeEmber) changes dark colours far more, relatively, than
+  bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
+  only bright colours.
