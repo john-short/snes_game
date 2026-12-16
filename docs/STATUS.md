@@ -416,6 +416,13 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r30 fixes (review 8.1, milestones/ch8-art-r30/; A/B milestones/ch8-art-fix-r30/ab/): the Escapement and
+  Gears backdrops are redrawn apart (3/3): `clock` shows the escape wheel's saw teeth, the anchor and its pallets
+  over the panel wall; `clock_gears` has no gears in the sky, only chains and weights, the great wheels turning below
+  the bridge lit from the pit. The flat block right of the XII lamp head in the bloom is gone (2/3, 1 tie): the lamp
+  is 1 px up, and heart tiles with 1-2 stray pixels of another palette keep their own (ts_clock.pure_tiles). Lost
+  or split, not shipped: true-line patterns for the run's -22/-26 rests (0/3), warmer fade for the hand's pale edge
+  (1-1-1). Not changed: room nits.
 - Art r29 fixes (review 8.1, milestones/ch8-art-r29/; A/B milestones/ch8-art-fix-r29/ab/): no dark 8x8 notches
   by the XII lamp in the bloom (3/3): the lamp moved 1 px right off a dial tile, and BloomTab is generated from the
   tileset palette, so palette 7's copies of the dial colours always bloom; the run's pulse lattice ramps in (2/3, 1

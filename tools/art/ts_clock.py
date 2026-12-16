@@ -1960,10 +1960,12 @@ def chair_decal():
 
 
 # each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
-STAND_FEET = [(329, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
+STAND_FEET = [(329, 239), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
 #   its axis, so the hands meeting at twelve don't run into its post; r17: 64 px right, clear of the minute hand's run to I;
 #   art r29: 329, not 328, so the lamp head's outline starts on a tile edge: at 328 its one left column dragged the dial
-#   tile beside it into palette 7 (unify), where the dial's dark mapped onto the lamp outline and stayed black in the bloom)
+#   tile beside it into palette 7 (unify), where the dial's dark mapped onto the lamp outline and stayed black in the bloom;
+#   art r30: 239, not 240, so the cage's bottom outline ends on a tile row: at 240 one outline pixel took the dial tile
+#   below the head's right corner into palette 7, a flat block in the bloom)
 CROWN_STANDS = [(5, 12), (17, 12), (8, 19), (14, 19)]                  # art r15: the crown's cold stands
 STAND_CELLS = [(20, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
 
@@ -2343,13 +2345,42 @@ def keep_cycles(col):
                 t[other & (t == v)] = still[int(np.argmin(((sr - c) ** 2).sum(1)))]
 
 
+def pure_tiles(col, maxn=2):
+    """Art r30 (a flat block in the heart's bloom): an 8x8 tile with one or two pixels of another palette (a lamp's
+    outline corner, a wall pixel at the dial's rim) is redrawn whole in palette 7 by Tileset.unify, where the dial's
+    colours are only near copies and bloom off-colour. Those few pixels take the nearest colour of the tile's own
+    palette instead, so the tile stays in it."""
+    pals = TF.PALS
+    rgb = np.zeros((128, 3))
+    for v in range(16, 112):
+        if v % 16:
+            rgb[v] = pals[v // 16 - 1][v % 16]
+    H_, W_ = col.shape
+    for ty in range(0, H_ - 7, 8):
+        for tx in range(0, W_ - 7, 8):
+            t = col[ty:ty + 8, tx:tx + 8]
+            nz = (t % 16) != 0
+            ps, cnt = np.unique((t // 16)[nz], return_counts=True)
+            if len(ps) < 2 or cnt.sum() - cnt.max() > maxn:
+                continue
+            best = ps[np.argmax(cnt)]
+            own = [best * 16 + k for k in range(1, 16)]
+            sr = rgb[own]
+            other = nz & ((t // 16) != best)
+            for v in np.unique(t[other]):
+                t[other & (t == v)] = own[int(np.argmin(((sr - rgb[v]) ** 2).sum(1)))]
+
+
 def _paint_room_clock(orig):
     def pr(spec):
         sp = {k: v for k, v in spec.items() if k not in ('post_decals', 'cast', 'wear', 'treads', 'runner', 'pools')}
         if sp.get('mass') == 'pit_deep':
             sp['mass'] = 'pit'
         r = orig(sp)
-        return _post(spec, r)
+        r = _post(spec, r)
+        if spec.get('pure_tiles'):
+            pure_tiles(r['col'])
+        return r
     return pr
 
 
@@ -2620,7 +2651,7 @@ def rooms():
         lit_cells.append(sorted({(x // 16, y // 16) for x in range(fx - 7, fx + 9) for y in range(fy - 46, fy - 33)}
                                 | {(x // 16, y // 16) for x in range(fx - 17, fx + 17) for y in range(fy - 4, fy + 8)}))
     R['clock_heart'] = dict(
-        w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
+        w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit', pure_tiles=True,
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
         features=[(C(9), 'gearwall'), (C(21), 'gearwall'), (C(15), 'conduit'), (C(17) + 4, 'conduit')],
         decals=[(C(16.5) - 128, C(18.5) - 128, face), (C(16) + 5, C(18) - 12, chair_decal())]

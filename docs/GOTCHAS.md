@@ -1262,7 +1262,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Palette 7's slots move whenever any mixed tile in the tileset changes (Ch8 art r29: moving one lamp 1 px swapped
   the heart's 112+7 and 112+8, so a hand-written CGRAM index bloomed the lamp outline instead of the gold). Build any
   runtime colour table from the tileset's .pal (clockfx_art.bloom_tab), never from hard-coded palette 7 slots. A
-  decal whose outline pokes one column into a neighbouring tile drags that whole tile into palette 7.
+  decal whose outline pokes one column into a neighbouring tile drags that whole tile into palette 7. Art r30:
+  rooms with `pure_tiles=True` (ts_clock, the heart) redraw a tile's 1-2 stray other-palette pixels in its own palette;
+  list mixed tiles by painting the room (ts_clock._install + TF.paint_room) and counting palettes per 8x8.
 - A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
   runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.
 - Script `wait N` takes one byte: `wait 330` waits 74 frames. Chain waits for anything over 255 (Ch8 art r19).
