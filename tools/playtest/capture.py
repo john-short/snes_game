@@ -33,6 +33,8 @@ def main():
     ap.add_argument('--at', action='append', required=True, help='map:NAME=OUT.state | flag:F_NAME=OUT.state')
     ap.add_argument('--stop-after', action='store_true', help='stop the bot once every point is saved')
     ap.add_argument('--merge-from', help='a tester recording (analyse.py input) whose end progress to copy in')
+    ap.add_argument('--merge-sym', help="the .sym of the ROM the recording was made on: flags are then copied BY NAME "
+                    "(flag numbers move between builds); required with --merge-from unless the builds match")
     a = ap.parse_args()
 
     sym = {k: v & 0x1FFFF for k, v in json.load(open('build/lantern.sym')).items()}
@@ -50,6 +52,17 @@ def main():
             sys.exit('unknown point ' + spec)
 
     merge = load_merge(a.merge_from) if a.merge_from else None
+    if merge:
+        old = {k: v & 0x1FFFF for k, v in json.load(open(a.merge_sym)).items()} if a.merge_sym else sym
+        for k in ('chars', 'inventory', 'gold', 'flags'):
+            if old.get(k) != sym.get(k):
+                sys.exit(f'WRAM layout differs between builds ({k}); cannot merge')
+        if any(old.get(k) != sym.get(k) for k in sym if k.startswith('ITEM_')):
+            sys.exit('item ids differ between builds; cannot merge')
+        fb = merge['flags']
+        merge['flag_names'] = {k: bool(fb[v >> 3] >> (v & 7) & 1) for k, v in old.items()
+                               if k.startswith('F_') and k in sym and (v >> 3) < len(fb)}
+        del merge['flags']
     orig_wait = drive.Driver.wait
 
     def wait(self, n):
@@ -127,7 +140,13 @@ def load_merge(path):
 
 
 def apply_merge(e, sym, m):
-    for key, name in (('flags', 'flags'), ('inv', 'inventory'), ('chr', 'chars')):
+    for fname, on in m.get('flag_names', {}).items():        # by name: numbering differs between builds
+        n = sym[fname]
+        if on:
+            e.wram[sym['flags'] + (n >> 3)] |= 1 << (n & 7)
+        else:
+            e.wram[sym['flags'] + (n >> 3)] &= ~(1 << (n & 7)) & 0xFF
+    for key, name in (('inv', 'inventory'), ('chr', 'chars')):
         if key in m:
             base = sym[name]
             for i, v in enumerate(m[key]):
