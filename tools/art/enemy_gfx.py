@@ -26,6 +26,9 @@ from enemies import ENEMIES  # noqa: E402
 BANKS = [0x91, 0x92, 0x93, 0xA6]   # LZR-packed since Dec 15 ($A7 went back to the bank map)
 FIRST_BANK = BANKS[0]
 
+# pictures whose hit flash leaves the first colours alone (ink, and the arms' mantle 2-4: painted_ch8._warden_arm)
+FLASH_FROM = {f'warden_arm:{k}': 5 for k in ('brass', 'frost', 'iron', 'glass')}
+
 
 # pictures that hover: their ground shadow is small and drawn below them
 FLYERS = {'bat', 'gull', 'harpy', 'moth', 'owl', 'wisp', 'ghost', 'jelly', 'drone', 'imp',
@@ -154,8 +157,8 @@ def VERSE_PALS(art):
     # her light (12 lit, 13 highlight, 14 shade): ice, pale dawn, straw, lamp gold. Each step stays saturated.
     VERSE = [
         {12: '#cce8f4', 13: '#f4fcff', 14: '#8cb8d4'},    # verse 1: brighter ice, the cold lifting
-        {12: '#ecdcb8', 13: '#fff6e4', 14: '#c4a070'},    # verse 2: pale dawn on parchment
-        {12: '#f8d08c', 13: '#fff2cc', 14: '#d89850'},    # verse 3: straw
+        {12: '#f4e6c8', 13: '#fffaf0', 14: '#d8b890'},    # verse 2: clean cream (r9: the khaki shade read muddy)
+        {12: '#fcd890', 13: '#fff4d0', 14: '#e8a858'},    # verse 3: straw, warmer again
         {12: '#ffc870', 13: '#fff0c0', 14: '#e89048'},    # verse 4: lamp gold
     ]
     out = b''
@@ -190,6 +193,11 @@ def main():
         ps = painted.POSES.get(a, [])
         L.append(f' .db {arts.index(ps[0]) if ps else 0}, {arts.index(ps[1]) if ps else 0}')
     used += 2 * len(arts)
+    # EnemyFlashFrom: the first palette colour a hit flash whitens (sprite review r9 P1-1: the Warden arms'
+    # shared dark mantle went grey with the limb and read as a see-through box over the column)
+    L.append('EnemyFlashFrom:')
+    L.append(' .db ' + ', '.join(str(FLASH_FROM.get(a.split('#')[0], 1)) for a in arts))
+    used += len(arts)
     for cv in conv:
         cv['lz'] = lzr.pack(cv['tiles'])      # LZR chunks (tools/lzr.py): BtPlaceEnemyGfx decodes them (LzrUpload)
     for i, cv in enumerate(conv):

@@ -559,6 +559,10 @@ TEMPLATES = [
     # the Warden's pendulum: the bob swings down out of the face in an arc through its target and up the far
     # side (vy down, ay pulling back up: the lowest point at frame 16), two afterimages behind it
     T('pendbob', OR_CASTER, 'BOB', 1, 2, 30, count=3, stagger=1, dy=-20, vx=-100, vy=128, ay=-8),
+    # the Warden arms' plain blows (FX_HIT_WHEEL..HOOK): a spinning cog, three frost talons, the hook on its chain
+    T('cogshot', OR_SHOT, 'RING', 1, 2, 12),
+    T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
+    T('hookswing', OR_CASTER, 'BOB', 1, 2, 12, count=2, stagger=2, dy=-10, vx=160, vy=40, ay=-4),
     # fire
     T('fireball', OR_SHOT, 'FIREBALL', 2, 2, 14),
     T('emberfly', OR_SHOT, 'EMBER', 2, 2, 16, count=4, stagger=2, ry=4, flags=F_SMALL),
@@ -944,8 +948,8 @@ FX['warden_lastlight'] = S(   # every light goes out and the face falls away int
     ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 24, 24, 20, 20), ('m7jolt', -30, 0, 7), ('wait', 10),
     ('m7jolt', -30, 0, 7), ('spawn', 'wisps'), ('wait', 14), ('sfx', 'THUD'), ('m7jolt', 80, 0, 2),
     ('untint', 4), ('hitflash', 14), ('quake', 3, 20), ('shake', 14), ('wait', 18), ('end',))
-FX['arm_crush'] = S(   # a Clock arm comes down like a hammer
-    ('sfx', 'SWING'), ('wait', 8), ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('flash', 10, 2),
+FX['arm_crush'] = S(   # a Clock arm comes down like a hammer (sprite review r9: its cog flies to the target first)
+    ('sfx', 'SWING'), ('spawn', 'cogshot'), ('wait', 12), ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('flash', 10, 2),
     ('quake', 4, 16), ('hitflash', 10), ('shake', 14), ('wait', 18), ('end',))
 # the stop (RULE_STOP, FX_STOP): the Warden at 25%: the hands jar, tick slower, and stand still
 FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, stillness, then the face cracks
@@ -1021,7 +1025,13 @@ FX['hit_beast'] = S(('spawn', 'claw'), ('end',))
 FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
     ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 8, 4, 0, 1), ('spawn', 'esmoke'), ('spawn', 'hit'),
     ('wait', 2), ('untint', 4), ('end',))
-GUN_ENEMIES = ('Gun Drone', 'Bombard', 'Long Gun')   # plain attacks fire FX_HIT_GUN (EnemyGunTable)
+GUN_ENEMIES = ('Gun Drone', 'Bombard', 'Long Gun')   # plain attacks fire FX_HIT_GUN (EnemyHitTable)
+# the Warden arms' plain blows travel to the target (sprite review r9 P1-2: the drawn strike stayed in each arm's
+# column and reached no one): a thrown cog, flying frost talons, the hook flung out on its chain
+FX['hit_wheel'] = S(('spawn', 'cogshot'), ('wait', 12), ('spawn', 'hit2'), ('quake', 2, 8), ('end',))
+FX['hit_claw'] = S(('spawn', 'rakeshot'), ('wait', 12), ('spawn', 'claw'), ('spawn', 'icehit'), ('end',))
+FX['hit_hook'] = S(('spawn', 'hookswing'), ('wait', 14), ('spawn', 'hit2'), ('quake', 2, 8), ('end',))
+ARM_HITS = {'Wheel Arm': 'hit_wheel', 'Claw Arm': 'hit_claw', 'Hook Arm': 'hit_hook'}   # FX_HIT_WHEEL..
 FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
 FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top bar read as a missing
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
@@ -1189,10 +1199,15 @@ def main():
     L.append(' .dw $FFFF')
     L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
     for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
-              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase'):   # FX_* in battle.inc
+              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase',
+              'hit_wheel', 'hit_claw', 'hit_hook'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
-    L.append('EnemyGunTable:')
-    L.append(' .dw ' + ', '.join(str(EN.ENEMY_IDS[n]) for n in GUN_ENEMIES) + ', $FFFF')
+    L.append('EnemyHitTable:')   # enemy id, FX_* of its plain attack (BtAttackAnim); $FFFF ends it
+    for n in GUN_ENEMIES:
+        L.append(f' .dw {EN.ENEMY_IDS[n]}, 16')
+    for k, (n, scr) in enumerate(ARM_HITS.items()):
+        L.append(f' .dw {EN.ENEMY_IDS[n]}, {19 + k}')
+    L.append(' .dw $FFFF')
     L.append('DeathFxTable:')
     for s in STYLE_IDS:
         L.append(f' .dw Fx_{DEATH_STYLE[s]} & $FFFF')
