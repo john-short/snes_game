@@ -210,8 +210,9 @@ python3 tools/playtest/make_scenario.py p02 --rom build/lantern.sfc --state /tmp
 All scenarios of a batch must come from the same build as the bot run (a state is only valid on its own ROM).
 `--merge-from REC.json` (a combined `{"session","chunks"}` recording) copies the tester's own end-of-session
 party block, inventory, gold and flags into each saved state, so the next scenario continues from what he did
-(his levels, items kept or spent), not from the bot's run. Only valid when both builds share the WRAM layout of
-`chars`, `inventory`, `gold` and `flags` (compare the .sym values), and only for flags of the part he played.
+(his levels, items kept or spent), not from the bot's run. Pass `--merge-sym` = the .sym of the ROM he played (`playtest/scenarios/<id>/lantern.sym`): flag NUMBERS move
+between builds (PR 222 shifted 323 of them), so flags are copied by name; the tool refuses if `chars`, `inventory`,
+`gold`, `flags` or the `ITEM_*` ids moved.
 Checked Dec 16 on dev 2cf8627: gull_1 (4,4), flats (9,14 at the cave mouth), gallow_harbour after Osk joins (9,9).
 
 ## Read and analyse a recording
