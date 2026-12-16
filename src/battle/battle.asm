@@ -1027,7 +1027,38 @@ BtEnemyCells:
  phx
  lda.l BT_TLDT
  jsr @draw
- jsr BtQueueBg1
+ ; only X's rows go up (the others changed nowhere else): the whole 2 KB map on top of the frame's other
+ ; uploads ran the NMI past vblank, a 1-3 line black bar at the top on step frames (FX review r14 P2-3)
+ plx
+ phx
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ pha                      ; ty * 32 (words)
+ clc
+ adc #VRAM_BG1_MAP
+ sta dmaq_arg_vaddr
+ pla
+ asl a
+ clc
+ adc #BT_BG1MAP & $FFFF
+ sta dmaq_arg_src
+ A8
+ lda #^BT_BG1MAP
+ sta dmaq_arg_src+2
+ A16
+ lda b_h,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                    ; h * 64 bytes
+ sta dmaq_arg_len
+ jsl DmaQueueVram
  plx
  ply
  rts

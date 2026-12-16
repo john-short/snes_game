@@ -184,7 +184,6 @@ FxInit:
  sta fx_wvt               ; FX_WAVET holds nothing yet
  lda #0
  sta.l BT_TLDT            ; no enemy stepped out of its cells (BtEnemyTileLunge)
- sta.l BT_NOPOP
  sta.l FX_HURTF
  sta.l FX_HURTF+2
  sta.l FX_HURTF+4

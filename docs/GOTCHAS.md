@@ -1295,6 +1295,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   MISS. BtResolveAll clears it. Multi-target misses now roll before the damage rolls (RNG order changed once).
 - EnemyHitTable rows are (enemy id, FX_*, frames to arrive): a travelling plain-attack effect (the arms' cog, talons,
   hook) holds BtImpact until it reaches the target. Keep battle_fx.py ARM_ARRIVE equal to each script's first wait.
+- Plain enemy attacks (FX review r14): no flash on the attacker at contact (white is a hit), a 4-frame hit-stop at
+  full reach after BtImpact, the tile step reaches 3 tiles, BtActionEnd holds 24 frames (was 36). BtEnemyCells
+  queues only the attacker's map rows: the whole 2 KB map ran the NMI past vblank (1-3 black lines at the top).
+  Hero MISS labels use fixed rows per hero (MissRowY), not rows from each head (Osk/Tamsin were 14 px apart).
 - An enemy whose picture shares tile rows with a neighbour can't lunge by BG1 scroll (the neighbour splits, p02b)
   and two white blinks read as it being hit (FX review r13, 3/3; the lunge won a blind A/B 9/9). It steps out of its
   own BG1 cells instead (BtEnemyTileLunge / BtEnemyCells): back a tile, two tiles at the party, home a tile per 2
@@ -1313,8 +1317,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   rect spawn + life to end before its 'erase' (r31: one release_up glint outlived Orla's erase by 2 frames).
 - The Warden face wakes (BtM7Wake, dark -> gold palette) during the battle fade-in, a step a frame from m7_t 2:
   waking at m7_t 16-48 showed a navy dial turning bronze after the fade, read as a palette pop (Ch8 art r30).
-- A heal on undead (BtHealBurn) shows one number: the green heal number turns gold in place (pop_pal, held past its
-  bounce) and BtDealDamage runs with BT_NOPOP ($7E8F98): no second number, no white flash (r13 P1-3).
+- A heal on undead (BtHealBurn) shows no green number: FX_BURN (flames, embers, hiss) then BtDealDamage's gold
+  weakness number, flash and recoil. Two numbers (r12) and a green number turning gold (r13) both read as a heal
+  hurting an ally (FX review r14). No caption: John's no-mechanics-text rule (coordinator, Dec 16).
 - Anonymous `+` labels jump to the NEXT `+`, wherever it is: adding a `beq +` / `+` pair inside a block that an
   earlier `bcc +` skips over silently retargets that branch. PR 230 did this in BtCastAnim and every hero Art lost
   its effect script (numbers came up with the caption). Use a named label for any branch that skips a block.
