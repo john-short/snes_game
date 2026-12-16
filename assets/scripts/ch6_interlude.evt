@@ -262,6 +262,9 @@ script a6_nave_init
   rise 15 3
   if IA_NAVE -> out
   setflag IA_NAVE
+  # the nave first, then the line (cutscene review r13: the map's init opened the box over the black before the
+  # fade-in)
+  fadein
   text "The nave. Somewhere below them the crypt fills with a long hollow sound, like a breath being taken, and the water comes up the south steps behind them."
   text "Mira[surprised]: The chancel! Up the steps at the top, everyone. It's the highest floor on the rock."
 out:

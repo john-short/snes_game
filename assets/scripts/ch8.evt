@@ -381,6 +381,10 @@ script k8_init
   ifnot K8_PLINTH -> shut
   call tw_clock_keepers_open
 shut:
+  # back from a keeper's memory (mem_* maps, m8_*): the party's answer, here by the statue
+  if K8_MT -> back_t
+  if K8_ML -> back_l
+  if K8_MH -> back_h
   if K8_SEEN -> done
   setflag K8_SEEN
   fadein
@@ -393,6 +397,40 @@ shut:
   text "Mira[sad]: There are thousands."
   text "At the head of the hall, before all the others, the largest statue: a young woman with a lamp held high. Her plinth has no name on it. Only THE FIRST."
 done:
+  uncast
+  end
+back_t:
+  clrflag K8_MT
+  fadein
+  wait 20
+  cast pell tamsin
+  text "Pell[sad]: A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
+  text "Tamsin[sad]: The Lamp Act, Article Nine: hazards to navigation to be sealed. I copied it out for my examinations and never asked what the hazard was. We did this, before Corvane was born."
+  uncast
+  end
+back_l:
+  clrflag K8_ML
+  fadein
+  wait 30
+  text "Mira[sad]: ...Lost on the ice. That's what they told Father."
+  cast tamsin
+  text "Tamsin[sad]: 'Keeper L. Tolle, lost on the ice in weather, presumed drowned.' In somebody's careful hand."
+  text "Tamsin doesn't say whose hand. She doesn't have to."
+  text "Mira unpins the tin lantern from her collar, and holds it for a moment, and pins it back."
+  uncast
+  end
+back_h:
+  clrflag K8_MH
+  music clock
+  fadein
+  wait 30
+  text "Mira says it over, once, carefully, and it fits the tune she's known all her life like a hand in a glove."
+  setflag VERSE1
+  sfx learn
+  text "Mira learned the first verse of the Keeper's Song."
+  cast pell
+  text "Pell[sad]: Every morning for thirty years Hob sang to his lamp, and the light ran down to the Clock with the song in it."
+  text "Mira[sad]: Every keeper's song, every morning, for a thousand years. And she kept every one."
   uncast
   end
 
@@ -439,30 +477,14 @@ script k8_tobiah
   if K8_TOBIAH -> again
   setflag K8_TOBIAH
   text "Far down the row, an old keeper sits on his plinth instead of standing on it. TOBIAH WAKE. THE RIME LIGHT. The flame leans to Mira's hand."
-  # a memory of another place: the hall goes, the people stay (review r12: lamp rooms narrated over the
-  # statue row, Hob standing on a plinth)
-  memory void
-  spawn 11 tobiah 16 15 down
-  spawn 12 orla 17 15 left
-  pose 11 sit
+  # the memory plays in the room it happened in (mem_* copies, ch8_end.py; review r13: the void read as a
+  # missing map), and comes back to this statue (k8_init back_*)
+  memory on
   wait 30
-  text "An old man wakes in a chair on a great round floor. Beside him, made of light, stands the young woman from the first statue: not a day older, only tired."
-  text "Orla: Morning, Tobiah. The tide turned an hour ago. Thank you for the night. I slept."
-  text "Tobiah: Orla, they're sealing the Gate behind me. The Admiralty, the new one with the ledgers. They've ruled the Brindle hole a drowning place. They think the last keeper down drowned. The last one was me."
-  text "Orla: Then who comes next winter?"
-  text "Tobiah: ...I don't know, Orla."
-  pose 11 none
-  pose 12 armsup
-  text "She lifts her chin, the way she did before the Clockwrights."
-  text "Orla: Then I'll keep it alone. I always said I could."
-  hide 11
-  hide 12
+  fadeout
   memory off
-  wait 20
-  cast pell tamsin
-  text "Pell[sad]: A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
-  text "Tamsin[sad]: The Lamp Act, Article Nine: hazards to navigation to be sealed. I copied it out for my examinations and never asked what the hazard was. We did this, before Corvane was born."
-  uncast
+  setflag K8_MT
+  warp mem_tobiah 17 20 up
   end
 again:
   text "TOBIAH WAKE. THE RIME LIGHT. An old man sitting on his own plinth, as if he's only stopped to rest."
@@ -479,29 +501,14 @@ script k8_liss
   setflag K8_LISS
   text "A woman in a navy keeper's coat, the buttons done up wrong, a tin lantern pin on her collar. LISS TOLLE. THE RIME LIGHT."
   text "Mira stands before it a long time. Then she puts out her hand."
-  # a memory of another place: the hall goes, the people stay (review r12: lamp rooms narrated over the
-  # statue row, Hob standing on a plinth)
-  memory void
-  spawn 11 liss 24 15 down
-  pose 11 sit
-  wait 40
-  text "The Rime Light's lamp room at night, frost on every pane. In the lens, the light burns low and blue. Something in it is drinking."
-  text "Liss: There you are. I don't know what you are. I think something a long way down is hungry, and you're its mouth."
-  text "Liss: You can't have the lamp. The Shelf reads by it. But you can have a little of me, if it'll keep you quiet till spring."
-  text "She puts her hands round the lamp like a cold child, and sings to it, very low, the last verse."
-  pose 11 armsup
-  text "White creeps back into the lens. Liss's voice gets quieter, and quieter, and doesn't stop."
-  hide 11
-  wait 40
-  text "Dawn. The lamp burns clear and white over the ice. The keeper's chair is empty."
-  memory off
+  # the memory plays in the room it happened in (mem_* copies, ch8_end.py; review r13: the void read as a
+  # missing map), and comes back to this statue (k8_init back_*)
+  memory on
   wait 30
-  text "Mira[sad]: ...Lost on the ice. That's what they told Father."
-  cast tamsin
-  text "Tamsin[sad]: 'Keeper L. Tolle, lost on the ice in weather, presumed drowned.' In somebody's careful hand."
-  text "Tamsin doesn't say whose hand. She doesn't have to."
-  text "Mira unpins the tin lantern from her collar, and holds it for a moment, and pins it back."
-  uncast
+  fadeout
+  memory off
+  setflag K8_ML
+  warp mem_liss 12 17 up
   end
 again:
   text "LISS TOLLE. THE RIME LIGHT. Her buttons done up wrong. Mira straightens her own collar without meaning to."
@@ -521,30 +528,15 @@ script k8_hob
   text "Osk[angry]: Him? He's in his bed in Brindle complaining about porridge."
   text "Pell[sad]: Every keeper. Not every dead keeper."
   text "Mira puts out her hand."
-  # a memory of another place: the hall goes, the people stay (review r12: lamp rooms narrated over the
-  # statue row, Hob standing on a plinth)
-  memory void
-  spawn 11 hob 24 17 up
-  pose 11 kneel
+  # the memory plays in the room it happened in (mem_* copies, ch8_end.py; review r13: the void read as a
+  # missing map), and comes back to this statue (k8_init back_*)
+  memory on
   wait 30
-  text "Brindle's lamp room at dawn, the sea right up under the harbour wall. On the floor, in a fish basket, a baby with a great deal of hair is trying to eat her own foot."
-  text "Hob: Morning. Don't eat that. You'll want it later, for stairs."
-  pose 11 none
-  text "He trims the wick, shuts the lamp, and sings to it, not loud, the way you'd talk to a dog you liked."
-  music keeper
-  text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
-  text "Hob: That's the first verse, Mira. The morning one. You'll have it when the lamp's yours. Your mother made me promise."
-  hide 11
-  memory off
-  wait 30
-  music clock
-  text "Mira says it over, once, carefully, and it fits the tune she's known all her life like a hand in a glove."
-  setflag VERSE1
-  sfx learn
-  text "Mira learned the first verse of the Keeper's Song."
-  text "Pell[sad]: Every morning for thirty years Hob sang to his lamp, and the light ran down to the Clock with the song in it."
-  text "Mira[sad]: Every keeper's song, every morning, for a thousand years. And she kept every one."
+  fadeout
   uncast
+  memory off
+  setflag K8_MH
+  warp mem_hob 7 9 up
   end
 again:
   text "HOB TOLLE. BRINDLE. A wick-trimmer in his hand and grey in his beard, and about to laugh."
@@ -554,6 +546,81 @@ notyet:
   text "A keeper with a wick-trimmer. Mira knows who it is before she reads the plinth. She wants to see the others first."
   uncast
   end
+
+# ---------------------------------------------------------------------------
+# The keepers' memories, each in its own room under a sepia tint (map copies made by tools/maps/ch8_end.py).
+# Each init plays the memory and warps back to the statue in the Hall, where k8_init plays the party's answer.
+# ---------------------------------------------------------------------------
+script m8_tobiah
+  hide player
+  tint sepia
+  spawn 11 tobiah 16 18 down
+  spawn 12 orla 14 18 right
+  pose 11 sit
+  fadein
+  wait 30
+  text "An old man wakes in a chair on a great round floor. Beside him, made of light, stands the young woman from the first statue: not a day older, only tired."
+  text "Orla: Morning, Tobiah. The tide turned an hour ago. Thank you for the night. I slept."
+  text "Tobiah: Orla, they're sealing the Gate behind me. The Admiralty, the new one with the ledgers. They've ruled the Brindle hole a drowning place. They think the last keeper down drowned. The last one was me."
+  text "Orla: Then who comes next winter?"
+  text "Tobiah: ...I don't know, Orla."
+  pose 11 none
+  pose 12 armsup
+  text "She lifts her chin, the way she did before the Clockwrights."
+  text "Orla: Then I'll keep it alone. I always said I could."
+  wait 20
+  # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)
+  fadeout
+  warp clock_keepers 16 12 up
+
+script m8_liss
+  hide player
+  tint sepia
+  spawn 11 liss 14 15 down
+  pose 11 sit
+  fadein
+  wait 40
+  text "The Rime Light's lamp room at night, frost on every pane. In the lens, the light burns low and blue. Something in it is drinking."
+  text "Liss: There you are. I don't know what you are. I think something a long way down is hungry, and you're its mouth."
+  text "Liss: You can't have the lamp. The Shelf reads by it. But you can have a little of me, if it'll keep you quiet till spring."
+  pose 11 none
+  move 11 left3 face_up
+  wait 10
+  text "She puts her hands round the lamp like a cold child, and sings to it, very low, the last verse."
+  pose 11 armsup
+  text "White creeps back into the lens. Liss's voice gets quieter, and quieter, and doesn't stop."
+  fadeout
+  hide 11
+  wait 20
+  fadein
+  wait 40
+  text "Dawn. The lamp burns clear and white over the ice. The keeper's chair is empty."
+  wait 20
+  # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)
+  fadeout
+  warp clock_keepers 24 12 up
+
+script m8_hob
+  hide player
+  tint sepia
+  spawn 12 babybasket 8 8 down
+  spawn 11 hob 9 8 left
+  pose 11 kneel
+  fadein
+  wait 30
+  text "Brindle's lamp room at dawn, the sea right up under the harbour wall. On the floor, in a fish basket, a baby with a great deal of hair is trying to eat her own foot."
+  text "Hob: Morning. Don't eat that. You'll want it later, for stairs."
+  pose 11 none
+  move 11 up face_left
+  text "He trims the wick, shuts the lamp, and sings to it, not loud, the way you'd talk to a dog you liked."
+  music keeper
+  text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
+  move 11 down face_left
+  text "Hob: That's the first verse, Mira. The morning one. You'll have it when the lamp's yours. Your mother made me promise."
+  wait 30
+  # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)
+  fadeout
+  warp clock_keepers 24 19 up
 
 script k8_plinth
   ifnot K8_HOB -> notyet
@@ -1102,7 +1169,7 @@ script h8_start
   pan 16 19 2
   sfx thud
   text "Tick."
-  text "A woman made of light and brass, very still, with her hands on the arms of the chair. Behind her, folded against the floor like a beetle's legs, four great arms of the Clock."
+  text "A woman made of light and brass, very still, with her hands on the arms of the chair. Under her, in the dark below the face, something very big turns over in its sleep."
   text "It's the young woman from the first statue. Orla. She isn't young any more. She isn't anything any more but tired."
   music keeper
   text "Orla: You came. A keeper came."
@@ -1118,7 +1185,11 @@ script h8_start
   text "Mira[angry]: My mother came up to sit with you, on the Rime. Liss Tolle. She gave you her light all night. And you didn't give any back."
   text "The light in Orla flickers."
   text "Orla: I was so hungry. I'm still so hungry, keeper. It's never enough. Why is it never enough?"
-  text "Behind the chair, the four great arms of the Clock unfold, one after another, and rise up over the face, and the numerals on the rim begin to glow."
+  # the arms come up out of the dark under the face into the fight's opening (cutscene review r13: the old lines
+  # put them on the floor in plain view, and the field can't draw them at their size; the battle shows them)
+  shake 10
+  sfx thud
+  text "Down in the dark under the face, something unfolds: one great joint after another, iron on brass, like a hand opening. The numerals on the rim begin to glow."
   text "Mira[sad]: I'm sorry. No."
   emote osk excl 30
   text "Osk[angry]: Arms. Four of them. Mira, get behind me."
@@ -1134,7 +1205,8 @@ script h8_start
   face osk up
   face pell up
   face tamsin up
-  text "Three of the great arms drop broken into the dark under the face. The last one folds back behind the chair, slowly, like a hand drawn back from a fire."
+  shake 8
+  text "Three of the great arms drop broken into the dark under the face. The last one sinks back under the rim, slowly, like a hand drawn back from a fire."
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
   revive
   shake 40

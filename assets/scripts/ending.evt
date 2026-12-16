@@ -425,6 +425,10 @@ script e8_ep_roof
   party tamsin 11 18 13 left
   tint night
   music corvane_box
+  # the camera on the pair and the box always up top (cutscene review r13: the box came down over them after
+  # the sky, and the wide shot left them small and low)
+  boxtop on
+  pan 17 14 8
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
@@ -433,7 +437,8 @@ script e8_ep_roof
   text "Imogen: Once. At the bit about the keeper's girl having no manners. Then not."
   text "Imogen: Is it true? The P.S.? He used to bring me up here and I could never find the seventh star."
   text "Tamsin[happy]: Let's look."
-  move 11 left face_down
+  # side by side with a tile between, turned out to the sky (review r13: the step left put her on Imogen)
+  face 11 down
   face 10 down
   text "They look. Low in the east, north of the harbour mouth, the old keepers' constellation: the Net."
   sky 6 steady
@@ -445,6 +450,7 @@ script e8_ep_roof
   text "Imogen: Maybe it was waiting for someone."
   text "Imogen: I'm going to practise it. Every night. Like he said."
   sky off
+  boxtop on
   face 11 left
   text "Tamsin[sad]: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."

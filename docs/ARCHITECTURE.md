@@ -457,7 +457,8 @@ walk-ups come from behind her instead of out of her sprite.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
   down. Liss's log on rime_top. `memory void` also hides the map at the blur's peak (TM = BG3 + OBJ, TMW 0, both
   kept in `hw_void` for `memory off`): the memory's people stand in a sepia void. For memories of another place
-  (clock_keepers: Tobiah, Liss, Hob; cutscene review r12 had lamp rooms narrated over the statue row).
+  (review r13 read the void as a missing map: clock_keepers now warps to sepia copies of the real rooms instead,
+  mem_* maps, ch8.evt m8_*). The stage tint `sepia` adds to BG1, BG2 and OBJ, not the backdrop.
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
   build/gfx/hwchart.asm, bank `$DF`: 255 chars, colours 32-127 so BG3's 0-31 still draw text). ch5 BGMODE per line:
   Mode 7 on lines 0-147, Mode 1 below (the text band; ch7 TM: BG1+OBJ above, BG3 only below); ch4 (the window

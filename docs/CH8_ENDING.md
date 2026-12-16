@@ -38,7 +38,8 @@ puzzle, Hob about forty, the mitten on the chair back, Sallow's plaque, Tamsin's
 Pell's "unwound" line, Osk looks for his father at the Varrin plinth, Mira's well solo with its own fight, Hall
 reactions trimmed. M2 built the Warden's three phases with the Sing command, the ending and epilogue
 (assets/scripts/ending.evt, on stage maps ep_* from tools/maps/ch8_end.py: copies that drop NPCs/warps, `EXTRA`
-adds lines back, `CELLS` changes single metatiles such as Hob's chair in ep_morning), the credits roll
+adds lines back, `CELLS` changes single metatiles such as Hob's chair in ep_morning; the Hall of Keepers' memories
+play on copies too: mem_tobiah, mem_liss, mem_hob, inits m8_* in ch8.evt, back to the statue through k8_init), the credits roll
 (assets/scripts/credits.txt -> tools/credits.py -> src/menu/credits.asm) and the clear save. Where this doc and ch8.evt differ on the gear puzzle (section 5.2),
 ch8.evt wins: one winder at the entrance, pawls on islands AB and BC.
 
