@@ -198,7 +198,10 @@ def wrap(text):
             speaker = None
             face = FACE_NONE
             m = _SPEAKER_RE.match(page)
-            if m and len(m.group(1)) <= 14:
+            if m and len(m.group(1)) > 14:
+                raise ScriptError(f'{text[:40]!r}: speaker name {m.group(1)!r} is {len(m.group(1))} characters; '
+                                  'the nameplate holds 14 (it would show as narration)')
+            if m:
                 speaker, page = m.group(1), m.group(3)
                 face = face_id(speaker, m.group(2), repr(text[:40]))
             LINE_PX = FACE_LINE_PX if face != FACE_NONE else full
