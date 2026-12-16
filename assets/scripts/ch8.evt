@@ -603,19 +603,23 @@ script m8_liss
 script m8_hob
   hide player
   tint sepia
+  # Hob kneels by the basket at the gap in the lamp's rail (7,7), so he can step up to the lamp for the wick
+  # (cutscene review r17: "trims the wick" played with him still by the basket; 9,7 is the rail)
   spawn 12 babybasket 8 8 down
-  spawn 11 hob 9 8 left
+  spawn 11 hob 7 8 right
   pose 11 kneel
   fadein
   wait 30
   text "Brindle's lamp room at dawn, the sea right up under the harbour wall. On the floor, in a fish basket, a baby with a great deal of hair is trying to eat her own foot."
   text "Hob: Morning. Don't eat that. You'll want it later, for stairs."
   pose 11 none
-  move 11 up face_left
+  move 11 up face_up
+  pose 11 armsup
   text "He trims the wick, shuts the lamp, and sings to it, not loud, the way you'd talk to a dog you liked."
   music keeper
   text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
-  move 11 down face_left
+  pose 11 none
+  move 11 down face_right
   text "Hob: That's the first verse, Mira. The morning one. You'll have it when the lamp's yours. Your mother made me promise."
   wait 30
   # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)

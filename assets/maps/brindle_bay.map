@@ -456,5 +456,26 @@ triggers:
   47 14 b_deep_mud
 signs:
   25 3 b_harbour_bell
+  31 10 b_keel
+  32 10 b_keel
+  33 10 b_keel
+  8 9 b_hull
+  8 10 b_hull
+  9 9 b_hull
+  9 10 b_hull
+  10 9 b_hull
+  10 10 b_hull
+  38 6 b_smack
+  39 6 b_smack
+  40 6 b_smack
+  13 11 b_boat
+  14 11 b_boat
+  15 11 b_boat
+  27 13 b_boat
+  28 13 b_boat
+  5 11 b_flotsam
+  34 14 b_flotsam
+  44 11 b_flotsam
+  17 15 b_flotsam
 chests:
   1 3 gold 30

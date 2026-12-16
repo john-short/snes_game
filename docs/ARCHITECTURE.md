@@ -189,6 +189,11 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
     2,3 (about 6); the follower is given the same speed every frame. Walking into something plays `SFX_BUMP` once per
     bump (`bump_dir`) and walks Mira in place. An A press in the last `A_BUF_PX` px of a step is kept in `a_buf` and
     acted on when the step ends (cleared by `RunScript`, `StartBattle` and warps).
+  - Playtest r2 (Dec 16): after any map load `stair_lock` makes the first turn wait `STAIR_HOLD` (24) frames
+    instead of 7, cleared by the first step (touch slips walked straight back up a stair). NPCs' own wander/pace
+    steps carry `AF_STROLL` and move 1 px a frame (16 frames a cell, slower than Mira); scripted moves keep
+    `actor_speed`. Text (`TextShow`): an A/B *press* while a page types finishes it (`text_skip`); a button still
+    held from the last confirm no longer rushes the next page. Shops (`ShopMenu`) open straight on the Buy list.
   - Battles are a `jsl StartBattle` (A = formation; returns 0 won, 1 lost, 2 fled). A loss without
     `canlose` jumps to `GameOver`.
   - The field menu is `OpenFieldMenu` (bank `$83`). `MnBegin`/`MnEnd` save and restore the field screen.

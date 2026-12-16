@@ -153,7 +153,7 @@ script a6_sister3
   # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
   standoff
   pose self sit
-  text "An old Tidewife is sitting in her tent with her shoes in her lap, as if she has all the time in the world."
+  text "An old Tidewife is sitting on the stones with her shoes in her lap, as if she has all the time in the world."
   text "Tidewife: I was born on a boat, child. I'll not run from a little water."
   text "Mira[sad]: It's not a little. It's all of it, coming back at once. Please."
   text "Tidewife: ...All of it. Well. Then I'd best see it from somewhere high."

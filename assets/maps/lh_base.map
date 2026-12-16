@@ -76,4 +76,5 @@ signs:
   9 4 l_stores
   10 4 l_stores
   6 6 l_desk
+  7 3 l_jars
 init: l_base_init

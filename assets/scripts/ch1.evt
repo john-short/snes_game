@@ -463,6 +463,31 @@ np2:
   end
 
 # ---- shop ----
+# ---- Brindle's beach and seabed: what's lying in the mud (human playtest r2) ----
+script b_keel
+  text "A rowing boat, flipped keel-up where the water dropped her. Someone has chalked a question mark on the planks."
+  end
+
+script b_hull
+  text "An old hull on her side, long before last night. The gulls have the inside of her."
+  end
+
+script b_smack
+  text "A smack sitting on her keel, propped up with oars. Her nets are still wet from yesterday's sea."
+  end
+
+script b_boat
+  text "Her mooring rope still runs down into the mud, as if the sea might come back for her tonight."
+  end
+
+script b_flotsam
+  text "Left behind when the water went. The lid is stove in and it smells of salt fish."
+  end
+
+script l_jars
+  text "Spare wicks and lens rags in stoppered jars, each one labelled in Father's square hand."
+  end
+
 script s_stock
   text "Flour, salt, lamp oil. The prices are chalked fresh this morning, and every one has gone up."
   end

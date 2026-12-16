@@ -36,9 +36,9 @@ legend:
   1 fs30
   2 fs00
   3 fs10
-  4 fs10+stool
-  5 fs20+desk
-  6 fs30+candles
+  4 fs01+candles
+  5 fs11+desk
+  6 fs21+stool
   7 stairs_down
   8 sdg_bl
   9 sdg_br
@@ -52,8 +52,8 @@ map:
   .,$?????????/=.
   .,\|-_~^<_~>(=.
   .,)[]{)}]{)}]=.
-  .,01230124562=.
-  .,)}]{)}]{)}]=.
+  .,01230123012=.
+  .,)}456}]{)}]=.
   .,01230123012=.
   .,)}]{)7]{)}]=.
   .,01230123012=.
@@ -66,7 +66,7 @@ signs:
   3 4 l_bunk
   3 5 l_bunk
   4 4 l_chest
-  11 6 l_candles
-  10 6 l_logbook
+  4 7 l_candles
+  5 7 l_logbook
 chests:
   11 8 remedy 1

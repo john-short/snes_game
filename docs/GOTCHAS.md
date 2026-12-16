@@ -638,6 +638,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   (`battle_fx.ENEMY_FX`). Enemy Art target `ally` (5) = `BtRandomEnemyTarget` (any living enemy, itself included);
   a heal on an undead target deals the same amount as damage (BtHeal), whoever casts it.
 
+- Playtest r2: a container-looking prop (crate, barrel, shelf) that says nothing reads as *broken*, worse than
+  no prop. A painted map's edge that shows open grass or a road running off it reads as a way on: close it with
+  woods (ts_brindle WOODS). A prop drawn inside a wood mass that the player can see but not reach reads as a
+  secret: make it reachable or don't draw it. A sprite whose bottom edge pops between frames reads as a glitch.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **`world_on` stays set during a fight from the world map** (scripts and the bots read it as "on the world"),
   so world-only NMI work must check `bt_on` too (set by StartBattle after the transition, cleared before WorldReenter): the NMI wrote `w_bank` into ch1/ch2's source bank, and the
@@ -873,6 +878,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   to the statue's own tile put Mira on the plinth (review r16). Warp to the floor row below.
 - **`pose X kneel` straight before `pose X none` shows nothing.** Poses hold only until the next pose/face/move; put
   the reset after the line that describes the pose (kennels, review r16).
+- **Repeatable scripts need a play-once guard.** Catches, rest points and save lamps run every time the player
+  uses them; the chain uses some 12-17 times, and identical full scenes read as a broken trigger (review r17). Give
+  the full beat once behind a flag, then a short line.
+- **On a dark map a `pan` shows black.** The lantern circle follows the player, not the camera: walk her toward the
+  subject instead (bell vault, review r17).
 - **`move N aside_X` steps the other way when X is blocked.** A blocked aside step silently goes the opposite
   direction, often onto the actor you meant to clear (wreck hold, abbey vault). Use a plain direction you checked.
 - **Dropping a face: close the box hole first.** TextFaceOff hid the face sprites while the map with the face's hole

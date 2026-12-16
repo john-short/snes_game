@@ -1453,6 +1453,7 @@ TextShow:
                          ; drawn in lag frames (cutscene review r10, the garbage in the portrait slot)
  jsr TextPageStart
  stz text_speed
+ stz text_skip
 @loop:
  jsr TextGetc
  beq @done
@@ -1463,17 +1464,31 @@ TextShow:
  jsl VwfPutChar
  ; typewriter: cfg_msg frames a character (Options > Message speed; 0 = the
  ; whole page at once) unless A/B is held
- lda pad_held
- and #PAD_A | PAD_B
+ ; A or B pressed while it types finishes the page; a fresh press then turns it. A button still held from
+ ; the last page's confirm no longer rushes this one (human playtest r2: "A both speeds up and advances",
+ ; pages often appeared at once)
+ lda text_skip
  bne @fast
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ beq +
+ sta text_skip
+ bra @fast
++
  lda cfg_msg
  and #$00FF
  beq @fast
  sta text_speed
--
+@tw:
  jsl ScriptFrame
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ beq +
+ sta text_skip
+ bra @loop
++
  dec text_speed
- bne -
+ bne @tw
  bra @loop
 @fast:
  ; a whole page drawn at once takes ~5 frames of glyph work: show it as it goes, a frame every 20 characters,
@@ -1503,6 +1518,7 @@ TextShow:
  jsl VwfSync
  jsr TextPageStart
  stz text_speed
+ stz text_skip
  bra @loop
 @done:
  plp
@@ -1710,6 +1726,21 @@ TextWaitConfirm:
  A8
  lda #1
  sta bg3_dirty
+ ; the arrow's removal reaches VRAM before anything clears the canvas: with the box map held back a frame by the
+ ; NMI budget, the next page's cleared canvas showed under the old arrow, an empty page waiting for a press
+ ; (cutscene review r17: 14 such frames). At most 3 frames.
+ lda #3
+ pha                     ; frame counter on the stack (ScriptFrame uses the temporaries)
+-
+ jsl ScriptFrame
+ lda bg3_dirty
+ beq +
+ lda 1,s
+ dec a
+ sta 1,s
+ bne -
++
+ pla
  plp
  rtl
 
