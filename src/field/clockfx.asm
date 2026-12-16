@@ -285,6 +285,7 @@ HandFrame:
  QVRAM HourChr, VRAM_OBJ_TILES + HOUR_TILE * 16, (HOUR_NK * HOUR_ROWS * 3 + 2) * 32
  QVRAM HandXChr, VRAM_OBJ_TILES + 106 * 16, 10 * 32       ; art r18: the near-XII line tiles (clockfx_art EXACT_TILES)
  QVRAM HandXChr + 10 * 32, VRAM_OBJ_TILES + 120 * 16, 8 * 32
+ QVRAM HandXTipChr, VRAM_OBJ_TILES + 241 * 16, 15 * 32   ; art r19: the near-XII tips (clockfx_art EXACT_TIP_TILES)
 +
  .ai16                      ; QVRAM's plp: the assembler tracks widths in line order
  ; where the hands want to be: t3 minute, t4 hour
@@ -378,9 +379,7 @@ HandFrame:
  lda clk_bt
  cmp #BEAT_LAND
  bne +
- lda #GLINT_LEN             ; the landing: a glint at the tip (r15 A/B: the tick wave's bands read as a glitch)
- sta clk_gl
- jsr BloomBeat              ; at XII and after: gold light runs out across the dial
+ jsr BloomBeat              ; gold light runs out across the dial (and a glint on Tick/Tock)              ; at XII and after: gold light runs out across the dial
 +
  lda clk_bt
  cmp #BEAT_LEN
@@ -423,14 +422,15 @@ HandFrame:
  lda clk_ha
  clc
  adc #HAND_AMAX
- asl a                      ; * 34
- sta t3
+ sta t3                     ; * HAND_ROW (22: art r19 packed the table, bank $EB is full)
  asl a
- asl a
+ sta t4
  asl a
  asl a
  clc
+ adc t4
  adc t3
+ asl a
  tax                        ; X = HandTab row
  stx clk_step               ; (pendulum scratch; none in the heart) for the glint's offset
  lda.l HandTab,x
@@ -556,44 +556,56 @@ HandFrame:
 ; further out 4 frames behind it (BL_HIST keeps the hub's level for the last 16 frames, every second one). Tock lights it
 ; halfway (BLOOM_TOCK), each minute of the run sends a pulse out (BLOOM_PULSE over the level), the last minute
 ; lights it whole (16), and it stays lit through the fade. Colours are saved (BL_SNAP) when the bloom starts.
+BLOOM_TICK = 3
 BLOOM_TOCK = 7
 BLOOM_PULSE = 5
 BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
-BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every second frame, (frame_count / 2) & 7
-BL_TR = 31                     ; the gold the dial blooms toward
-BL_TG = 26
-BL_TB = 12
-; per colour: CGRAM index, ring (0 = the hub's; each ring further out follows 4 frames later), most of the way it
-; goes (sixteenths; the inner face stays darker than the rim so the gold hands still read on it). The heart's face
+BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every fourth frame, (frame_count / 4) & 7
+; the golds it blooms toward (r19: one yellow (31,26,12) read olive half way): 0 amber for the outer rings, 3 a
+; near-white gold for the hub's ring
+BloomTgt:
+ .db 31, 21, 7
+ .db 31, 29, 18
+; per colour: CGRAM index, ring (0 = the hub's; each ring further out follows 8 frames later: r19 wants a wave), most of
+; the way it goes (sixteenths; the inner face stays darker than the rim so the gold hands still read on it). The heart's face
 ; is palette 6 (ts_clock FACE/GOLD after unify: 6-7 gold, 8-11 the face's ground, chapter ring, sunburst, halo);
 ; palette 7 (the chair's and stands' cells) holds copies of some, which must follow or they show as dark boxes.
+; Last: its gold in BloomTgt (0 amber, 3 near-white).
 BloomTab:
- .db 96 + 11, 0, 13            ; the hub halo and minute track
- .db 112 + 14, 0, 13
- .db 96 + 10, 1, 11            ; the sunburst
- .db 112 + 13, 1, 11
- .db 96 + 9, 2, 10             ; the chapter ring band
- .db 96 + 6, 3, 14             ; the bars, numerals, bezel
- .db 112 + 5, 3, 14
- .db 96 + 7, 3, 16
- .db 112 + 7, 3, 16
- .db 96 + 8, 3, 3              ; the face's ground, a little
- .db 112 + 3, 3, 3
+ .db 96 + 11, 0, 15, 3            ; the hub halo and minute track
+ .db 112 + 14, 0, 15, 3
+ .db 96 + 10, 1, 13, 0            ; the sunburst
+ .db 112 + 13, 1, 13, 0
+ .db 96 + 9, 2, 12, 0             ; the chapter ring band
+ .db 96 + 6, 3, 14, 0             ; the bars, numerals, bezel
+ .db 112 + 5, 3, 14, 0
+ .db 96 + 7, 3, 16, 0
+ .db 112 + 7, 3, 16, 0
+ .db 96 + 8, 3, 5, 0              ; the face's ground, a little
+ .db 112 + 3, 3, 5, 0
 BLOOM_N = 11
 
-; A beat landed: at XII or past it (Tock, each minute of the run), light the dial.
+; A beat landed. Art r19 ("the bloom is used up early", "glints float", 3rd round): Tick and Tock get the tip glint
+; and light the dial a little and then halfway; the run's minutes get no glint, only a pulse out; the last minute
+; lights it whole (near-white gold).
 BloomBeat:
  .ai16
- lda clk_m1
- dec a
- bpl @out                   ; Tick (before XII): nothing
  lda #F_CK_RUN
  jsl TestFlag
- bne +
- lda #BLOOM_TOCK            ; Tock: halfway
+ bne @run
+ lda #GLINT_LEN
+ sta clk_gl
+ lda clk_m1
+ dec a
+ bmi +
+ lda #BLOOM_TICK            ; Tick
  sta clk_bl
  rts
 +
+ lda #BLOOM_TOCK            ; Tock
+ sta clk_bl
+ rts
+@run:
  lda clk_rb
  cmp #RUN_BEATS
  bcc +
@@ -647,7 +659,8 @@ HandBloom:
  iny
  iny
  iny
- cpy #BLOOM_N * 3
+ iny
+ cpy #BLOOM_N * 4
  bne -
  inc clk_bsv
  ldx #7                     ; and the history starts dark
@@ -660,13 +673,14 @@ HandBloom:
 @saved:
  lda frame_count
  lsr a
+ lsr a
  and #7
  tax
  A8
  lda clk_lv
  sta BL_HIST,x
  A16
- ldy #0                     ; Y = BloomTab row * 3
+ ldy #0                     ; Y = BloomTab row * 4
  stz t4                     ; t4 = BL_SNAP offset (row * 2)
 @col:
  tyx
@@ -675,6 +689,7 @@ HandBloom:
  asl a
  sta t3
  lda frame_count
+ lsr a
  lsr a
  sec
  sbc t3
@@ -688,12 +703,18 @@ HandBloom:
  and #$00FF
  jsr BeatMul                ; level * reach / 16
  sta t5                     ; f (sixteenths) for this colour
+ tyx
+ lda.l BloomTab+3,x         ; its gold (BloomTgt offset)
+ and #$00FF
+ sta clk_cx                 ; (pendulum scratch; none in the heart)
  ldx t4
  lda BL_SNAP,x
  sta t3                     ; the saved colour
  and #$001F                 ; red
  sta t2
- lda #BL_TR
+ ldx clk_cx
+ lda.l BloomTgt+0,x
+ and #$00FF
  sec
  sbc t2
  jsr BeatMul
@@ -708,7 +729,9 @@ HandBloom:
  lsr a
  and #$001F                 ; green
  sta t2
- lda #BL_TG
+ ldx clk_cx
+ lda.l BloomTgt+1,x
+ and #$00FF
  sec
  sbc t2
  jsr BeatMul
@@ -727,7 +750,9 @@ HandBloom:
  lsr a
  and #$001F                 ; blue
  sta t2
- lda #BL_TB
+ ldx clk_cx
+ lda.l BloomTgt+2,x
+ and #$00FF
  sec
  sbc t2
  jsr BeatMul
@@ -755,7 +780,8 @@ HandBloom:
  iny
  iny
  iny
- cpy #BLOOM_N * 3
+ iny
+ cpy #BLOOM_N * 4
  bne @col
  rts
 
@@ -825,8 +851,8 @@ HandGlint:
  pha
  lda t0
  pha
- ldx clk_step               ; art r18: 1 px clear of the point, along the hand (HandTab byte 33: x from the tip tile)
- lda.l HandTab+33,x
+ ldx clk_step               ; the glint's x from the tip tile (HandTab's last byte)
+ lda.l HandTab+HAND_ROW-1,x
  jsr SByte
  clc
  adc t0
@@ -842,7 +868,7 @@ HandGlint:
  lda t1
  pha
  sec
- sbc #8
+ sbc #3                     ; art r19: centred on the point (glint centre 3,3)
  sta t1
  jsr HandPut
  pla
