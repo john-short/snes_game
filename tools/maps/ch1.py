@@ -188,9 +188,9 @@ def tolle_house():
     m, dx = interior('tolle_1f', 15, 13, "Tolle House", exit_to=out('tolle_1f'), door_x=7)
     pic(m, 'hearth', 3, 2)
     m.set(5, 2, 'herbs'); m.set(6, 3, 'jars'); m.set(7, 2, 'pans')
-    m.set(9, 2, 'win'); m.set(11, 2, 'clock'); m.set(12, 2, 'pegs')
+    m.set(9, 2, 'win'); m.set(11, 2, 'clock')
     m.set(9, 3, 'shelf_top'); m.set(9, 4, 'shelf_bot')
-    m.set(12, 4, 'wstairs_up')
+    m.set(12, 2, 'wstairs3_t'); m.set(12, 3, 'wstairs3_m'); m.set(12, 4, 'wstairs3_b')
     m.rect(4, 6, 5, 3, 'rug')
     m.block(5, 7, [['table_l', 'table_meal', 'table_r']])
     m.set(5, 8, 'chair'); m.set(7, 8, 'chair'); m.set(6, 6, 'stool')
@@ -201,6 +201,16 @@ def tolle_house():
     m.warp(12, 4, 'tolle_2f', 12, 5, 'down')
     m.sign(9, 4, 'h_shelf')
     m.sign(3, 3, 'h_hearth'); m.sign(4, 3, 'h_hearth')
+    # everything a new player tries in the first rooms answers (playtest r1: the first objects they
+    # pressed A on said nothing, so they decided only people could be talked to and missed the note)
+    for x in (5, 6, 7):
+        m.sign(x, 7, 'h_table')
+    m.sign(5, 8, 'h_table'); m.sign(7, 8, 'h_table'); m.sign(6, 6, 'h_table')
+    m.sign(11, 3, 'h_clock')
+    m.sign(5, 3, 'h_kitchen'); m.sign(6, 3, 'h_kitchen'); m.sign(7, 3, 'h_kitchen')
+    for xy in ((11, 9), (12, 9), (12, 10), (11, 10)):
+        m.sign(*xy, 'h_stores')
+    m.sign(3, 10, 'h_plant'); m.sign(12, 6, 'h_plant'); m.sign(3, 5, 'h_basket')
     m.write()
     # upper floor: Mira's corner (left) and Father's (right)
     m = Map('tolle_2f', 'interior', 15, 13, 'void', music='SONG_HOME', title='Tolle House')
@@ -219,6 +229,12 @@ def tolle_house():
     m.sign(10, 4, 'h_father_desk')
     m.sign(9, 4, 's6_hob_bed'); m.sign(9, 5, 's6_hob_bed')
     m.sign(4, 4, 'h_dresser')
+    m.sign(3, 4, 'h_mira_bed'); m.sign(3, 5, 'h_mira_bed')
+    m.sign(5, 4, 'h_wardrobe'); m.sign(7, 4, 'h_books'); m.sign(11, 4, 'h_chair')
+    m.sign(3, 9, 'h_plant'); m.sign(8, 9, 'h_lamp')
+    m.sign(11, 9, 'h_trunk'); m.sign(12, 9, 'h_glass')
+    # the stair head: not out of the house before the note is read (Mira sees it herself)
+    m.trigger(12, 5, 'h_stair_note', 'unless NOTE')
     m.init = 'h_wake'
     m.write()
 

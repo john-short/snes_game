@@ -828,13 +828,52 @@ def build_interior(outdir=None, name='interior'):
     ts.add('stairs_up', stairs_up(FS), attr=DOOR)
     ts.add('wstairs_up', stairs_up(PL), attr=DOOR)
 
+    def stairs_up_tall(cols, out):
+        """A wooden stair climbing the back wall into a dark opening, three cells tall (floor cell, then the two
+        wall cells above it): light treads with dark risers between dark stringers, a banister on the open side.
+        The one-cell stairs_up read as a floor patch to the first playtester (Tolle House ground floor)."""
+        c = Canvas(16, 48)
+        c.rect(0, 0, 16, 48, out)
+        c.rect(1, 0, 14, 12, out)                             # the opening in the ceiling
+        c.hline(0, 0, 16, cols[1]); c.vline(0, 0, 12, cols[1]); c.vline(15, 0, 12, cols[1])   # its frame
+        y = 46
+        k = 0
+        while y > 10:
+            c.rect(3, y - 4, 11, 4, cols[3] if k % 2 == 0 else cols[2])   # tread
+            c.hline(3, y - 4, 11, cols[3])                   # nosing catches the light
+            c.hline(3, y, 11, cols[0]) if y < 47 else None   # riser shadow under the next tread
+            c.hline(3, y - 5, 11, out)                       # the step's back edge
+            y -= 6; k += 1
+        c.rect(3, 11, 11, 4, cols[0]); c.hline(3, 11, 11, cols[1])   # the top step, half lost in the dark
+        c.rect(1, 12, 2, 36, cols[0]); c.rect(13, 12, 2, 36, cols[0])   # stringers
+        c.vline(1, 12, 36, cols[1]); c.vline(14, 12, 36, cols[1])
+        for py in range(16, 48, 8):                          # banister posts on the open (left) side
+            c.rect(0, py, 2, 6, cols[3]); c.set(0, py + 5, cols[1])
+        c.vline(0, 12, 36, cols[2])
+        c.hline(0, 47, 16, cols[1])
+        return c
+    st3 = stairs_up_tall(PL, F_OUT)
+    ts.add('wstairs3_t', st3.sub(0, 0, 16, 16), attr=SOLID)
+    ts.add('wstairs3_m', st3.sub(0, 16, 16, 16), attr=SOLID)
+    ts.add('wstairs3_b', st3.sub(0, 32, 16, 16), attr=DOOR)
+
     def stairs_down(base, cols, out):
+        """A stairwell cut in the floor, going down away from the viewer (the player walks up into it):
+        rails both sides, treads that narrow and darken step by step into a black drop at the far end,
+        so it reads as a way down at a glance (the first room of the game: the playtester took the old
+        framed box for a cabinet)."""
         c = base.copy()
-        c.rect(2, 2, 12, 13, out)
-        for k in range(3):
-            y0 = 3 + k * 4
-            c.rect(3 + k, y0, 10 - k, 3, cols[3 - k]); c.hline(3 + k, y0 + 3, 10 - k, out)
-        c.hline(1, 1, 14, cols[3]); c.vline(1, 1, 14, cols[3]); c.vline(14, 1, 14, cols[1])
+        c.rect(0, 0, 16, 16, out)
+        for k in range(4):                                    # nearest (bottom, brightest) first
+            y0 = 12 - k * 4
+            x0, w = 2 + k, 12 - 2 * k
+            c.rect(x0, y0 + 1, w, 3, cols[3 - k])
+            c.hline(x0, y0 + 3, w, cols[max(0, 2 - k)])       # the tread's near lip, a shade down
+            c.hline(x0, y0, w, out)                           # the drop behind each step
+        c.rect(0, 0, 16, 2, out)
+        for x in (1, 14):                                     # handrails along both sides
+            c.vline(x, 1, 15, cols[3]); c.set(x, 15, cols[2])
+        c.vline(0, 0, 16, out); c.vline(15, 0, 16, out)
         return c
     ts.add('stairs_down', stairs_down(floors['stone'], FS, S_OUT), attr=DOOR)
     ts.add('wstairs_down', stairs_down(wood, PL, F_OUT), attr=DOOR)
@@ -907,6 +946,15 @@ def build_interior(outdir=None, name='interior'):
         cv.rect(4, 6, 8, 4, WD[3]); cv.hline(4, 6, 8, WD[4])
         cv.rect(4, 10, 2, 4, WD[1]); cv.rect(10, 10, 2, 4, WD[1])
     obj('chair', chair, attr=0)
+
+    def chair_hi(cv):                       # the keeper's high-backed chair: its back, standing in the cell above the
+        cv.rect(3, 3, 2, 13, WD[1]); cv.rect(11, 3, 2, 13, WD[1])     # seat (`chair`), so it shows over a sitter
+        cv.set(3, 2, WD[3]); cv.set(12, 2, WD[3]); cv.rect(3, 1, 2, 1, WD[2]); cv.rect(11, 1, 2, 1, WD[2])
+        cv.rect(5, 4, 6, 3, WD[2]); cv.hline(5, 4, 6, WD[4]); cv.hline(5, 6, 6, WD[1])
+        for x in (6, 9):
+            cv.rect(x, 7, 1, 9, WD[2])
+        cv.rect(5, 11, 6, 2, WD[3])
+    obj('chair_hi', chair_hi, attr=0, shadow=False)
 
     def stool(cv):
         K.lit_ellipse(cv, 7.5, 7, 4.5, 2.5, [WD[2], WD[3], WD[4]])

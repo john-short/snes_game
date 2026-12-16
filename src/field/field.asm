@@ -412,6 +412,7 @@ FieldMain:
  bra @loop
 
 ; Handle input for the player (actor 0).
+TURN_HOLD = 7            ; frames a new direction must be held from a standstill before Mira walks
 PlayerControl:
  php
  AI16
@@ -435,7 +436,12 @@ PlayerControl:
  bne @done
  bra @idle2
 @idle:
+ lda #1
+ sta walk_stand
+ bra @input
 @idle2:
+ stz walk_stand          ; arrived with a direction still held: keep walking, no turn pause
+@input:
  jsr PlayerSlide         ; on ice: carried on, no input
  bcs @done
  lda pad_pressed
@@ -470,9 +476,31 @@ PlayerControl:
 +
  lda pad_held
  and #PAD_RIGHT
- beq @done
+ beq @nodir
  lda #3
 @move:
+ ; From a standstill a new direction only turns Mira in place; she walks once it
+ ; has been held TURN_HOLD frames (playtest: a light tap stepped a whole cell).
+ ; The facing direction, or a held direction at the end of a step, walks at once.
+ ldy walk_stand
+ beq @go
+ cmp actor_dir
+ beq @same
+ sta actor_dir
+ ldx #0
+ jsr ActorSetFrame
+ lda #TURN_HOLD
+ sta walk_hold
+ bra @done
+@same:
+ ldy walk_hold
+ beq @go
+ dec walk_hold
+ bra @done
+@nodir:
+ stz walk_hold
+ bra @done
+@go:
  jsl ActorTryMove
  bcs @bump
  ; first frame of the step

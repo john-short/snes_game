@@ -122,6 +122,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Any `WaitFrame` inside a frame's build hands a half-built OAM to the NMI: the actors not drawn yet vanish for a
   frame. `DmaQueueVram` over its budget does that (it waits); it now sets `oam_hold`. A new wait inside
   ScriptFrame/DrawActors needs the same.
+- An NMI that runs past vblank blacks the top lines of the picture (forced blank is on until its end). The field
+  NMI has a byte budget (`NMI_BUDGET` in nmi.asm): anything new that uploads from the NMI in the field must count
+  against it. Measured on snes9x: 3.5 KB of uploads (OAM in) ended near line 249, 3.9 KB on line 3, 5.2 KB on
+  line 9-14; many small queue entries cost more than their bytes. `LS_PALCHECK` logs TOPBAND for such frames.
 - CGRAM writes must finish inside vblank. HDMA ch4 (the window gradient) writes CGADD on every picture line, even
   under forced blank, so a palette or queued colour upload that runs past line 224 (an NMI held off by a long
   main-loop DMA, or a heavy upload frame) lands on the wrong colours and stays until the next whole upload (r9:
@@ -295,6 +299,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   lamp, and the catch script's own niche was in reach, so the party was caught again and again.
 
 ## Testing traps
+- A bot that taps a direction the player is not facing only turns her (PlayerControl `TURN_HOLD`); to walk, hold it
+  (`Driver.step` does, it waits for the cell to change). `Driver.face` / `Nav.talk` rely on the turn.
 - **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
   vblank, the game runs at 30 fps or less and a 1-2 frame tap (drive.tap) can fall between reads. Dec 14: battles ran
   at 15-30 fps (BdBuild about a scanline per line, plus EmBuild, FX and sprites), and Rime isle ran at 30 (aurora build).
@@ -334,6 +340,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
+- **Every object a new player can face in the opening rooms answers A** (tolle_2f / tolle_1f: beds, wardrobe, books,
+  chair, lamp, trunk, crates, table, clock, pegs, kitchen, stores, plants). The first human playtester pressed A on a
+  few silent props, decided only people could be talked to, and never found the desk note that gates the lighthouse
+  path. Teach by response, never by a controls tip. A story gate on a prop also needs an in-world nudge where the
+  player would otherwise walk past it (tolle_2f `h_stair_note`: Mira spots the note at the stair head, `unless NOTE`).
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
   (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames for PartyPosX 160/212/186/238; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). Wide beasts are drawn narrower (`painted.WIDE_MAX`) and the back row may stand up to `LIFT_MAX` tiles further back (cost `LIFT_COST` px a tile); pixels in the 16 px band left of the zone (`GUTTER`) count `GUTTER_W` (0.25) each, a soft margin (sprite review r4); `LARGE_RIGHT` is 15 tiles (x 120) since r4. 5 formations (bosses 13-15 tiles wide with an add, crypt1, vash) still can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
@@ -726,8 +737,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the field comes back dark too.
 - **Captions and the results panel are filled unseen** (VwfPrep, VwfSync), then DrawWindow + VwfMap put box and text up
   in one BG3 map upload: drawing the box first showed it empty for 2-4 frames (FX review r4).
-- **The hero hurt flash is half-white for 3 frames** (`(c >> 1) + 15` per channel, FxHurtTint), the same as the
-  enemies' hit flash; the red casts read as a flat red silhouette in two reviews.
+- **The hero hurt flash is 2 frames a quarter of the way to white (`c - c/4 + 7`), then 4 an eighth (`c - c/8 + 3`)**
+  (FxHurtTint). Half-white halved the shading, and any red cast goes magenta-flat on night stages, whose colour math
+  reaches the heroes (pal_buf is warmer than the screen): "Pell is a solid orange silhouette" (sprite review r5).
 - **The boss tear's mosaic is a fine grain (size 0-4)**: blocks up to 16 px read as a crude pixelate (Hoarfrost).
 - **Enemy hit flash**: the first 2 frames go 3/4 of the way to white per channel (`31 - (31-c)/4`, one
   eor/lsr/and/eor per colour: `t5 = 33` in BtWhitenEnemyPal), then the half-white frames; the half flash alone
@@ -1078,6 +1090,13 @@ merge, since an edit to the same line by two threads keeps both versions.
   bounce carry the Warden arms' numbers under the caption (r10 P1-3).
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
+- A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Heal numbers are the HP actually gained (BtAddHp/BtFullRestore -> BtShowGained; bt_dmg is kept for the next
+  target): full-HP heroes show 0 instead of the nominal amount (r11 P1-3).
+- The status rows' LP right edge is x 140 (canvas), 8 px clear of the ailment tags at 148/157; the "LP" header
+  canvas is drawn 1 px in to stay over it.
+- The Warden's Mode 7 face moves itself: BtM7Punch adds a wind-up (m7_fa -14, m7_fz -10, ease 2) to its attacks and
+  BtM7Hurt (from BtDealDamage) a knock-back (m7_fz -20, m7_fa +-7, ease 1) when hit (sprite review r5).
 - COLDATA writes of zero don't clear channels: a party Art's SUB tint over the Warden face met the ring's green and
   blue and read red. In the face phase, party-side subtract tints are forced to half-strength grey (`$E0`).
 - HDMA ch7's per-line CGADSUB is indirect: it reads `cgadsub_hdma` (copied by the NMI), never `cgadsub_shadow`.
@@ -1115,3 +1134,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`QVRAM` ends with `plp`, but the assembler tracks register widths in line order**: after it, a 16-bit
   immediate (`lda #F_SOME_FLAG` past 255) fails with "value does not fit in 1 byte" unless you write `.ai16`
   after the macro (clockfx HandFrame).
+- Hiding part of a sprite line "behind" a background prop by skipping whole 8x8 OBJ pieces inside a box cuts the
+  line visibly short (Ch8 art r17: the minute hand lost 15-20 px near the XII lamp and its tip glint floated alone).
+  Move the prop out of the path instead, or mask per pixel.

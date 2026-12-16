@@ -8,7 +8,7 @@
 
 # ===========================================================================
 # The heart, after the song (clock_heart: Orla in the chair at 16,18; the lamp stands at
-# twelve 18,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
+# twelve 20,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
 # ===========================================================================
 script e8_after
   music keeper_v1           # the Sing song carries on from the fight (audio r2 P2-3)
@@ -63,10 +63,10 @@ script e8_after
   pose 10 none
   boxtop off
   text "Then Orla stands up out of the chair."
-  move 10 up2 right up
+  move 10 up3 right5
   hide 10
   # art r16: Orla beside the XII lamp, clear of the hands' path to I
-  spawn 10 orla 20 15 left
+  spawn 10 orla 21 15 left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
   tint warm4
@@ -182,9 +182,8 @@ script e8_morning
   text "Mira[happy]: \"Wake, little lamp, and look about; the night came in, the tide went out...\""
   # she goes to him while she sings, and he wakes with her beside the chair (review r10: the line played with
   # them five tiles apart, neither facing the other)
-  move player down left3 up2 face_left
-  pose 10 none
-  move 10 face_right
+  # Hob stays seated in his chair (3,5; ch8_end CELLS): `face` would clear the pose (review r11: he read as standing)
+  move player down left3 up3 face_left
   text "In the chair, Father opens his eyes."
   text "Mira[happy]: \"Go round, go round for everyone...\""
   text "Hob: \"...and I'll be here when day is done.\""
@@ -200,7 +199,7 @@ script e8_morning
   text "Mira[happy]: It isn't a story. It's a rite. Somebody'll have to go down again, some winter. It doesn't have to be me every time. It goes round."
   text "Hob opens his mouth, and shuts it again, and doesn't say anything at all."
   pose player none
-  text "He picks up his stick and lays it across his knees. He doesn't get up."
+  text "He's quiet for a long while, looking at the lamp. He doesn't get up."
   text "Hob: It's yours. The lamp. I'm not giving it to you. It was always going to be yours. I was only keeping it warm."
   text "Mira[happy]: You'll still have to help. Your knees are terrible, but your hands are good."
   text "Hob: My knees are fine."
@@ -241,6 +240,8 @@ script e8_ep_gallow
   spawn 10 durrow 15 19 down
   spawn 11 teo 20 22 left
   spawn 12 villager_f2 11 23 right
+  # her net heaped on an upturned crate beside her (review r11: only narrated)
+  spawn 15 netcrate 12 23 down
   music port
   flood 25
   fadein
@@ -253,8 +254,7 @@ script e8_ep_gallow
   emote 11 music 40
   text "Teo: Look! Look at it! Don't need the stick! Well, I need the stick a bit. I need the brace. But look, I'm standing on a quay and it's got sea next to it!"
   face 11 left
-  text "Bessa is mending her net on an upturned crate, the water slapping at the quay below her boots."
-  face 12 down
+  text "Bessa is mending her net over an upturned crate, the water slapping at the quay below her boots."
   text "Bessa: Fifty years I've mended nets on this quay. Never thought I'd miss the noise of water under it. Listen to it."
   ifnot IB_TALKED -> out
   # the Tern's people walk in along the quay from the cutter's end (review r7: narrated only)
@@ -357,7 +357,10 @@ script e8_ep_veil
   spawn 11 scholar 21 19 up
   spawn 12 novice 23 20 up
   spawn 13 villager_f2 25 19 up
-  spawn 14 solenne 26 17 left
+  # Solenne sits on the basin's front rim (25,16), seated from the start (review r11: "sitting on the steps"
+  # read as standing on open paving)
+  spawn 14 solenne 25 16 down
+  pose 14 sit
   pan 23 18 8
   music veil
   fadein
@@ -367,8 +370,7 @@ script e8_ep_veil
   text "Pell[sad]: I've lost my place."
   text "Student: You were on the escapement, Master Quine. It lets the time out one tooth at a time. You said that's what a keeper does, too. Lets the light out a bit at a time, so it lasts."
   text "Pell[happy]: Did I? That's rather good. Write that down. ...I'll write that down."
-  pose 14 sit
-  text "At the back of the square, Archivist Solenne is sitting on the steps with a letter on her knee, reading it for the third time."
+  text "On the fountain's rim, Archivist Solenne is sitting with a letter on her knee, reading it for the third time."
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."
   # the clerks file in behind Fenwick during their line (review r7: they were only narrated)

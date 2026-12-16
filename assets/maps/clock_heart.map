@@ -7,21 +7,21 @@
 # reach: open 11 17
 # reach: open 11 19
 # reach: open 11 20
-# reach: open 17 14
-# reach: open 17 15
 # reach: open 17 22
 # reach: open 17 23
 # reach: open 17 25
-# reach: open 18 12
-# reach: open 18 14
-# reach: open 18 15
 # reach: open 18 22
 # reach: open 18 23
 # reach: open 18 25
-# reach: open 19 12
 # reach: open 19 14
 # reach: open 19 15
 # reach: open 19 25
+# reach: open 20 12
+# reach: open 20 14
+# reach: open 20 15
+# reach: open 21 12
+# reach: open 21 14
+# reach: open 21 15
 # reach: open 21 17
 # reach: open 21 19
 # reach: open 21 20
@@ -58,14 +58,14 @@ legend:
   < clock_heart_lit_ix_11_17
   > clock_heart_lit_ix_11_19
   ( clock_heart_lit_ix_11_20
-  ) clock_heart_lit4_17_14
-  [ clock_heart_lit4_17_15
-  ] clock_heart_lit4_18_12
-  { clock_heart_lit4_18_14
-  } clock_heart_lit4_18_15
-  0 clock_heart_lit4_19_12
-  1 clock_heart_lit4_19_14
-  2 clock_heart_lit4_19_15
+  ) clock_heart_lit4_19_14
+  [ clock_heart_lit4_19_15
+  ] clock_heart_lit4_20_12
+  { clock_heart_lit4_20_14
+  } clock_heart_lit4_20_15
+  0 clock_heart_lit4_21_12
+  1 clock_heart_lit4_21_14
+  2 clock_heart_lit4_21_15
   3 void
   4 clock_heart_12_7
   5 clock_heart_13_7

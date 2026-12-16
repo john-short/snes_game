@@ -190,6 +190,8 @@ wk_on:         .res 2      ; slots in use
 wk_tsave:      .res 16     ; t0-t7 across WalkTick (ScriptFrame's callers keep counters in them)
 wk_y:          .res 2      ; WalkTick: the slot being stepped
 wk_d:          .res 2      ; WalkTick: an aside step's first direction
+walk_hold:     .res 2      ; PlayerControl: frames left before a turn-in-place becomes a walk
+walk_stand:    .res 2      ; PlayerControl: nonzero = this frame's input came from a standstill
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
@@ -298,6 +300,7 @@ clk_gl:        .res 2      ; glint frames left at the minute tip
 clk_kick:      .res 2      ; start a tick wave now (a beat landed)
 clk_rn:        .res 2      ; CK_RUN: frame in the minute, minutes run
 clk_rb:        .res 2
+clk_sw:        .res 2      ; frame of the spark running round the dial (0 = none; HandRim)
 clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
 stage_ram_end:
 .endv
