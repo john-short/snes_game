@@ -1174,3 +1174,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   colour) pairs each screen area uses (Ch8 art r18: blooming only palette 6 left a dark box round the chair).
 - A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
   runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.
+- Script `wait N` takes one byte: `wait 330` waits 74 frames. Chain waits for anything over 255 (Ch8 art r19).
+- A mock A/B of a sprite over a still map render can disagree with the game: the copper hour hand won 3/3 on the
+  dark map render and lost 0/3 in game over the lit dial. Judge the real capture before shipping.
