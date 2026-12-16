@@ -327,7 +327,9 @@ def the_warden(variant='warden'):
                 '#1c1c2c', '#2c3040', '#44505c', '#6a7880',                         # 8-11 iron arms
                 '#d0e8f0', '#f8f8f0',                                             # 12-13 her light
                 '#80b8e0',                                                        # 14 light shade (cool)
-                '#e8e0c0'])                                                       # 15 dial face
+                '#e8e0c0' if variant != 'song' else '#c4ccd8'])                  # 15 dial face
+    # (Ch8 art r30: the sung gold face read as a mask in the halo's own hue: the sung dial face is a cool pale
+    # pewter, so her warm face and the warming robe stand off it at every verse)
     BR = [2, 3, 4, 5, 6, 7]
     IR = [8, 9, 10, 11]
     L = [14, 12, 13]
@@ -440,11 +442,11 @@ def the_warden(variant='warden'):
     else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
         for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
             S(ex, 32, 2, 2)                                         # (r25: three-pixel arcs read as spectacles)
-            S(ex, 30, 4, 2)                                         # r26: soft brows, dark lids for contrast
+            S(ex, 30, 4 if variant != 'song' else 3, 2)             # r26: soft brows, dark lids (r30: darker)
         S(cx + 4, 38, 5)                                            # r24 (blotchy): one soft chin shade, no more
     S(cx + 5, 34, 14 if variant != 'song' else 6)                   # nose shade
     if variant == 'song':                                           # singing: the mouth open, a soft round O
-        S(cx + 4, 36, 3); S(cx + 4, 37, 2)
+        S(cx + 4, 36, 3, 1.6); S(cx + 4, 37, 2, 1.6)               # r30: a wider open mouth
         # Ch8 art r28 (a flat oval with dash eyes): form for the sung face. The far cheek and jaw in shade, a lit
         # cheek and nose bridge toward the dial light, a fringe dipping onto the brow, a lock of hair framing the
         # far side, lashes under the lids
@@ -722,7 +724,7 @@ def _warden_arm(kind, pose=0):
                [(3, -1), (8, -3), (12, -3), (14, 0)],                                      # stays inside
                [(1, 3), (4, 9), (8, 13), (11, 13)])                                        # its columns
         for f in fan:
-            pts = [(min(25, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
+            pts = [(min(23, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
             p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
             p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
@@ -743,7 +745,7 @@ def _warden_arm(kind, pose=0):
         # at rest, swung back 40 degrees for the wind-up, reeled up short and out for the strike
         # r28: inside its own columns (the swing back read as reaching over the Claw): hanging, drawn up and
         # back, flung out and up
-        top = [(24.0, yb - 43), (19.0, yb - 52), (26.0, yb - 57)][pose]
+        top = [(24.0, yb - 43), (21.5, yb - 52), (26.0, yb - 57)][pose]   # r30: less swing back (touched the Claw)
         n = int(math.hypot(top[0] - 24.5, top[1] - jt[1] - 3))
         for k in range(n):
             x = 24.5 + (top[0] - 24.5) * k / n

@@ -564,7 +564,7 @@ TEMPLATES = [
     T('glim_up', OR_FEET, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
     # Orla's release: the lights rise out of her body, not off the floor (glim_up starts at the picture's feet, which
     # for her is the pedestal's base: Ch8 art r27 P1, two stars sat on the floor below it)
-    T('release_up', OR_TGT, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, ry=10, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
+    T('release_up', OR_TGT, 'STARS', 2, 2, 20, count=8, stagger=2, rx=14, ry=10, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
     T('rad_star', OR_SKY, 'STAR', 2, 2, 20, count=4, stagger=3, rx=28, vy=60, rvx=8, flags=F_BLINK),
     T('starfall', OR_SKY, 'STAR', 2, 1, 24, count=4, stagger=6, rx=24, vx=-20, vy=72, rvx=6, dx=40),
     T('starhit', OR_TGT, 'IMPACT', 3, 2, 10, count=4, stagger=6, rx=16, ry=12, flags=F_ONCE),
@@ -1128,11 +1128,15 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # lifts the shadows toward amber instead)
     # (Ch8 art r26: she washed out to a flat white-yellow shape: a softer stage lift, and the palette lerp runs
     # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
-    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 6, 3, 0, 40), ('rect', 'release_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
+    # (Ch8 art r30: the wash was nearly as big as the finale bloom: 4,2,0)
+    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 4, 2, 0, 40), ('rect', 'release_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 4), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
     # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
     # (Ch8 art r29: she vanished in a hard cut) she dissolves upward, line by line, as the lights leave her
-    ('wait', 30), ('shred', 32, 2), ('wait', 34), ('erase',), ('untint', 30), ('wait', 30), ('end',))
+    # (r30: the line-by-line shred read as a raster tear and the throne went in one step) she melts into blocks of
+    # light: BG1 mosaic ramps up over 24 frames (she is the only enemy left, so only her picture blurs), then the
+    # erase at full mosaic; the glints above end before it, so none float over the empty housing
+    ('wait', 30), ('mosaic', 12, 24), ('wait', 28), ('erase',), ('mosaic', 0, 1), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))
