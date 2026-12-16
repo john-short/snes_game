@@ -139,6 +139,20 @@ def brindle():
     b.npc(32, 27 - dy, 'villager_m2', 'up', 'wander', 'b_boatman')
     b.npc(21, 30 - dy, 'teo', 'left', 'still', 'b6_teo', 'if S6_TOLD')   # Ch6: the Gristle beside the pier
     b.chest(1, 23 - dy, 'gold', 30)
+    # the seabed's wrecks and flotsam answer A (human playtest r2: he tried the keel-up boat, a crate, a barrel)
+    for x in (31, 32, 33):
+        b.sign(x, 30 - dy, 'b_keel')
+    for x in (8, 9, 10):
+        for y in (29, 30):
+            b.sign(x, y - dy, 'b_hull')
+    for x in (38, 39, 40):
+        b.sign(x, 26 - dy, 'b_smack')
+    for x in (13, 14, 15):
+        b.sign(x, 31 - dy, 'b_boat')
+    for x in (27, 28):
+        b.sign(x, 33 - dy, 'b_boat')
+    for (x, y) in ((5, 31), (34, 34), (44, 31), (17, 35)):
+        b.sign(x, y - dy, 'b_flotsam')
     for x in range(48):                       # the mud is too soft past the boats
         if x != 20:
             b.trigger(x, 34 - dy, 'b_deep_mud')
@@ -338,6 +352,7 @@ def lighthouse_maps():
     for xy in ((3, 5), (4, 4), (3, 6), (9, 4), (10, 4)):
         m.sign(*xy, 'l_stores')
     m.sign(6, 6, 'l_desk')
+    m.sign(7, 3, 'l_jars')
     m.set(3, 8, 'stairs_down')                # hidden until the floor gives way
     m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
@@ -352,12 +367,14 @@ def lighthouse_maps():
     m.set(11, 4, 'stairs_up')
     m.set(4, 2, 'swin'); m.set(8, 2, 'chart'); m.set(10, 2, 'swin')
     m.set(3, 4, 'bedr_top'); m.set(3, 5, 'bedr_bot'); m.set(4, 4, 'trunk')
-    m.set(10, 6, 'desk'); m.set(9, 6, 'stool'); m.set(11, 6, 'candles')
-    m.sign(3, 4, 'l_bunk'); m.sign(3, 5, 'l_bunk'); m.sign(4, 4, 'l_chest'); m.sign(11, 6, 'l_candles')
+    # the desk sits west of the stair foot: arriving from the lamp room at 11,5 you face open floor and the
+    # chest, not a desk and candles that bounce you back up the stairs (human playtest r2)
+    m.set(5, 7, 'desk'); m.set(6, 7, 'stool'); m.set(4, 7, 'candles')
+    m.sign(3, 4, 'l_bunk'); m.sign(3, 5, 'l_bunk'); m.sign(4, 4, 'l_chest'); m.sign(4, 7, 'l_candles')
     m.warp(7, 9, 'lh_base', 11, 5, 'down')
     m.warp(11, 4, 'lh_lamp', 7, 8, 'up')
     m.chest(11, 8, 'remedy', 1)
-    m.sign(10, 6, 'l_logbook')
+    m.sign(5, 7, 'l_logbook')
     m.write()
     # lamp room: glass all round, the great lens on its pedestal, brass rail
     m = Map('lh_lamp', 'interior', 15, 12, 'void', music='SONG_LIGHTHOUSE', title='Lamp Room')

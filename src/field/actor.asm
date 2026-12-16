@@ -8,6 +8,7 @@ AF_VISIBLE = $02
 AF_SOLID   = $04
 AF_FIXDIR  = $08
 AF_WATCH   = $10               ; a guard with a sight cone (sight.asm)
+AF_STROLL  = $40               ; an NPC's own wander/pace step: 1 px/frame (16 f/cell), slower than Mira (playtest r2)
 AF_POSE    = $20               ; holding a pose frame (stage op pose): ActorSetFrame leaves actor_frame alone
 
 MT_STILL  = 0
@@ -440,6 +441,12 @@ ActorStep:
  tay
  lda actor_speed,x
  sta t7
+ lda actor_flags,x
+ and #AF_STROLL
+ beq +
+ lda #1
+ sta t7
++
  ; x += dx*speed
  lda DirDX,y
  beq @noxm
@@ -479,6 +486,9 @@ ActorStep:
  sta actor_move,x
  bne @moving
  ; arrived: snap to tile
+ lda actor_flags,x
+ and #$FFBF                ; ~AF_STROLL
+ sta actor_flags,x
  lda actor_tx,x
  asl a
  asl a
@@ -501,6 +511,26 @@ ActorStep:
  plp
  clc
  rtl
+
+; NpcThink's own steps stroll (AF_STROLL): set before ActorTryMove, dropped again if the step was refused
+; (carry set). Keeps A and carry.
+NpcStrollOn:
+ pha
+ lda actor_flags,x
+ ora #AF_STROLL
+ sta actor_flags,x
+ pla
+ rts
+NpcStrollOff:
+ bcc +
+ pha
+ lda actor_flags,x
+ and #$FFBF                ; ~AF_STROLL
+ sta actor_flags,x
+ pla
+ sec
++
+ rts
 
 ; Autonomous NPC movement for actors 1..15.
 NpcThink:
@@ -589,7 +619,9 @@ NpcThink:
  cmp #49
  bcs @toofar
  pla
+ jsr NpcStrollOn
  jsl ActorTryMove
+ jsr NpcStrollOff
  jmp @next
 @toofar:
  pla
@@ -611,7 +643,9 @@ NpcThink:
 +
  lda #1
 @pace:
+ jsr NpcStrollOn
  jsl ActorTryMove
+ jsr NpcStrollOff
  bcs +
  jmp @next
 +

@@ -12,6 +12,16 @@ ShopMenu:
  sta m_shop
  jsr MnBegin
  stz m_main
+ ; open on the wares: a Buy/Sell/Leave row over an empty panel read as an empty shop (human playtest r2).
+ ; B from the list falls back to the row as before.
+ jsr MnShopScreen
+ lda #2
+ sta t0
+ lda #6
+ sta t1
+ jsr MnCursor
+ jsr MnCursorKeep
+ jsr MnShopBuy
 @top:
  jsr MnShopScreen
 @mode:
