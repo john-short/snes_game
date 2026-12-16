@@ -497,8 +497,8 @@ walk-ups come from behind her instead of out of her sprite.
 - **aurora** (also map flag `aurora` 1024: rime_isle): two ribbons (windows 1 and 2, every 2 lines) drift and
   breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`, 8 fade levels x 64 phases: full above screen line 48, gone from line 104, so only the
   sky band glows and the snow and tower brick below stay untinted); anchored to half the camera.
-- **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
-  down. Liss's log on rime_top. `memory void` also hides the map at the blur's peak (TM = BG3 + OBJ, TMW 0, both
+- **memory**: the flashback filter: the stage tint 1 (sepia) on or off, a straight cut (`MEM_MOS` = 1 skips the
+  BG1/BG2 mosaic ramp; raise it to bring the mosaic back: review r20 still read 4 px blocks as garbage). Liss's log on rime_top. `memory void` also hides the map at the cut (TM = BG3 + OBJ, TMW 0, both
   kept in `hw_void` for `memory off`): the memory's people stand in a sepia void. For memories of another place
   (review r13 read the void as a missing map: clock_keepers now warps to sepia copies of the real rooms instead,
   mem_* maps, ch8.evt m8_*). The stage tint `sepia` adds to BG1, BG2 and OBJ, not the backdrop.

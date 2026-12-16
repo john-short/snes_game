@@ -2300,6 +2300,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r20 (review r20 7.2/10 fixes, milestones/cutscene-r20, Dec 16)
+- Vista: the relights start at scale 320 (the 1:1 start showed the world map's coarse blocks) and no longer turn
+  (the 4-step turn read as a tilted glitch). Memory flashbacks cut straight to the sepia tint, no mosaic
+  (`MEM_MOS` 1: 4 px blocks still read as garbage).
+- Ch5 yard climax plays on the open stones south of the barracks (a fade sets the party there): no column against
+  the map's west edge. At the Argus lever Osk stands right behind Mira (his hands over hers), Tamsin at his shoulder.
+- Gull den: Hob's journal lies spilled in front of the heap (10,11; tools/maps/ch1.py), so Mira reads it outside
+  the nest; play_ch1 talks to it from (10,12).
+- Epilogue lines rewritten to what is on screen: Gallow (the Tern's captain and a sailor walk in), Hask (fishing at
+  the edge, Osk looks down at the water), the fort cheer is heard from out of sight; ep_dusk shows the sea lights
+  in the sky circle (`sky 7`) under Mira's look out.
+
 ## Cutscene staging r19 (review r19 7.0/10 fixes, milestones/cutscene-r19, Dec 16)
 - Wreck hold: Osk kneels, Teo gets up on his shoulder, and the two walk to the ladder together (r19: Teo vanished
   on the lift).

@@ -1156,15 +1156,18 @@ script f5_argus
   hide follower
   # Mira a step into the yard, Hob behind her, the party spread a tile apart on the open stones (chain lint,
   # review r14: they came out of the passage stacked in one column, Hob on Osk and Pell)
-  setpos player 4 19
+  # (review r19-r20: in the 4-wide lane by the west wall they stood in one column against the screen edge: the
+  # scene now plays on the open stones south of the barracks, the camera off the map edge)
+  fadeout
+  setpos player 7 23
   face player right
-  spawn 10 hob 2 19 right
-  party osk 11 2 17 right
-  party pell 12 2 21 right
-  party tamsin 13 2 23 right
+  spawn 10 hob 5 23 right
+  party osk 11 4 25 right
+  party pell 12 9 25 left
+  party tamsin 13 3 21 right
+  fadein
   move 11 right
-  move 12 right
-  move 13 right
+  move 13 down face_right
   text "Out into the yard. The beam goes over the guns, and on."
   music none
   emote 12 question 50
@@ -1233,8 +1236,10 @@ script f5_lever
   text "It gives a hand's width and sticks. The beam stutters, goes out, comes back."
   # they come up round the lever, close enough to put their hands on it (cutscene review r16: "Osk's hand closes
   # over hers" played with all four standing apart)
-  party osk 0 rel 1 0 up
-  party tamsin 0 rel 2 0 left
+  # (review r20: four in a row read as standing apart: Osk now right behind her with his hands over hers, Tamsin
+  # at his shoulder, Pell on the lever's end beside her)
+  party osk 0 rel 0 1 up
+  party tamsin 0 rel 1 1 up
   party pell 0 rel -1 0 up
   emote pell excl 40
   text "Pell[surprised]: Again! It's going!"

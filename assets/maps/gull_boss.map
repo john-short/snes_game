@@ -70,7 +70,7 @@ map:
   ........./_,..........
   .........&4=..........
 npcs:
-  10 10 journal down still g_journal
+  10 11 journal down still g_journal
   10 10 shell_heap down still g_heap unless HERMIT_DEAD
 warps:
   10 2 gull_3 19 28 up
