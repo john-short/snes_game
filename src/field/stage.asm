@@ -464,9 +464,11 @@ NearGap:
  .db $FD, 0,  3, 0
  .dw $8080
 
-; behind and beside the player first, then further out (dx, dy as signed bytes)
+; beside the player first, then further out (dx, dy as signed bytes). Never a tile straight above or below her:
+; a 24 px sprite a row off draws over the other's head (chain lint, cutscene review r14: "Mira on Osk's head").
 NearCells:
- .db $FF, 0,  1, 0,  0, 1,  $FF, 1,  1, 1,  $FE, 0,  2, 0,  0, 2,  $FF, $FF,  1, $FF,  $FE, 1,  2, 1,  0, $FF
+ .db $FF, 0,  1, 0,  $FF, 1,  1, 1,  $FE, 0,  2, 0,  0, 2,  $FF, $FF,  1, $FF,  $FE, 1,  2, 1,  $FE, $FF
+ .db 2, $FF,  $FD, 0,  3, 0,  0, $FE
  .dw $8080
 
 ; st_t4 = the direction from (st_t2, st_t3) toward the player (0 down 1 up 2 left 3 right).

@@ -194,8 +194,6 @@ script f5_capture
   wait 20
   move 11 down2
   move 12 down2
-  move 13 up
-  move 14 up
   text "Marines come out of the dark on both sides, muskets level. They've been waiting in the shadow of the wall the whole time."
   music fort
   move 10 down3
@@ -215,8 +213,6 @@ script f5_capture
   text "He turns the lantern over, curious, the way a man looks at a shell, and hooks it on his belt."
   text "Vash: The Varrin to the kennels. The boy to the chart room, he has a page to finish. The girl in a cell, by herself."
   text "Vash: And somebody wake the lieutenant. Tell her the keeper's daughter came after all."
-  move 11 down
-  move 12 down
   fadeout
   lightbeam off
   leave osk
@@ -370,6 +366,8 @@ script f5_hound
   end
 
 script f5_osk
+  # a step back from the chain post so she isn't on his head (chain lint)
+  move player down face_up
   cast tamsin
   text "Osk[surprised]: Mira."
   emote 1 dots 40
@@ -629,7 +627,7 @@ shut:
 
 script f5_tamsin_bunk
   if OSK_TALKED -> camp2
-  ifnot OSK_FREED -> rest
+  ifnot OSK_FREED -> plain
   setflag OSK_TALKED
   text "A bunk made up tight enough to bounce a coin. A sea chest at its foot with T. HALE stencilled on the lid."
   # Mira at the bunk's foot (28,10); Tamsin up and to her left, Pell back on the open floor, Osk back by the
@@ -663,15 +661,16 @@ script f5_tamsin_bunk
   goto rest
 camp2:
   if CAMP2 -> camp3
-  ifnot PELL_FREED -> rest
+  ifnot PELL_FREED -> plain
   setflag CAMP2
   fadeout
-  # huddled round the bunk, not a line along the wall (review r8)
+  # a loose ring on the open floor in front of the bunk, a clear tile between everyone (review r8: a line along
+  # the wall; review r14: piled in the bunk corner)
   setpos player 28 10
   face player down
-  party tamsin 0 27 9 right
-  party osk 0 29 9 left
-  party pell 0 26 10 right
+  party tamsin 0 26 9 right
+  party osk 0 24 10 right
+  party pell 0 26 11 right
   pose player sit
   pose osk sit
   pose pell sit
@@ -702,8 +701,8 @@ klog:
   text "Tamsin[happy]: Inspectors always come back. It's the worst thing about us."
   goto rest
 camp3:
-  if CAMP3 -> rest
-  ifnot SIG_SEEN -> rest
+  if CAMP3 -> plain
+  ifnot SIG_SEEN -> plain
   setflag CAMP3
   fadeout
   # Mira and Tamsin talking across the floor; Pell a step off, Osk at his shoulder to lean on (review r8: a row)
@@ -729,6 +728,24 @@ camp3:
   text "Tamsin[sad]: He asked my name. Nobody on the whole circuit asked my name. He said, the lamp will remember you, lieutenant. I thought it was a threat."
   text "Mira[happy]: It wasn't. That's just how he talks about lamps."
   text "Tamsin[sad]: I know that now. ...I'd like to hear him say it again. Even if it is a threat."
+  goto rest
+plain:
+  # a plain rest: whoever is with Mira sits down round the bunk for the rest line (cutscene review r14: the
+  # line says "their feet" while Mira stood alone)
+  ifnot TAMSIN_JOINED -> rest
+  fadeout
+  setpos player 28 10
+  face player down
+  party tamsin 0 26 9 right
+  pose tamsin sit
+  ifnot OSK_FREED -> pfade
+  party osk 0 24 10 right
+  pose osk sit
+  ifnot PELL_FREED -> pfade
+  party pell 0 26 11 right
+  pose pell sit
+pfade:
+  fadein
 rest:
   pose player none
   text "Tamsin's bunk. Nobody will search it."
@@ -1040,11 +1057,14 @@ script f5_argus
   if ARGUS_BROKEN -> done
   ifnot HOB_FREED -> done
   hide follower
-  spawn 10 hob 1 18 right
-  # the party comes out of the passage with Mira (slots 11-13)
-  party osk 11 1 17 right
-  party pell 12 1 19 right
-  party tamsin 13 1 20 right
+  # Mira a step into the yard, Hob behind her, the party spread a tile apart on the open stones (chain lint,
+  # review r14: they came out of the passage stacked in one column, Hob on Osk and Pell)
+  setpos player 4 19
+  face player right
+  spawn 10 hob 2 19 right
+  party osk 11 2 17 right
+  party pell 12 2 21 right
+  party tamsin 13 2 23 right
   move 11 right
   move 12 right
   move 13 right

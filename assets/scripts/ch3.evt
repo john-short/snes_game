@@ -585,7 +585,7 @@ script k_abbess
   music sorrow
   # Osk kneels in on Mira's other side
   party osk 10 here left
-  move 10 aside_down
+  move 10 aside_right
   face 10 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."

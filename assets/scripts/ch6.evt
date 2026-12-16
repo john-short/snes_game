@@ -508,7 +508,11 @@ hot:
   setflag K6_F1
   fadein
   text "Inside, the ground floor is one round hall. A channel cut across it once carried seawater in from the reef to cool the vents. It carries lava now: a slow orange river, crusting and cracking, between the door and the stair."
-  cast pell osk
+  # up out of the doorway first, the two of them stepping in either side of her: in the door's two-tile neck
+  # `cast` stacked them behind her (chain lint, review r14)
+  move player up3
+  party pell 0 rel -2 -1 right
+  party osk 0 rel 2 -1 left
   emote pell question 40
   text "Pell[surprised]: That's... Is that rock? Liquid rock? Inside a lighthouse?"
   text "Osk: The vents feed into the channels. The old keepers turned the water through with valve wheels. Look, there's one, by the wall."
@@ -550,7 +554,11 @@ script k6_f2_init
   fadein
   text "The second floor. Two channels run down the hall from the walls, west and east. The western one runs bright with the lava the valve below sent up, right across the way to the stair."
   text "Beyond it, at the foot of the stair, a vent in the landing fires a column of steam straight up into the stairwell."
-  cast osk tamsin
+  # up out of the doorway first, the two of them stepping in either side of her: in the door's two-tile neck
+  # `cast` stacked them behind her (chain lint, review r14)
+  move player up3
+  party osk 0 rel -2 -1 right
+  party tamsin 0 rel 2 -1 left
   text "Osk: There. In the middle. Another wheel."
   text "Tamsin: And one more, past the east channel. That one's got a pipe running up the wall toward the stair."
 done:
@@ -800,11 +808,12 @@ shown:
 script k6_names
   if SK_NAMES -> done
   setflag SK_NAMES
-  # the party climbs up behind Mira (slots 10-12)
+  # the party climbs up behind Mira (slots 10-12), Osk stopping a row short of her, Tamsin a tile out to the left
+  # (chain lint, review r14: Osk stood a tile straight below her, then Tamsin stepped up under his kneel)
   party osk 10 11 21 up
   party pell 11 12 22 up
-  party tamsin 12 10 22 up
-  move 10 up2
+  party tamsin 12 9 22 up
+  move 10 up
   move 11 up2
   move 12 up2
   text "The steps are cut with names. Thousands of them, in the old Varrin letters, small and close, worn by feet, one name on top of the next where there was no more room."
@@ -823,14 +832,14 @@ script k6_names
   pose 11 bow
   wait 30
   text "Pell, very quietly, takes off his hat."
-  move 12 up face_up
+  face 12 up
   text "Tamsin[sad]: Then let's get him home."
   pose 11 none
   pose 10 none
   face 10 right
   wait 20
   text "Osk[sad]: Yeah. ...Yeah."
-  move 10 right face_up
+  face 10 up
   hide 10
   hide 11
   hide 12
@@ -907,9 +916,10 @@ script k6_matron
   spawn 13 varrin_elder 10 24 up
   spawn 14 senn 11 24 up
   speed 13 1
-  move 13 up4
+  # at the head of the stair, a clear row below Tamsin (chain lint, review r14: they walked up onto her and Pell)
+  move 13 up
   text "Footsteps on the stair. Elder Senn arrives first, wheezing, wrapped in his good blanket. Elder Maro behind him, slower, a clay jar of fish oil on her hip."
-  move 14 up4
+  move 14 up
   face player down
   emote 13 excl 40
   text "Elder Senn: We missed it. We missed the whole thing. Did it have teeth? It had teeth."

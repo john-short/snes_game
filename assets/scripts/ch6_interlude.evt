@@ -290,6 +290,9 @@ script a6_safe
   spawn 15 tidewife 19 12 up
   music abbey
   boxtop off                # the chancel and its people are up top: the box at the bottom, over the water (review r7)
+  # two black frames so the camera jump from setpos reaches the flood's HDMA waterline before the fade-in starts
+  # (cutscene review r14: the first lit frame drew the water band at the old camera's line, a split frame)
+  wait 2
   fadein
   # they walk up during the line (stage op walk: the text runs while they climb), and sit once all are up
   speed 10 1                # a slow climb: they are still coming up while the line reads

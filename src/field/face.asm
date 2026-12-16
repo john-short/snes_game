@@ -204,6 +204,20 @@ FaceOff:
  plp
  rtl
 
+; Close the face's hole in the box map (the canvas back under it) while the face still shows: TextFaceOff waits
+; for that map to go up before FaceOff hides the face (cutscene review r14: with the NMI budget holding the map a
+; frame, the hole showed the field under it in an empty box's portrait corner).
+FaceUnhole:
+ php
+ AI16
+ lda face_cur
+ beq +
+ lda #0
+ jsr FaceCells
++
+ plp
+ rtl
+
 ; Punch the box interior under the face out to the empty tile.
 FaceHole:
  php
