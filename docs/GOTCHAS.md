@@ -1232,3 +1232,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Dark amber reads olive/khaki when INIDISP dims it (the Deep Clock's fade): shift the colours toward red as the
   brightness falls (util.asm FadeEmber) and touch only the colours you mean to: warming whole palettes made the
   walls' dithered greys show a red checker.
+- A palette colour shift during a brightness fade (FadeEmber) changes dark colours far more, relatively, than
+  bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
+  only bright colours.
