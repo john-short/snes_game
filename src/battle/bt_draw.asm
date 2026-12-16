@@ -140,12 +140,29 @@ BtDrawSprites:
  jsr BtDrawPopups
  jsr BtDrawFx
  jsl FxDraw
+ ; sprite review r5 P1-1: a hero out of the line (dashing in, striking, walking back)
+ ; is drawn first, so it passes over the heroes it runs past instead of merging
+ ldx bt_cur
+ cpx #NB_PARTY*2
+ bcs @nofirst
+ lda b_offx,x
+ beq @nofirst
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @nofirst
+ jsr BtDrawMember
+@nofirst:
  ; party, front row (last slot) first so it overlaps the row behind
  ldx #NB_PARTY*2-2
 -
  lda b_flags,x
  and #BF_PRESENT
  beq +
+ cpx bt_cur
+ bne @draw
+ lda b_offx,x
+ bne +                   ; already drawn on top
+@draw:
  jsr BtDrawMember
 +
  dex

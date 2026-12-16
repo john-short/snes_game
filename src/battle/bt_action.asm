@@ -779,7 +779,7 @@ BtAttackAnim:
  ; sprite review r4 P1-1/P1-2: every hero dashes out of the line to the strike mark
  ; (centre x BT_STRIKE_X) before the swing, so the strike reads as a real step in and
  ; Tamsin fires from in front of the party, not through the hero beside her.
- ; Mira's slot is already there: she keeps her 13 px step.
+ ; r5 P1-1: the mark is 30 px in front of Mira's slot, so she steps in too.
  lda #POSE_READY
  sta b_pose,x
 @dash:
@@ -868,6 +868,32 @@ BtAttackAnim:
 @enemy:
  ; wind-up, lunge, then the flash at contact: the old 12-frame flash from the start
  ; turned the whole lunge into a white silhouette (sprite review r3 P2-7, Corvane)
+ lda b_flags,x
+ and #BF_BOSS
+ beq @minor
+ ; sprite review r5 P1-2 (bosses still read as one pose): a boss coils further and holds
+ ; it, then thrusts to +22 px (the SWAY bosses lean back and pitch forward with it)
+ ldy #4                  ; draw back 8 px over 4 frames
+-
+ dec b_offx,x
+ dec b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #6
+ jsr BtWait
+ ldx bt_cur
+ ldy #5
+-
+ lda b_offx,x
+ clc
+ adc #6
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ bra @contact
+@minor:
  ldy #4                  ; draw back 4 px over 4 frames
 -
  dec b_offx,x
@@ -883,6 +909,7 @@ BtAttackAnim:
  jsr BtFrame
  dey
  bne -
+@contact:
  lda #4
  sta b_flash,x
  lda #9
@@ -936,16 +963,18 @@ BtAttackAnim:
  lda #FX_HIT_ENEMY
 ++
  jsr BtHitSpark
- ldx bt_cur              ; and back (the lunge)
- ldy #4
+ ldx bt_cur              ; and back (the lunge), 5 px a frame
 -
  lda b_offx,x
  sec
- sbc #4
+ sbc #5
+ bmi +
+ beq +
  sta b_offx,x
  jsr BtFrame
- dey
- bne -
+ ldx bt_cur
+ bra -
++
  stz b_offx,x
  lda #5
  jsr BtWait

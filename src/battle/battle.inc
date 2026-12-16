@@ -109,7 +109,8 @@ OBJ_MARK = 204
 OBJ_SHADOW = 192                      ; 8x8 left, middle (repeat), right
 PAL_UI = 7                           ; sprite palette for cursor / white digits
 POSE_IDLE = 0
-BT_STRIKE_X = 150         ; hero centre x at the strike (BtAttackAnim dash; sprite review r4)
+BT_STRIKE_X = 116         ; hero centre x at the strike (BtAttackAnim dash; sprite review r4). r5 P1-1: was 150,
+                          ; inside Mira's slot (160): runners now stop 30 px in front of her body
 POSE_READY = 1
 POSE_WINDUP = 2
 POSE_STRIKE = 3
