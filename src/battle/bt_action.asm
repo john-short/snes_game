@@ -767,7 +767,24 @@ BtActionEnd:
  inx
  cpx #NB*2
  bne -
+ stz t0                    ; staggered numbers still waiting (BtShowNumberOn): the last one gets its full time
+ ldx #0
+-
+ lda pop_t,x
+ sec
+ sbc #POP_FRAMES
+ bcc +
+ cmp t0
+ bcc +
+ sta t0
++
+ inx
+ inx
+ cpx #16
+ bne -
  tya
+ clc
+ adc t0
  ply
  plx
  jsr BtWait

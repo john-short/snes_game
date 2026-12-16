@@ -49,6 +49,11 @@ StartBattle:
  sta inidisp_shadow
  A16
  jsr BtLoop
+ lda spc_song            ; the fanfare fades with the picture, not over 16 more black frames after it
+ beq +                   ; (BattleExitToField; FX review r11 P1-4: ~48 f of black to the field)
+ lda #$00FE
+ jsl SpcFade
++
  jsl FadeOut
  jsl FxOff
  jsr BdOff

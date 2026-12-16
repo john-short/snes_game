@@ -22,7 +22,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): brindle, brindle_bay (was village, Dec 15), interior, cave, cave_tide, cave_deep, seabed, gallow_harbour (was port), wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
-|  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
+|  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (LZR since Dec 16: tools/lzr.py, `LzrUpload`, ~3x faster to load), `LzTilesUpload` (field/map.asm, gone) decoded each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
@@ -81,7 +81,7 @@ that overflows is reported by the assembler.
 | `$7EA600-$A647` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646` |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
-| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads; in battle LzrUpload's (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
+| `$7FC000-$7FFFFF` | LzrUpload's buffer: one 16 KB chunk of a tileset's tiles while a map loads, and of battle art (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
 str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28, status 29, arts bitmask 30 (4 bytes).
