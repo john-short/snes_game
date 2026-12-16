@@ -1,209 +1,247 @@
 # Onboarding: teaching the player through play
 
-Read this before you change the opening, Chapter 1, field controls, or anything a new
-player meets in their first hour. It turns the research in
-`/mnt/project-files/research/onboarding/report.md` (sources there) into a plan for
-Lantern Sea. Written Dec 16, 2026 after the first outside human playtest (dev 4e025efb).
+Read this before you change the opening, Chapters 1-2, field controls, battle feedback, or
+anything a new player meets in their first two hours. It turns the research in
+`/mnt/project-files/research/onboarding/report.md` into a plan for Lantern Sea. Part 2 of
+that report covers Valve's commentary nodes and talks, cited by node. It was written
+Dec 16, 2026 after the first outside human playtest (dev 4e025efb) and revised the same day
+for the deeper early-game pass (dev ed145771).
 
-**John's rule:** never spell out controls with tutorial text, and don't paper over the
-problem with examine text on everything. The player must learn by playing, without
-noticing they are being taught.
+**John's brief:** never spell out controls with tutorial text, and don't paper over problems
+with examine text on everything. Set the player's expectations in the early game without
+making the answer painfully obvious. The player should feel they figured things out on their
+own, even though the designer planted every piece of the answer. All they did was absorb the
+lesson, and they should feel good about it.
 
-## 1. What went wrong, and why
+## 1. What went wrong in playtest r1
 
-| Playtest finding | Root cause (what the game taught) |
+| Finding | What the game taught |
 |---|---|
-| Pressed A on props, nothing happened, concluded "only people respond" | The first 2-3 experiments in `tolle_2f` (bed, wardrobe, shelf near the spawn) were silent: no text, no sound, no motion. The player formed the rule "objects are scenery" in the first minute and then played correctly by it. Valve's commentary calls this *misteaching*. |
-| Never read Hob's note; blocked later by Wynn | The key (note on the desk) and the lock (Wynn, east edge of the village) are two maps apart. The note is a small pale shape among many. Nothing in the room points to it. |
-| Couldn't see the stairs | Stair tiles are wood on a wood floor, in the top-right corner, matching the floor's hue and value, with no motion or light near them. They read as floorboards (screenshot `research/onboarding/playtest_r1_tolle_1f.png`). |
-| "Who she?" | The prologue introduces Hob and the lamp, then the game cuts to a portrait labelled "Mira" with no setup. |
-| Movement "too sensitive", "slippery" | Our walk is 8 frames a tile (2 px/frame): the speed the grid-RPG reference uses for *running* (it walks 16 frames a tile). Every tap is a full step (no tap-to-turn), so lining up with a desk means overshooting. Walls give no sound or animation, and an A press at nothing gives nothing, so the player can't tell "didn't register" from "not allowed". |
+| Pressed A on props, got nothing, concluded only people respond | The first 2-3 experiments in `tolle_2f` were silent: no text, no sound, no motion. The rule "objects are scenery" formed in the first minute. Valve calls this misteaching (HL2 cn_117, cn_132). |
+| Never read Hob's note; blocked later by Wynn | The thing to find (the note) and the thing that checks for it (Wynn) were two maps apart, and nothing in the room singled the note out. |
+| Couldn't see the stairs | Wood on wood, in a corner, with no light or motion near them. |
+| "Who she?" | The prologue introduces Hob, then a portrait labelled "Mira" appears with no setup. |
+| Movement slippery, too sensitive | Walk takes 8 frames a tile, which is the reference grid RPG's *run* speed (it walks at 16). Every tap stepped. Walls made no sound. |
 
-The objects aren't the root problem. **The player formed wrong rules, and the room gave
-them no way to tell the right rules apart.** The fix is to design which rules form, and in what order.
+## 2. How players come to feel they figured it out
 
-## 2. The rules of the game we must teach (the interaction contract)
+These are the methods this plan uses. Each is drawn from a published source, cited in the report.
 
-These hold for the whole game. Chapter 1 exists partly to make them second nature.
+1. **Show, confirm, twist.** A verb is first *shown* where nothing can go wrong, then
+   *confirmed* in a low-stakes use, then used *in a new way* (Episode One "3stepapproach").
+   The test comes last and feels earned.
+2. **Prime, then let them own the insight.** Plant every piece of a solution earlier, in
+   places that feel incidental: a sound, an object, a line of story. The final step is
+   always the player's (Portal 2 "Bonk Heads"). The "aha" is the player assembling
+   pieces they didn't know they were given.
+3. **Never stop the game to teach** (HL2 cn_119, cn_124). Lessons are events in the world,
+   not lectures.
+4. **What characters react to teaches what the game accepts** (HL2 cn_141). NPCs notice the
+   player, companions react to the world, enemies flinch from what hurts them.
+5. **No narrated answers.** Characters may *react* (an emote, a gasp), *remember*
+   (story), or *restate the goal* ("Father went to the lamp"). They never say the
+   solution unprompted. Unsolicited hints are disliked; help *on request* is welcome
+   (Episode One "alyxthekey", "alyxnag").
+6. **Lead the eye with the world, not arrows**: motion, light, sound, contrast, framing
+   (HL2 cn_134 birds to the Citadel; Portal warm light on the cube; Episode Two pinned
+   zombie showing the sawblade).
+7. **Signal that it's safe to try** (HL2 cn_096, cn_120). Early on, experiments must never
+   punish.
+8. **Make the critical things foolproof, the clever things optional** (Episode Two 219).
+   Nobody gets stuck on the main path. Optional secrets reward the curious.
+9. **Refresh before the test** (Portal chamber 12, Episode Two 202). A verb not used for a
+   while gets a quick safe reuse before it matters.
+10. **Every input answers** (Steam Dev Days 2016 "close the loop"). A step, a bump, a press
+    of A, a hit in battle: each gets a perceivable response that tells the player something.
 
-1. **Every input answers.** A step moves you, a bump thuds, a tap turns you, A on a person
-   or a thing gets a reaction. Silence only happens when you press A at empty floor.
-2. **If you can walk up to it and it looks like a thing, it responds.** Free-standing,
-   reachable props (furniture, crates, barrels, machines, chests, signs, wells, boats) always
-   have a script. Things that are only scenery are drawn *as* scenery: in the wall band,
-   above reach, behind counters, low contrast, part of the floor or wall pattern.
-   When a prop can't earn a meaningful response, **cut the prop**; don't give it a filler line.
-3. **A response tells you something you wanted to know**: a clue, a character beat,
-   an item, a change in the world. Not "It's a chair."
-4. **The way forward is the most visible thing on the screen.** Exits, stairs and the
-   next objective get the strongest contrast, a light source, and if possible motion, and
-   sit in the line of travel, not in a corner.
-5. **Warm light means "something here".** It fits the game's theme (lamps, lanterns,
-   the keeper's light). Use warm light pools, glows and the HDMA glow on the critical-path
-   object or exit in a room, and don't spend the warmest light on decoration.
-6. **Lock beside key.** When progress needs a discovery, the gate sits in the same room or
-   the next screen, never maps away.
-7. **Show, then do.** Before the player needs a verb, a character does it or looks at it once.
-8. **Hints are in character and name goals, never buttons.** "Father's left something on
-   his desk" is fine. "Press A" is not.
+## 3. Audit: what currently gives the answer away
 
-## 3. Priority plan
+Everything below either narrates a solution, takes control away to perform it, or is planned to.
+Replace each one before the next fresh-eyes test.
 
-Implementer: the thread "Make the opening scene readable to new players". The other
-threads keep their areas (portraits thread owns P3 Mira's face).
+| Where | What it does now | Why it's hand-holding | Replace with |
+|---|---|---|---|
+| `h_stair_note` (ch1.evt, trigger at tolle_2f 12,5, PR 175) | Mira gasps, says "There's a paper on Father's desk", and auto-walks to the desk | Narrates the answer and plays the step for the player | **The world acts, the player does.** When Mira reaches the stair head without the note, the draught from the stairwell lifts the paper off the desk. It flutters across the floor (sprite, `sfx` paper rustle) and settles on the top step: an object (NPC sprite) that blocks the stair cell. No words. Walking into it gives the bump thud; pressing A reads it. The player "notices the note" themselves. |
+| ONBOARDING r1 P1.3 "Mira turns to look at the note" | (planned, never built) | A gaze cue that points at the answer | **Drop it.** The note's light and flutter do the leading. |
+| ONBOARDING r1 P2 "Rhee's tonics" nudge after low HP | (planned, never built) | Unsolicited hint | **Drop it.** If players don't heal, fix the fight (section 5, B1-B3). |
+| `h_wake` line "Maybe he's still up at the lamp" | Restates a goal | OK: a goal, not a solution | Keep. |
+| `l_lamp_scene` (lh_lamp): "There's a draught coming up the stairs. From underneath the tower? The storeroom! Under all those crates." | Tells the player exactly where to go and what to move | Narrated solution | Keep the thrum and the shake. Add `sfx` crash from below, then Mira only says "That came from below the tower." On `lh_base` after LAMP_SEEN, the crate heap is visibly toppled across the old spot, with draught specks (tile animation) and cold light around it. The player connects "crash below" + "toppled crates" + "draught" themselves. `l_crates` keeps its shove. |
+| `g_exit` (Gull Cave mouth) before the journal: "I should search the den first" | Turns the player back and names where to go | Mild: a story gate | Soften to a reaction only: "Mira[sad]: Father came this way for a reason." plus `move player up`. The den's shell heap with broken lanterns already draws the eye. |
+| `f_mawline` (flats): Osk counts the breaths and the stones simply appear | The puzzle is solved in a cutscene | Takes the solution away from the player | See C5: Osk *shows* the rhythm once; the player times the crossing. |
+| `f_bank`: Osk says "Follow the bank to the stone cairn" | Restates a destination | OK: a companion pointing at a landmark | Keep, but make the cairn visible from the bank (a tall stacked silhouette breaking the trench edge). |
+| `w_capstan` before the bar: "Every capstan bar has gone from its sockets" | Names the missing piece, not where it is | Good: a lock shown before its key | Keep. This is the model for every puzzle. |
+| `go_durrow` sending Mira to Osk at the moorings | An NPC tells you who to find | Normal: people give directions | Keep. |
 
-### P1: before the next human playtest
+## 4. The interaction contract (whole game)
 
-**P1.1 The prologue introduces Mira and shows the note being left ("who she" + key before lock).**
-After the lamp goes out, cut to the Tolle house at night (dim palette or the `glow` op
-in cold). Hob climbs the stairs with a lantern, stops by Mira's bed, leaves a folded paper
-on his desk, looks at her, and goes down the stairs. One or two lines at most, for example
-"Hob: Sleep, Mira. I'll be back before you wake." Fade to morning.
-This does three jobs without one instruction: names Mira and her relationship to the man
-we just met; *shows* that something waits on the desk (the player will look there); and
-shows the stairs being used, so the player has seen where the exit is.
-(Story check: Hob writes "Don't follow" because he knows her; seeing him hesitate at her
-bed makes the line land harder. Keep it within the ch1 day ledger: he leaves before dawn.)
+1. **Every input answers.** A step moves you, a bump thuds, a tap turns you, A on a person or
+   a thing gets a reaction; a hit in battle tells you how well it worked.
+2. **If you can walk up to it and it looks like a thing, it responds.** Things that are only
+   scenery are drawn as scenery (in the wall band, out of reach, low contrast). If a prop
+   can't earn a meaningful response, cut the prop.
+3. **A response tells you something you wanted**: a clue, a feeling, an item, a change.
+4. **The way forward is the most visible thing on screen**: contrast, light, motion, and it
+   sits in the line of travel.
+5. **Warm light means "something here".** The lantern theme does the signposting:
+   shrines, the next door, the object that matters get the warm light.
+6. **What you need to find sits beside the thing that checks for it** (same room or the next screen).
+7. **Show, confirm, twist** for every verb.
+8. **Hints are on request only, in character, and name goals, never buttons or solutions.**
 
-**P1.2 The bedroom is the training room. Prune it, then make every reachable thing count.**
-`tolle_2f` today has about 15 props for an 11x7 floor. Cut it to roughly 6-8 reachable
-things that each say something about Mira, Hob or the morning, for example:
+## 5. The early-game lesson ladder (Chapters 1-2)
 
-| Thing | What it teaches or tells |
-|---|---|
-| Window (Mira starts facing it or next to it) | The first A press should land here or on the bed. Mira looks out: the harbour is mud, the boats lie on their sides. This is the *why* of the game, delivered as the reward for the very first press. |
-| Mira's bed / dresser (pin) | Character and the pin that Rhee reacts to later (already written). |
-| Hob's desk with the note | The objective. See P1.3. |
-| Hob's bed (unslept) | Clue: he never went to bed. |
-| Stairwell | The exit. See P1.4. |
+Each row is one thing the player must leave knowing. *Show* primes it where nothing can go
+wrong. *Confirm* is the first real use, with low stakes. *Twist* uses it in a new way, often
+combined with an earlier lesson. *Test* is where it matters. Map and script names are in
+`tools/maps/ch1.py`, `tools/maps/ch2.py`, `assets/scripts/ch1.evt` and `ch2.evt`.
 
-Remove or push into the wall band anything that would need a filler line (spare crate,
-duplicate shelf, lone plant). The branch already has examine lines for every prop: keep the
-ones that pass rule 3 for the props that survive the prune, and delete the rest along with
-their props. The first floor (`tolle_1f`) gets the same treatment, with fewer props and
-the hearth (banked fire: Hob expects to be gone long) and the door as the strong objects.
-Mira starts the room able to reach the window or the bed in 1-2 steps; her first scripted
-move should leave her *facing a responsive object*, not open floor (today she ends at 4,5
-facing down at nothing).
+### A. Field
 
-**P1.3 The note is the most noticeable object in the room, and Mira looks at it.**
-- Make it bright paper on the dark desk (highest value contrast in the room), in the
-  window's light pool (`floor_lit` / a warm glow on that cell).
-- Give it motion: a 2-frame flutter in the draught from the stairwell (tile animation).
-  Motion beats every static cue for attention, and the draught ties the note to the stairs.
-- In the wake beat, after "Father?", Mira turns to face Hob's side of the room
-  (gaze cue; no line needed). The player has also just watched Hob put the note there (P1.1).
-- Same-room fallback: if the player reaches the stairwell without NOTE, Mira notices the
-  paper and steps to the desk (already built as trigger `h_stair_note` on the branch).
-  That is the lock beside the key. Track whether testers hit it: if more than 1 in 5 do,
-  the note still isn't visible enough.
-- Wynn keeps his lines but stops being the place a new player first learns they missed something.
-
-**P1.4 The stairs read as stairs from across the room.**
-- Draw the 2F stairwell as an opening in the floor: dark well with visible tread edges and
-  a railing or newel post on the open side, so its silhouette breaks the floor pattern.
-  The 1F stairs up: steps rising into the wall with lighter tread fronts and a banister.
-- Pull the stairwell out of the corner if the layout allows (into the open floor along
-  the right wall), so it sits in the line of travel from the desk.
-- Light: a warm wash coming up the well on 2F (the hearth below), cold draught specks
-  optional. On 1F, daylight at the door, warm glow at the foot of the stairs.
-- Check: in a grey-scale screenshot, the stairs must still be the highest-contrast
-  shape on their wall (see section 5, stair contrast check).
-
-**P1.5 Movement: precise first, then fast.**
-- **Tap-to-turn**: a press shorter than a few frames, in a direction other than the facing
-  one, turns Mira in place without stepping. Holding walks. (Started on the branch as
-  `TURN_HOLD` 5 frames; keep it, tune by playtest.)
-- **Walk slower, run on B.** Move walk from 8 to about 12 frames a tile (alternate 1-1-2 px),
-  keep B as run at about 6 frames a tile (or the current 8). The reference walks at 16 and
-  runs at 8, which some players find slow for a game our size, so 12 is a middle to test.
-  Put both in named constants so a playtest can try 12 vs 16 without code changes.
-  **Warning:** walk speed changes step timing for every emulator bot in `tools/emu/`;
-  run the full gate (`python3 tools/gate.py --full`) and fix the bots in the same PR.
-- **Bump feedback**: walking into a solid cell plays `sfx thud` (quiet, rate-limited to
-  once per bump, not every frame held) and a short walk-in-place; skip the sound at doors and
-  warps, as the reference does.
-- **Buffer A**: an A press during the last few frames of a step is acted on when the step
-  ends, so a player who presses as they arrive isn't ignored.
-
-### P2: the rest of Chapter 1 as a skill ladder
-
-Use introduce, develop, twist, test, one new verb at a time and no more than about three
-new things at once. Lantern Sea's Chapter 1 already has most of the material in the right order:
-
-| Skill | Introduce (safe) | Develop | Twist / combine | Test |
+| Lesson | Show | Confirm | Twist | Test |
 |---|---|---|---|---|
-| Move, turn, examine | Bedroom (P1.2) | Tolle 1F | Village (bigger, people) | Lighthouse logbook and lens clues |
-| Follow the way forward | Stairs (P1.4), door | Village: the lighthouse path lit and framed | Lighthouse stairs | Gull Cave: the exit you have to find |
-| Talk to people | First villager stands near the Tolle door and turns toward Mira as she steps out (motion + gaze), with a line that points at the lighthouse | Rhee's gift (a reward for talking) | Wynn: talking reveals a condition | Ch2 Gallow, where talking finds the way |
-| Open chests | **The first chest on the critical path, in plain view**, before any optional ones (today the first chests are off-path at 44,8 and on the bay). Contents used soon: a Tonic. | Off-path village chests reward exploring | Gull Cave chests behind a small detour | Optional chests in Ch2 |
-| Change the world by interacting | Lighthouse: the crates the thrum knocked over (you shove them, a trapdoor appears) | Gull Cave sluice wheel drains the cut | Combine: the drained cut opens a new route | Ch2 puzzles |
-| Heal and save at a shrine | Lighthouse shrine: lit warm, placed in the line of travel before the cave | Gull Cave shrine | | Every later dungeon |
-| Battle basics | **First fight is a fish tank**: one weak enemy, nothing that can hurt much, so Attack and an Art can be tried safely. Make the first Gull Cave encounter fixed, not random. | Mixed groups in Gull Cave | Using a Tonic when it matters (Rhee's gift, just in time) | Hermit King |
+| **A1 Move, turn, bump** | `tolle_2f`: Mira wakes in a small, safe room | Lining up with the window or desk using tap-to-turn; walls thud | Village crowds (`brindle`: NPCs pace and wander) | Gull Cave's narrow ledges |
+| **A2 Things respond to A** | Prologue (P1.1) shows Hob *handling* things: lifting the lantern, setting the paper down | The first press lands: Mira's spawn faces the window. "No waves" becomes the drained harbour seen from the window, the game's *why*, as the reward for the first press | `tolle_1f` hearth: the banked fire is a clue (Hob expects to be gone long) | `lh_stair` logbook, `lh_lamp` lens: clues that move the story |
+| **A3 Find the note (the first "aha")** | Prologue: Hob sets something on his desk in passing, not in close-up | The note is the brightest object in the room, in the window's light pool, fluttering in the draught | If missed: the draught carries it to the stair head, so it blocks the way (section 3) | Wynn (`b_guard_path`) asks about it; the player already has it and feels clever |
+| **A4 The way forward reads** | Prologue: Hob goes down the stairs with his lantern (the stairs are used before they're needed) | `tolle_2f` stairwell redrawn as an opening with rail and warm light from below; `tolle_1f` door in daylight | `brindle`: the lighthouse is framed at the end of the path, its door the warmest thing on the headland; Wynn stands in the gap | Gull Cave: draughts, light and water lead to exits |
+| **A5 People talk, and talking opens things** | Old Ennis (14,8) is a few steps from the Tolle door (7,7), turned toward it | Rhee (`i_rhee`): talking gets a gift | Wynn: talking reveals a condition you already meet | Gallow: Durrow sends you to Osk; Osk ignores Mira until she has heard of him (`g_osk`, HEARD_OSK): talk to the right person first |
+| **A6 Chests hold things worth having** | `brindle` chest at 44,8, beside the lighthouse door on the main path | `lh_stair` remedy (11,8) in plain view | Gull Cave side passages (gull_1 7,22 tonic; gull_2 38,4 smoke pot at a dead end): detours pay | `gristle` harpoon for Osk; `wreck_flood` cutlass and harpoon behind detours |
+| **A7 Shrines heal and record** | `lh_base` shrine (9,9): the only lit thing in a dead tower (warm light) | First Gull Cave shrine (gull_2 18,9), in the hub | Shrine before the den (gull_3 22,27): "last light before" teaches that a shrine means a fight is coming | Halvard shrines; every later dungeon |
+| **A8 Change the world by interacting** | `lh_lamp` thrum + crash below; `lh_base` toppled crates with draught (section 3) | Shove the crates: trapdoor | Gull Cave sluice (`g_sluice` 40,3): the chains run from the flooded cut "toward the east" (`g_cut`); the wheel is found by following them | Halvard capstan (`w_capstan`): lock seen first, key (`w_bar`) found in the cabin behind a fight |
+| **A9 Some ways open later** | `b_deep_mud`: too soft on foot | `f_hollow`: "Not alone" | Mawline (`f_bank`): blocked until Osk | Wreck Hollow opens once Osk joins: the player returns on their own |
+| **A10 Trails are safe** | Flats: the shell-grit Varrin trail has no encounters | Following it leads to Gallow | | Later Varrin trails (Ch3+) |
 
-Also in P2:
-- **Just-in-time nudges, in character.** After the first fight where Mira drops below
-  half HP, she may say one line like "Rhee's tonics. Good thing I said yes." Never a button name.
-- **Write examine lines to a tone guide**: one or two short sentences, Mira's eye, a fact
-  about the world or a feeling; no "Nothing special". Story threads (Hob, Liss, the Varrin
-  chart) are a good reward.
-- **Running on B** stays discoverable (no text). If testers never find it and complain
-  about speed, revisit (an NPC who hurries past at run speed is the most we'd do).
+### B. Battle
 
-### P3: the rest of the game
+The battle system teaches through feedback, so feedback comes first.
 
-- Audit each chapter's *first* map against the contract (section 2), starting with Ch2's
-  Port Gallow and the Flats.
-- Make warm-light-on-the-way-forward a style rule in `docs/ART_STYLE.md` once P1 proves it.
-- Later puzzles that add a new verb (levers, valves, wind halls, pendulums) follow
-  the same ladder: show the verb once safely before the room that tests it.
+**B0 (engine, P1): every hit tells you how well it worked.** Today a weakness hit only shows a
+bigger number (`BtElemScale` in `src/battle/bt_action.asm` doubles the damage with no other
+signal). Add sensory feedback, with no words:
+- *Weak*: a bright flash on the enemy, a sharp higher-pitched hit sound, a stagger (an extra
+  shake frame), and a warm-coloured number.
+- *Resisted*: a dull "tink" sound, a grey, smaller number, and no flinch.
 
-## 4. What we will not do
+This turns the element system into something the player discovers: "light *hurts* them".
 
-- No controls text, button prompts, or floating "A" icons (John's rule).
+| Lesson | Show | Confirm | Twist | Test |
+|---|---|---|---|---|
+| **B1 Fight basics** | First Gull Cave fight is fixed, not random: one Cave Bat at the foot of the trapdoor stairs in `gull_1`, alone, weak | Fight works; the bat dies in 2-3 hits | `gullcave1` mixed groups | Hermit King |
+| **B2 Light hurts dark things (Arts + weakness)** | In `gull_1`, bats roosting near the first lamp-oil can (11,10) scatter from Mira's lantern light (a field event, no text): a nature-show moment | Glimmer on the first bat: weak-hit feedback (B0), one shot | `gull_2` is dark (`dark dim`): bat groups where Glimmer clears the screen; Lamp Oil restores LP, and the name tells you what it's for | Abbey (Ch3): Drowned Monks are weak to light too, so the player reaches for Glimmer unprompted |
+| **B3 Heal before it's too late** | Rhee's 3 Tonics (`i_rhee`) | Gull Cave enemies chip HP; Tonic drops from crabs | Shrines refill; the player learns to spend Tonics between shrines | Hermit King's second phase (`ai2`, Rally Cry at half HP) hits harder: a Tonic at the right moment wins it |
+| **B4 Bosses change** | | | Hermit King at half HP: visible change (B0-style flash + roar sfx) before Rally Cry | Bilge Queen |
+| **B5 Fire for shells** | Hermit King is weak to fire but Mira has none: the player may notice Glimmer doing little | Halvard: Firecracker chest (`wreck_1` 3,13, x2) and Gallow's shop sells them; Ship Rats are weak to fire (B0 shows it) | Sea Louse: weak to fire, resists water | Bilge Queen: weak to fire, resists water. The player who brought Firecrackers "figured it out" |
+| **B6 A partner's verb (Osk)** | Osk's join scene: he shoulders the boat hook | First Flats fights with Osk: Undertow costs 0 LP and hits hard; no flats enemy resists water | Halvard: Sea Lice and Barnacle Lurkers *resist* water; B0's dull "tink" shows Undertow is the wrong tool here | Bilge Queen resists water: Osk switches to Fight or Brace, Mira to Firecrackers |
+| **B7 Guard and Run exist** | Smoke Pot in Gull Cave (gull_2 38,4) | | | Optional. These stay discoverable; nobody needs them on the main path |
+
+### C. Specific redesigns
+
+**C1 Prologue introduces Mira (P1).** After the lamp dies, cut to the Tolle house at night
+(cold `glow`). Hob climbs with a lantern, sets a folded paper on his desk in passing, stops at
+Mira's bed, one line at most ("Hob: Sleep, Mira."), and goes down the stairs. This names her,
+primes the note, and shows the stairs in use, without telling the player anything.
+
+**C2 The bedroom is the training room (P1).** Prune `tolle_2f` and `tolle_1f` to the props
+that earn a response (PR 175 wrote a line for every prop; keep the ones that tell the player
+something, cut the rest with their props). Mira's first scripted step ends facing a
+responsive object (the window), not open floor.
+
+**C3 The note and the stairs (P1).** Brightest object, light pool, flutter. The draught
+fallback from section 3. Stairs as an opening in the floor with rail and warm light from
+below, out of the corner if possible.
+
+**C4 The lighthouse discovery (P1).** As in section 3: crash below, toppled crates with
+draught on `lh_base`, and Mira only reacts. Check that the toppled heap's sprite and the
+draught read in a screenshot without any text.
+
+**C5 The Mawline crossing (P2).** Show, confirm, twist in one place. Osk crouches and
+counts; the water visibly draws back and the stones break the surface for a few seconds, then
+sink (show). Control returns; the stones rise on a steady rhythm with a sound cue on the
+draw-back. The player steps on when they rise (confirm). Mistiming isn't punished: a splash,
+Mira scrambles back to the bank, no damage (safe to try). Later (Ch6 or wherever a rhythm
+puzzle fits) the same rhythm returns faster or offset (twist). If the engine cost is too high,
+keep the cutscene but let *the player* press A at the edge to step out when the stones show.
+
+**C6 Battle feedback B0 (P1).** The engine change above. Without it, the battle half of the
+ladder can't teach.
+
+**C7 Ask your companion (P2).** Valve found players dislike unsolicited hints but want to ask
+(Episode One). Once Osk follows, pressing A facing him gives one short, in-character line
+for the current situation, keyed on flags: a goal or a nudge, never the whole answer. Example
+at the capstan without the bar: "Osk: Bars get stowed somewhere dry." With no relevant flag,
+he says something about himself. Nobody has to use it.
+
+**C8 Bats scatter from the light (P2).** `gull_1`: three bat sprites on the ceiling near the
+oil can take off and fly away as Mira's light reaches them (field actors moving off screen,
+`sfx` wings). It primes B2 with no words.
+
+**C9 Movement (P1).** Already started in PR 175: tap-to-turn (`TURN_HOLD` 5). Still to do:
+walk about 12 frames a tile (alternate 1-1-2 px) and run on B at 6-8; named constants so a
+playtest can try 12 vs 16; `sfx thud` plus a walk in place on bumps (once per bump, never at
+warps or doors); buffer an A press made during the last few frames of a step. Speed changes
+step timing for every bot in `tools/emu/`: run `python3 tools/gate.py --full` and fix the bots
+in the same PR.
+
+**C10 First fight is fixed (P1).** `gull_1`: the first encounter is a scripted single Cave Bat
+(B1). After it, random encounters resume.
+
+### D. Priorities
+
+- **P1, before the next human test:** C1, C2, C3, C4, C6, C9, C10, and every row of the section 3 audit.
+- **P2:** C5, C7, C8; the A and B ladders' remaining rows (B4 boss phase signal, B5 checks,
+  B6 resist feedback is covered by C6).
+- **P3:** audit each later chapter's first map and each new verb against section 4; add
+  warm-light-on-the-way-forward to `docs/ART_STYLE.md` once P1 proves it.
+
+## 6. What we will not do
+
+- No controls text, button prompts, floating "A" icons, arrows or quest markers.
+- No unsolicited hint lines and no characters narrating solutions.
+- No cutscene that performs a puzzle the player could do.
 - No blanket examine text as a substitute for pruning and visual hierarchy.
-- No hand-holding arrows or quest markers. Light and composition do that job.
-- No long forced scripted walk-throughs. Short demonstrations, then control back.
+- No punishment for experimenting in the first chapter.
 
-## 5. How we will know it worked
+## 7. How we will know it worked
 
 ### Automated checks (in the PR, run by tests)
-- **Prop contract lint** (`tools/maps/`): for Ch1 maps (`tolle_2f`, `tolle_1f`, `brindle`,
-  `brindle_bay`, inn, shop, chapel, houses, lighthouse floors), list every solid prop tile a
-  player can stand next to and face; fail if it has no sign, NPC or chest script. Report-only
-  for the other chapters.
-- **Stair contrast check**: render the room, convert to luma, and require the stair or exit
-  cells to differ from the median of their 8 neighbours by at least a set amount. Same for
-  the note's cell.
-- **Prologue chain**: `play_ch1` still reaches the cave with the new prologue and movement
-  constants; the full gate passes.
+- **Prop contract lint** (`tools/maps/`): for Ch1 maps, every solid prop a player can stand
+  next to and face has a sign, NPC or chest script; report only for other chapters.
+- **Stair and note contrast check**: render the room; the stair or exit cells and the note
+  cell differ from the median luma of their 8 neighbours by a set amount.
+- **No-narration lint** (`tools/`): flag script lines in Ch1-2 that contain button names
+  ("press", "button", "A to") or that follow a fallback trigger with a `move player`
+  (auto-walk to a solution).
+- **Gate**: `play_ch1`/`play_ch2` reach their ends with the new scripts and movement constants.
 
-### Fresh-eyes playtest (the real test)
-Testers who have never seen the game. A tester who has played the opening is spent: they
-can't test it again.
+### Fresh-eyes playtest (Valve's rules)
+Testers who have never seen the game. A tester who has played a section is spent for it.
 
-- **Setup**: Windows review build. Say only "Play as you normally would and think out loud.
-  I can't help you." Record the screen and their voice. The observer stays silent.
-- **Stop** after 15 minutes or at the Gull Cave entrance.
-- **Round size**: 3-5 testers per round, fix between rounds (RITE). Repeat until a round
-  passes.
+- **Setup**: say only "Play as you would at home, and think out loud. I can't answer
+  questions." Record screen and voice. **Don't give hints, don't answer questions, don't
+  reward** (Valve GDC 2006). The observer stays silent.
+- **Round**: 3-5 testers, stop at 30 minutes or the Flats. Fix between rounds (RITE). Valve's
+  bar for done: "as soon as playtesting was no longer painful to watch".
+- **Afterwards**, non-leading questions only: "What happened in the first room?", "How did
+  you know where to go?", "Was there a moment you felt clever?", "Did anything feel like the
+  game was telling you what to do?"
 
 | Measure | Pass |
 |---|---|
 | First A press on an object gets a response | every tester |
 | Silent A presses on reachable props in the first 3 minutes | 0 |
-| Reads the note without the stair fallback firing | at least 4 of 5 |
+| Reads the note before the draught fallback fires | at least 4 of 5 |
 | From control to reading the note | under 90 seconds |
-| From reading the note to going downstairs | under 30 seconds |
-| After the prologue, asked "who is the girl?" | names Mira and says she's Hob's daughter |
-| Leaves the house | under 4 minutes |
-| Reaches Wynn with the note already read | every tester |
-| Overshoots when lining up with the desk or a door | 0-1 per tester |
-| "Controls felt precise" (1-5, after the session) | median 4 or higher |
-| Says anything like "I guess objects don't do anything" / "I didn't know I could..." | never |
+| Names Mira and says she's Hob's daughter when asked after the prologue | every tester |
+| Finds the trapdoor after the lamp scene without wandering more than 2 minutes | at least 4 of 5 |
+| Uses Glimmer on a bat by the third bat fight | at least 4 of 5 |
+| Finds the sluice wheel by following the chains | at least 4 of 5 |
+| Stall of more than 60 s with no idea what to try | at most 1 per tester per chapter |
+| Says something like "oh!" or "that's why..." at a planted payoff (note, trapdoor, Glimmer, sluice, capstan) | at least 2 per tester |
+| Says the game told them what to do, or felt led by the hand | never |
+| "Controls felt precise" (1-5) | median 4 or higher |
 
-Any think-aloud remark that shows a wrong rule ("so you can only talk to people") is a
-failure to fix, even if the measures pass.
+Any think-aloud remark that shows a wrong rule ("so only people can be talked to", "light
+doesn't do much") is a failure to fix, even if every measure passes. Weigh patterns, not one
+tester's edge case (HL2 cn_140).
 
-A Claude review thread playing from screenshots without prior context is a useful cheap
-pre-check, but it does not replace a human first-time player.
+A Claude review thread that plays from screenshots with no prior context is a cheap
+pre-check. It does not replace a human first-time player.
