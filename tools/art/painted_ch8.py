@@ -556,7 +556,7 @@ _ARM_RAMPS = {
 # Ch8 art r18 (still one small clump at 1x, 6th round): 4-tile columns 32 px apart (was 3 tiles, 24 px), the
 # limbs and tools ~1.4x, each limb its own material (copper, steel, gunmetal, glass) over the shared dark
 # mantle, and a double ink outline so they stand off the brass room.
-WARDEN_ARM_TX = {'brass': 1, 'frost': 5, 'iron': 9, 'glass': 13}   # x 8..135: right edge clear of the party
+WARDEN_ARM_TX = {'brass': 0, 'frost': 4, 'iron': 8, 'glass': 12}   # x 0..127 (r19: a tile more room for Mira)
 _ARM_W = 32
 _ARM_BOTTOM = 136                       # screen y below the mantle (picture bottoms on tile row 17)
 _ARM_H = 112
@@ -571,7 +571,7 @@ _ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/co
 
 def _mantle_y(X):
     """Screen y of the mantle's centre line at screen x: an arch, a back hunched highest in the middle."""
-    return 118 + 0.004 * (X - 72) ** 2
+    return 118 + 0.004 * (X - 64) ** 2
 
 
 def _warden_arm(kind):
@@ -592,7 +592,7 @@ def _warden_arm(kind):
         X = X0 + x
         yc = _mantle_y(X) - _ARM_OFS
         half = 8.0
-        end = min(X - 10, 134 - X)
+        end = min(X - 2, 126 - X)
         if end < 6:
             half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))
         top, bot = int(round(yc - half)), min(_ARM_H - 1, int(round(yc + half)))
@@ -604,11 +604,11 @@ def _warden_arm(kind):
             p.set(x, y, c)
         if half > 2:
             p.set(x, int(round(yc + 1)), 11 if X % 12 == 2 else 10)
-    if kind in ('frost', 'iron'):        # the core's vent where the two inner pieces meet (screen x 72)
-        vy = _mantle_y(72) - _ARM_OFS
+    if kind in ('frost', 'iron'):        # the core's vent where the two inner pieces meet (screen x 64)
+        vy = _mantle_y(64) - _ARM_OFS
         for x in range(_ARM_W):
             for y in range(int(vy) - 6, int(vy) + 6):
-                d = ((X0 + x + 0.5 - 72) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
+                d = ((X0 + x + 0.5 - 64) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
                 if d < 1:
                     p.set(x, y, 12 if d < 0.15 else 11 if d < 0.5 else 10)
     sx = 12
