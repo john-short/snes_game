@@ -5,13 +5,14 @@
 
 ; Load a 24-bit label into a 4-byte direct page pointer.
 
-; StartBattle: A = formation id. Returns A = result (0 won, 1 lost, 2 fled).
+; StartBattle: A = formation id (bit 15 'canlose', bit 14 a scripted story fight: Run refused, BF_NOFLEE).
+; Returns A = result (0 won, 1 lost, 2 fled).
 StartBattle:
  php
  AI16
  stz a_buf               ; a buffered A press (PlayerControl) is spent
  pha
- and #$7FFF
+ and #$3FFF
  sta bt_form
  jsl HwPause             ; the field's glow / swell / letterbox channels off (hwfx.asm)
  jsr BtTransition
@@ -19,6 +20,13 @@ StartBattle:
  sta bt_on               ; the NMI leaves ch1/ch2's bank to the battle (world-map fights)
  jsr BtInit
  jsl FxInit
+ lda 1,s
+ and #$4000              ; a story fight: Run is refused like a boss's (BtCmdRun, BtActRun)
+ beq +
+ lda bt_bflags
+ ora #BFL_NOFLEE
+ sta bt_bflags
++
  pla
  and #$8000
  sta bt_canlose          ; (battle RAM was cleared by BtInit)
@@ -157,6 +165,8 @@ BtTransition:
 BtInit:
  .ai16
  stz m7_on
+ lda #0                  ; no pre-rolled misses (FX RAM is not cleared below)
+ sta.l BT_MISSM
  ; clear battle RAM (keeping the formation number)
  lda bt_form
  pha

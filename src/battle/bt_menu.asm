@@ -194,7 +194,7 @@ BtCmdGuard:
 BtCmdRun:
  .ai16
  lda bt_bflags
- and #$0001
+ and #$0001 | BFL_NOFLEE
  beq +
  jsr MsgClear
  LPTR StrNoEscape, ptr0

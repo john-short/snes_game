@@ -1032,6 +1032,7 @@ FX['hit_wheel'] = S(('spawn', 'cogshot'), ('wait', 12), ('spawn', 'hit2'), ('qua
 FX['hit_claw'] = S(('spawn', 'rakeshot'), ('wait', 12), ('spawn', 'claw'), ('spawn', 'icehit'), ('end',))
 FX['hit_hook'] = S(('spawn', 'hookswing'), ('wait', 14), ('spawn', 'hit2'), ('quake', 2, 8), ('end',))
 ARM_HITS = {'Wheel Arm': 'hit_wheel', 'Claw Arm': 'hit_claw', 'Hook Arm': 'hit_hook'}   # FX_HIT_WHEEL..
+ARM_ARRIVE = {'hit_wheel': 12, 'hit_claw': 12, 'hit_hook': 14}   # each script's first wait: the shot's flight time (keep in step)
 FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
 FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top bar read as a missing
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
@@ -1204,11 +1205,13 @@ def main():
               'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase',
               'hit_wheel', 'hit_claw', 'hit_hook'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
-    L.append('EnemyHitTable:')   # enemy id, FX_* of its plain attack (BtAttackAnim); $FFFF ends it
+    # enemy id, FX_* of its plain attack, frames until it reaches the target (BtAttackAnim resolves the hit
+    # then: the number lands with the cog, not as it leaves); $FFFF ends it
+    L.append('EnemyHitTable:')
     for n in GUN_ENEMIES:
-        L.append(f' .dw {EN.ENEMY_IDS[n]}, 16')
+        L.append(f' .dw {EN.ENEMY_IDS[n]}, 16, 0')
     for k, (n, scr) in enumerate(ARM_HITS.items()):
-        L.append(f' .dw {EN.ENEMY_IDS[n]}, {19 + k}')
+        L.append(f' .dw {EN.ENEMY_IDS[n]}, {19 + k}, {ARM_ARRIVE[scr]}')
     L.append(' .dw $FFFF')
     L.append('DeathFxTable:')
     for s in STYLE_IDS:

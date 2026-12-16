@@ -292,7 +292,8 @@ OpBattle:
 @peeked:
  jsl TextClose
  lda 1,s                ; bit 15 = 'canlose'
- jsl StartBattle        ; result in A
+ ora #$4000             ; bit 14: a story fight, no running from it (cutscene review r19: the kennel fight
+ jsl StartBattle        ; result in A ; could be fled and the story carried on as if won)
  sta scr_result
  jsl EncResetLong        ; no random fight straight after a scripted one
  pla

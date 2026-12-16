@@ -315,7 +315,7 @@ def stats(e):
 
 # ---------------------------------------------------------------------------
 # Formations: name, [(enemy, x, y) in tiles of the 32x20 battlefield], flags
-# x,y = top-left tile of the enemy picture. Flags: boss (no escape), noflee.
+# x,y = top-left tile of the enemy picture. Flags: boss (no escape). Every fight a script starts (`battle`) refuses Run too (BFL_NOFLEE, tests/test_story_fights.py).
 # If x is None the compiler lays the enemies out automatically.
 # ---------------------------------------------------------------------------
 def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False, lamp=False,

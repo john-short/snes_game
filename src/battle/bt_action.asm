@@ -394,6 +394,7 @@ BtActFight:
  bne +
  rts
 +
+ jsr BtPreRollMiss       ; a miss shows no hit flash (sprite review r9)
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcc +
@@ -491,6 +492,7 @@ BtActArt:
  jsr BtWait
  jmp BtActionEnd
 +
+ jsr BtPreRollMiss       ; a physical Art's misses are known before its script flashes the targets
  ; physical arts: an enemy lunges first (its motion), then every art plays its
  ; own effect script; a hero's script carries its wind-up and strike poses
  lda bt_kind
@@ -740,7 +742,7 @@ BtActRun:
  .ai16
  inc bt_runs
  lda bt_bflags
- and #$0001
+ and #$0001 | BFL_NOFLEE
  bne @fail
  ; chance = 96 + 48 * attempts (of 256)
  lda bt_runs
@@ -1054,16 +1056,30 @@ BtAttackAnim:
  inx
  inx
  inx
+ inx
+ inx
  bra -
 @own:
+ lda.l EnemyHitTable+4,x  ; frames the effect takes to reach the target (a thrown cog, the hook on its chain)
+ tay
  lda.l EnemyHitTable+2,x
  plx
- bra ++
+ bra +++
 @nogun:
  plx
  lda #FX_HIT_ENEMY
 ++
+ ldy #0
++++
+ phy
  jsr BtHitSpark
+ ply                      ; the number lands when the effect arrives, not as it leaves (sprite review r9)
+ beq +
+-
+ jsr BtFrame
+ dey
+ bne -
++
  jsr BtImpact             ; the number and the hero's knock-back land with the spark, at full reach
  jsr BtEnemyBack          ; and back (the lunge), 5 px a frame
  lda #5
@@ -1081,7 +1097,8 @@ BtCastAnim:
  beq @item
  lda b_arg,x
  cpx #SLOT_ENEMY*2
- bcc +
+ bcc @hero               ; (a named label: an anonymous + here once landed inside the enemy block below and
+ ; every hero Art skipped its script, PR 230)
  ; sprite review r6 P1 (bosses didn't act when they used an Art: the caption named them and
  ; nothing moved): the caster blinks twice, coils and thrusts at the party, the Art starts at
  ; the peak and the caster eases back while it plays. Mode 7 bosses move on their own plane.
@@ -1105,7 +1122,7 @@ BtCastAnim:
  jsr BtEnemyBack
  jsr BtFxWait
  rts
-+
+@hero:
  jsl FxArtScript
  bra @run
 @item:
@@ -1364,6 +1381,59 @@ ElemTint:
 ; ---------------------------------------------------------------------------
 ; resolve the action on every target
 ; ---------------------------------------------------------------------------
+; A physical action's misses, rolled before its animation (same odds as BtHitPhys: 1/32, 1/2 blind) into
+; BT_MISSM, so the hit flash and shake skip a target that will show MISS (sprite review r9: a Warden arm
+; flashed white, then read MISS). Other kinds leave BT_MISSM clear and roll nothing.
+BtPreRollMiss:
+ .ai16
+ lda #0
+ sta.l BT_MISSM
+ lda bt_kind
+ cmp #AK_PHYS
+ beq +
+ rts
++
+ lda #$8000
+ sta.l BT_MISSM
+ stz bt_temp+4
+@t:
+ lda bt_temp+4
+ cmp bt_ntargets
+ bcc +
+ rts
++
+ asl a
+ tax
+ lda bt_targets,x
+ lsr a
+ sta bt_temp+2           ; the target's slot
+ lda #32
+ jsl RandRange
+ cmp #0
+ beq @miss
+ ldx bt_cur
+ lda b_status,x
+ and #ST_BLIND
+ beq @next
+ jsl Rand
+ and #$0001
+ beq @next
+@miss:
+ ldx bt_temp+2
+ lda #1
+-
+ cpx #0
+ beq +
+ asl a
+ dex
+ bra -
++
+ ora.l BT_MISSM
+ sta.l BT_MISSM
+@next:
+ inc bt_temp+4
+ bra @t
+
 BtResolveAll:
  .ai16
  stz bt_temp+4
@@ -1371,6 +1441,8 @@ BtResolveAll:
  lda bt_temp+4
  cmp bt_ntargets
  bcc +
+ lda #0                  ; the pre-rolled misses are used up
+ sta.l BT_MISSM
  rts
 +
  asl a
@@ -1435,6 +1507,23 @@ BtResolveOne:
 ; Physical hit. Damage = (atk - def/2) * power / 100, randomised, crits.
 BtHitPhys:
  .ai16
+ lda.l BT_MISSM          ; rolled before the animation (BtPreRollMiss)?
+ bpl @roll
+ lda bt_temp+2
+ lsr a
+ tay
+ lda.l BT_MISSM
+-
+ cpy #0
+ beq +
+ lsr a
+ dey
+ bra -
++
+ lsr a
+ bcs @miss
+ bra @hit
+@roll:
  ldx bt_cur
  ; miss: 1/32, or 1/2 when blind
  lda #32
@@ -1448,6 +1537,8 @@ BtHitPhys:
  and #$0001
  bne @miss
 +
+@hit:
+ ldx bt_cur
  jsr BtAttackValue       ; A = attacker atk
  sta t0
  ldy bt_temp+2
