@@ -2331,6 +2331,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   the nest; play_ch1 talks to it from (10,12).
 - The `dots` emote is a rounded thought cloud with three small dots and a bubble trail (stage_art BUBBLES): the
   square box with 2x2 dots read as a skull in solemn beats (r20, 2/3 readers).
+- Facing kneels (sprite review r10): Mira now walks right up to Orla's chair and kneels facing her (back view).
+  Kneels pick their frame from the facing set before the pose, so the other kneel scenes needed no change.
 - Epilogue lines rewritten to what is on screen: Gallow (the Tern's captain and a sailor walk in), Hask (fishing at
   the edge, Osk looks down at the water), the fort cheer is heard from out of sight; ep_dusk shows the sea lights
   in the sky circle (`sky 7`) under Mira's look out.
