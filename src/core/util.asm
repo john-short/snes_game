@@ -372,12 +372,13 @@ FadeOut:
 -
  sta inidisp_shadow
  pha
- lda clk_bl              ; the Deep Clock's fully lit dial (clockfx HandBloom) fades slowly: 64 frames, not 30
- cmp #16                 ; (Ch8 art r19); clk_bl is 0 off the heart
+ lda clk_bsv             ; the Deep Clock's lit dial (clockfx HandBloom) fades slowly: 64 frames, not 30
+ bne +                   ; (Ch8 art r19/r20); clk_bsv is 0 off the heart and until the hands strike
  lda #2
- bcc +
- lda #4
+ bra ++
 +
+ lda #4
+++
  jsl WaitFrames
  pla
  dec a

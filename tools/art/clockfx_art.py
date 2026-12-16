@@ -297,7 +297,7 @@ def hour_ks():
     return sorted({int(round(8 * math.tan(math.radians(a)))) for a in range(HOUR_MIN, HOUR_MAX + 1)})
 
 
-def hour_body(u, v):
+def hour_body(u, v, slot=False):
     """The hour hand in its own space: u px above the hub, v px across (negative: its left). Returns a
     palette index or 0. Art r17 (at XII "one striped obelisk", the hour hand "a tombstone", fifth round): a
     classic spade hand, a slim bronze shaft and a broad spade head (19 px across) near its point, so the head
@@ -306,15 +306,20 @@ def hour_body(u, v):
     hc = top - 13                                         # the spade's widest line
     if u < HOUR_R0 or u > top:
         return 0
+    sh, hd = (6.6, HOUR_HEAD) if slot else (4.6, HOUR_HEAD)       # the slotted shaft a little broader
     if u <= hc - 9:
-        half = 4.6                                        # the shaft (r17 A/B: wider than the minute hand, so the
+        half = sh                                         # the shaft (r17 A/B: wider than the minute hand, so the
                                                           # hand keeps its silhouette at XII)
     elif u <= hc:
-        half = 4.6 + (HOUR_HEAD - 4.6) * ((u - (hc - 9)) / 9.0) ** 0.7     # the spade swelling out
+        half = sh + (hd - sh) * ((u - (hc - 9)) / 9.0) ** 0.7               # the spade swelling out
     else:
-        half = HOUR_HEAD * (top - u) / (top - hc)         # to the point
+        half = hd * (top - u) / (top - hc)                # to the point
     if abs(v) > half:
         return 0
+    if slot and abs(v) <= SLOT_HALF:
+        return INK                                        # art r20: the open slot the minute hand lies in at XII
+    if slot and abs(v) <= SLOT_HALF + 1:
+        return 2                                          # its bright rim
     # art r19 tried a light copper spade (won a mock A/B on the dark face 3/3, lost in game 0/3: salmon sat too
     # close in value to the gold minute hand on the lit dial), so the maroon stays
     if v < -half + 1.2:
@@ -325,12 +330,19 @@ def hour_body(u, v):
     return 5                                              # maroon body
 
 
+# Art r20 (fifth round of "at Tock the two hands read as one striped shape at 1x"): the upright spade (k = 0, the
+# hour hand within 3 degrees of XII, i.e. at Tock) is open down its middle, a dark slot with a bright peach rim, so
+# the gold minute hand lying along it at XII sits in a gap with light on both sides instead of splitting a solid
+# shape. Elsewhere the slot reads as the hand's open-work centre.
+SLOT_HALF = 3.5
+
+
 def hour_strip(i, k):
     """24x8: hour row i (its top HOUR_R0 + 8 * (i + 1) px above the hub) at slope k: three tiles."""
     def m(x, y):
         u = HOUR_R0 + 8 * i + 7.5 - y
         v = x - (11.5 + (y - 3.5) * k / 8.0)
-        return hour_body(u, v)
+        return hour_body(u, v, slot=(k == 0))
     px = [[m(x, y) for x in range(24)] for y in range(8)]
     out = [r[:] for r in px]
     for y in range(8):
@@ -359,7 +371,8 @@ def hour_tab():
 
 
 def glint_tiles():
-    """8x8 x2: the warm glint at the minute hand's tip as it lands (r15: no beat accent), big then small."""
+    """8x8 x2: the warm glint at the minute hand's tip as it lands (r15: no beat accent), big then small. Art r20
+    tried a round flare in place of the star: lost the blind A/B 0/3 (the star reads as the deliberate shine)."""
     big = [[0] * 8 for _ in range(8)]
     for t in range(-3, 4):
         c = 12 if abs(t) < 2 else 13           # r18: gold highlight only
