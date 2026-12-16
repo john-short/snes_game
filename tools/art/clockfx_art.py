@@ -192,47 +192,72 @@ def _seg_cols(u, ta):
     return [int(math.floor(-(u + (7 - y) + 0.5) * ta + 0.5)) for y in range(8)]
 
 
+def _seg_key(u, ta):
+    """A pattern: the line's columns on rows -1..8 of the segment (the row above it, its 8 rows, the row below),
+    relative to its bottom row's (art r24: the jog bridges need the neighbours)."""
+    c = [int(math.floor(-(u + (7 - y) + 0.5) * ta + 0.5)) for y in range(-1, 9)]
+    return tuple(v - c[8] for v in c)
+
+
+def _pattern_rows(p, tip, bridge):
+    """Per row of the tile: {x relative to the bottom row's centre: colour}. Art r24 ("hand-draw the near-vertical
+    leans", 9th round: a 3 px line jogging 1 px read as a staircase with the white swapping sides): at each jog the
+    two rows either side of it get one more gold pixel toward the other run, so the line steps through a 4 px
+    bridge, and the white core stays in the middle of the gold; the tip is a 1 px white point on a full 3 px line
+    (r23's tip narrowed to white + gold on one side, a notch)."""
+    rows = []
+    for y in range(8):
+        c = p[y + 1]
+        if tip and y == 0:
+            px = {c: 12}
+        else:
+            px = {c - 1: 13, c: 12, c + 1: 13}
+            if bridge:
+                for n in (p[y], p[y + 2]):
+                    if n != c and not (tip and y == 1 and n == p[y]):
+                        px.setdefault(c + 2 * (1 if n > c else -1), 13)
+        lo, hi = min(px), max(px)
+        px[lo - 1] = INK
+        px[hi + 1] = INK
+        rows.append(px)
+    return rows
+
+
+def _pattern_fit(p, tip):
+    for bridge in (True, False):
+        rows = _pattern_rows(p, tip, bridge)
+        lo = min(min(r) for r in rows)
+        hi = max(max(r) for r in rows)
+        if hi - lo <= 7:
+            return rows, (7 - hi - lo) // 2
+    raise AssertionError(p)
+
+
 def exact_patterns(tip=False):
     pats = []
     for a in EXACT_LEANS:
         ta = math.tan(math.radians(a))
         n = hand_n(a)
         for i in ((n - 1,) if tip else range(n - 1)):
-            c = _seg_cols(HAND_R0 + 8 * i, ta)
-            p = tuple(v - c[7] for v in c)
+            p = _seg_key(HAND_R0 + 8 * i, ta)
             if (tip or any(p)) and p not in pats:
                 pats.append(p)
     assert len(pats) <= len(EXACT_TIP_TILES if tip else EXACT_TILES), len(pats)
     return pats
 
 
-def pattern_xc(p):
-    """The bottom row's centre column in a pattern tile: the line (3 px + ink each side) kept inside 8 px."""
-    return 4 - (min(p) + max(p) + 1) // 2
+def pattern_xc(p, tip=False):
+    """The bottom row's centre column in a pattern tile (the line, bridges and ink kept inside 8 px)."""
+    return _pattern_fit(p, tip)[1]
 
 
 def pattern_tile(p, tip=False):
-    """8x8: the line on the columns of pattern p (3 px: white-gold lit edge, gold; ink each side). A tip
-    narrows to a point over its top rows."""
+    """8x8: pattern p drawn (_pattern_rows), placed by pattern_xc."""
+    rows, xc = _pattern_fit(p, tip)
     px = [[0] * 8 for _ in range(8)]
-    xc = pattern_xc(p)
-    for y in range(8):
-        c = xc + p[y]
-        w = (-1, 0, 1)
-        if tip and y < 2:
-            w = (0,)
-        elif tip and y < 5:
-            w = (-1, 0)
-        for x in range(8):
-            t = x - c
-            if t in w:
-                # art r23 (near vertical the white lit edge read as swapping sides at each 1 px jog, 3/3, 8th
-                # round): the white core runs down the middle, gold either side, so a jog shifts the whole line
-                px[y][x] = 12 if t == 0 else 13
-            elif t == w[0] - 1 or t == w[-1] + 1:
-                px[y][x] = INK
-        if tip and y == 0:
-            px[y][c] = 12
+    for y, r in enumerate(rows):
+        for x, col in r.items():
+            px[y][x + xc] = col
     return px
 
 
@@ -266,22 +291,20 @@ def hand_tab():
             off = B - hand_xb(k)
             if a in EXACT_LEANS and i < n:
                 c = _seg_cols(u, ta)
-                if i == n - 1:
-                    p = tuple(v - c[7] for v in c)        # the tip: a true-line pattern with its point
+                p = _seg_key(u, ta)
+                if i == n - 1:                            # the tip: a true-line pattern with its point
                     tile = EXACT_TIP_TILES[exact_patterns(True).index(p)]
+                    off = c[7] - pattern_xc(p, True)
+                elif any(p):
+                    tile = EXACT_TILES[pats.index(p)]
                     off = c[7] - pattern_xc(p)
                 else:
-                    p = tuple(v - c[7] for v in c)
-                    if any(p):
-                        tile = EXACT_TILES[pats.index(p)]
-                        off = c[7] - pattern_xc(p)
-                    else:
-                        tile = ROD_TILE + KMAX
-                        off = c[7] - hand_xb(0)
+                    tile = ROD_TILE + KMAX
+                    off = c[7] - hand_xb(0)
             if i == n - 1:
                 # the glint centred on the point (glint tile centre 3,3; r19: 1-3 px clear of it read as floating)
                 if a in EXACT_LEANS:
-                    pc = pattern_xc(tuple(v - c[7] for v in c)) + (c[0] - c[7])
+                    pc = pattern_xc(_seg_key(u, ta), True) + (c[0] - c[7])
                 else:
                     pc = hand_xb(k) - 7.5 * k / 8.0
                 glint = int(round(pc - 3))
