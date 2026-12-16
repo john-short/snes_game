@@ -386,7 +386,7 @@ def the_warden(variant='warden'):
     p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
     if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
-        p.blob(cx + 1, 32, 7.6, 9.2, [8, 8])
+        p.blob(cx + 1, 32, 7.2, 8.7, [14, 14])                     # r6: a soft shade edge, not a dark mask ring
         for y in range(57, 86):
             xl = 40 - (y - 56) * 6 / 30.0
             xr = 64 + (y - 56) * 6 / 30.0
@@ -400,11 +400,11 @@ def the_warden(variant='warden'):
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
     else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
-        p.line(cx + 1, 30, cx + 3, 30, 8); p.line(cx + 5, 30, cx + 7, 30, 8)   # brows
-        p.line(cx + 1, 31, cx + 3, 32, 1); p.line(cx + 5, 32, cx + 7, 31, 1)   # closed eyes, dark lashes
+        for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
+            p.set(ex, 31, 8); p.set(ex + 1, 32, 8); p.set(ex + 2, 31, 8)   # not dark brows and lashes (a scream mask)
     p.set(cx + 5, 34, 14)                                           # nose shade
     if variant == 'song':                                           # singing: the mouth open
-        p.blob(cx + 4, 37, 1.6, 1.4, [1, 1]); p.set(cx + 4, 36, 9)
+        p.set(cx + 4, 37, 8); p.set(cx + 3, 37, 9); p.set(cx + 5, 37, 9)   # a small singing mouth
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
@@ -571,7 +571,7 @@ _ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/co
 
 def _mantle_y(X):
     """Screen y of the mantle's centre line at screen x: an arch, a back hunched highest in the middle."""
-    return 118 + 0.004 * (X - 64) ** 2
+    return 116 + 0.006 * (X - 64) ** 2   # r6: a higher hunched back, so the arms read as one creature
 
 
 def _warden_arm(kind):
@@ -591,7 +591,7 @@ def _warden_arm(kind):
     for x in range(_ARM_W):              # the mantle: its stretch of the arc, ribbed every 6 px, a rivet every 12
         X = X0 + x
         yc = _mantle_y(X) - _ARM_OFS
-        half = 8.0
+        half = 10.5 - 3.0 * abs(X - 64) / 64   # thickest over the core
         end = min(X - 2, 126 - X)
         if end < 6:
             half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))

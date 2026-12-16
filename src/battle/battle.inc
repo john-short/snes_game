@@ -114,6 +114,7 @@ PAL_UI = 7                           ; sprite palette for cursor / white digits
 POSE_IDLE = 0
 BT_STRIKE_X = 116         ; hero centre x at the strike (BtAttackAnim dash; sprite review r4). r5 P1-1: was 150,
                           ; inside Mira's slot (160): runners now stop 30 px in front of her body
+BT_SHOOT_X = 136          ; Tamsin's centre x when she fires (r6 P2: from range, just in front of Mira)
 POSE_READY = 1
 POSE_WINDUP = 2
 POSE_STRIKE = 3
