@@ -143,6 +143,10 @@ Tonic and heals: the word the player has in their Items list, shown working. Flo
 enemies or one pair. Every Gull Cave exit is a `hole` (down) or `ladder` (up), never a bare floor cell on the
 map edge; floor 1's last roof light falls by the hole. Shrines `flash` and say the wounds are gone; the chapel
 altar no longer heals (it read as *the* healer and he walked back to it).
+p02b (Dec 16): the Roost Bat still fell to 8 Fights, so Fight now does 2 (about 15 hits) and two turns in three
+it only **Flit**s (enemy Art, does nothing); the sluice takes a `checkpoint`; the Hermit King's rise is acted (the
+`shell_heap` facings are rise stages: down asleep, up on its legs, left claws up); crushed lanterns, round stones
+and spires in Gull Cave answer A (`prop_lines`); holes show a ladder top.
 
 ### C. Specific redesigns
 

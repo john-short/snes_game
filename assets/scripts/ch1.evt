@@ -652,6 +652,18 @@ script g_shrine
 no:
   end
 
+script g_junk
+  text "A harbour lantern, crushed flat and dragged down here. There are more of them, further in."
+  end
+
+script g_boulder
+  text "A round stone, polished smooth by the sea that filled this cave until the tide went out."
+  end
+
+script g_spire
+  text "A spire of rock grown up from the floor, drip by drip, crusted with barnacles."
+  end
+
 script g_nest
   text "A gulls' nest of weed and driftwood, wedged in the rock. The chicks flew weeks ago."
   end
@@ -729,6 +741,7 @@ script g_sluice
   sfx heal
   shake 24
   text "Somewhere to the south, water roars away through the rock."
+  checkpoint
   end
 done:
   text "The sluice wheel is turned as far as it will go."
@@ -751,8 +764,16 @@ script g_boss
   if HERMIT_DEAD -> done
   music none
   shake 20
-  text "The shell heap at the back of the den shifts. And rises."
-  text "A crab the size of a rowboat unfolds its legs, its shell crusted with bottles, bells and broken lanterns."
+  wait 20
+  emote player excl 30
+  face 2 up
+  sfx thud
+  shake 12
+  wait 30
+  face 2 left
+  sfx thud
+  shake 24
+  wait 40
   emote player anger 50
   text "Mira[angry]: The harbour lanterns... so that's where they went. Father came down here. If you've hurt him..."
   battle hermit_king

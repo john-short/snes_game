@@ -94,7 +94,7 @@ ScrOps:
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
  .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet, OpRelight
- .dw OpStage, OpRevive
+ .dw OpStage, OpRevive, OpCheckpoint
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -1168,6 +1168,10 @@ OpRecalc:              ; re-evaluate NPC visibility conditions
  rts
 OpFlash:
  jsl ScreenFlash
+ clc
+ rts
+OpCheckpoint:          ; Try Again restarts here, on this cell, with the state as it is now (p02b: the sluice)
+ jsl CheckpointHere
  clc
  rts
 OpRelight:             ; re-apply the map's light (a mirror turned: light.asm picks the beam state again)

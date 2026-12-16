@@ -62,6 +62,7 @@ ENEMY_ARTS = [
     ('Swallow',      'status', 0, 'water', 'one',  'swallow'),   # the Mire Mother: fire on her frees them
     ('Tend',         'heal',  40, 'light', 'ally', '-'),     # a drowned monk tends a brother; undead burn (ONBOARDING B5)
     ('Tonic',        'heal',  20, 'none',  'self', '-'),     # a slime gulps a washed-up Tonic (ONBOARDING B3)
+    ('Flit',         'status', 0, 'none',  'self', '-'),     # the Roost Bat darts about: does nothing (p02b)
 ]
 
 
@@ -267,7 +268,7 @@ ENEMIES = [
       ai=[(2, 'attack'), (2, 'Volley')], drop=('Smelling Salts', 60)),
     # Gull Cave's fixed first fight (ONBOARDING B1/B2, playtest p02): Fight barely scratches it and it barely
     # scratches back, so spamming Fight is safe but slow; Glimmer (light, its weakness) drops it in one
-    E('Roost Bat',    2, 'bat:brown',     (0.75, 0.45, 4.5, 0.6, 0.8, 1.2), weak='light', ai=[(1, 'attack')], xp=3.0),
+    E('Roost Bat',    2, 'bat:brown',     (0.8, 0.45, 6.5, 0.6, 0.8, 1.2), weak='light', ai=[(1, 'attack'), (2, 'Flit')], xp=3.0),   # p02b: Fight 2 a hit, ~15 hits; it mostly flits
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
