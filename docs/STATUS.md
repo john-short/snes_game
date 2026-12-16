@@ -2315,6 +2315,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   the map's west edge. At the Argus lever Osk stands right behind Mira (his hands over hers), Tamsin at his shoulder.
 - Gull den: Hob's journal lies spilled in front of the heap (10,11; tools/maps/ch1.py), so Mira reads it outside
   the nest; play_ch1 talks to it from (10,12).
+- The `dots` emote is a rounded thought cloud with three small dots and a bubble trail (stage_art BUBBLES): the
+  square box with 2x2 dots read as a skull in solemn beats (r20, 2/3 readers).
 - Epilogue lines rewritten to what is on screen: Gallow (the Tern's captain and a sailor walk in), Hask (fishing at
   the edge, Osk looks down at the water), the fort cheer is heard from out of sight; ep_dusk shows the sea lights
   in the sky circle (`sky 7`) under Mira's look out.
