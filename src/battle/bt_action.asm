@@ -916,9 +916,9 @@ BtAttackAnim:
  bcc @dashed
  sec
  sbc #BT_SHOOT_X+16
- cmp #8
+ cmp #16                 ; r7: 16 px a frame, so she passes Mira in a blink, not a merge
  bcc +
- lda #8
+ lda #16
 +
  eor #$FFFF
  inc a
@@ -976,13 +976,13 @@ BtAttackAnim:
  jsr BtFrame
  dey
  bne -
- ; back to the slot at 8 px a frame
+ ; back to the slot at 12 px a frame (r7: the walk back crossed Mira slowly too)
  lda #POSE_IDLE
  sta b_pose,x
 -
  lda b_offx,x
  clc
- adc #8
+ adc #12
  bpl +
  sta b_offx,x
  jsr BtFrame
@@ -994,47 +994,8 @@ BtAttackAnim:
 @enemy:
  ; wind-up, lunge, then the flash at contact: the old 12-frame flash from the start
  ; turned the whole lunge into a white silhouette (sprite review r3 P2-7, Corvane)
- lda b_flags,x
- and #BF_BOSS
- beq @minor
- ; sprite review r5 P1-2 (bosses still read as one pose): a boss coils further and holds
- ; it, then thrusts to +22 px (the SWAY bosses lean back and pitch forward with it)
- ldy #4                  ; draw back 8 px over 4 frames
--
- dec b_offx,x
- dec b_offx,x
- jsr BtFrame
- dey
- bne -
- lda #6
- jsr BtWait
+ jsr BtEnemyLunge
  ldx bt_cur
- ldy #5
--
- lda b_offx,x
- clc
- adc #6
- sta b_offx,x
- jsr BtFrame
- dey
- bne -
- bra @contact
-@minor:
- ldy #4                  ; draw back 4 px over 4 frames
--
- dec b_offx,x
- jsr BtFrame
- dey
- bne -
- ldy #5                  ; lunge at the party: to +16 px over 5 frames (sprite review r1 P3-10, r2 P3: 10 px still read small)
--
- lda b_offx,x
- clc
- adc #4
- sta b_offx,x
- jsr BtFrame
- dey
- bne -
 @contact:
  lda #4
  sta b_flash,x
@@ -1089,19 +1050,7 @@ BtAttackAnim:
  lda #FX_HIT_ENEMY
 ++
  jsr BtHitSpark
- ldx bt_cur              ; and back (the lunge), 5 px a frame
--
- lda b_offx,x
- sec
- sbc #5
- bmi +
- beq +
- sta b_offx,x
- jsr BtFrame
- ldx bt_cur
- bra -
-+
- stz b_offx,x
+ jsr BtEnemyBack          ; and back (the lunge), 5 px a frame
  lda #5
  jsr BtWait
  rts
@@ -1163,6 +1112,14 @@ BtCastAnim:
 BtEnemyLunge:
  .ai16
  ldx bt_cur
+ jsr BtSharesLines       ; sprite review r7 P1-1: a lunge is a BG1 scroll per scanline, so an enemy
+ bcc +                   ; sharing its lines with another (the Warden arms side by side) would drag it
+ lda #16                 ; along: it blinks twice instead and holds the beat
+ sta b_flash,x
+ lda #12
+ jsr BtWait
+ rts
++
  lda b_flags,x
  and #BF_BOSS
  beq @minor
@@ -1202,6 +1159,54 @@ BtEnemyLunge:
  jsr BtFrame
  dey
  bne -
+ rts
+
+; Carry set if boss X's picture shares a tile row with another living enemy's (the Warden arms).
+; Minor enemies always clear: their lunge still drags a neighbour a few px, which reads as a jostle.
+; Keeps X.
+BtSharesLines:
+ .ai16
+ lda b_flags,x
+ and #BF_BOSS
+ bne +
+ clc
+ rts
++
+ phy
+ lda b_ty,x
+ sta t0                  ; X's rows [t0, t1)
+ clc
+ adc b_h,x
+ sta t1
+ ldy #SLOT_ENEMY*2
+-
+ sty t2
+ cpx t2
+ beq @next
+ lda b_flags,y
+ and #BF_ALIVE
+ beq @next
+ lda b_flags,y
+ and #BF_GONE
+ bne @next
+ lda b_ty,y
+ cmp t1
+ bcs @next               ; starts below X
+ clc
+ adc b_h,y
+ cmp t0
+ beq @next
+ bcc @next               ; ends above X
+ ply
+ sec
+ rts
+@next:
+ iny
+ iny
+ cpy #NB*2
+ bne -
+ ply
+ clc
  rts
 
 ; And back to its place, 5 px a frame.
