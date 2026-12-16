@@ -858,6 +858,18 @@ merge, since an edit to the same line by two threads keeps both versions.
   later `spawn 13 ...` in the scene overwrote them, so `emote pell` landed on Osk and Hask's cast sprites flickered
   through other graphics. Cast now takes idle slots 1-9; still never spawn a member and cast them in one scene.
 
+- **A tile straight above or below reads as standing on someone's head.** In the 3/4 view an actor one row above
+  another overlaps their head sprite (review r14: Mira on Teo, the party on the bell's mouth). `cast`'s NearCells no
+  longer uses (0,-1)/(0,+1); hand placements should go beside or diagonal. `chain_lint.py` flags dy < 24 px.
+- **`move N aside_X` steps the other way when X is blocked.** A blocked aside step silently goes the opposite
+  direction, often onto the actor you meant to clear (wreck hold, abbey vault). Use a plain direction you checked.
+- **Dropping a face: close the box hole first.** TextFaceOff hid the face sprites while the map with the face's hole
+  was still on screen (or held back by the NMI budget), so a frame showed the field tile under the hole (ep_gallow,
+  review r14). It now calls `FaceUnhole` and waits for `bg3_dirty` to clear (max 4 frames), then `FaceOff`.
+- **Fade in after a camera jump on a flooded map: wait 2 frames.** The flood's HDMA table is built in the NMI from
+  the camera of that frame; a `setpos` straight before `fadein` drew the first lit frame's waterline at the old
+  camera's line (nave procession, review r14 split frame).
+
 ## Song loudness (Dec 14)
 - Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
   (`song_report.py --loud`). A 60 s render reads 1-1.5 LU quieter for songs that build (corvane, shoals), so always

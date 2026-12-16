@@ -406,7 +406,8 @@ script r6_relight
   join tamsin
   face player left
   move 10 up face_right
-  move 12 up2 face_up
+  # Pell to the lens from the left, not up under Osk (chain lint, review r14)
+  move 12 up left face_up
   move 11 up right face_up
   text "Mira sets the shard in the lens. Pell scrapes the prisms with his sleeve, Tamsin fills the reservoir with the Admiralty's own oil, eleven years old and still good, and Osk trims the wick."
   emote player music 90

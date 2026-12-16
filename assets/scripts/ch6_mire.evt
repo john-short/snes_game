@@ -378,8 +378,9 @@ script m6_top
   move 9 down left face_up
   party pell 10 here up
   move 10 down right face_up
+  # out to Mira's right, not down onto Sister Wren (chain lint, review r14)
   party tamsin 11 here up
-  move 11 down2 face_up
+  move 11 right2 face_up
   text "Mother Sallow: My mother told me the sea has teeth, and you keep it quiet by feeding it. I never once asked what was eating."
   text "Mother Sallow: Every day since the storm I've meant to come up here and put this lamp out, child. And the one night I did, I stood here and couldn't."
   sfx rumble
