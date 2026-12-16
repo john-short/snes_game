@@ -71,6 +71,7 @@ that overflows is reported by the assembler.
 | `$7E3400-$37FF` | fog-bank HDMA tables (ch2, double-buffered at `$3400` and `$3600`; the lantern table moved to `$7E2800`) |
 | `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`, wave products `$8E00`, hurt-flash palette save `$8F00`-`$8F8F`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
 | `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
+| `$7E9800-$987F` | battle: enemy attack-pose first tiles (`BT_POSE1` `$9800`, `BT_POSE2` `$9840`, per slot) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
@@ -366,14 +367,17 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
   Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that eases up a step
-  a frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back (art r22: `@pulse` in HandBloom); before the bloom the outer
-  rings warm toward an ember amber (BloomTgt row 6: a part-way lerp to the bloom's gold read olive), the last minute
-  lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
+  a frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back (art r22: `@pulse` in HandBloom); any colour under half way (f < 9)
+  warms toward an ember amber (BloomTgt row 6: a part-way lerp to the bloom's gold read olive), and the outer ring
+  (BloomTab ring 3: bars, numerals, lattice) stays at Tock's level until the bloom (art r23: pulses lit it and spent
+  the payoff); the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
   every eighth frame between `BLOOM_HOLD` (13) and 16 and the outer ring (BloomTab ring 3) stays full, so only the
-  hub's glow, sunburst and chapter band breathe (art r22: the whole dial stepping every 4 frames read as a strobe) (`clk_rise` is the hold timer,
+  hub's glow, sunburst and chapter band breathe (art r22: the whole dial stepping every 4 frames read as a strobe);
+  at `HOLD_END` (120) the breath stops full, so the fade never freezes a dim inner disc (art r23) (`clk_rise` is the hold timer,
   cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 6 frames a step, not 2,
-  while `clk_bsv` is set, and every second step `FadeEmber` (util.asm) takes one off the green and blue of the
-  bloom's colours (BloomTab), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
+  while `clk_bsv` is set, and every fourth step `FadeEmber` (util.asm) takes one off the green and blue of the
+  bloom's bright colours (BloomTab, red >= 20; art r23: the dark ground going red read as a disc, every second step
+  ended blood red), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
   Tock put a glint on the point (none on the run). At the run's rests near XII (`EXACT_LEANS` 0/-6/-12/-18, art r22; was
   every lean within 10 degrees) each minute segment is the true line row by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
   HandTab rows are 22 bytes. The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.

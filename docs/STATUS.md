@@ -416,6 +416,10 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r23 fixes (review 7.7, milestones/ch8-art-r23/; A/B sheets milestones/ch8-art-fix-r23/): minute hand's white
+  core down the middle so jogs shift the whole line (2/3); turn pulses dimmer and kept off the outer ring, so the
+  bloom is the first full-dial light (2/3); the fade dims the whole dial together, gold -> amber -> black (3/3; the
+  breath now ends before it and FadeEmber spares dark colours); the bloom's start warms through ember, not olive (3/3).
 - Art r22 fixes (review 7.3, milestones/ch8-art-r22/; A/B sheets milestones/ch8-art-fix-r22/): the hold breathes
   only in the hub's glow, every 8 frames (3/3; was a whole-dial strobe); the minute hand starts 16 px out so it meets
   the hub ring at rest (3/3); true-line strips on the run's rests 0/-6/-12/-18 (2/3); the heart's boss tear burns
@@ -1322,8 +1326,10 @@ What changed and why: docs/ECONOMY.md.
   columns, leaving a gap between arms. The sung Orla's dial hands hang behind her body and her two cables run from
   the dial's sides to the wrist clamps (hands and head cables read as spokes through her face); her chest has no
   cold grey chevron.
-- Open: Corvane drawn wind-up/thrust frames (needs a mid-battle enemy tile swap), Pendulum S-curve on the arms and
-  the Warden face pose (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
+- P1: Corvane has drawn attack frames: a wind-up (leaning back, sword raised over his shoulder) and a lunge (arm and
+  blade at full stretch), swapped in during his coil and thrust (painted.POSES, `BtEnemyPose`; FORMATS.md "Enemy
+  attack poses").
+- Open: the Warden face pose and Orla's '+' sparkles (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 

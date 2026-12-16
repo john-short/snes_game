@@ -542,6 +542,9 @@ TEMPLATES = [
     T('dustbig', OR_RECT, 'SMOKE', 3, 4, 20, count=6, stagger=4, vy=-8, rvx=6, flags=F_ONCE),
     # light
     T('glim_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=14, vy=-4, flags=F_BLINK),
+    # the song's kept lights leave Orla as warm round motes from her body (the '+' STARS at her feet read as loose
+    # sparkles under her, Ch8 art r23 / sprite thread)
+    T('sing_up', OR_TGT, 'EMBER', 2, 3, 32, count=7, stagger=3, rx=12, ry=14, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
     T('glim_up', OR_FEET, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
     T('rad_star', OR_SKY, 'STAR', 2, 2, 20, count=4, stagger=3, rx=28, vy=60, rvx=8, flags=F_BLINK),
     T('starfall', OR_SKY, 'STAR', 2, 1, 24, count=4, stagger=6, rx=24, vx=-20, vy=72, rvx=6, dx=40),
@@ -958,20 +961,20 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
 # FX review r6 P2-1: a whole-stage 'flash' in a verse lifted everything to flat grey for a frame; the verses swell
 # their own (window) tint instead
 FX['sing1'] = S(
-    ('spawn', 'glim_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24), ('spawn', 'glim_spk'),
-    ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
+    ('spawn', 'sing_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24),
+    ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
 FX['sing2'] = S(
-    ('win', 1, W_COLUMN, 8, 0, 0), ('tint', ADD_STAGE, CW_IN, 6, 5, 2, 12), ('spawn', 'glim_up'),
-    ('spawn', 'glim_spk'), ('wait', 26), ('spawn', 'glim_up'), ('wait', 16), ('untint', 12), ('wait', 8),
+    ('win', 1, W_COLUMN, 8, 0, 0), ('tint', ADD_STAGE, CW_IN, 6, 5, 2, 12), ('spawn', 'sing_up'),
+    ('wait', 26), ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8),
     ('winoff',), ('end',))
 FX['sing3'] = S(
-    ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'glim_up'),
-    ('spawn', 'glim_spk'), ('tint', ADD_STAGE, CW_IN, 13, 11, 6, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'glim_up'),
-    ('spawn', 'glim_spk'), ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
+    ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_IN, 13, 11, 6, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
+    ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
 FX['sing4'] = S(
-    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16), ('spawn', 'glim_spk'),
-    ('spawn', 'glim_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 17, 14, 7, 4), ('spawn', 'glim_spk'),
-    ('spawn', 'glim_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
+    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16),
+    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 17, 14, 7, 4),
+    ('spawn', 'sing_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
     'Glimmer': 'glimmer', 'Mend': 'mend', 'Beacon': 'buff', 'Radiance': 'radiance',

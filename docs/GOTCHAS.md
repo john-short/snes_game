@@ -1146,6 +1146,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   frame (follow-ups 6, 2 frames); keep new Art flashes under that. BtPhaseSignal = FX_PHASE (red stage tint
   swell) + shudder, no white b_flash (read as a hit with no number). BtShowGained skips a 0. Plain "attacks!"
   calls BtM7Punch + BtM7TellHold too. warden_pendulum has no 'wave' (it bent the Warden arms, sprite r7).
+  The song verses (sing1-4) spawn 'sing_up' (EMBER motes from Orla's body): the '+' STARS at her feet read as
+  loose sparkles under her (Ch8 art r23).
 - Warden face tells (sprite review r6, Dec 16): BtM7Punch sets M7_EYET (FX RAM $7E8F90): BtM7Eye (from BtM7Tick
   after BtM7Wake) swells colours 26-28 (slot 0 palette 1: iris + cracks) to white-hot and back over 28 frames,
   M7EyeSteps step 0 = the lit EMBER colours (change both if m7_clock.py EMBER_LIT changes). BtAnnounceArt then
@@ -1236,3 +1238,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Dark amber reads olive/khaki when INIDISP dims it (the Deep Clock's fade): shift the colours toward red as the
   brightness falls (util.asm FadeEmber) and touch only the colours you mean to: warming whole palettes made the
   walls' dithered greys show a red checker.
+- A palette colour shift during a brightness fade (FadeEmber) changes dark colours far more, relatively, than
+  bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
+  only bright colours.
