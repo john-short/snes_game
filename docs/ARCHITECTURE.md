@@ -207,6 +207,13 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   left a face's hole in the box under narration, review r10). TextShow syncs the clear before the first header, and a
   page that drops a face (`TextFaceOff`) waits a frame for the hole to close before drawing, so a box never shows the old page with its first 48 tiles blank (the r9 "half-line"). An empty dirty range
   (lo > hi) restarts at the next drawn tile (it used to keep the last page's hi: ~127 tiles every typing frame).
+- Field upload budget (`NMI_BUDGET`, 2400 bytes; `bg3_alt` 0 only, battles keep their caps): colours, the BG3
+  map, text tiles and the DMA queue share it, OAM aside. The queue goes first (it can't be split), the palette's
+  512 count, the map waits one NMI when it doesn't fit (`nmi_mapw`: never two running), and the text tiles get
+  what is left (at least 8). A clear held back that way keeps `vwf_clr` set, so the map waits for all of it.
+  Over budget the NMI ran into the picture and its top lines came out black: a new speaker's page sent the face's
+  tiles (1152 queued), its palette, the box map with the face hole and 56 text tiles together and ended on line
+  9-14 (cutscene review r11). Cost: a page can start a frame later.
 - `DmaQueueVram` over budget waits a frame (`WaitFrame`), and that can come halfway through a frame's OAM build
   (an actor's new frame queued after a face's tiles in DrawActors); it sets `oam_hold` so that NMI keeps the last
   whole OAM (review r10: Mira and Tamsin vanished for a frame at the clock heart).

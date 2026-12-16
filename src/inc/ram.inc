@@ -373,3 +373,8 @@ vwf_clr:       .res 2
 oam_hold:      .res 2
 .endv
 .assert oam_hold + 2 <= $0200, "oam_hold overflows into OAM shadow"
+; nonzero: the NMI held the BG3 map back last time for its upload budget (nmi.asm NMI_BUDGET): it goes now
+.virtual oam_hold + 2
+nmi_mapw:      .res 2
+.endv
+.assert nmi_mapw + 2 <= $0200, "nmi_mapw overflows into OAM shadow"

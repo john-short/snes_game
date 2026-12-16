@@ -2111,6 +2111,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r11 (review r11 6.8/10 fixes, milestones/cutscene-review-r11, Dec 16)
+- Black band at the top on a new speaker's page (r10 regression): the face's tiles, its palette, the box map and
+  56 text tiles went up in one NMI and ran 9-14 lines past vblank. The field NMI now has a byte budget
+  (`NMI_BUDGET`): the map waits a frame when it doesn't fit, text tiles take what is left. New TOPBAND check
+  (gate --full). e8_morning test scene: 22 late NMIs before, 0 after.
+
 ## Cutscene staging r10 (review r10 7.0/10 fixes, milestones/cutscene-r10, Dec 15)
 - Portrait slot garbage (r9 regression): the NMI holds the map back only for a whole-canvas clear; a page that drops a
   face waits a frame for the hole to close. New BOXSTALE check (gate --full, with the palette check).
