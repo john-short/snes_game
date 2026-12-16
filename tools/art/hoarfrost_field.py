@@ -2,7 +2,7 @@
 """The Hoarfrost's field sheet, drawn by hand (sprite review r4 P1-3).
 
 The fieldcast build (a hood over a robe) read as a glass diving helmet on a short body. This one is the battle
-picture's figure at 16x24: a tall peaked frost hood with a dark opening and two cold eyes in it, the brown scarf,
+picture's figure at 16x24: a tall peaked frost hood with a cold blue glow and two bright eyes in its opening (r5: no scarf band),
 a keeper's coat falling to the ground with no belt and no legs (only the boot tips show under the hem when it
 walks), and the lamp it keeps, a brass lantern with a blue flame, hanging from its hand.
 
@@ -22,12 +22,12 @@ DOWN = [
     ".....oLhhHo.....",
     "....oLhhhhHo....",
     "....oLbbbbHo....",
-    "...oLbbbbbbHo...",
-    "...oLbebbebHo...",
-    "...ohbbbbbbho...",
+    "...oLbbGGbbHo...",
+    "...oLbgGGgbHo...",
+    "...ohbbGGbbho...",
     "...oLhbbbbhHo...",
-    "..oLhaaaaaahHo..",
-    "..ocLAAAAAAhCo..",
+    "..oLhhhhhhhhHo..",
+    "..ocLHHHHHHhCo..",
     "..ocLcccccccCo..",
     ".aoLLccccccCCo..",
     "oaaocLcccccCCo..",
@@ -77,11 +77,11 @@ LEFT = [
     ".....oLhhhhHo...",
     "....oLhhhhhHo...",
     "...obbbbLhhhHo..",
-    "..obebbbbLhhHo..",
-    "..obbbbbbLhhHo..",
+    "..obgGbbbLhhHo..",
+    "..obbGbbbLhhHo..",
     "...obbbbLhhHo...",
-    "...oaaaaaahHo...",
-    "..oLAAAAAAhCo...",
+    "...ohhhhhhhHo...",
+    "..oLHHHHHHhCo...",
     "..oLcccccccCo...",
     ".a.occcccccCo...",
     "oaaocccccCCCo...",
@@ -148,18 +148,19 @@ def frames(spec=None):
     return out
 
 
-CHAIR = [   # the keeper's chair from behind: a high carved back and its two posts, in front of the figure
-    "...oo......oo...",
-    "...oaoooooooAo..",
-    "...oaAaAaAaAAo..",
-    "...oaoooooooAo..",
-    "...oaAaAaAaAAo..",
-    "..ooaoooooooAoo.",
-    "..oaaaaaaaaaaAo.",
-    "..oAAAAAAAAAAAo.",
-    "...oA.......Ao..",
-    "...oA.......Ao..",
-    "...oo.......oo..",
+CHAIR = [   # the keeper's chair from behind: a wide solid back with a top rail and finials, in front of the figure
+    # (sprite review r5 P2-4: the slatted back read as a ladder over the hood)
+    ".oo..........oo.",
+    "oaaooooooooooAAo",
+    "oaaaaaaaaaaaaaAo",
+    ".oaAAAAAAAAAAAo.",
+    ".oaAAAAAAAAAAAo.",
+    ".oaAAAaaaaAAAAo.",
+    ".oaAAAAAAAAAAAo.",
+    ".oaAAAAAAAAAAAo.",
+    ".oaaaaaaaaaaaAo.",
+    "..oA........Ao..",
+    "..oo........oo..",
 ]
 
 

@@ -190,6 +190,8 @@ wk_on:         .res 2      ; slots in use
 wk_tsave:      .res 16     ; t0-t7 across WalkTick (ScriptFrame's callers keep counters in them)
 wk_y:          .res 2      ; WalkTick: the slot being stepped
 wk_d:          .res 2      ; WalkTick: an aside step's first direction
+walk_hold:     .res 2      ; PlayerControl: frames left before a turn-in-place becomes a walk
+walk_stand:    .res 2      ; PlayerControl: nonzero = this frame's input came from a standstill
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"

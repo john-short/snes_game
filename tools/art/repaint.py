@@ -1471,6 +1471,21 @@ def _hand_features(table):
     return features
 
 
+# Mira r21 (reviewer: shipped face read older, stubble-like chin shadow): a younger hand map, its expressions
+MIRA_HAND = {   # r21 redraw: near eye rows 16-19 x 17-23, far x 27-30, brows row 15, mouth row 27 x 23-27
+    'happy': [(19, 14, ['bbbb']), (19, 15, ['llll']), (28, 14, ['bbb']), (28, 15, ['lll']), (17, 20, ['_hhh']),
+              (23, 26, ['k___k']), (23, 27, ['lkkkl']), (24, 28, ['ll'])],
+    'sad': [(21, 14, ['aa']), (19, 15, ['aall']), (28, 14, ['a']), (28, 15, ['laa']), (27, 26, ['l']),
+            (23, 27, ['lkkkl']), (23, 28, ['k___k'])],
+    'angry': [(18, 14, ['aa']), (18, 15, ['llaaa']), (21, 16, ['aa']), (24, 15, ['m']), (30, 14, ['a']),
+              (28, 15, ['aal']), (27, 16, ['a']), (19, 17, ['k']), (30, 17, ['k']), (27, 26, ['l']),
+              (22, 27, ['mkkkkkm']), (24, 28, ['ll'])],
+    'surprised': [(20, 13, ['bbbb']), (19, 14, ['llll']), (19, 15, ['llll']), (28, 13, ['bbb']), (28, 14, ['lll']),
+                  (28, 15, ['lll']), (18, 20, ['kkkkk']), (27, 20, ['kkk']), (27, 26, ['l']),
+                  (23, 26, ['_kkk_']), (23, 27, ['kDDDk']), (23, 28, ['_kkk_'])],
+}
+mira_hand_features = _hand_features(MIRA_HAND)
+
 sallow_hand_features = _hand_features(SALLOW_HAND)
 solenne_hand_features = _hand_features(SOLENNE_HAND)
 pell_hand_features = _hand_features(PELL_HAND)
@@ -1516,6 +1531,7 @@ for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne', 'tidewife'):     # 
 PAINTERS['tamsin'] = (PAINTERS['tamsin'][0], tamsin_hand_features)
 PAINTERS['solenne'] = (PAINTERS['solenne'][0], solenne_hand_features)
 PAINTERS['pell'] = (PAINTERS['pell'][0], pell_hand_features)
+PAINTERS['mira'] = (PAINTERS['mira'][0], mira_hand_features)
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
