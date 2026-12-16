@@ -109,12 +109,25 @@ def VERSE_PALS(art):
     from pixel import hexcol
     c, pal = painted.PAINTED[art]()
     pal = [tuple(v) for v in pal] + [(0, 0, 0)] * (16 - len(pal))
-    warm = {12: hexcol('#f4d2b4'), 13: hexcol('#fff4e4'), 14: hexcol('#d09a80')}
+    # sprite review r6 (the warming read as fading to grey: a straight blue -> cream blend passes through grey):
+    # the hue turns the long way round, blue -> violet -> rose -> lamp gold, a dawn, at full saturation
+    import colorsys
+    import math
+    warm = {12: hexcol('#ffc870'), 13: hexcol('#fff0c0'), 14: hexcol('#e89048')}
+
+    def dawn(a, b, t):
+        h0, l0, s0 = colorsys.rgb_to_hls(*[v / 255 for v in a[:3]])
+        h1, l1, s1 = colorsys.rgb_to_hls(*[v / 255 for v in b[:3]])
+        if h1 < h0:
+            h1 += 1.0
+        h = (h0 + (h1 - h0) * t) % 1.0
+        l_ = l0 + (l1 - l0) * t
+        s_ = (s0 + (s1 - s0) * t) * (1 - 0.5 * math.sin(math.pi * t))   # soft lavender and rose on the way
+        return tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l_, s_))
     out = b''
     for k in range(1, 5):
         t = k / 4
-        q = [tuple(round(a + (b - a) * t) for a, b in zip(pal[i], warm[i])) if i in warm else pal[i]
-             for i in range(16)]
+        q = [dawn(pal[i], warm[i], t) if i in warm else pal[i] for i in range(16)]
         out += gfx.palette_bytes(q)
     return out
 

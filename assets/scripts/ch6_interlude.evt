@@ -140,6 +140,8 @@ script a6_sister
   end
 
 script a6_sister2
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Tidewife: My nets! Two seasons' mending in those nets..."
   text "Mira[angry]: The sea's bringing you new ones. Go!"
   text "Tidewife: ...The cloister gate's in the east corner, under the arch. Up the steps, and the church is at the top. I'm going, I'm going."
@@ -148,6 +150,8 @@ script a6_sister2
   end
 
 script a6_sister3
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "An old Tidewife is sitting in her tent with her shoes in her lap, as if she has all the time in the world."
   text "Tidewife: I was born on a boat, child. I'll not run from a little water."
   text "Mira[sad]: It's not a little. It's all of it, coming back at once. Please."
@@ -290,6 +294,9 @@ script a6_safe
   spawn 15 tidewife 19 12 up
   music abbey
   boxtop off                # the chancel and its people are up top: the box at the bottom, over the water (review r7)
+  # two black frames so the camera jump from setpos reaches the flood's HDMA waterline before the fade-in starts
+  # (cutscene review r14: the first lit frame drew the water band at the old camera's line, a split frame)
+  wait 2
   fadein
   # they walk up during the line (stage op walk: the text runs while they climb), and sit once all are up
   speed 10 1                # a slow climb: they are still coming up while the line reads

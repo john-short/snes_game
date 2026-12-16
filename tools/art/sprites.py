@@ -744,6 +744,13 @@ def extra_sheets():
         return c
     b0, b1 = bob(0), bob(1)
     sheets.append(('bob', 0, [b0, b1, b0, b0, b1, b0, b0, b1, b0]))
+    # the Rime keeper's chair from behind, empty (sprite review r6 P2: it was part of the Hoarfrost's seated
+    # frame and vanished when it stood): palette 27, the same rail and panel as hoarfrost_field.CHAIR plus a seat
+    import hoarfrost_field
+    ch = Canvas(16, 24)
+    ch.px = [[0] * 16 for _ in range(24)]
+    hoarfrost_field._stamp(ch.px, hoarfrost_field.CHAIR, 0, 12)
+    sheets.append(('keeper_chair', 27, [ch] * 9))
     # the Cinder Matron rising (Skerry top, k6_matron): matron_0..1 the top row, matron_2..3 the row below
     for i, pc in enumerate(matron_pieces()[0]):
         sheets.append((f'matron_{i}', 48, [pc] * 9))

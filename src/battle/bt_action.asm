@@ -889,6 +889,10 @@ BtAttackAnim:
  ; r5 P1-1: the mark is 30 px in front of Mira's slot, so she steps in too.
  lda #POSE_READY
  sta b_pose,x
+ lda b_id,x              ; sprite review r6 P2: Tamsin (pistol) fires from range, a step out in
+ and #$0003              ; front of Mira (BT_SHOOT_X), not point-blank into the enemy
+ cmp #3
+ beq @gdash
 @dash:
  lda b_x,x
  clc
@@ -909,6 +913,26 @@ BtAttackAnim:
  jsr BtFrame
  ldx bt_cur
  bra @dash
+@gdash:
+ lda b_x,x
+ clc
+ adc b_offx,x
+ cmp #BT_SHOOT_X+16+1
+ bcc @dashed
+ sec
+ sbc #BT_SHOOT_X+16
+ cmp #8
+ bcc +
+ lda #8
++
+ eor #$FFFF
+ inc a
+ clc
+ adc b_offx,x
+ sta b_offx,x
+ jsr BtFrame
+ ldx bt_cur
+ bra @gdash
 @dashed:
  ; smear: the swing, 12 px over 3 frames
  lda #POSE_SMEAR
@@ -1099,8 +1123,22 @@ BtCastAnim:
  lda b_arg,x
  cpx #SLOT_ENEMY*2
  bcc +
+ ; sprite review r6 P1 (bosses didn't act when they used an Art: the caption named them and
+ ; nothing moved): the caster blinks twice, coils and thrusts at the party, the Art starts at
+ ; the peak and the caster eases back while it plays. Mode 7 bosses move on their own plane.
+ lda m7_on
+ bne @m7cast
+ lda #16                 ; two white blinks: this one acts (for side-by-side Warden arms too)
+ sta b_flash,x
+ jsr BtEnemyLunge
+ ldx bt_cur
+@m7cast:
+ lda b_arg,x
  jsl FxEnemyArtScript    ; an enemy: its own version of the Art, if it has one
- bra @run
+ jsl FxStart
+ jsr BtEnemyBack
+ jsr BtFxWait
+ rts
 +
  jsl FxArtScript
  bra @run
@@ -1123,6 +1161,70 @@ BtCastAnim:
  lda #POSE_IDLE
  sta b_pose,x
 +
+ rts
+
+; Enemy X = bt_cur coils and thrusts at the party (b_offx): a boss draws back 8 px, holds 6
+; frames and thrusts to +22; others draw back 4 and thrust to +16 (sprite review r5/r6).
+BtEnemyLunge:
+ .ai16
+ ldx bt_cur
+ lda b_flags,x
+ and #BF_BOSS
+ beq @minor
+ ldy #4
+-
+ dec b_offx,x
+ dec b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #6
+ jsr BtWait
+ ldx bt_cur
+ ldy #5
+-
+ lda b_offx,x
+ clc
+ adc #6
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ rts
+@minor:
+ ldy #4
+-
+ dec b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ ldy #5
+-
+ lda b_offx,x
+ clc
+ adc #4
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ rts
+
+; And back to its place, 5 px a frame.
+BtEnemyBack:
+ .ai16
+ ldx bt_cur
+-
+ lda b_offx,x
+ sec
+ sbc #5
+ bmi +
+ beq +
+ sta b_offx,x
+ jsr BtFrame
+ ldx bt_cur
+ bra -
++
+ stz b_offx,x
  rts
 
 ; Run battle frames until the effect script ends.

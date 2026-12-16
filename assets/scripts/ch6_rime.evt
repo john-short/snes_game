@@ -15,8 +15,9 @@
 script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
-  letterbox 16
-  # a spread V on the landing, two rows up from the dock cell so the letterbox clears their feet
+  # no letterbox here: with the camera clamped at the map's bottom its bands came out uneven (28/16 px) and read
+  # as the camera past the map edge (cutscene review r15)
+  # a spread V on the landing, two rows up from the dock cell
   setpos player 20 30
   face player up
   party osk 0 18 29 up
@@ -31,12 +32,14 @@ script r6_isle_init
   pan 9 11 2
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   pan player 2
+  # the box up top: the camera is clamped at the map's bottom, so she stands under a bottom box (review r14-r15)
+  boxtop on
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
   hide osk
   hide tamsin
   hide pell
   close
-  letterbox off
+  boxtop auto
 done:
   end
 
@@ -299,6 +302,7 @@ drop:
   end
 
 script r6_top_init
+  spawn 15 keeper_chair 14 15 up
   if RIME_LIT -> lit
   if HOARFROST_BEATEN -> seen
   # sprite review r4 P1-3: seated in the keeper's chair, its back to the stair
@@ -327,6 +331,7 @@ script r6_hoarfrost
   text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
   text "Mira[angry]: You're what took her. You're what was in the lamp."
   pose 10 none
+  spawn 15 keeper_chair 14 15 up
   move 10 face_down
   text "The Hoarfrost rises out of the chair, taller than the lamp, and reaches for her light. Not to put it out. To keep it."
   emote player excl 40
@@ -406,7 +411,8 @@ script r6_relight
   join tamsin
   face player left
   move 10 up face_right
-  move 12 up2 face_up
+  # Pell to the lens from the left, not up under Osk (chain lint, review r14)
+  move 12 up left face_up
   move 11 up right face_up
   text "Mira sets the shard in the lens. Pell scrapes the prisms with his sleeve, Tamsin fills the reservoir with the Admiralty's own oil, eleven years old and still good, and Osk trims the wick."
   emote player music 90
@@ -429,7 +435,8 @@ script r6_relight
   move 11 up face_up
   pose 11 sit
   text "It goes out of Mira with the beam, more than ever before. She sits down on the step of the dais, very carefully, and Tamsin sits beside her so she can lean."
-  face 12 down
+  # Pell comes up from the bottom of the room to the window side first: he spoke under the bottom box (review r15)
+  move 12 up2 face_down
   emote 12 excl 40
   text "Pell[surprised]: The ice. Mira, look at the ice."
   text "Out in the beam the frozen sea is cracking, long black lines running south, and through them, slow and heavy, comes water. The sea, coming home from the north."

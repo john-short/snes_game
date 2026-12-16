@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r21 fixes (review 7.4, milestones/ch8-art-r21/; A/B sheets milestones/ch8-art-fix-r21/, all 3/3): the hands
+  never share an axis (hour hand rests at 15, the minute hand passes it at Tock, the hour reaches XII on the last
+  minute as the dial blooms; r20's slot removed, which also ends the black sheath and the first-lean kink); the beats
+  stay dim and fall back so the bloom is the first big light; ~3 s hold; 96-frame fade that cools the bloom colours
+  to ember brown (no olive). Open: Lens Flare white frames (battle FX), wheel arm edge/hook edge (sprite thread).
 - Art r20 fixes (review 8.0 raw, milestones/ch8-art-r20/; A/B sheets milestones/ch8-art-fix-r20/): the upright
   hour hand is slotted (dark slot, peach rim) so the minute hand lies in it at Tock (A/B 3/3); each run minute steps
   the dial's light up with a bigger pulse (2/3); the end hold breathes, bands of light running out ring by ring (2/3),
@@ -1280,6 +1285,24 @@ What changed and why: docs/ECONOMY.md.
   centred at x 64), same 32 px spacing; pos [(0,7),(4,7),(8,7),(12,4)].
 - Ch8 art r20: the Blade Arm stands upright 3 px further from Mira (root x 9 in its column, centred guard: its lean
   toward her read as crowding); the Hook Arm is pale gunmetal (the dark one sank into the backdrop).
+
+## Sprite review r6 fixes (milestones/sprites-review-r6, Dec 16)
+- P1 (bosses didn't act): an enemy using an Art blinks twice (b_flash 16), coils and thrusts (`BtEnemyLunge`: boss
+  8 px back, 6-frame hold, +22; others 4 / +16), the Art starts at the peak and it eases back (`BtEnemyBack`) while
+  the Art plays (Mode 7 bosses excepted). In `EmBuild` the lunging enemy (bt_cur, b_offx != 0) owns its scanlines
+  first (`EmActor`), so a Warden arm named in the caption moves (its neighbours on those lines move with it: one
+  BG1 scroll per line) and blinks. Face/pendulum poses are the battle FX thread's (bt_mode7).
+- P2: Tamsin fires from `BT_SHOOT_X` (136, just in front of Mira), not point-blank into the enemy.
+- P2: Orla's song face has peaceful closed lids and a small singing mouth (no dark brows, lashes or ring: read as
+  a scream mask); `VERSE_PALS` turns the hue the long way, blue -> lavender -> rose -> lamp gold (a straight blend
+  passed through grey).
+- P2: the Warden arms' shared back is higher and thicker over the core (`_mantle_y` 116 + 0.006 dX^2); Hook pos (8,6).
+- P2: the Rime keeper's chair is its own prop (`keeper_chair`, palette 27, actor 15 in r6_top_init and when the
+  Hoarfrost rises), so it stays when the Hoarfrost stands.
+- P2: `lie` is drawn by hand in profile (emotes.HUMAN_LIE: boots left, face up at the right, hair on the floor).
+- Open: late-game palette swaps (knights, wisps, keepers, louses), hound field sheet.
+- Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
+  the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
@@ -2158,6 +2181,35 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r15 (review r15 6.7/10 fixes, milestones/cutscene-r15, Dec 16)
+- Walk-up talks: new stage op `standoff` (22). Talk scenes of more than two boxes start with it: when Mira talked
+  from a tile straight above or below the speaker she steps aside and turns back (abbey court Sallow/Wren/rest,
+  refectory Ama, Gale sentry/Pike/Brannock, Fenwick, the Interlude sisters); kennels: a step back and aside.
+- Oubliette: the map's Hob hides (he was a second Hob on screen), Osk and Tamsin walk in either side of the grating
+  for "lifts the grating and lowers a rope", Hob climbs out and sits at the pit's edge.
+- Box placement: bottom box for the Hask elders' bench, the Admiral at Gallow harbour and the Meridian cage; top box for "Mira stops on the landing"; Pell walks up before his Rime-top line. Rime isle: no
+  letterbox (with the camera clamped at the map's bottom the bands came out 28/16 px and read as the map edge).
+- Argus lever: "(Hold A to haul.)" removed (control text). The haul bar now falls 1 a frame, not 3, so taps on A
+  visibly move it and the player finds the hold by pressing.
+- Shown, not narrated: ep_fort (Tamsin crosses to the lens, strikes it, the beam turns; the Tern's salute is heard),
+  ep_hask (the sea under the platform: `flood 25`), Osk at the Skerry valve (cast beside Mira, arms-up pose).
+
+## Cutscene staging r14 (review r14 6.8/10 fixes, milestones/cutscene-review-r14, Dec 16)
+- Whole-game overlap lint: new `tools/emu/chain_lint.py` wraps any play script and checks every frame with a box
+  up for actors stacked on each other (same rule as `stage_test --lint`), naming the map, the script and the
+  sheets. Run over play_ch1..play_ch8 (every cutscene the bot plays, not only reviewed ones); every staged stack it
+  found was restaged: wreck hold (Osk on Mira at the queen, Teo freed), Gallow harbour arrival, the Flats Mawline,
+  abbey vault, Veil inn, archive top lectern, fort gate/kennels/yard (Argus line-up), Skerry floors and names,
+  Skerry top elders, Mire top, Rime relight, Veil gate (Solenne) and the frigate (Orme), ep_dusk, ep_home.
+- `cast` never places someone a tile straight above or below Mira any more (NearCells: that read as standing on
+  her head). Meridian guns: Osk and Tamsin step in from above, clear of the gun captain.
+- Portrait corner garbage (ep_gallow): a page that drops the face closes the hole in the box map and waits for it
+  to reach VRAM before the face sprites go (`FaceUnhole` in TextFaceOff), so the field never shows through.
+- ep_morning: Osk crosses the lamp room and lifts Mira (surprise pose), then sets her down; line matches.
+- Barracks: the party sits in a loose ring in front of Tamsin's bunk, and every plain rest there seats whoever is
+  with Mira for the rest line (they had vanished). Nave flood: two black frames before the fade-in so the flood's
+  waterline follows the camera jump (first lit frame drew the water at the old line).
 
 ## Cutscene staging r13 (review r13 7.3/10 fixes, milestones/cutscene-review-r13, Dec 16)
 - Keepers' memories (Tobiah, Liss, Hob) play in the rooms they happened in: new stage maps mem_tobiah (clock_heart),

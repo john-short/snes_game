@@ -423,11 +423,13 @@ script c7_guns
   ifnot G7_DECK -> wait
   # the gun captain backs off a step to his gun before the others come up (review r8: a line of five, edge to
   # edge; Mira has the guns' trucks behind her). Away from her, left: r9 found him stepping right, shoulder to shoulder
-  move 2 aside_left face_right
+  # left only: `aside_left` stepped him right onto the cell Osk is placed on when the carriage blocked him (review r14)
+  move 2 left face_right
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
-  # placed off the gun carriages beside her (cutscene review r13: `cast` put Osk on a cannon)
+  # placed off the gun carriages and clear of the gun captain (r13: `cast` put Osk on a cannon; r14: rel -2 0 put
+  # him on the captain when Mira came from the ladder side)
   party tamsin 0 rel -2 -2 right
-  party osk 0 rel -2 0 right
+  party osk 0 rel 0 -2 down
   face 2 right
   face 3 right
   face 4 right
@@ -446,7 +448,7 @@ script c7_guns
   battle meridian_guns
   setflag C7_GUNS
   party tamsin 0 rel -2 -2 right
-  party osk 0 rel -2 0 right
+  party osk 0 rel 0 -2 down
   pose 3 sit
   pose 4 sit
   text "The last gun slews off its trucks and settles against the rail with a groan. The gun crews sit down where they are, black-faced, and one of them starts to laugh and can't stop."
@@ -513,6 +515,8 @@ script c7_duel
   pose 1 kneel
   text "Corvane goes down on one knee by the lamp's cage. His sword lies on the deck where it fell, and he doesn't reach for it."
   text "Corvane: ...Well taught, Hale. I taught you some of that."
+  # the cage is the subject from here: box at the bottom (cutscene review r15: the cage sat under the top box)
+  boxtop off
   text "Behind him, as he lets go of the cage, the lamp's light falls for a moment through the Gate's mouth and down. Something down there turns toward it. Not hungry. Not angry. Turning the way a sleeper turns toward a window."
   sfx bell
   ring 14 12 6
@@ -549,6 +553,7 @@ script c7_duel
   shake 40
   wait 30
   lightbeam off
+  boxtop auto
   pan player 4
   hide 1
   hide 10

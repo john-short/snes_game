@@ -742,7 +742,8 @@ OpHaul:
  stz haul_t
  lda haul_v
  sec
- sbc #3
+ sbc #1                  ; slow to fall back: taps on A visibly move the bar, so the player finds the lever by
+                         ; pressing it (no control text: cutscene review r15, John's teach-by-play rule)
  bcs +
  lda #0
 +
@@ -1639,11 +1640,25 @@ TextPageStart:
 TextFaceOff:
  .ai16
  lda face_cur
- beq +
+ beq @nof
+ jsl FaceUnhole          ; the hole closes under the face first (r14): up to 4 frames for the map to go up
+ lda #4
+ pha
+@up:
+ jsl ScriptFrame
+ lda bg3_dirty
+ and #$00FF
+ beq @sent
+ pla
+ dec a
+ pha
+ bne @up
+@sent:
+ pla
  jsl FaceOff
  jsl ScriptFrame
  rts
-+
+@nof:
  jsl FaceOff
  rts
 

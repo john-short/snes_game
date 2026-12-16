@@ -353,6 +353,18 @@ EmBuild:
  bcc +
  jmp @done
 +
+ ; sprite review r6 P1: an enemy in its lunge owns its lines first (side-by-side Warden
+ ; arms: the first slot owned every shared line, so the named arm never moved)
+ ldy bt_cur
+ jsr EmActor
+ bcc @own0
+ lda em_y
+ cmp em_y0,y
+ bcc @own0
+ cmp em_y1,y
+ bcs @own0
+ jmp @found
+@own0:
  ldy #SLOT_ENEMY*2       ; the owner: the first slot whose band covers em_y
 @own:
  lda em_y1,y
@@ -398,6 +410,19 @@ EmBuild:
  sta em_rh
  lda em_y1,y
  sta em_cnt
+ phy                     ; stop this run where the lunging enemy's band starts
+ ldy bt_cur
+ jsr EmActor
+ bcc +
+ lda em_y0,y
+ cmp em_y
+ bcc +
+ beq +
+ cmp em_cnt
+ bcs +
+ sta em_cnt
++
+ ply
  lda em_mode,y
  beq @br
  cmp #3
@@ -754,3 +779,20 @@ EmAmp:                          ; breathing: 0-2 px, 8 steps of 16 frames
  .db 0, 0, 1, 2, 2, 2, 1, 0
 EmBob:                          ; hovering: +-2 px, 8 steps of 8 frames
  .db 0, 1, 2, 1, 0, $FF, $FE, $FF
+
+; Y = bt_cur: carry set if it is a present enemy with a band, out of its place (b_offx).
+EmActor:
+ .ai16
+ cpy #SLOT_ENEMY*2
+ bcc @no
+ cpy #NB*2
+ bcs @no
+ lda em_y1,y
+ beq @no
+ lda b_offx,y
+ beq @no
+ sec
+ rts
+@no:
+ clc
+ rts

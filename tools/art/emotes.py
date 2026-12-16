@@ -6,7 +6,7 @@ after the walk bob), so it keeps the sheet's palette, outline and costume:
 
   kneel     down view, 4 px lower: the legs fold under (head and torso kept)
   sit       side view (facing left), lowered, the thighs out in front
-  lie       on the back, seen from above: the front frame squeezed to 16 rows and turned
+  lie       on the back in profile, drawn by hand (HUMAN_LIE; sprite review r6)
   armsup    down view, both arms raised beside the head
   lookup    down view, eyes raised a pixel
   hurt      down view, head knocked a pixel aside and down, eyes squeezed shut
@@ -224,6 +224,36 @@ def surprise(down, side, up):
         for x in ARM_X:
             out[y][x] = SLEEVE if x in (2, 3, 12, 13) else SKIN
     return _outline(out)
+
+
+# sprite review r6 P2 (6th round: the lie pose was the standing frame squeezed and turned): people lie on their
+# backs drawn by hand in profile, like WOLF_LIE: boots at the left, legs and coat along the floor, an arm at the
+# side, the head at the right with the face turned up (nose, closed eye) and the hair spread on the floor behind.
+HUMAN_LIE = [
+    "..........oo....",
+    ".........osoo...",
+    "........osssso..",
+    "........osssshoo",
+    "...ooooosesshhho",
+    "..occccoSSsshhHo",
+    "oooccCcsoSshhHHo",
+    "obppccCCCoohhHo.",
+    "obpPPCCCCCCooo..",
+    "ooooooooooo.....",
+]
+
+
+def lie(down, side, up):
+    out = _blank()
+    y0 = H - 2 - len(HUMAN_LIE)
+    for i, row in enumerate(HUMAN_LIE):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                out[y0 + i][x] = fieldcast.SLOT[ch]
+    for x in range(1, 14):                              # a ground shadow
+        if not out[H - 2][x]:
+            out[H - 2][x] = INK
+    return out
 
 
 BUILDERS = [kneel, sit, lie, armsup, lookup, hurt, bow, surprise]

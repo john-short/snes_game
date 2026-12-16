@@ -64,6 +64,8 @@ script c_sallow
   if CRYPT_DRAINED -> drained
   if MET_SALLOW -> again
   setflag MET_SALLOW
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "A tall woman in a grey hood rises from the fire. Her hands are stained green to the wrist with kelp dye."
   text "Mother Sallow: Welcome, walkers. You've come across the seabed on your own feet, without a Varrin's hand. Doesn't it feel like a gift?"
   text "Mira: It feels like the end of the world. I'm looking for my father. Hob Tolle, the keeper of Brindle light."
@@ -76,6 +78,8 @@ again:
   text "Mother Sallow: The cloister gate is east along the front. The Abbess went in that way with your father. Go gently."
   end
 drained:
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Mother Sallow: We heard the bells. In the old order, the first time since the town drowned."
   text "Mother Sallow: The crypt is under the nave. If she is still alive down there... bring her back to us."
   end
@@ -88,6 +92,8 @@ script c_wren
   if ABBESS_DEAD -> after
   if MET_WREN -> again
   setflag MET_WREN
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Sister Wren: Mira? Mira Tolle! Oh, child, you walked all this way?"
   text "Sister Wren: Mother Sallow called every Tidewife out here when the sea went. Some Varrin took us over the Mawline on their old stones, a coin each. Your Osk's cousins, I'd wager."
   cast osk
@@ -117,10 +123,14 @@ stay:
   end
 
 script c_rest
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
+  cast osk
   text "Tidewife: You're worn through, both of you. Sit by my lamp a while. Yes, a lamp. Mother Sallow need not know."
   heal
   sfx heal
   text "The little lamp burns low and warm. Mira and Osk sleep an hour and wake feeling whole."
+  uncast
   ask "Record your journey?"
   choice -> no
   save
@@ -283,6 +293,8 @@ script rf_novice
   if RINGER_KEY -> key
   if MET_AMA -> again
   setflag MET_AMA
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "A girl in a sea-blue habit is wedged behind the barrels, clutching a ladle like a sword."
   text "Novice Ama: Don't! Oh. Oh, you're people. Real people."
   text "Novice Ama: I'm Ama. I'm the only one left. The Abbess told me to hide in the pantry and not come out till the bells rang right."
@@ -585,7 +597,7 @@ script k_abbess
   music sorrow
   # Osk kneels in on Mira's other side
   party osk 10 here left
-  move 10 aside_down
+  move 10 aside_right
   face 10 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."

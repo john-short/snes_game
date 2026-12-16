@@ -272,6 +272,9 @@ script h6_elder_a
   party osk 0 18 24 up
   party pell 0 22 24 up
   party tamsin 0 24 24 up
+  # box at the bottom: the elders' bench is near the top of the screen (cutscene review r14-r15: hidden under
+  # the top box, which boxtop auto chose because the party stands low)
+  boxtop off
   fadein
   text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
   text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
@@ -336,6 +339,7 @@ script h6_elder_a
   setflag SKERRY_ELDERS
   setflag ELDERS_AWAY
   text "Elder Maro: The Skerry Light stands on the outer reef, south and east, past the fire coral. The vents have been throwing steam since the water left. Bring water-skins. And bring that boat round to the shore below the town. We'll be waiting."
+  boxtop auto
   uncast
   end
 after:
@@ -508,7 +512,11 @@ hot:
   setflag K6_F1
   fadein
   text "Inside, the ground floor is one round hall. A channel cut across it once carried seawater in from the reef to cool the vents. It carries lava now: a slow orange river, crusting and cracking, between the door and the stair."
-  cast pell osk
+  # up out of the doorway first, the two of them stepping in either side of her: in the door's two-tile neck
+  # `cast` stacked them behind her (chain lint, review r14)
+  move player up3
+  party pell 0 rel -2 -1 right
+  party osk 0 rel 2 -1 left
   emote pell question 40
   text "Pell[surprised]: That's... Is that rock? Liquid rock? Inside a lighthouse?"
   text "Osk: The vents feed into the channels. The old keepers turned the water through with valve wheels. Look, there's one, by the wall."
@@ -522,12 +530,16 @@ script k6_valve1
   ask "Turn it?"
   choice -> no
   setflag SK_V1
+  # Osk at the wheel beside her when he turns it (cutscene review r15: the line played with him across the room)
+  cast osk
+  pose osk armsup
   sfx rumble
   shake 16
   text "Osk throws his weight on it. It groans, sticks, and turns."
+  pose osk none
   call tw_skerry_1_cold
   text "Somewhere under the floor, a sluice gate drops. The lava in the channel slows, sinks, and stops, and its skin goes black and hard. Above, inside the walls, something begins to rush and hiss."
-  cast tamsin osk pell
+  cast tamsin pell
   text "Tamsin: That went somewhere. Lava doesn't just stop."
   text "Osk: It went up. The channels run all through the tower. We've sent it to the next floor."
   text "Pell[surprised]: So the next floor is now... worse."
@@ -550,7 +562,11 @@ script k6_f2_init
   fadein
   text "The second floor. Two channels run down the hall from the walls, west and east. The western one runs bright with the lava the valve below sent up, right across the way to the stair."
   text "Beyond it, at the foot of the stair, a vent in the landing fires a column of steam straight up into the stairwell."
-  cast osk tamsin
+  # up out of the doorway first, the two of them stepping in either side of her: in the door's two-tile neck
+  # `cast` stacked them behind her (chain lint, review r14)
+  move player up3
+  party osk 0 rel -2 -1 right
+  party tamsin 0 rel 2 -1 left
   text "Osk: There. In the middle. Another wheel."
   text "Tamsin: And one more, past the east channel. That one's got a pipe running up the wall toward the stair."
 done:
@@ -800,11 +816,12 @@ shown:
 script k6_names
   if SK_NAMES -> done
   setflag SK_NAMES
-  # the party climbs up behind Mira (slots 10-12)
+  # the party climbs up behind Mira (slots 10-12), Osk stopping a row short of her, Tamsin a tile out to the left
+  # (chain lint, review r14: Osk stood a tile straight below her, then Tamsin stepped up under his kneel)
   party osk 10 11 21 up
   party pell 11 12 22 up
-  party tamsin 12 10 22 up
-  move 10 up2
+  party tamsin 12 9 22 up
+  move 10 up
   move 11 up2
   move 12 up2
   text "The steps are cut with names. Thousands of them, in the old Varrin letters, small and close, worn by feet, one name on top of the next where there was no more room."
@@ -823,14 +840,14 @@ script k6_names
   pose 11 bow
   wait 30
   text "Pell, very quietly, takes off his hat."
-  move 12 up face_up
+  face 12 up
   text "Tamsin[sad]: Then let's get him home."
   pose 11 none
   pose 10 none
   face 10 right
   wait 20
   text "Osk[sad]: Yeah. ...Yeah."
-  move 10 right face_up
+  face 10 up
   hide 10
   hide 11
   hide 12
@@ -907,9 +924,10 @@ script k6_matron
   spawn 13 varrin_elder 10 24 up
   spawn 14 senn 11 24 up
   speed 13 1
-  move 13 up4
+  # at the head of the stair, a clear row below Tamsin (chain lint, review r14: they walked up onto her and Pell)
+  move 13 up
   text "Footsteps on the stair. Elder Senn arrives first, wheezing, wrapped in his good blanket. Elder Maro behind him, slower, a clay jar of fish oil on her hip."
-  move 14 up4
+  move 14 up
   face player down
   emote 13 excl 40
   text "Elder Senn: We missed it. We missed the whole thing. Did it have teeth? It had teeth."
@@ -1033,6 +1051,8 @@ script q6_door
 
 script q6_sentry
   if G6_M1 -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Sentry: Halt. This station is closed by order of the Admiral. Turn your boat round and sail on."
   cast tamsin
   text "Tamsin[happy]: Corporal Dunne. You've grown a moustache. It isn't working."
@@ -1221,6 +1241,8 @@ script q6_orders
 
 script q6_m2
   if G6_M2 -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Marine: Stay there! Stay where you are! I'll, I'll call the sergeant!"
   text "He's sixteen at the outside. His rifle's older than he is, and it's shaking."
   cast tamsin
@@ -1257,6 +1279,8 @@ done:
 
 script q6_stair
   if G6_M3 -> done
+  # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  standoff
   text "Sergeant: That's far enough, lieutenant."
   text "Sergeant Brannock. Thirty years in, grey to the eyebrows, the sergeant who taught every cadet on this station to tie a bowline and stand a watch, Tamsin among them."
   text "Brannock: I heard the corporal let you in. I heard the boy. I'm not the corporal and I'm not the boy. The Admiral left me an order and I've kept it."
