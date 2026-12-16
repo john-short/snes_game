@@ -1126,3 +1126,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`QVRAM` ends with `plp`, but the assembler tracks register widths in line order**: after it, a 16-bit
   immediate (`lda #F_SOME_FLAG` past 255) fails with "value does not fit in 1 byte" unless you write `.ai16`
   after the macro (clockfx HandFrame).
+- Hiding part of a sprite line "behind" a background prop by skipping whole 8x8 OBJ pieces inside a box cuts the
+  line visibly short (Ch8 art r17: the minute hand lost 15-20 px near the XII lamp and its tip glint floated alone).
+  Move the prop out of the path instead, or mask per pixel.

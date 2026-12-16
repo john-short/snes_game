@@ -8,7 +8,7 @@
 
 # ===========================================================================
 # The heart, after the song (clock_heart: Orla in the chair at 16,18; the lamp stands at
-# twelve 18,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
+# twelve 20,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
 # ===========================================================================
 script e8_after
   music keeper_v1           # the Sing song carries on from the fight (audio r2 P2-3)
@@ -63,10 +63,10 @@ script e8_after
   pose 10 none
   boxtop off
   text "Then Orla stands up out of the chair."
-  move 10 up2 right up
+  move 10 up3 right5
   hide 10
   # art r16: Orla beside the XII lamp, clear of the hands' path to I
-  spawn 10 orla 20 15 left
+  spawn 10 orla 21 15 left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
   tint warm4

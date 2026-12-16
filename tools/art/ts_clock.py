@@ -1960,10 +1960,10 @@ def chair_decal():
 
 
 # each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
-STAND_FEET = [(296, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
-#   its axis, so the hands meeting at twelve don't run into its post)
+STAND_FEET = [(328, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
+#   its axis, so the hands meeting at twelve don't run into its post; r17: 64 px right, clear of the minute hand's run to I)
 CROWN_STANDS = [(5, 12), (17, 12), (8, 19), (14, 19)]                  # art r15: the crown's cold stands
-STAND_CELLS = [(18, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
+STAND_CELLS = [(20, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
 
 
 def lampstand_decal(lit=False):

@@ -242,25 +242,22 @@ ClockFrame:
 ; place with an overshoot and settle (BeatCurve: a two-frame snap, art r16 "Tick eases, Tock snaps"), then a hold. Where they want to be comes from the
 ; ending's flags: none XI/10, CK_TICK 15/5, CK_TOCK XII/0, CK_RUN on from XII a minute (6 degrees) every
 ; RUN_PERIOD frames, the hour hand two degrees a minute ("And the Deep Clock turns": it keeps going). Each
-; landing sparks a warm glint at the minute hand's tip. Where it runs behind the XII lamp's head (LAMP_*), the
-; minute hand's segments are left out, so it passes behind the lamp instead of over it.
+; landing sparks a warm glint at the minute hand's tip; Tock and each minute of the run also send a spark round the
+; dial (HandRim). The XII lamp stands far enough right (ts_clock STAND_FEET[0]) that the hand never crosses it.
 ; Drawn from the hub (world HAND_HX, HAND_HY): the minute hand first (in front), up in 8-row segments (HandTab),
-; then the hour hand as rows of 16 px strips (HourTab), in the player's sprite palette, after the actors (so Mira
+; then the hour hand as rows of 24 px strips (HourTab), in the player's sprite palette, after the actors (so Mira
 ; in the chair stays in front). Tiles take the pendulum's slots (no pendulums in the heart): minute segments at
 ; ROD_TILE, tips at PEND_TILE, the hour strips and glints at HOUR_TILE.
 HAND_HX = 264
 HAND_HY = 296
-HOUR_TILE = 177               ; OBJ tiles 177-208: the hour strips (HOUR_NK sets of HOUR_ROWS * 2), 2 glints
+HOUR_TILE = 177               ; OBJ tiles 177-223: the hour strips (HOUR_NK sets of HOUR_ROWS * 3), 2 glints
 RUN_PERIOD = 40
 RUN_BEATS = 5                 ; XII -> I (art r16: Orla stands clear of that path, 19,15)
-BEAT_LEN = 7
+BEAT_LEN = 4
 BEAT_LAND = 2                 ; the frame the beat reaches its mark (the overshoot follows)
 GLINT_LEN = 10
-LAMP_X0 = 283                 ; the XII lamp stand's head (ts_clock STAND_FEET[0] 296,240: head 47-32 px up)
-LAMP_X1 = 310
-LAMP_Y0 = 188
-LAMP_Y1 = 217
-BeatCurve: .db 9, 16, 19, 19, 17, 16, 16     ; sixteenths of the move: art r16 a two-frame snap, overshoot, settle
+BeatCurve: .db 10, 16, 16, 16     ; sixteenths of the move: a two-frame snap that lands dead (art r17: Tick sprang back,
+                                   ; Tock didn't; overshoot frames near XII showed the line's pixel steps as a kink)
 HandFrame:
  .ai16
  lda map_id
@@ -281,7 +278,7 @@ HandFrame:
  inc clk_upl
  QVRAM HandChr, VRAM_OBJ_TILES + ROD_TILE * 16, 17 * 32
  QVRAM HandChr + 17 * 32, VRAM_OBJ_TILES + PEND_TILE * 16, 17 * 32
- QVRAM HourChr, VRAM_OBJ_TILES + HOUR_TILE * 16, (HOUR_NK * HOUR_ROWS * 2 + 2) * 32
+ QVRAM HourChr, VRAM_OBJ_TILES + HOUR_TILE * 16, (HOUR_NK * HOUR_ROWS * 3 + 2) * 32
 +
  .ai16                      ; QVRAM's plp: the assembler tracks widths in line order
  ; where the hands want to be: t3 minute, t4 hour
@@ -377,6 +374,11 @@ HandFrame:
  bne +
  lda #GLINT_LEN             ; the landing: a glint at the tip (r15 A/B: the tick wave's bands read as a glitch)
  sta clk_gl
+ lda clk_m1                 ; at XII and after (Tock, the run): a spark round the dial too
+ dec a
+ bpl +
+ lda #1
+ sta clk_sw
 +
  lda clk_bt
  cmp #BEAT_LEN
@@ -466,10 +468,7 @@ HandFrame:
  beq +
  jsr HandGlint
 +
- jsr HandLamp
- bcs +
  jsr HandPut
-+
  inx
  inx
  lda clk_sy
@@ -490,12 +489,13 @@ HandFrame:
  tax                        ; X = HourTab row (HOUR_ROWS + 1 bytes)
  lda.l HourTab,x
  and #$00FF
- asl a
  sta t3
  asl a
  asl a
- clc
- adc t3                     ; * HOUR_ROWS * 2 (10)
+ asl a
+ asl a
+ sec
+ sbc t3                     ; * HOUR_ROWS * 3 (15)
  clc
  adc #HOUR_TILE
  ora clk_attr
@@ -526,8 +526,19 @@ HandFrame:
  inc a
  sta t2
  jsr HandPut
- inc clk_rod
- inc clk_rod
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda clk_rod
+ inc a
+ inc a
+ sta t2
+ jsr HandPut
+ lda clk_rod                ; art r17: 24 px strips (the spade head)
+ clc
+ adc #3
+ sta clk_rod
  inx
  lda clk_sy
  sec
@@ -540,34 +551,79 @@ HandFrame:
  beq +
  dec clk_gl
 +
+ jmp HandRim
+
+; Art r17 ("turns" needs one dial-wide motion): on Tock and every minute of the run, a spark runs once round
+; the dial's hour bars (RimTab, clockwise from XII, two frames a bar), two of them opposite each other, each with a
+; small one trailing it.
+RIM_LEN = 26
+HandRim:
+ .ai16
+ lda clk_sw
+ bne +
+ rts
++
+ inc clk_sw
+ cmp #RIM_LEN
+ bcc +
+ stz clk_sw
+ rts
++
+ dec a
+ lsr a                      ; the bar 0-12
+ sta t4
+ jsr RimPair                ; two sparks, opposite each other, chasing round
+ lda t4
+ clc
+ adc #6
+ sta t4
+ jsr RimPair
  rts
 
-; Carry set if the 8x8 at screen t0, t1 has its middle inside the XII lamp's head (world LAMP_*).
-HandLamp:
+; t4 = bar: a big spark there and a small one on the bar behind it.
+RimPair:
  .ai16
- lda t0
- clc
- adc cam_x
- clc
- adc #4
- cmp #LAMP_X0
- bcc @no
- cmp #LAMP_X1
- bcs @no
- lda t1
- clc
- adc cam_y
- clc
- adc #4
- cmp #LAMP_Y0
- bcc @no
- cmp #LAMP_Y1
- bcs @no
+ lda t4
+ sta t5
+ lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 3
+ jsr RimPut
+ lda t4
+ dec a
+ bmi +
+ sta t5
+ lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 3 + 1
+ jsr RimPut
++
+ rts
+
+; A = tile, t5 = bar: a glint on that hour bar.
+RimPut:
+ .ai16
+ ora clk_attr
+ sta t2
+ lda t5
+ cmp #12
+ bcc +
  sec
- rts
-@no:
+ sbc #12
++
+ asl a
+ tax
+ lda.l RimTab,x
+ jsr SByte
  clc
- rts
+ adc #HAND_HX - 3
+ sec
+ sbc cam_x
+ sta t0
+ lda.l RimTab+1,x
+ jsr SByte
+ clc
+ adc #HAND_HY - 3
+ sec
+ sbc cam_y
+ sta t1
+ jmp HandPut
 
 ; A = a table byte: sign-extended to 16 bits.
 SByte:
@@ -634,7 +690,7 @@ HandGlint:
  pha
  lda clk_gl
  cmp #GLINT_LEN / 2 + 1
- lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 2
+ lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 3
  bcs +
  inc a
 +

@@ -340,14 +340,18 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Each HandTab row (34 bytes) gives every segment its own slope tile and offset, taken from where the true line
   crosses that segment's bottom and top edges, and `hand_xb(k)` fixes each tile's bottom-edge column, so the
   segments join exactly (art r16: shared slopes with rounded offsets left jogs).
-  Hour hand: a broad dark maroon hand with bronze edges and an open loop (11-13 px wide, about 60% of the minute hand), 5 rows of 16 px strips (`HourTab`/`HourChr`, one strip set
-  per slope, k -1/0/1), lean `clk_hh` -10..10. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and the glint
-  at HOUR_TILE 177-202), the player's palette, after the actors (actors in front), minute before hour (in front).
-  They move in beats (`BeatCurve`: a two-frame snap, overshoot, settle; a glint at the minute tip on landing),
-  then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0, `CK_RUN` a minute
-  (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 2 degrees each. Orla stands at 20,15,
-  clear of that path. Minute segments whose middle falls in the XII lamp's
-  head (LAMP_*) are skipped, so the hand passes behind it.
+  Hour hand (art r17): a spade, a 9 px maroon shaft with bronze lit and shadow edges swelling to a 19 px head 13 px
+  below its point (about 60% of the minute hand), 5 rows of 24 px strips (`HourTab`/`HourChr`, three tiles each, one
+  strip set per slope, k -1/0/1), lean `clk_hh` -10..10; the shaft is wider than the minute hand so the spade keeps
+  its silhouette when the hands overlap at XII. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
+  the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
+  They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
+  tip on landing), then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0,
+  `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 2 degrees each. Each
+  beat that lands at or past XII starts `HandRim`: a pair of glints runs clockwise round the hour bars (`RimTab`,
+  radius 100) for 26 frames, so "turns" moves across the whole dial. The XII lamp stands at 328,240 (cell 20,14) and
+  Orla at 21,15, clear of the hands' path (art r17 removed the old LAMP_* skip, which dropped whole 8x8 pieces and
+  left the hand short with its glint floating).
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
