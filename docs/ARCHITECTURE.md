@@ -393,9 +393,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   a 3 px line (white core in the middle) whose two rows either side of each 1 px jog get one more gold pixel toward
   the other run (a 4 px bridge, `_pattern_rows`; the pattern key holds the rows above and below the segment), and the
   tip is a 1 px white point on the full line (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
-  HandTab rows are 22 bytes. The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
+  HandTab rows are 22 bytes. Art r26 (`LIT_EDGE`, `_lit_edge`): every row of every minute tile is gold with one white
+  pixel at its left edge, so the white runs as one unbroken lit edge at every lean and XII is the same material (the
+  white core beaded along the diagonals); non-pattern tips stay full width to a 1 px point (a taper bent the -22 tip).
+  The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
 - On MAP_CLOCK_HEART the boss tear's burn (bt_fx.asm FxTear) is crimson (green v/4, no blue), not lantern gold, so
-  the battle entries there don't flood the dial gold before the finale's bloom (Ch8 art r22).
+  the battle entries there don't flood the dial gold before the finale's bloom (Ch8 art r22). From frame 18 (the
+  closing ramp) it subtracts green and blue instead (CGADSUB $B3), so the gold ring goes red-orange and dims through
+  maroon (art r26: added red over gold, dimmed, read olive).
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
