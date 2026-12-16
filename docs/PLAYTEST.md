@@ -213,6 +213,8 @@ party block, inventory, gold and flags into each saved state, so the next scenar
 (his levels, items kept or spent), not from the bot's run. Pass `--merge-sym` = the .sym of the ROM he played (`playtest/scenarios/<id>/lantern.sym`): flag NUMBERS move
 between builds (PR 222 shifted 323 of them), so flags are copied by name; the tool refuses if `chars`, `inventory`,
 `gold`, `flags` or the `ITEM_*` ids moved.
+The merged save block is also copied into `CHECKPOINT` (`$7E3800`, game over "Try Again"); without that a game over
+restored the bot's progress (p02, Dec 16: he came back at the bot's level 6).
 Checked Dec 16 on dev 2cf8627: gull_1 (4,4), flats (9,14 at the cave mouth), gallow_harbour after Osk joins (9,9).
 
 ## Read and analyse a recording
