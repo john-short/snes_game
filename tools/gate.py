@@ -19,7 +19,7 @@ each step's last line) so a push can quote it. A chain step counts as passed
 only with exit 0; retries (a lost fight replayed with the next seed) and lag
 lines are listed in the summary as warnings: read them, they're real signals.
 --full also runs the palette-leak check (tools/emu/emu.py palcheck, LS_PALCHECK=120) and the stale box map check
-(boxcheck: BOXSTALE = the BG3 map in VRAM 3+ frames behind bg3_buf while a box is up). A PALLEAK warning means
+(boxcheck: BOXSTALE = the BG3 map in VRAM 10+ frames behind bg3_buf while a box is up; topbandcheck: TOPBAND = the top lines black on one frame while a box is up, NMI past vblank). A PALLEAK warning means
 CGRAM held a colour that is not in pal_buf (a stray CGRAM write); the two frames are in build/gate/palcheck_*.
 See docs/WORKFLOW.md "Pre-push gate".
 """
@@ -54,7 +54,7 @@ def run(name, cmd, timeout):
     lines = open(log, errors='replace').read().splitlines()
     tail = next((ln for ln in reversed(lines) if ln.startswith(('result:', 'check:'))), lines[-1] if lines else '')
     warn = [ln for ln in lines if ln.startswith(('retried:', 'lag:'))]
-    for tag in ('PALLEAK', 'BOXSTALE'):   # one warning per chapter and kind: the first and how many more
+    for tag in ('PALLEAK', 'BOXSTALE', 'TOPBAND'):   # one warning per chapter and kind: the first and how many more
         leaks = [ln for ln in lines if ln.startswith(tag)]
         if leaks:
             warn.append(f'{leaks[0]} (+{len(leaks) - 1} more)')

@@ -1244,6 +1244,22 @@ What changed and why: docs/ECONOMY.md.
   from icy blue toward lamp-lit cream over the four Sing turns (`enemy_gfx.VERSE_PALS`: 4 extra palettes after hers,
   `BtEnemyPalPtr` adds `bt_verse*32` for `EGFX_ORLA_SONG`; `BtActSing` reloads the palette after each verse).
 - Ch8 art r16 P1: the arms' body is dark aged bronze (readers saw steel blue), the tools a brighter gold on top.
+- Ch8 art r17 + sprite review r5 P2-5 (four identical necks at 1x; brass camouflage in the brass room): each arm has
+  its own build and a tool about twice the size, the Wheel Arm a piston under a 21 px wheel, the Claw Arm a crouched
+  elbow with three steel talons fanned open, the Hook Arm a crane mast and jib with the hook on a chain, the Blade
+  Arm a steel sword standing tallest. The body is a step darker; steel (cool) is only on talons and blade; the red
+  veins are down to a rivet every 12 px. Canvas 24 x 104 (`_ARM_H`); pos [(4,8),(7,10),(10,9),(13,6)], same columns.
+
+## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
+- P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
+  the line is drawn first in OAM (`BtDrawSprites`), so runners pass over the heroes instead of merging with them.
+- P1-2: bosses (BF_BOSS) coil 8 px with a 6-frame hold and thrust to +22 px (SWAY bosses lean with it); the return
+  is 5 px a frame. The Warden face's attack pose is the battle FX thread's (bt_mode7.asm).
+- P2-4: Hoarfrost field face = a cold blue glow and two bright eyes in a dark hood opening, no brown scarf band; the
+  chair back is a wide solid panel with a top rail and finials (the slats read as a ladder).
+- P2-6: Tamsin's field hair is silver-grey like her portrait (palette 3 hair #8e8ab0).
+- Passed on: Pell's orange hurt frame (battle FX hurt tint), Warden face pose (battle FX). Open: lie emote, NPC
+  emotes, late-game palette swaps.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -2111,6 +2127,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r11 (review r11 6.8/10 fixes, milestones/cutscene-review-r11, Dec 16)
+- Black band at the top on a new speaker's page (r10 regression): the face's tiles, its palette, the box map and
+  56 text tiles went up in one NMI and ran 9-14 lines past vblank. The field NMI now has a byte budget
+  (`NMI_BUDGET`): the map waits a frame when it doesn't fit, text tiles take what is left. New TOPBAND check
+  (gate --full). e8_morning test scene: 22 late NMIs before, 0 after.
 
 ## Cutscene staging r10 (review r10 7.0/10 fixes, milestones/cutscene-r10, Dec 15)
 - Portrait slot garbage (r9 regression): the NMI holds the map back only for a whole-canvas clear; a page that drops a

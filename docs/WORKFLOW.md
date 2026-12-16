@@ -44,7 +44,10 @@ About 17 threads merge into `dev`; one red push stalls all of them. Before **eve
    warning line ("first leak (+N more)"), frames in build/gate/palcheck_<script>/. Run it by hand with
    `LS_PALCHECK=N LS_PALCHECK_OUT=DIR python3 tools/emu/play_chN.py`. The same switch runs `boxcheck` every frame:
    BOXSTALE = while a field text box is up, the BG3 map in VRAM stayed 10+ frames behind bg3_buf (review r10: a
-   face's hole left in the box under a whole narration page).
+   face's hole left in the box under a whole narration page), and `topbandcheck`: TOPBAND = with a box up, the top
+   screen lines black on a frame that follows a lit one (review r11: the NMI's uploads ran past vblank on a new
+   speaker's page). The palette check skips frames with other uploads waiting (the field NMI's byte budget would
+   hold them back in the replay only).
 3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
    **Dev moved during your gate?** Fetch and merge again. If that merge is clean (no conflicts) and the new dev
    commits touch none of your files, push right away without a second gate, quoting the gate you ran. Don't loop

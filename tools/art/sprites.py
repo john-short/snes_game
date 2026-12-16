@@ -31,10 +31,10 @@ PALETTES = [
     # 2 Pell: blond, academy green robe, satchel leather
     P('#eaa880', '#dcbc58', '#357048', '#2c2830', '#b48850', boots='#5c5048', skin_d='#a85c48',
       hair_d='#8c6424', hair_l='#f8eca8', clothes_d='#183428', accent_d='#6c4428'),
-    # 3 Tamsin: black hair (a step lighter than ink, Dec 15, so the head separates from the coat), a darker, greyer naval navy (Dec 15: separates from Mira's sea-blue in value
+    # 3 Tamsin: silver-grey hair like her portrait (sprite review r5 P2-6; was near-black), a darker, greyer naval navy (Dec 15: separates from Mira's sea-blue in value
     #   as well as hue; ART_STYLE 2 "Hero colour identities"), white breeches and collar, brass
-    P('#eab894', '#4a4566', '#2c3550', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#bc735a',
-      hair_d='#221e34', hair_l='#8e8ab0', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#b8283c'),   # accent_d = the crimson waist sash
+    P('#eab894', '#8e8ab0', '#2c3550', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#bc735a',
+      hair_d='#4a4566', hair_l='#c8c6e0', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#b8283c'),   # accent_d = the crimson waist sash
     # 4 villagers A: brown hair, moss green, tan
     P('#f0c49c', '#6c4428', '#6c8c3c', '#8c7458', '#c86c3c'),
     # 5 villagers B: straw hair, brick red, blue

@@ -829,12 +829,22 @@ def build_interior(outdir=None, name='interior'):
     ts.add('wstairs_up', stairs_up(PL), attr=DOOR)
 
     def stairs_down(base, cols, out):
+        """A stairwell cut in the floor, going down away from the viewer (the player walks up into it):
+        rails both sides, treads that narrow and darken step by step into a black drop at the far end,
+        so it reads as a way down at a glance (the first room of the game: the playtester took the old
+        framed box for a cabinet)."""
         c = base.copy()
-        c.rect(2, 2, 12, 13, out)
-        for k in range(3):
-            y0 = 3 + k * 4
-            c.rect(3 + k, y0, 10 - k, 3, cols[3 - k]); c.hline(3 + k, y0 + 3, 10 - k, out)
-        c.hline(1, 1, 14, cols[3]); c.vline(1, 1, 14, cols[3]); c.vline(14, 1, 14, cols[1])
+        c.rect(0, 0, 16, 16, out)
+        for k in range(4):                                    # nearest (bottom, brightest) first
+            y0 = 12 - k * 4
+            x0, w = 2 + k, 12 - 2 * k
+            c.rect(x0, y0 + 1, w, 3, cols[3 - k])
+            c.hline(x0, y0 + 3, w, cols[max(0, 2 - k)])       # the tread's near lip, a shade down
+            c.hline(x0, y0, w, out)                           # the drop behind each step
+        c.rect(0, 0, 16, 2, out)
+        for x in (1, 14):                                     # handrails along both sides
+            c.vline(x, 1, 15, cols[3]); c.set(x, 15, cols[2])
+        c.vline(0, 0, 16, out); c.vline(15, 0, 16, out)
         return c
     ts.add('stairs_down', stairs_down(floors['stone'], FS, S_OUT), attr=DOOR)
     ts.add('wstairs_down', stairs_down(wood, PL, F_OUT), attr=DOOR)
