@@ -538,6 +538,30 @@ StPose:
  and #$00FF
  cmp #$00FF
  beq @clear              ; no such pose on this sheet: stand
+ sta st_t3
+ lda st_t1               ; kneel (pose 0) has its own up and side frames (sprite review r10):
+ bne @set                ; KneelDirFrame[sheet*2] = up, +1 = side (facing right mirrors it, AF_POSE)
+ ldx st_t0
+ lda actor_dir,x
+ beq @set                ; facing down: the PoseFrame kneel
+ stz st_t2               ; up: 0
+ cmp #1
+ beq @kidx
+ lda #1                  ; left / right: 1
+ sta st_t2
+@kidx:
+ lda actor_gfx,x
+ asl a
+ clc
+ adc st_t2
+ tax
+ lda.l KneelDirFrame,x
+ and #$00FF
+ cmp #$00FF
+ beq @set                ; this sheet has no kneel facings
+ sta st_t3
+@set:
+ lda st_t3
  ldx st_t0
  sta actor_frame,x
  lda actor_flags,x

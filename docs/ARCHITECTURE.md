@@ -431,7 +431,9 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   not in the party). Emote bubbles: two slots (`bub_*`), 16x16 OBJ at tiles 100/102 (+16 row), drawn by
   `StageDraw` (from ScriptFrame and FieldFrame, after OamClear, before DrawActors) above the actor with a 5-frame
   pop. Poses: frame = `PoseFrame[actor_gfx*8 + pose]` (long label; `$FF` = no pose), held by actor flag `AF_POSE`
-  ($20) so walk/face code leaves it alone; `move`/`face` clear it.
+  ($20) so walk/face code leaves it alone; `move`/`face` clear it. `pose X kneel` also reads the actor's facing:
+  up uses `KneelDirFrame[actor_gfx*2]`, left/right `[actor_gfx*2+1]` (right mirrored), when the sheet has them.
+  So face the actor first, then pose it.
 - **pan**: `cam_lock` + `cam_cx/cam_cy` replace the player as CameraFollow's target; `pan player` eases back and
   unlocks.
 - **fadewhite / whitein / tint**: fixed-colour ADD on everything (`st_white`), and two full-screen tints
