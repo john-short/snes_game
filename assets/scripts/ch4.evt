@@ -413,6 +413,8 @@ locked:
 # ===========================================================================
 script vi_init
   if PELL_JOINED -> done
+  # Osk comes in with her (review r22: the wolf was named and spoke, but wasn't in the room)
+  cast osk
   fadein
   text "The Lamplighter's Rest. The innkeep takes one look at the boy and one at the wolf, and sets out three ciders without a word."
   # the boy goes into the barrel on the line, not before it (review r21: he stood in view after the line)
@@ -460,6 +462,7 @@ script vi_init
   text "Pell[happy]: Bigger ones. In theory. I'm very good at theory."
   emote player music 40
   text "Mira[happy]: Welcome aboard, Pell."
+  uncast
   join pell
   hide 2
   sfx chest

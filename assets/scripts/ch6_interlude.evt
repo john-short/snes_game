@@ -63,8 +63,10 @@ script a6_tide_call
   text "Osk[surprised]: That's not rain."
   text "Pell: Two towers lit. Two basins. Hob said the tide would come back a step for every tower..."
   text "Osk[angry]: A step. That's what a keeper calls it. A Varrin calls it a tide, and a tide comes in fast over flat ground. Faster than you can walk."
+  pose osk kneel
   text "Osk crouches and puts his palm flat on the mud, the way his grandmother taught him. The water runs against his fingers. Downhill. West."
   text "Osk: It's running for the Sump. From the Skerries and from the Banks both. Where it meets..."
+  pose osk none
   text "Mira: The abbey rock."
   text "Tamsin: The Tidewives. Their camp is in the court under the abbey. Below the doors."
   emote player dots 40
@@ -345,7 +347,7 @@ script a6_safe
   party osk 0 19 12 up
   move osk up2 face_left
   text "Osk[surprised]: The Gristle. Listen."
-  text "From the west door, a long hollow knock, wood on stone. Then another. The Gristle has come off the slope on the new water and is bumping against the abbey steps, afloat, just, like a sledge in a puddle."
+  text "From the door behind him, a long hollow knock, wood on stone. Then another. The Gristle has come off the slope on the new water and is bumping against the abbey steps, afloat, just, like a sledge in a puddle."
   text "Osk[sad]: She floats. Barely. She'll never sail on it. Not without help."
   text "Sister Wren: Our reed boats float on a hand's depth. When you come to the Mire... ask me about that."
   clrflag IA_LEAD

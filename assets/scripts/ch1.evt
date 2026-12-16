@@ -811,7 +811,7 @@ script g_journal
   # she reads it standing, facing the heap: Mira's kneel frame shows no legs or feet, so in the playtest her feet
   # seemed to vanish while she read (John, p02b)
   face player up
-  text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
+  text "Mira opens it. No blood. The pages are wet, but whole."
   text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
   emote player excl 40
   text "Mira[happy]: He fought it. It snatched his bag... and he got away. He got away."
