@@ -728,7 +728,25 @@ BtShowNumberOn:
  sta pop_y,x
  lda bt_dmg
  sta pop_val,x
+ ; numbers of one multi-target action come in 5 frames apart (Blaze's four bunched at once: FX review r11
+ ; P1-2): 5 more frames' wait for each popup still in its first 5 frames (or still waiting)
  lda #POP_FRAMES
+ sta t2
+ ldy #0
+-
+ lda pop_t,y
+ cmp #POP_FRAMES - 4
+ bcc +
+ lda t2
+ clc
+ adc #5
+ sta t2
++
+ iny
+ iny
+ cpy #16
+ bne -
+ lda t2
  sta pop_t,x
  lda #(PAL_UI << 9) | $3000
  sta pop_pal,x
@@ -748,6 +766,14 @@ BtShowNumberOn:
  lda #(4 << 9) | $3000
  sta pop_pal,x
 +
+ lda m7_on                ; the Warden's gold face: gold digits melt into it (FX review r11 P2-5); white
+ beq +                    ; there (the crit burst / weak flash and sound still mark them)
+ lda bt_bflags
+ and #$0004
+ beq +
+ lda #(PAL_UI << 9) | $3000
+ sta pop_pal,x
++
  lda bt_heal
  beq +
  lda #(PAL_FX << 9) | $3000
@@ -765,6 +791,10 @@ BtDrawPopups:
  jmp @next
 +
  dec pop_t,x
+ cmp #POP_FRAMES + 1      ; still waiting its turn (staggered multi-target numbers)
+ bcc +
+ jmp @next
++
  ; bounce: offset from a table for the first 16 frames
  eor #$FFFF
  sec

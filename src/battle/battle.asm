@@ -49,6 +49,11 @@ StartBattle:
  sta inidisp_shadow
  A16
  jsr BtLoop
+ lda spc_song            ; the fanfare fades with the picture, not over 16 more black frames after it
+ beq +                   ; (BattleExitToField; FX review r11 P1-4: ~48 f of black to the field)
+ lda #$00FE
+ jsl SpcFade
++
  jsl FadeOut
  jsl FxOff
  jsr BdOff
@@ -1734,8 +1739,8 @@ BtVicPanel:
  ldx #0
  jsl SpcSfx
 +
- lda #150
- jsr BtWaitOrButton
+ lda #150                 ; the blinking down arrow, as on the level-up cards (FX review r11 P2-2: the panel held
+ jsr VpPromptWait         ; ~3 s with no prompt)
  ; a page for each member who levelled
  ldx #0
 @lv:
@@ -2360,15 +2365,8 @@ VpLevelPage:
  jsr VpLineKeepX
 +
  phy
- tya                       ; a zero gain is left out
- asl a
- clc
- adc bt_vxt
- tax
- lda bt_vgain,x
- bne +
- jmp @gnext
-+
+ ; every gain shows, +0 too, in a fixed grid: label at the column, "+n" at column + 26 (left-out zeros and
+ ; numbers following labels of different widths read ragged: FX review r11 P2-3)
  tya
  asl a
  asl a
@@ -2378,6 +2376,14 @@ VpLevelPage:
  lda #^GainLabels
  sta ptr0+2
  jsl VwfPrintStr
+ lda 1,s
+ asl a
+ tax
+ lda.l VpGainX,x
+ and #$00FF
+ clc
+ adc #26
+ sta vwf_x
  LPTR StrPlus, ptr0
  jsl VwfPrintStr
  lda 1,s
@@ -2533,8 +2539,8 @@ VpNumHere:
  rts
 
 ; x of each gain on its line: HP, LP (line 2), Str, Def, Mag (line 3)
-VpGainX:
- .dw 40, 124, 24, 96, 168
+VpGainX:                   ; HP LP on line 2, Str Def Mag on line 3: three columns
+ .dw 24, 96, 24, 96, 168
 StrVpExp:     .db "Exp", 0           ; as on the Status screen (UI r4 P2-7)
 StrVpGold:    .db "Gold", 0
 StrVpLv:      .db "Lv", 0

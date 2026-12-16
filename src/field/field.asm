@@ -912,7 +912,7 @@ BattleExitToField:
  jsl DrawFullScreen
  jsl OamClear
  jsl DrawActors
- jsl SpcQuickOut         ; the victory fanfare fades, not chopped (audio r4 P1-2)
+ ; (the victory fanfare already faded with the picture: StartBattle starts SpcFade before FadeOut)
  lda #0
  sta spc_song            ; force the map song to restart
  lda after_song          ; a scripted battle's next song (script.asm OpBattle)

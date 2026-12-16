@@ -205,11 +205,11 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
   `MIRE_LIT`.
 - `WorldHdma`: 6 bytes per heading (bank, M7A/B table address, M7C/D table address, pad).
 
-## Tileset tiles (LZSS, tools/lzss.py)
-`TilesetTable` entries point at `TsChr_<name>`: chunks of at most 16 KB of 4bpp tiles, each a little-endian
-decoded length (0 = end) and an LZSS stream: a control byte, then 8 tokens, bit n set = token n is a match.
-Literal = 1 byte. Match = `lo`, `hi`: offset `(lo | (hi >> 4) << 8) + 1` (1-4096), length `(hi & 15) + 3` (3-18).
-Back-references stay inside a chunk. `LzTilesUpload` (field/map.asm) decodes into `$7FC000` and uploads.
+## Tileset tiles (LZR, tools/lzr.py)
+`TilesetTable` entries point at `TsChr_<name>`: an LZR chunk list (the format below), decoded by `LzrUpload`
+(battle/bt_backdrop.asm) into `$7FC000` and uploaded at map load. Until Dec 16 these were LZSS (tools/lzss.py,
+byte-by-byte decode): 25 frames of black on the abbey tileset after every battle; LZR takes about a third of that.
+Each tileset stays inside one bank (build_tilesets places them first-fit): LzrUpload reads the stream through DBR.
 
 ## Battle art (LZR, tools/lzr.py)
 Battle backdrop tiles and maps (`Bd<n>_c`, `Bd<n>_m`) and enemy picture tiles (`EGfx<n>_t`; `EnemyGfxTable`'s

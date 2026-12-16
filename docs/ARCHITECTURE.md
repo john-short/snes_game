@@ -22,7 +22,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): brindle, brindle_bay (was village, Dec 15), interior, cave, cave_tide, cave_deep, seabed, gallow_harbour (was port), wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
-|  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
+|  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (LZR since Dec 16: tools/lzr.py, `LzrUpload`, ~3x faster to load), `LzTilesUpload` (field/map.asm, gone) decoded each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
@@ -81,7 +81,7 @@ that overflows is reported by the assembler.
 | `$7EA600-$A647` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646` |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
-| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads; in battle LzrUpload's (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
+| `$7FC000-$7FFFFF` | LzrUpload's buffer: one 16 KB chunk of a tileset's tiles while a map loads, and of battle art (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
 str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28, status 29, arts bitmask 30 (4 bytes).
@@ -350,7 +350,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Hour hand (art r17): a spade, a 9 px maroon shaft with bronze lit and shadow edges swelling to a 19 px head 13 px
   below its point (about 60% of the minute hand), 5 rows of 24 px strips (`HourTab`/`HourChr`, three tiles each, one
   strip set per slope, k -1/0/1), lean `clk_hh` -10..10; the shaft is wider than the minute hand so the spade keeps
-  its silhouette when the hands overlap at XII. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
+  its silhouette when the hands overlap at XII. The upright strips (k 0, the hour hand at XII, i.e. at Tock) are
+  slotted (art r20, `SLOT_HALF`): a dark slot with a peach rim down the middle, so the gold minute hand lies in a gap
+  with light on both sides and the two read as two hands at 1x. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
   the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
   tip on landing), then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0,
@@ -360,8 +362,11 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
-  Tock halfway, each minute of the run sends a pulse out, the last minute lights it whole, and it stays lit; the
-  script closes the box and holds ~4 s, and `FadeOut` fades in 64 frames, not 30, while `clk_bl` is 16. Tick and
+  Tock halfway, each minute of the run steps the target up one and sends a pulse out (`BLOOM_PULSE` 9 over it, art
+  r20), the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
+  every fourth frame between `BLOOM_HOLD` (11) and 16, so bands run out ring by ring (`clk_rise` is the hold timer,
+  cleared with `clk_bsv`). The script closes the box and holds ~4 s, and `FadeOut` waits 4 frames a step, not 2,
+  while `clk_bsv` is set. Tick and
   Tock put a glint on the point (none on the run). Within 10 degrees of XII each minute segment is the true line row
   by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
   HandTab rows are 22 bytes (bank $EB is full). The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
