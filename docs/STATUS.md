@@ -2346,6 +2346,17 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r21 (review r21 7.6/10 fixes, milestones/cutscene-r21, Dec 16)
+- Light beams (the `lightbeam` op and the baked searchlight) add their warm colour to BG1/BG2/backdrop only, so
+  people standing in a beam keep their own colours (Osk went white through the Vash scene, Gale, Mire, Lantern).
+- Oubliette: Hob climbs out to Mira's side and holds her from there (not on her tile), then sits on the grating's
+  east rim. Argus lever: Osk, Tamsin and Pell stand in a row beside Mira on the brass, the line says so.
+- Narration matched to the screen: Pell is in view until the barrel line; the Skerry valve pans to the lava when it
+  stops; Teo leans on Osk (not "carried"); the barracks line says shoulder to shoulder (they sit in a row); ep_veil
+  drops the off-screen dome and the books.
+- Bottom box where the subject is under the top edge: the Ch1 split lens, both Durrow scenes, Hob's bedside, Vash
+  at the gate, the Skerry relight until the talk.
+
 ## Cutscene staging r20 (review r20 7.2/10 fixes, milestones/cutscene-r20, Dec 16)
 - Vista: the relights start at scale 320 (the 1:1 start showed the world map's coarse blocks) and no longer turn
   (the 4-step turn read as a tilted glitch). Memory flashbacks cut straight to the sepia tint, no mosaic

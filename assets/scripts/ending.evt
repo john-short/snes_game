@@ -398,7 +398,7 @@ script e8_ep_veil
   music veil
   fadein
   text "Veil."
-  text "The canals are full and the roofs mostly mended. In the Lantern Square, under the gold light of the dome, a young man in a borrowed gown is teaching first-years out of doors: the lecture hall still has a cannonball in it."
+  text "The canals are full and the roofs mostly mended. In the Lantern Square, by the fountain, a young man in a borrowed gown is teaching first-years out of doors: the lecture hall still has a cannonball in it."
   text "Pell[surprised]: ...and the Clockwrights called it the escapement, because it, um. Because it lets the... it lets the time escape, one tooth at a time, which is, um..."
   text "Pell[sad]: I've lost my place."
   text "Student: You were on the escapement, Master Quine. It lets the time out one tooth at a time. You said that's what a keeper does, too. Lets the light out a bit at a time, so it lasts."
@@ -414,7 +414,7 @@ script e8_ep_veil
   walk 15 right4 face_right
   walk 8 right5 face_right
   walk 9 right6 face_right
-  text "Behind her, a row of clerks in Proctors' grey are carrying books up the Archive steps. Proctor Fenwick is at the front."
+  text "Behind her, a file of clerks in Proctors' grey comes across the square. Proctor Fenwick is at the front."
   walkwait
   text "Fenwick: We asked to be filed again. Properly, this time. By choice. Under H, for Helped."
   ifnot UNFILED_DONE -> out

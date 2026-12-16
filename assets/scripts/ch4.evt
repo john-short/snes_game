@@ -414,9 +414,12 @@ locked:
 script vi_init
   if PELL_JOINED -> done
   fadein
-  hide 2
   text "The Lamplighter's Rest. The innkeep takes one look at the boy and one at the wolf, and sets out three ciders without a word."
-  text "The boy folds himself into an empty cider barrel by the beds. Then, boots on the step. A rap at the door, hard."
+  # the boy goes into the barrel on the line, not before it (review r21: he stood in view after the line)
+  text "The boy folds himself into an empty cider barrel by the beds."
+  sfx thud
+  hide 2
+  text "Then, boots on the step. A rap at the door, hard."
   # Mira steps back from the door so the proctor stands in it, not on her (chain lint)
   move player up face_down
   spawn 13 proctor 7 9 up

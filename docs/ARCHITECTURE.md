@@ -445,7 +445,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   map's own light and the stage's coexist.
 - **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
   edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =
-  window 1 and colour math adds the warm `LB_R/G/B` inside it (on a night map whose night is colour math, the math
+  window 1 and colour math adds the warm `LB_R/G/B` inside it, on BG1/BG2/backdrop only (CGADSUB `$23`, also in
+  beam.asm's baked searchlight: with OBJ in the add, people in the beam went white, cutscene review r21) (on a night map whose night is colour math, the math
   is switched off inside instead, so the beam shows true colours). Soft edge: on every other line (swapping each
   frame, `frame_count`) `StSpan` pulls both edges in 1 px, so the border dithers instead of stepping hard. `above ROWS` hangs the source over the player
   (the Shoals searchlight).

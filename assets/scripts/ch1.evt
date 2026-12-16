@@ -588,6 +588,8 @@ script l_lens
 script l_lamp_scene
   if LAMP_SEEN -> done
   setflag LAMP_SEEN
+  # bottom box: the top box and the emote hid the split lens (cutscene review r21)
+  boxtop off
   emote player question 50
   text "Mira[sad]: Father? ...He's not here."
   text "Mira[surprised]: The lens... it's split in two. What could do that?"

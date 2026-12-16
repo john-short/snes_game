@@ -202,6 +202,8 @@ script f5_capture
   move 12 down2
   text "Marines come out of the dark on both sides, muskets level. They've been waiting in the shadow of the wall the whole time."
   music fort
+  # Vash and the wall marines stand under the top box edge: bottom box from here (review r21)
+  boxtop off
   move 10 down3
   text "Last, in no hurry at all, a big bald officer in a gold-frogged coat."
   text "Vash: Commodore Vash, Fort Corvane. And you will be the keeper's daughter, the Varrin, and the Academy boy who won't stay in his drawer."
@@ -726,7 +728,7 @@ camp2:
   pose pell sit
   pose tamsin sit
   fadein
-  text "They end up huddled round the bunk, knees drawn up, like children hiding from a storm under the stairs."
+  text "They end up shoulder to shoulder on the floor below the bunk, knees drawn up, like children hiding from a storm under the stairs."
   text "Pell: Three days Vash had me copying the same page. He kept saying I had the letters wrong."
   text "Tamsin: He can't read them, and it makes him angry that a boy can."
   text "Pell: It was a lamp table. Five lights, five towers, the hour each one is wound. And a sixth line that nobody has filled in."
@@ -1081,15 +1083,17 @@ script f5_oubliette
   text "Osk lifts the grating and Tamsin lowers a rope. Hob comes up it slowly, a candle in a tin cup held in his teeth."
   hide 1
   spawn 10 hob 17 16 up
-  # up to her and into her arms: his head against her shoulder, held (review r19: a tile apart through the line)
-  move 10 up2 face_up
+  # up to her side and into her arms, the two facing each other (review r19: a tile apart through the line;
+  # r21: straight below her he read as a stacked sprite)
+  move 10 up2 right up face_left
+  face player right
   pose 10 armsup
   sfx chain
   wait 30
   text "He puts his arms round her, irons scraping, and holds on."
   wait 20
   pose 10 none
-  face 10 up
+  face 10 left
   text "Hob: The marines talk. You climbed the Archive, Solenne gave you my letter, and you came over the Shoals into the brightest light there is."
   text "Mira[happy]: You said take a friend. I took three."
   text "Hob: So you did."
@@ -1099,8 +1103,8 @@ script f5_oubliette
   text "Hob: Ilse taught me that verse when I was younger than you. ...Thank you for bringing it."
   text "Mira: She taught me the verse too. Hold fast the light, and let it go."
   text "Hob: The sea comes home to those who know. She'd have liked that you had it."
-  # back to the pit's edge to sit (review r15: "sits down on the edge of the pit" played beside Mira)
-  move 10 down face_up
+  # back to the pit's east rim to sit, beside the grating (review r15: beside Mira; r21: mid-floor)
+  move 10 right2 down2 face_left
   pose 10 sit
   text "Mira: Father. Upstairs there's a picture of a woman in a keeper's coat, wearing this pin, next to Corvane. The Rime Light."
   text "Hob sits down on the edge of the pit and looks at the candle for a long time."
@@ -1238,8 +1242,10 @@ script f5_lever
   # over hers" played with all four standing apart)
   # (review r20: four in a row read as standing apart: Osk now right behind her with his hands over hers, Tamsin
   # at his shoulder, Pell on the lever's end beside her)
-  party osk 0 rel 0 1 up
-  party tamsin 0 rel 1 1 up
+  # (review r21: stacked behind her it read as four people piled on one spot: side by side at the brass, Osk
+  # and Tamsin to her right, Pell on the end to her left)
+  party osk 0 rel 1 0 up
+  party tamsin 0 rel 2 0 up
   party pell 0 rel -1 0 up
   emote pell excl 40
   text "Pell[surprised]: Again! It's going!"
@@ -1251,7 +1257,7 @@ script f5_lever
   pose osk armsup
   pose tamsin armsup
   pose pell armsup
-  text "Then Osk's hand closes over hers, and Tamsin's over his, and Pell hangs his whole small weight off the end."
+  text "Then Osk's hands go on the brass beside hers, and Tamsin's beside his, and Pell hangs his whole small weight off the end."
   text "Osk: On three. One. Two..."
   haul 3 40
   pose player none
