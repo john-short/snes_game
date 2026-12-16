@@ -1,4 +1,4 @@
-"""Battle text that must fit its canvas (UI review r3 layout)."""
+"""Battle and menu text that must fit its canvas (UI review r3 layout, Options help)."""
 import os
 import sys
 import unittest
@@ -32,3 +32,14 @@ class BattleText(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MenuText(unittest.TestCase):
+    def test_options_help_fits_box(self):
+        # menu_opts.asm help lines print at col 3 in the description window (cols 1-30): cols 3-29
+        import re
+        src = open(os.path.join(ROOT, 'src/menu/menu_opts.asm')).read()
+        helps = re.findall(r'^MStrOpt\w*H: \.db "([^"]*)"', src, re.M)
+        self.assertTrue(helps)
+        for h in helps:
+            self.assertLessEqual(font.text_width(h), 27 * 8 - 4, h)
