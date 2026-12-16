@@ -2139,6 +2139,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   56 text tiles went up in one NMI and ran 9-14 lines past vblank. The field NMI now has a byte budget
   (`NMI_BUDGET`): the map waits a frame when it doesn't fit, text tiles take what is left. New TOPBAND check
   (gate --full). e8_morning test scene: 22 late NMIs before, 0 after.
+- Narrated beats acted: Osk sits on the end of Tamsin's bunk; Mother Sallow gets up and walks off west down the
+  steps (walk during the line, then hidden); Bessa's net heaped on an upturned crate beside her (new `netcrate`
+  prop sprite); Solenne sits on the fountain's rim (was "on the steps" over open paving).
+- ep_morning: Hob's high-backed chair (ch8_end.py `CELLS`: `chair_hi` back above the `chair` seat, new in
+  ts_interior), Hob stays seated (no `face`), Mira walks to his side; the unacted stick line reworded.
+- Furniture: Osk set beside Mira in Durrow's office (he had stopped on the side table's stool), Pell clear of the
+  Veil study's candelabra, no step onto the chair corner for the letter.
+- Box at the bottom while the lens is the subject at the Skerry, Lantern and Rime tops (before and after the fights).
 
 ## Cutscene staging r10 (review r10 7.0/10 fixes, milestones/cutscene-r10, Dec 15)
 - Portrait slot garbage (r9 regression): the NMI holds the map back only for a whole-canvas clear; a page that drops a

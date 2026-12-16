@@ -313,6 +313,8 @@ lit:
 
 script r6_hoarfrost
   if HOARFROST_BEATEN -> done
+  # the chair, the lamp and the Hoarfrost are the subject, up top: the box at the bottom (review r11)
+  boxtop off
   text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
   text "It wears a keeper's shape, long coat and hood, but the coat is frost, the hands are ice, and where the face should be is a cold blue glow. Something drinking."
   move 10 face_down
@@ -329,11 +331,13 @@ script r6_hoarfrost
   music sorrow
   setflag HOARFROST_BEATEN
   hide 10
+  boxtop off
   text "Mira pours the last of her light into it, the way you'd pour water into sand, and the Hoarfrost holds it, and holds it, and can't hold it, and comes apart."
   text "It doesn't shatter. It thaws, and runs off the chair in a sheet of meltwater, out under the door, and is gone."
   text "In the empty chair lies a small brass case with a broken seal, and in it, cold as a stone in a stream, the Rime Light's shard."
   give rime_shard
   text "Mira receives the Rime Shard."
+  boxtop auto
   text "On the desk by the window, a little book in a red cloth binding, with M. on the cover, in the same quick slanting hand."
 done:
   end

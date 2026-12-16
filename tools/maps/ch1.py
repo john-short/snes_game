@@ -188,9 +188,9 @@ def tolle_house():
     m, dx = interior('tolle_1f', 15, 13, "Tolle House", exit_to=out('tolle_1f'), door_x=7)
     pic(m, 'hearth', 3, 2)
     m.set(5, 2, 'herbs'); m.set(6, 3, 'jars'); m.set(7, 2, 'pans')
-    m.set(9, 2, 'win'); m.set(11, 2, 'clock'); m.set(12, 2, 'pegs')
+    m.set(9, 2, 'win'); m.set(11, 2, 'clock')
     m.set(9, 3, 'shelf_top'); m.set(9, 4, 'shelf_bot')
-    m.set(12, 4, 'wstairs_up')
+    m.set(12, 2, 'wstairs3_t'); m.set(12, 3, 'wstairs3_m'); m.set(12, 4, 'wstairs3_b')
     m.rect(4, 6, 5, 3, 'rug')
     m.block(5, 7, [['table_l', 'table_meal', 'table_r']])
     m.set(5, 8, 'chair'); m.set(7, 8, 'chair'); m.set(6, 6, 'stool')
@@ -206,8 +206,8 @@ def tolle_house():
     for x in (5, 6, 7):
         m.sign(x, 7, 'h_table')
     m.sign(5, 8, 'h_table'); m.sign(7, 8, 'h_table'); m.sign(6, 6, 'h_table')
-    m.sign(11, 2, 'h_clock'); m.sign(12, 2, 'h_pegs')
-    m.sign(5, 2, 'h_kitchen'); m.sign(6, 3, 'h_kitchen'); m.sign(7, 2, 'h_kitchen')
+    m.sign(11, 3, 'h_clock')
+    m.sign(5, 3, 'h_kitchen'); m.sign(6, 3, 'h_kitchen'); m.sign(7, 3, 'h_kitchen')
     for xy in ((11, 9), (12, 9), (12, 10), (11, 10)):
         m.sign(*xy, 'h_stores')
     m.sign(3, 10, 'h_plant'); m.sign(12, 6, 'h_plant'); m.sign(3, 5, 'h_basket')
