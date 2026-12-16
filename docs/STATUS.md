@@ -416,6 +416,12 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r31 fixes (review 8.0, milestones/ch8-art-r31/; A/B milestones/ch8-art-fix-r31/ab/): no one-step seam by
+  the XII lamp as the bloom ramps (2/3): BloomTab's palette 7 copies (ring bit 7) start from their dial colour's saved
+  value; the closing fade takes every bright colour to amber, not just the dial's (FadeEmberPale's second pass covers
+  BG colours outside BloomTab via BloomSkip, and blue drops 2 a step while over half the green): 2x sheet 3/3, 3x sheet
+  1/3, brightest hand pixels hue 23-25 -> 31-36. Not changed: hour hand edge notches, Hall statue variety (the Hall
+  tileset is at 1024 tiles).
 - Art r30 room nits (A/B milestones/ch8-art-fix-r30b/ab/): the Hall gets three light pools along the runner's south
   edge and a staggered pit below (3/3; plate mottle off to fit 1024 tiles, pools cost ~25 tiles each); the Crown gets
   the staggered patchwork plates and a light pool on the medallion (3/3). Not changed: pendulum rope (sprite rods,
