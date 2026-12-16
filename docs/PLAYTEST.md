@@ -16,6 +16,36 @@ scenarios** (a ROM + a start point) and record everything ourselves. He opens a 
 - No controls text inside the game (opening-playtest-fix memory). The bench's "Keys" panel only maps keyboard keys
   to Super Nintendo pad buttons (the hardware, like holding the pad); it says nothing about what buttons do.
 
+## John is a one-shot fresh player (Dec 16)
+
+He has seen only the opening up to the first lighthouse (and some maps in art reviews). Once he learns a mechanic,
+he can never again show us how a newcomer meets it; the next fresh player is far less available. So:
+- **Every session must count**: record everything (below), analyse it, then debrief him.
+- **A scenario ships only when every lesson it introduces is in its final form** (the onboarding thread signs it
+  off). Fixing a lesson after he has met it can't be re-tested on him.
+- **Scenarios run in order and join up**: each starts where the previous one ended, so earlier lessons carry
+  forward and nothing he hasn't learned is skipped (see "Test schedule").
+- Each scenario has a **private expected-outcomes file** (what we hope he does, with windows for "too early" and
+  "late"); only we see it. He won't look at scenario files.
+
+## Test schedule (draft for the onboarding thread to confirm; ladder = ONBOARDING.md section 5)
+
+| # | id | starts | ends (`--stop`) | first meets (ladder) |
+|---|---|---|---|---|
+| 1 | p01 | power-on (title, new game) | entering `gull_1` (the cave under the lighthouse) | A1 move/turn/bump, A2 things respond to A, A3 the note, A4 the way forward, A5 talking, A6 chests, A7 shrine (show), A8 changing the world (crates, trapdoor); optional shop and inn in Brindle |
+| 2 | p02 | where p01 ended | onto `flats` (end of Ch1) | B1 first fight, B2 light hurts dark things (Glimmer, weakness feedback B0), B3 healing, A7 shrines (confirm/twist), A8 twist (sluice), B4 bosses change, B5 show; first game over/retry if it happens |
+| 3 | p03 | where p02 ended | Osk joins | A9 ways that open later, A10 trails, A5 test (talk to the right person), Gallow shop/inn, equipment |
+| 4 | p04 | where p03 ended | end of Ch2 (Bilge Queen) | B6 a partner's verb, C5 Mawline crossing, C7 asking Osk, A8 test (capstan), B5 test (fire for shells) |
+
+Later chapters follow the same pattern once their new mechanics are final (Ch3 Arts, Ch4 puzzles, Ch5 Mode 7, ...).
+Between sessions: analyse, debrief, fix what failed (for the *next* fresh player), then ship the next scenario.
+
+**Joining up.** If the ROM did not change, the next scenario starts from his own `final.state` (written by
+`analyse.py --replay`). If it did change, a state from one build is NOT valid on another (RAM layout moves;
+it loads and runs garbage): make the start state on the new build with a bot (`--prep`, or the `play_chN.py`
+helpers) at the same point, and match what matters from his run (party level, key items) as closely as the bot
+allows; note the differences in the scenario note.
+
 ## Where things are
 
 | what | where |
@@ -28,7 +58,8 @@ scenarios** (a ROM + a start point) and record everything ourselves. He opens a 
 | site folder (what the artifact serves) | `/mnt/project-files/playtest/site/` |
 | per-scenario private files (ROM, .sym, start state) | `/mnt/project-files/playtest/scenarios/<id>/` |
 | scenario notes (what each is for: internal) | `/mnt/project-files/playtest/scenarios.json` |
-| analysed recordings | `/mnt/project-files/playtest/recordings/<session id>/report.md` |
+| analysed recordings | `/mnt/project-files/playtest/recordings/<session id>/` (report.md, route_*.png, replay/, final.state, debrief.json, debrief_notes.json) |
+| expected outcomes (private) | `/mnt/project-files/playtest/scenarios/<id>/expect.json` |
 
 ## How it works
 
@@ -61,11 +92,13 @@ core, bench version, browser, screen, language, the watch list, `frames`, `chunk
 - `inputs`: `[frame, mask]` whenever the pad mask changes (libretro bits: B0 Y1 Select2 Start3 Up4 Down5
   Left6 Right7 A8 X9 L10 R11). Frame 0 = the first frame after the ROM (and state) load. This alone replays
   the session.
-- `state`: `[frame, map_id, actor_tx, actor_ty, actor_dir, field_mode]` (player = actor 0) when any changes,
-  sampled every 6 frames. `field_mode` 1 = an event/text is running. Note: `map_id` is stale (0 =
-  abbey_belfry) on the title screen before a game starts.
-- `flags`: `[frame, byte, value]` when a byte of the 128-byte event flag block changes; `flags0` = the block at
-  frame 0.
+- `state`: one row of the session's `watch` list (in order) whenever any value changes, sampled every 6 frames.
+  bench-2 watches `map_id, actor_tx, actor_ty, actor_dir, field_mode, text_open, spc_song, bt_on, bt_form,
+  bt_result, m_main, m_cur, gold` (player = actor 0). `field_mode` 1 = an event script runs, `text_open` = a
+  dialogue box is up, `bt_on` = in battle, `spc_song` tells victory/game over, `m_main`/`m_cur` = menu cursors.
+  `map_id` is stale (0) on the title screen: the analysis counts play from the first map change.
+- `flags` / `inv`: `[frame, byte, value]` when a byte of the event flags (128 bytes) or the inventory (256 item
+  counts) changes; `flags0` / `inv0` = the blocks at frame 0.
 - `sync`: `[frame, crc32(WRAM)]` every 300 frames (after that frame ran): replay desync detector.
 - `wall`: `[frame, ms since start]` every 60 frames (real time, for hesitation in seconds).
 - `events`: `[frame, ms, kind, data]`: start, pause/resume (hidden, finish), blur/focus, input source changes
@@ -81,7 +114,22 @@ python3 tools/build.py                                   # or --commit SHA below
 python3 tools/playtest/make_scenario.py p01 --rom build/lantern.sfc --default --note "Ch1 opening, new game"
 python3 tools/playtest/make_scenario.py p02 --commit 7a53b8f9 --state /path/start.state --note "..."
 python3 tools/playtest/make_scenario.py p03 --rom build/lantern.sfc --prep mymod:prep  # prep(driver) plays to the start
+python3 tools/playtest/make_scenario.py p01 --commit d2b99615 --stop map:gull_1 --expect expect_p01.json --default
 ```
+
+- `--stop map:NAME | flag:F_NAME | tile:MAP,X,Y` ends the session there: the game pauses and a neutral
+  "That's the end of this session. Thank you!" + "Anything to add?" appears. Use it so he doesn't wander into
+  the next scenario's lessons.
+- `--expect FILE` (private, copied to `playtest/scenarios/<id>/expect.json`, never into the site):
+
+  ```json
+  {"notes": "what this scenario is for",
+   "goals": [{"id": "g1", "what": "reads the desk note", "flag": "F_NOTE", "early_s": 20, "late_s": 240},
+             {"id": "g2", "what": "leaves the house", "map": "brindle", "late_s": 420},
+             {"id": "g3", "what": "stands at the stair head", "tile": ["tolle_2f", 12, 5]}]}
+  ```
+  Times are real seconds of play (from the first map change on a power-on). The report marks each goal
+  as expected, too early, LATE or NOT REACHED. Both directions matter: too early can mean the game gave it away.
 
 - With no `--state`/`--prep` the scenario is a power-on (title screen -> new game).
 - A start state is snes9x's own (`Emulator.save_state()`), so anything our bots reach (`tools/emu/play_ch*.py`,
@@ -109,8 +157,33 @@ python3 tools/playtest/make_scenario.py p03 --rom build/lantern.sfc --prep mymod
    `--replay` runs the inputs in the headless core from the scenario's ROM/state, checks every sync CRC
    (reports the first desync) and saves screenshots at map changes, idle spots, no-effect presses and every
    `--every` seconds into `replay/`, plus `final.state` (to continue from where they stopped).
-4. Watch for: long idle in free roam (lost), repeated no-effect A on one prop (expects interaction), wall
-   pushes (misread the map), Start/menu presses early (looking for help), the note.
+   The report also has: time split (free roam / text box / event / battle), battles (formation, length, result,
+   inputs), game overs, menu visits (Start in free roam, cursor moves before walking on), items gained/used,
+   expected outcomes (with `expect.json`) and the debrief moments.
+4. Watch for: long idle in free roam (lost), repeated no-effect A on one spot (expects interaction), wall
+   pushes (misread the map), going back into a room (looking for something), early menu visits (looking for
+   help), fast text paging (not reading), the note.
+
+## Debrief (after every session)
+
+John can answer questions about his choices afterwards; only we know what each scenario tested, so the questions
+must not reveal it (never "why didn't you find the stairs?", which names the test and biases the answer).
+
+1. `analyse.py --replay` picks up to `--moments` (8) notable moments: long idles in free roam, repeated
+   no-effect presses, repeated wall pushes, going back into a room, menu visits, game overs, long stays in one
+   map. Each gets a screenshot from the replay and one of four neutral open questions ("What were you thinking
+   at this point?", "What were you trying to do here?", "What did you expect to happen here?", "What was going
+   on for you here?"), plus a closing "Anything else you remember about this session?". The internal reason
+   for each moment stays in `debrief_notes.json` and the report, never in what he sees.
+2. Read the moments; drop any whose screenshot itself gives the answer away (e.g. the solution on screen with a
+   pointer-like framing), and re-run with `--moments` if needed. Never add questions that name an object,
+   place or mechanic.
+3. Publish: `db_write` slug `42be2a99-...`, op `set`, path `debriefs/<sid>`, data = the contents of
+   `debrief.json` (under 256 KB; images are half-size JPEGs).
+4. The coordinator sends John the link `https://claude.ai/artifact/9F23eGwspbkuw59Enzrr59#debrief-<sid>` with a
+   neutral line ("A few questions about your last session"). The page shows each screenshot with its question
+   and a text box; answers save as he types to `debrief_answers/<sid>` (`{answers: {m1: ..., closing: ...}}`).
+5. Read them with `db_get` `debrief_answers/<sid>`, add them to the report, and only then decide fixes.
 
 ## Changing the bench
 
