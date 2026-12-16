@@ -101,9 +101,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Battle backdrop tiles/maps and enemy picture tiles are LZR-compressed** (tools/lzr.py, Dec 15). Never DMA
   `Bd<n>_c`/`Bd<n>_m`/`EGfx<n>_t` straight to VRAM or read them as tiles in a tool: decode with `lzr.decompress`.
   `LzrUpload` clobbers t0-t7 and ptr0 (BtPlaceEnemyGfx reloads its width into t4 afterwards).
-- **Tileset tiles are LZSS-compressed** (tools/lzss.py). Never `.incbin` a `ts_*.chr` or DMA `TsChr_*` straight to
-  VRAM: it is a chunk stream, decoded by `LzTilesUpload`. build_tilesets caches each `.lz` by the tiles' hash
-  (`ts_<name>.lzkey`): the compressor is slow in Python (minutes for every tileset on a clean build).
+- **Tileset tiles are LZR-compressed** (tools/lzr.py; LZSS until Dec 16). Never `.incbin` a `ts_*.chr` or DMA
+  `TsChr_*` straight to VRAM: it is a chunk list, decoded by `LzrUpload` (one stream must not cross a bank: keep
+  build_tilesets' one-bank placement). lzr.pack caches by content hash in build/lzr_cache.
+- **Battle -> field black** (FX review r11 P1-4, Dec 16): was 46 frames = 25 LZSS tileset decode + 16 SpcQuickOut
+  wait + setup. Now ~17: LZR tiles, and StartBattle starts the fanfare's SpcFade before its FadeOut (spc_song is 0
+  from the start of that fade, 32 frames earlier than before; bots that wait for the field song still work).
 - **Plain floor cells of a water floor kind were walkable.** ts_fort.build_fort added each room's floor metatile
   with no attribute, so the Mire's open bog (150-222 plain `f` cells a floor) could be walked on; only painted
   cells got SOLID from the walk mask. Floor kinds in `ts_fort.WATER_FLOORS` (`bog`) are now SOLID. A bot that

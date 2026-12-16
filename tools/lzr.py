@@ -1,6 +1,6 @@
-"""LZR: an LZ4-style format for battle art (backdrops.py, enemy_gfx.py), decoded by
-LzrUpload (src/battle/bt_backdrop.asm) with MVN block moves, about 2.5x faster than
-the LZSS of tools/lzss.py (which the field tilesets use) for about 3% more bytes.
+"""LZR: an LZ4-style format for battle art (backdrops.py, enemy_gfx.py) and field tileset
+tiles (build_tilesets.py), decoded by LzrUpload (src/battle/bt_backdrop.asm) with MVN block
+moves, about 2.5x faster than the byte-by-byte LZSS it replaced, for about 3% more bytes.
 
 A picture is a list of chunks, each decoded on its own into $7FC000 (at most CHUNK
 bytes, so the 4-byte MVN stub at $7FFFF0 is never overwritten) and uploaded to VRAM:

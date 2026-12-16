@@ -391,7 +391,7 @@ BdWob:
 ; stream's bank while tokens are read (lda.w $0000,x), restored from t7 after
 ; each MVN (MVN leaves DBR = $7F).
 ; ---------------------------------------------------------------------------
-LZR_BUF  = $C000                ; in bank $7F, = LzTilesUpload's buffer
+LZR_BUF  = $C000                ; in bank $7F (field tilesets use it too: LoadTileset)
 LZR_STUB = $7FFFF0
 LZR_MINM = 4
 

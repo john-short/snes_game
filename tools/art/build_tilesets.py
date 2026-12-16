@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build all tilesets and emit build/gfx/tilesets.asm (TilesetTable + TS_* ids)."""
 import os
-import hashlib
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +26,7 @@ import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
 import ts_tower_mire  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, '..'))
-import lzss  # noqa: E402
+import lzr  # noqa: E402
 import ts_tower_gate  # noqa: E402
 import ts_tower_lantern  # noqa: E402
 import ts_tower_rime  # noqa: E402
@@ -131,16 +130,9 @@ def main():
     # (lamp rooms, interiors), and TilesetTable points at each one with a long address.
     sizes = {}
     for name, ts in built:
-        # tiles are LZSS-packed (tools/lzss.py; LzTilesUpload in field/map.asm decodes them at load)
-        chr_ = bytes(ts.chr)
-        lzp, keyp = os.path.join(OUT, f'ts_{name}.lz'), os.path.join(OUT, f'ts_{name}.lzkey')
-        key = hashlib.sha1(chr_).hexdigest()
-        if os.path.exists(lzp) and os.path.exists(keyp) and open(keyp).read() == key:
-            lz = open(lzp, 'rb').read()             # unchanged tiles: skip the (slow) compressor
-        else:
-            lz = lzss.pack_tiles(chr_)
-            open(lzp, 'wb').write(lz)
-            open(keyp, 'w').write(key)
+        # tiles are LZR-packed (tools/lzr.py, cached by content hash; LzrUpload decodes them at load)
+        lz = lzr.pack(bytes(ts.chr))
+        open(os.path.join(OUT, f'ts_{name}.lz'), 'wb').write(lz)
         size = len(lz) + os.path.getsize(os.path.join(OUT, f'ts_{name}.anim'))
         if size > 0x8000:
             raise SystemExit(f'tileset {name}: {size} bytes of tiles + animation frames > 32 KB')
