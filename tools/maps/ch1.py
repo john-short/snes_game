@@ -451,7 +451,9 @@ def blob(m, rnd, cx, cy, rx, ry, t='floor'):
 def no_face_stubs(m, keep=()):
     """Early-art r5: a wall face only one cell wide (a step in a near-vertical wall) drew as a lone
     chunk with its own shadow, detached from the wall line. Such rock cells open to floor, so the
-    wall there is a side rim and the faces left are runs of 2+ cells. Repeats with tidy_rock."""
+    wall there is a side rim and the faces left are runs of 2+ cells. Repeats with tidy_rock.
+    Also opens a face whose two-cell column has open floor right above it (playtest p02b: a rock
+    tongue two cells tall drew as a whole face slab with no rock behind it, 'floating')."""
     def rock(x, y):
         return not (0 <= x < m.w and 0 <= y < m.h) or m.get(x, y) == 'rock'
     def face(x, y):
@@ -460,6 +462,8 @@ def no_face_stubs(m, keep=()):
         hit = [(x, y) for y in range(1, m.h - 1) for x in range(1, m.w - 1)
                if (x, y) not in keep and face(x, y) and not face(x - 1, y) and not face(x + 1, y)
                and rock(x, y - 1)]
+        hit += [(x, y) for y in range(2, m.h - 1) for x in range(1, m.w - 1)
+                if (x, y) not in keep and face(x, y) and rock(x, y - 1) and not rock(x, y - 2)]
         if not hit:
             break
         for (x, y) in hit:
@@ -633,6 +637,7 @@ def gull_cave():
     m.set(21, 29, 'floor'); m.set(22, 29, 'floor')
     cut_rock = [(x, y) for x in list(range(26, 29)) + list(range(32, 35)) for y in range(20, 24)]
     tidy_rock(m, keep=cut_rock)
+    no_face_stubs(m, keep=set(cut_rock))         # p02b: no floating wall slabs in the dark hall
     pic(m, 'lake', 14, 11)                        # S-shaped lake, bridge across its narrows (row 15)
     floor_zones(m, 12, 12, keep={(x, y) for x in range(25, 36) for y in range(16, 27)})   # the flooded cut
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 14), ('moss', 10), ('crystal', 4), ('driftwood', 4),
@@ -669,6 +674,7 @@ def gull_cave():
     carve(m, rnd, [(18, 22), (19, 27)])
     blob(m, rnd, 19, 27, 3, 1)
     tidy_rock(m)
+    no_face_stubs(m)
     pic(m, 'pools_c', 8, 12)
     floor_zones(m, 13, 11)
     cave_dress(m, rnd, (('pebbles', 14), ('shells', 20), ('boulder', 5), ('kelp', 8), ('junk', 6),
@@ -694,6 +700,7 @@ def gull_cave():
     carve(m, rnd, [(10, 17), (10, 21)])
     m.rect(9, 21, 3, 3, 'floor')
     tidy_rock(m)
+    no_face_stubs(m, keep={(x, 6 + y) for x in list(range(1, 9)) + list(range(12, 21)) for y in (0, 1)})
     m.set(10, 23, 'mouth')
     pic(m, 'hoard', 9, 9)                         # the heap the Hermit King sleeps in
     cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
