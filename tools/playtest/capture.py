@@ -155,6 +155,15 @@ def apply_merge(e, sym, m):
         g = m['gold']
         for i in range(3):
             e.wram[sym['gold'] + i] = g >> (8 * i) & 0xFF
+    # game over "Try Again" restores CHECKPOINT (a copy of save_start..save_end taken on map entry), which still
+    # holds the bot's progress: copy the merged save block into it (except the map/position fields it keeps)
+    if 'CHECKPOINT' in sym and 'save_start' in sym:
+        ss, se, cp = sym['save_start'], sym['save_end'], sym['CHECKPOINT']
+        keep = {sym[k] - ss for k in ('save_map', 'save_x', 'save_y', 'save_dir') if k in sym}
+        for i in range(se - ss):
+            if i in keep or i - 1 in keep:
+                continue
+            e.wram[cp + i] = e.wram[ss + i]
 
 
 if __name__ == '__main__':
