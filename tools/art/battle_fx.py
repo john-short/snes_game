@@ -786,7 +786,8 @@ FX['prism'] = S(
     ('wait', 14), ('flash', 10, 4), ('hitflash', 10), ('wait', 14), ('untint', 10), ('wait', 8),
     ('winoff',), ('end',))
 FX['flare'] = S(
-    ('sfx', 'SHIMMER'), ('flash', 31, 10), ('wait', 12), ('spawn', 'glim_spk'), ('wait', 16), ('end',))
+    ('sfx', 'SHIMMER'), ('flash', 24, 2), ('wait', 3), ('flash', 12, 3), ('wait', 7), ('spawn', 'glim_spk'),
+    ('wait', 16), ('end',))   # 2 white frames then a softer pulse: 10 full-white frames hid the arms (FX review r10)
 FX['flame_e'] = S(
     ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('wait', 14), ('spawn', 'fireburst'),
     ('hitflash', 8), ('wait', 16), ('cycle', 0), ('end',))
@@ -1044,7 +1045,7 @@ FX['bd_shatter'] = S(   # ice / glass: freezes pale, cracks, bursts into shards
     ('sfx', 'FROST'), ('paltint', 24, 28, 31, 30), ('flashslot', 30), ('rect', 'bspark', 6, 4),
     ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('wait', 10),
     ('flash', 31, 2), ('wait', 2), ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1),
-    ('rect', 'hailbreak', 6, 2), ('flash', 20, 10), ('wait', 40), ('end',))
+    ('rect', 'hailbreak', 6, 2), ('flash', 10, 6), ('wait', 40), ('end',))   # (20 x 10 f whited the stage: r10)
 FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into wisps
     ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
