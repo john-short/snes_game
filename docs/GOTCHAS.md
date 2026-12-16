@@ -1109,6 +1109,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Element feedback (onboarding B0): BtElemScale sets BT_ELFX ($7E8F8E, FX RAM: battle RAM is full to $1E00) to 1
+  weak / 2 resisted; BtDealDamage gives a weak hit a 14-frame flash, a 22-frame stagger and SFX_WEAK, a resisted one
+  a 3-frame flash, no shake and SFX_TINK; the number is gold (OBJ palette 4) or grey (palette 5, battle_obj.py's
+  third palette, loaded over the unused BattleHurtPal). fx_shots' Art plans can pick the wrong list entry (Thunderhead
+  gave Lull): check the caption, or FXDUMP=bt_elem,pop_pal (3800 gold, 3A00 grey, 3E00 white).
 - Heal numbers are the HP actually gained (BtAddHp/BtFullRestore -> BtShowGained; bt_dmg is kept for the next
   target): full-HP heroes show 0 instead of the nominal amount (r11 P1-3).
 - The status rows' LP right edge is x 140 (canvas), 8 px clear of the ailment tags at 148/157; the "LP" header

@@ -1139,6 +1139,8 @@ BtResolveOne:
  sty bt_temp+2
  stz bt_heal
  stz bt_crit
+ lda #0
+ sta.l BT_ELFX
  lda bt_kind
  cmp #AK_PHYS
  bne +
@@ -1440,10 +1442,14 @@ BtElemScale:
  and b_weak,y
  beq +
  asl bt_dmg
+ lda #1                  ; (BtDealDamage shows it: onboarding B0, every hit says how well it worked)
+ sta.l BT_ELFX
 +
  lda t0
  and b_resist,y
  beq @guard
+ lda #2
+ sta.l BT_ELFX
  lsr bt_dmg
  bne @guard
  inc bt_dmg
@@ -1460,6 +1466,25 @@ BtElemScale:
  bcc +
  lda #9999
  sta bt_dmg
++
+ rts
+
+; The weak/resisted sound for BT_ELFX, on top of the hit's own (onboarding B0). Keeps X.
+BtElemSfx:
+ .ai16
+ lda.l BT_ELFX
+ beq +
+ phx
+ cmp #1
+ bne ++
+ lda #SFX_WEAK
+ bra +++
+++
+ lda #SFX_TINK
++++
+ ldx #0
+ jsl SpcSfx
+ plx
 +
  rts
 
@@ -1488,6 +1513,21 @@ BtDealDamage:
  sta b_flash,x
  lda #12                 ; and it recoils: BG1 shakes over its band (bt_motion.asm)
  sta b_shk,x
+ lda.l BT_ELFX           ; weak: a longer flash and a bigger stagger; resisted: a short flash, no flinch
+ beq @eldone             ; (onboarding B0)
+ cmp #1
+ bne @elres
+ lda #14
+ sta b_flash,x
+ lda #22
+ sta b_shk,x
+ bra @eldone
+@elres:
+ lda #3
+ sta b_flash,x
+ stz b_shk,x
+@eldone:
+ jsr BtElemSfx
  jsr BtM7Hurt            ; (the Warden's Mode 7 face: knocked back and twisted, sprite review r5)
 ++
  lda bt_dmg

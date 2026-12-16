@@ -124,7 +124,8 @@ POSE_BREATH = 10                     ; idle, chest down (BtMemberPose alternates
 POSE_SMEAR = 11                      ; mid-swing with the weapon blur (bank $F1 frames, battle party r3)
 POSE_FOLLOW = 12                     ; follow-through after the hit
 POSE_VICTORY2 = 13                   ; victory pump (BtMemberPose alternates it with POSE_VICTORY)
-PAL_HURT = 5                         ; sprite palette: party member flashing red
+PAL_HURT = 5                         ; sprite palette 5: grey digits for resisted hits (was the red hurt palette)
+PAL_DIGIT_GREY = PAL_HURT
 PAL_FX = 6                           ; sprite palette for green digits / effects
 
 .virtual $1800
