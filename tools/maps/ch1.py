@@ -597,7 +597,11 @@ def gull_cave():
     for (x, y) in ((22, 12), (9, 21), (28, 14), (36, 24)):
         if m.get(x, y) in ('floor', 'floor2', 'floor3', 'pebbles', 'shells'):
             m.set(x, y, 'nest')
+            m.sign(x, y, 'g_nest')               # playtest p02: special-looking things drew A presses
     pic(m, 'wreck', 34, 23)
+    for x in (34, 35, 36):
+        for y in (23, 24):
+            m.sign(x, y, 'g_wreck')
     m.set(11, 10, 'oilcan')
     m.sign(11, 10, 'g_oilcan')
     floor_blocks(m, 1)

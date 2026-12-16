@@ -652,6 +652,14 @@ script g_shrine
 no:
   end
 
+script g_nest
+  text "A gulls' nest of weed and driftwood, wedged in the rock. The chicks flew weeks ago."
+  end
+
+script g_wreck
+  text "A rowing boat, staved in on the rocks long before the sea went. Gulls nest under her ribs."
+  end
+
 script g_first_slime
   if G1_SLIME -> done
   setflag G1_SLIME

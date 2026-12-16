@@ -139,6 +139,15 @@ triggers:
   15 12 g_first_slime unless G1_SLIME
   15 13 g_first_slime unless G1_SLIME
 signs:
+  22 12 g_nest
+  28 14 g_nest
+  36 24 g_nest
+  34 23 g_wreck
+  34 24 g_wreck
+  35 23 g_wreck
+  35 24 g_wreck
+  36 23 g_wreck
+  36 24 g_wreck
   11 10 g_oilcan
 chests:
   7 22 tonic 2
