@@ -1363,6 +1363,13 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r27 sprite fixes (milestones/ch8-art-r27, Dec 16)
+- Sung verses: sing2/sing3 swell the whole stage softly (no `W_COLUMN` window, which drew a hard-edged box through
+  Orla's face); the kept lights are a new pale gold `LIGHT` shape rising from her chest and head (the `EMBER`'s red
+  pixel read as specks on her dress).
+- Warden arms: the Hook is red-hot iron (gold vanished on the gold gears), the Claw's talons stop 3 px sooner, and the
+  backdrop's left piston rod is iron (the bright gold rod read as a sliver of the Wheel Arm left behind).
+
 ## Ch8 art r26 sprite fixes (milestones/ch8-art-r26, Dec 16)
 - Sung Orla: a dark brass edge round her head, a pale gold face, dark lids, brows and mouth (it had little contrast
   on the cream dial); no kept-light specks on the dress and no cables (they read as noise and cage bars); the four

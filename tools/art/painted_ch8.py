@@ -680,7 +680,7 @@ def _warden_arm(kind, pose=0):
                [(3, -1), (8, -3), (12, -3), (14, 0)],                                      # stays inside
                [(1, 3), (4, 9), (8, 13), (11, 13)])                                        # its columns
         for f in fan:
-            pts = [(min(30, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
+            pts = [(min(27, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
             p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
             p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
@@ -707,11 +707,12 @@ def _warden_arm(kind, pose=0):
             p.set(x, y, 1 if k % 3 == 0 else 13)
             p.set(x + 1, y, 1 if k % 3 == 1 else 2)
         bx, by = top[0], top[1] - 7
-        p.tube([(bx, by), (bx, by + 7)], 2.6, 2.6, BR)
+        HK = [10, 10, 11, 12]            # r27: the gold hook vanished on the gold gears: red-hot iron
+        p.tube([(bx, by), (bx, by + 7)], 2.6, 2.6, HK)
         cx, cy, rr = bx - 6.5, by + 13, 6.8
         arc = [(cx + math.cos(k * math.pi / 8) * rr, cy + math.sin(k * math.pi / 8) * rr) for k in range(0, 9)]
-        p.tube([(bx, by + 7)] + arc, 3.2, 2.2, BR)
-        p.tube([arc[-1], (cx - rr, cy - 4), (cx - rr + 2, cy - 7.5)], 2.2, 1.0, BR)
+        p.tube([(bx, by + 7)] + arc, 3.2, 2.2, HK)
+        p.tube([arc[-1], (cx - rr, cy - 4), (cx - rr + 2, cy - 7.5)], 2.2, 1.0, HK)
         p.set(round(cx - rr + 2), round(cy - 7.5), 14)
         p.set(round(cx + rr - 1), round(cy + 1), 14)
     else:                                                           # Blade Arm: a glass sword standing tallest
