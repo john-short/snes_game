@@ -546,6 +546,8 @@ TEMPLATES = [
     T('dustbig', OR_RECT, 'SMOKE', 3, 4, 20, count=6, stagger=4, vy=-8, rvx=6, flags=F_ONCE),
     # light
     T('glim_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=14, vy=-4, flags=F_BLINK),
+    # Orla's release (Ch8 art r29: a star sat on her chin): the same glints, kept on her robe below the face
+    T('release_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=8, dy=14, vy=-4, flags=F_BLINK),
     # the song's kept lights leave Orla as warm round motes from her body (the '+' STARS at her feet read as loose
     # sparkles under her, Ch8 art r23 / sprite thread)
     # (Ch8 art r27: pale gold kept lights rising from her chest and head, no red ember pixels on the dress)
@@ -1112,10 +1114,11 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # lifts the shadows toward amber instead)
     # (Ch8 art r26: she washed out to a flat white-yellow shape: a softer stage lift, and the palette lerp runs
     # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
-    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 6, 3, 0, 40), ('rect', 'glim_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
+    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 6, 3, 0, 40), ('rect', 'release_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
     # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
-    ('wait', 62), ('erase',), ('untint', 30), ('wait', 30), ('end',))
+    # (Ch8 art r29: she vanished in a hard cut) she dissolves upward, line by line, as the lights leave her
+    ('wait', 30), ('shred', 32, 2), ('wait', 34), ('erase',), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))
