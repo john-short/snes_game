@@ -520,5 +520,15 @@ warps:
   20 5 gallow_office 6 10 up
 signs:
   26 11 g_notice
+  21 13 g_pump
+  3 5 g_shut_loft
+  4 5 g_shut_loft
+  25 5 g_shut_house
+  32 5 g_shut_bonded
+  33 5 g_shut_bonded
+  37 5 g_shut_cottage
+  41 5 g_shut_note
+  43 5 g_shut_smoke
+  1 13 g_shut_shed
 chests:
   2 16 gold 80

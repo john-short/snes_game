@@ -636,6 +636,7 @@ triggers:
   79 54 f_east
   79 55 f_east
 signs:
+  30 16 f_buoy
   70 30 f_cross
 chests:
   25 26 lamp_oil 2

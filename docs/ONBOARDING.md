@@ -147,6 +147,11 @@ p02b (Dec 16): the Roost Bat still fell to 8 Fights, so Fight now does 2 (about 
 it only **Flit**s (enemy Art, does nothing); the sluice takes a `checkpoint`; the Hermit King's rise is acted (the
 `shell_heap` facings are rise stages: down asleep, up on its legs, left claws up); crushed lanterns, round stones
 and spires in Gull Cave answer A (`prop_lines`); holes show a ladder top.
+p03 (Dec 16, Flats to Gallow): no-answer spots fixed: the stranded lantern buoy (`f_buoy`), Gallow's shut doors
+(each answers in the world: chained, sealed, a knock and a voice, a note; `g_shut_*`), the square's pump, the
+Gristle's hull, the capsized smack, the brig and the launch's rope team (`g_launch`: why they stride and it barely
+moves; its rope animation slowed to a heave). Solo L6 Mira lost too much HP on the Flats (29% after two
+Mudskippers): Mudskipper ATK 0.8, Stranded Eel HP 1.15 / ATK 0.95. A door that looks like a door must open or say why not.
 
 ### C. Specific redesigns
 

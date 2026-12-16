@@ -1317,3 +1317,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A stage-wide ADD tint lifts every shadow by the same amount: an even mix (Orla's release had 7,6,4) turns a dark
   scene grey-khaki (Ch8 art r28 P1, frame g/r 0.73 -> 0.80, b/r 0.46 -> 0.52). For "gold", add red and some green
   and no blue (now 6,3,0: g/r 0.68, b/r 0.32).
+
+- **Painted towns: cycled colours leak into other tiles** (playtest p03, Gallow windows "disco"): the lamp
+  flames are colour-cycled (`ts.cycle(7, 1, 3, 9)`, pinned colours in palette 7). Gallow's colour merge used to
+  fold lit window glass into the flame colours, and `vc_kit.to_tileset` drew any tile in its best palette with
+  nearest colours, so tiles without a flame could borrow a cycled slot and tiles with one could land elsewhere.
+  Now: the merge never targets pinned colours, a tile with a pinned colour is drawn in its pinned palette, and a
+  tile without one never uses a pinned slot. Check with a render that paints palette 7 colours 1-3 magenta.
