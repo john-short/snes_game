@@ -425,7 +425,7 @@ script m6_relight
   pose player kneel
   emote player dots 50
   move 9 up2 face_up
-  text "Again something goes out of Mira along the beam, and more of it than the last time: warmth, weight, and for a moment the colour out of everything. Osk is at her shoulder before she sways."
+  text "Again something goes out of Mira along the beam, and more of it than the last time: warmth, weight, and for a moment the colour out of everything. Osk is already coming to her before she sways."
   pose player none
   music keeper
   spawn 12 wren 9 19 up

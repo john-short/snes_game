@@ -194,7 +194,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
     steps carry `AF_STROLL` and move 1 px a frame (16 frames a cell, slower than Mira); scripted moves keep
     `actor_speed`. Text (`TextShow`): an A/B *press* while a page types finishes it (`text_skip`); a button still
     held from the last confirm no longer rushes the next page. Shops (`ShopMenu`) open straight on the Buy list.
-  - Battles are a `jsl StartBattle` (A = formation; returns 0 won, 1 lost, 2 fled). A loss without
+  - Battles are a `jsl StartBattle` (A = formation, bit 15 canlose, bit 14 a story fight with Run refused (OpBattle sets it); returns 0 won, 1 lost, 2 fled). A loss without
     `canlose` jumps to `GameOver`.
   - The field menu is `OpenFieldMenu` (bank `$83`). `MnBegin`/`MnEnd` save and restore the field screen.
   - After a battle or menu the field is rebuilt and `LightRestore` puts back the map's lighting.

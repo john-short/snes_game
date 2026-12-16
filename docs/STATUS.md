@@ -1355,6 +1355,16 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r26 sprite fixes (milestones/ch8-art-r26, Dec 16)
+- Sung Orla: a dark brass edge round her head, a pale gold face, dark lids, brows and mouth (it had little contrast
+  on the cream dial); no kept-light specks on the dress and no cables (they read as noise and cage bars); the four
+  folded legs are dark brass when sung, not navy.
+- The verse glow is softer (sing3 peak 11,9,4, sing4 8,6,2 then 11,8,3) and Orla's release (`bd_release`) lifts the
+  stage 7,6,4 and lerps her palette over 160 frames, so she is ~40% gold when erased and keeps her face and dress
+  (it was a flat white-yellow shape).
+- Wheel Arm: copper teeth, a dark iron rim and bright brass spokes, so it stands off the gold gears behind it.
+- Open: the arms are still within x 8-135 (PARTY_ZONE limits spreading them).
+
 ## Sprite review r9 fixes (milestones/sprites-r9, Dec 16)
 - P1: an arm's hit flash whitens only its own limb colours (`EnemyFlashFrom`, enemy_gfx `FLASH_FROM`: the arms
   start at palette index 5, so the shared dark mantle and vent no longer grey into a see-through box).
@@ -2259,6 +2269,23 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r19 (review r19 7.0/10 fixes, milestones/cutscene-r19, Dec 16)
+- Wreck hold: Osk kneels, Teo gets up on his shoulder, and the two walk to the ladder together (r19: Teo vanished
+  on the lift).
+- ep_night: one light comes on (flickering) with each place the lines name, six in all, then the seventh for the
+  kept lights. `sky N` mode 1 (`fade`) drops the last star after 96 frames, and the Net holds only 7 stars: the old
+  `sky 12` drew 5 stars from the bytes after `SkyNet`.
+- Oubliette reunion: the side triggers (16/18,11; tools/maps/ch5.py) step Mira onto column 17 first; the pit Hob
+  stays in view while he sings; the climbing Hob walks up into her arms (arms up, against her) and holds there.
+- Index Engine: after the fight a fade sets the three in a row facing the heap; the two Proctors appear inside
+  Mira's light (box at the bottom: a top box hid them in the dark), emote, and walk off down the stair.
+  Osk is cast for his line at the chapter-house writ.
+- Fort barracks: the camp and plain rests seat everyone in one row under Tamsin's bunk, off its red foot.
+- Fort gate capture: under the white flash the three are set on Vash's column, so he ends a step from Mira for the
+  lantern.
+- Lines rewritten to what is on screen: Corvane leaves the Gale top without a gallery salute, the wells' coat is
+  heard and then fought, and Osk "is already coming to her" at the Mire top.
 
 ## Cutscene staging r18 (review r18 7.2/10 fixes, milestones/cutscene-r18, Dec 16)
 - Ch5 chain break (PR 223): the beam re-caught the party at the barracks door after every short catch. BeamCheck

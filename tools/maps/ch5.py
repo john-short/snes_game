@@ -380,7 +380,8 @@ def cells_2():
         m.warp(x, 0, 'fort_cells_1', 31, 16, 'up')
     m.npc(19, 17, 'hob', 'up', 'still', 'f5_hob', 'unless HOB_FREED')     # 1
     for x in (16, 17, 18):
-        m.trigger(x, 11, 'f5_oubliette', 'unless HOB_FREED')
+        # the side cells step Mira onto column 17 first (the reunion is staged over the pit mouth, 17,16)
+        m.trigger(x, 11, {16: 'f5_oub_l', 18: 'f5_oub_r'}.get(x, 'f5_oubliette'), 'unless HOB_FREED')
     m.write()
 
 

@@ -872,15 +872,20 @@ free:
   text "Mira: The abbey. Where Father was going."
   text "Osk: Can you walk?"
   text "Teo: No."
-  # Osk stoops over him and Teo is gone off the floor: lifted (review r18: Teo stayed lying)
+  # Osk stoops, hauls him up and takes his weight, and the two go to the ladder together (review r18: Teo stayed
+  # lying; r19: Teo vanished on the lift)
   pose 10 kneel
-  wait 20
-  hide 1
+  wait 40
+  pose 1 none
+  face 1 right
   pose 10 none
+  face 10 left
   sfx thud
-  text "Osk picks him up as if he weighs nothing."
+  text "Osk hauls him up off the boards and takes his weight on one shoulder, as if he weighs nothing."
   text "Osk: Then we carry you. Mira, the ladder. We're going back to Gallow."
-  hide 10
+  walk 10 up2 face_up
+  walk 1 up2 face_up
+  walkwait
   setflag TEO_SAVED
   setflag TEO_INN
   fadeout

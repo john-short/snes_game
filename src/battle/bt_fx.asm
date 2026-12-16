@@ -1243,6 +1243,32 @@ FxOpWave:
  sta fx_wvn
  rts
 
+; Carry set if target X (slot*2) was pre-rolled a miss (BT_MISSM, bt_action BtPreRollMiss). Keeps X and Y.
+FxIsMiss:
+ .ai16
+ phx
+ lda.l BT_MISSM
+ bpl @no
+ pha
+ txa
+ lsr a
+ tax
+ pla
+-
+ cpx #0
+ beq +
+ lsr a
+ dex
+ bra -
++
+ plx
+ lsr a
+ rts
+@no:
+ plx
+ clc
+ rts
+
 FxOpHitFlash:
  .ai16
  jsr FxArgB
@@ -1258,6 +1284,8 @@ FxOpHitFlash:
  tax
  cpx #SLOT_ENEMY*2
  bcc @p
+ jsr FxIsMiss            ; a target that will show MISS doesn't flash (sprite review r9)
+ bcs @p
  lda s_n
  sta b_flash,x
 @p:
@@ -1419,8 +1447,11 @@ FxOpShake:
  tax
  lda bt_targets,x
  tax
+ jsr FxIsMiss            ; nor shake
+ bcs ++
  lda s_n
  sta b_shk,x
+++
  iny
  bra -
 +

@@ -973,11 +973,11 @@ FX['sing2'] = S(
     ('winoff',), ('end',))
 FX['sing3'] = S(
     ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'sing_up'),
-    ('tint', ADD_STAGE, CW_IN, 13, 11, 6, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_IN, 11, 9, 4, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
     ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
 FX['sing4'] = S(
-    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16),
-    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 17, 14, 7, 4),
+    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 8, 6, 2, 16),   # (Ch8 art r26: the 17,14,7 peak
+    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 11, 8, 3, 4),   # washed her out to flat white)
     ('spawn', 'sing_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
@@ -1032,6 +1032,7 @@ FX['hit_wheel'] = S(('spawn', 'cogshot'), ('wait', 12), ('spawn', 'hit2'), ('qua
 FX['hit_claw'] = S(('spawn', 'rakeshot'), ('wait', 12), ('spawn', 'claw'), ('spawn', 'icehit'), ('end',))
 FX['hit_hook'] = S(('spawn', 'hookswing'), ('wait', 14), ('spawn', 'hit2'), ('quake', 2, 8), ('end',))
 ARM_HITS = {'Wheel Arm': 'hit_wheel', 'Claw Arm': 'hit_claw', 'Hook Arm': 'hit_hook'}   # FX_HIT_WHEEL..
+ARM_ARRIVE = {'hit_wheel': 12, 'hit_claw': 12, 'hit_hook': 14}   # each script's first wait: the shot's flight time (keep in step)
 FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
 FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top bar read as a missing
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
@@ -1099,8 +1100,10 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16), ('flash', 10, 6), ('wait', 22),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
-    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),
+    # (Ch8 art r26: she washed out to a flat white-yellow shape: a softer stage lift, and the palette lerp runs
+    # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
+    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 7, 6, 4, 40), ('rect', 'glim_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'glim_up', 6, 8),
     # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
     ('wait', 62), ('erase',), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
@@ -1202,11 +1205,13 @@ def main():
               'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase',
               'hit_wheel', 'hit_claw', 'hit_hook'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
-    L.append('EnemyHitTable:')   # enemy id, FX_* of its plain attack (BtAttackAnim); $FFFF ends it
+    # enemy id, FX_* of its plain attack, frames until it reaches the target (BtAttackAnim resolves the hit
+    # then: the number lands with the cog, not as it leaves); $FFFF ends it
+    L.append('EnemyHitTable:')
     for n in GUN_ENEMIES:
-        L.append(f' .dw {EN.ENEMY_IDS[n]}, 16')
+        L.append(f' .dw {EN.ENEMY_IDS[n]}, 16, 0')
     for k, (n, scr) in enumerate(ARM_HITS.items()):
-        L.append(f' .dw {EN.ENEMY_IDS[n]}, {19 + k}')
+        L.append(f' .dw {EN.ENEMY_IDS[n]}, {19 + k}, {ARM_ARRIVE[scr]}')
     L.append(' .dw $FFFF')
     L.append('DeathFxTable:')
     for s in STYLE_IDS:
