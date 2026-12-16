@@ -153,22 +153,19 @@ BtAllAsleepFor:
  rts
 
 ; Enemy X turns to its second AI table (half HP, e.g. the Hermit King's Rally Cry): a visible change with no
-; words (onboarding B4). It flares white, shudders hard and rumbles; then a beat. Keeps X.
+; words (onboarding B4). The stage swells red while it shudders and rumbles (FX_PHASE). Keeps X.
 BtPhaseSignal:
  .ai16
  phx
- lda #16                  ; 2 white pulses (b_flash blinks every 8 frames: 24 gave 3 in a third of a second)
- sta b_flash,x
- lda #36
- sta b_shk,x
- lda #SFX_RUMBLE
+ lda #36                  ; it shudders while the stage swells red (FX_PHASE: no white flash, which read as a
+ sta b_shk,x              ; hit with a missing number, FX review r12 P1-4)
+ lda #SFX_CLASH
  ldx #0
  jsl SpcSfx
- lda #SFX_CLASH
- ldx #1
- jsl SpcSfx
- lda #40
- jsr BtWait
+ lda #FX_PHASE
+ jsl FxHitScript
+ jsl FxStart
+ jsr BtFxWait
  plx
  rts
 
@@ -357,17 +354,23 @@ BtAnnounceArt:
  pla
  jsr MsgArtName
  jsr MsgShow
- lda.l M7_EYET             ; the Warden's face winds up: its eye swells white-hot with a low rumble before it
- beq +                     ; strikes (sprite review r6 P1: no reader saw the old tell)
+ jmp BtM7TellHold
+StrColon: .db ": ", 0
+
+; The Warden's face winds up (BtM7Punch started its eye swell): hold the caption 20 frames with a low rumble
+; before it strikes (sprite review r6 P1: no reader saw the old tell). Nothing otherwise.
+BtM7TellHold:
+ .ai16
+ lda.l M7_EYET
+ beq +
  lda #SFX_RUMBLE
  ldx #1
  jsl SpcSfx
  lda #20
  jsr BtWait
- ldx bt_cur
 +
+ ldx bt_cur
  rts
-StrColon: .db ": ", 0
 
 ; ---- Fight ----
 BtActFight:
@@ -386,13 +389,15 @@ BtActFight:
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcc +
- ; enemies announce their attack
+ ; enemies announce their attack (the Warden's face winds up for plain blows too: sprite review r7 P1)
+ jsr BtM7Punch
  jsr MsgClear
  lda bt_cur
  jsr MsgName
  LPTR StrAttacks, ptr0
  jsr MsgStr
  jsr MsgShow
+ jsr BtM7TellHold
 +
  jsr BtAttackAnim
  jsr BtResolveAll
@@ -1784,6 +1789,17 @@ BtHeal:
 ; The spawn reads bt_targets, so a one-target list stands in for the beat (multi-target heals skip allies).
 BtHealBurn:
  .ai16
+ ; the heal lands first: a green number as on any ally, held, then it flips to the burn (FX review r12 P1-1:
+ ; 3 of 3 readers saw a monk hurting its brother; no text: John teaches by play)
+ lda #1
+ sta bt_heal
+ lda bt_temp+2
+ lsr a
+ jsr BtShowNumberOn
+ stz bt_heal
+ lda #18
+ jsr BtWait
+ jsr BtClearPopups
  lda #1
  sta.l BT_ELFX
  lda bt_ntargets
@@ -1841,11 +1857,13 @@ BtShowGained:
  pha
  lda 5,s
  sta bt_dmg
+ beq +                    ; nothing gained (full HP): no green "0" (FX review r12 P2-3)
  lda #1
  sta bt_heal
  lda bt_temp+2
  lsr a
  jsr BtShowNumberOn
++
  pla
  sta bt_dmg
  lda 1,s                  ; return address over the gain

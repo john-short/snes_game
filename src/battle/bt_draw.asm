@@ -655,6 +655,23 @@ BtShowNumberOn:
  lda #$FFF2               ; the heroes stand in a staggered line: a number that would cover a neighbour's
  sta t3                  ; goes up a row, over the heads (r4's fixed row down for heroes 2 and 4, and r5's
 +                        ; overlap rows down, put MISS and heals on Pell's face: FX review r6 P2-3)
+ ; MISS over a hero: a fixed row by slot parity (heroes 2 and 4 a row higher), no overlap search. MISS is
+ ; 32 px wide and the heroes 24 apart: the search stepped every label up to the caption and they stacked
+ ; "MISSMISS" on a 4-target miss (FX review r12 P1-2)
+ lda bt_dmg
+ cmp #$FFFF
+ bne +
+ cpx #SLOT_ENEMY*2
+ bcs +
+ txa
+ and #$0002
+ beq @ovskip
+ lda t1
+ sec
+ sbc #14
+ sta t1
+ bra @ovskip
++
  ; past any live number it would cover: multi-target hits on enemies standing
  ; close printed "763763" (FX review r5); up to 3 rows
  phy
@@ -698,8 +715,19 @@ BtShowNumberOn:
  bne @o
 @odone:
  ply
+@ovskip:
  pla
  sta t3
+ lda t0                   ; whole on screen: MISS spans x-16..x+16, numbers up to 4 digits (r12 P2-1)
+ cmp #24
+ bcs +
+ lda #24
++
+ cmp #233
+ bcc +
+ lda #232
++
+ sta t0
  lda t1                   ; a hero's number stepped up past the caption box: keep it under (r9)
  bmi +
  cmp #POP_MINY

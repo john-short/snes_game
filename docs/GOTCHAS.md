@@ -1136,6 +1136,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Battle FX review r12 fixes (Dec 16): BtHealBurn shows the green heal number first (18 frames), clears it,
+  then the burn (no caption: John's no-mechanics-text rule). MISS over heroes takes a fixed row by slot parity (no
+  overlap search: 32-px labels 24 px apart stacked); popup x clamps to 24..232. Art 'flash' peaks are 12 for 1
+  frame (follow-ups 6, 2 frames); keep new Art flashes under that. BtPhaseSignal = FX_PHASE (red stage tint
+  swell) + shudder, no white b_flash (read as a hit with no number). BtShowGained skips a 0. Plain "attacks!"
+  calls BtM7Punch + BtM7TellHold too. warden_pendulum has no 'wave' (it bent the Warden arms, sprite r7).
 - Warden face tells (sprite review r6, Dec 16): BtM7Punch sets M7_EYET (FX RAM $7E8F90): BtM7Eye (from BtM7Tick
   after BtM7Wake) swells colours 26-28 (slot 0 palette 1: iris + cracks) to white-hot and back over 28 frames,
   M7EyeSteps step 0 = the lit EMBER colours (change both if m7_clock.py EMBER_LIT changes). BtAnnounceArt then
