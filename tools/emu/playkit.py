@@ -48,6 +48,9 @@ READ_WPM = 180
 READ_BOX = 1.0
 
 
+POISONISH = 0x0021   # ST_POISON | ST_SWALLOW (battle.inc)
+
+
 class ArtFxCheck:
     """Fails the chain when a hero's Art shows its number without its effect script having run (fx_on never set
     since that hero's turn began). PR 230 slipped an anonymous label into BtCastAnim and every hero Art skipped
@@ -57,6 +60,8 @@ class ArtFxCheck:
         self.e, self.on, self.cur, self.cmd = e, a('bt_on'), a('bt_cur'), a('b_cmd')
         self.fx, self.pop, self.st, self.form = a('fx_on'), a('pop_t'), a('b_status'), a('bt_form')
         self.last_cur, self.seen, self.prev, self.checked = None, False, [0] * 8, 0
+        self.art_pop = self.silent = False
+        self.form_id = 0
         orig = e.run
 
         def run(frames=1, buttons=None):
@@ -70,22 +75,30 @@ class ArtFxCheck:
     def tick(self):
         w = self.e.wram
         r16 = lambda o: w[o] | (w[o + 1] << 8)
-        if not r16(self.on):
-            self.last_cur = None
+        on = r16(self.on)
+        cur = r16(self.cur) if on else None
+        if cur != self.last_cur:          # a turn ended: judge it (numbers at the turn's start, such as a poison
+            self.judge()                  # tick, come before the Art's script, so the whole turn counts)
+            self.last_cur, self.seen, self.art_pop, self.silent = cur, False, False, False
+        if not on:
             return
-        cur = r16(self.cur)
-        if cur != self.last_cur:
-            self.last_cur, self.seen = cur, False
         if r16(self.fx):
             self.seen = True
         pops = [r16(self.pop + 2 * k) for k in range(8)]
         new = any(p and not q for p, q in zip(pops, self.prev))
         self.prev = pops
-        if new and cur < 8 and (r16(self.cmd + cur) & 0xFF) == 1 and not r16(self.st + cur) & 0x0008:
+        if cur < 8:
+            if r16(self.st + cur) & (0x0008 | POISONISH):   # silenced: no Art; poisoned: BtEndRound's tick
+                self.silent = True                          # sets bt_cur and shows a number with no script
+            if new and (r16(self.cmd + cur) & 0xFF) == 1:
+                self.art_pop, self.form_id = True, r16(self.form)
+
+    def judge(self):
+        if self.last_cur is not None and self.last_cur < 8 and self.art_pop and not self.silent:
             self.checked += 1
             if not self.seen:
-                sys.exit(f'ARTFX: hero slot {cur // 2} used an Art (formation {r16(self.form)}) and its number came up '
-                         'with no effect script run (fx_on never set): BtCastAnim skipped the hero branch?')
+                sys.exit(f'ARTFX: hero slot {self.last_cur // 2} used an Art (formation {self.form_id}) and its number '
+                         'came up with no effect script run in that turn (fx_on never set): BtCastAnim skipped the hero branch?')
 
 
 class Reading:

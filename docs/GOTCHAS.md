@@ -1284,5 +1284,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   earlier `bcc +` skips over silently retargets that branch. PR 230 did this in BtCastAnim and every hero Art lost
   its effect script (numbers came up with the caption). Use a named label for any branch that skips a block.
 - The chain checks hero Art scripts (playkit.ArtFxCheck, every play_chN via Reading): a hero Art whose number comes
-  up with fx_on never set since that hero's turn began exits with `ARTFX:` (the gate FAILs). It caught the PR 230
+  up and fx_on was never set during that turn exits with `ARTFX:` (the gate FAILs). Turns where the hero is
+  silenced or poisoned are skipped (BtEndRound sets bt_cur for the poison tick and shows a number with no script). It caught the PR 230
   build on a forced test and passes on the fix.
