@@ -147,6 +147,22 @@ def hand_xb(k):
     return 3 + (k + 1) // 2 if k >= 0 else 4 + (k - 1) // 2 + 1
 
 
+# Art r26 ("the minute hand reads as two sprites", 3/3): a 3 px white-cored bar at XII, beaded white/gold diagonals
+# after the step (the white core jumps columns at each jog). LIT_EDGE: every row is gold with one white pixel at its
+# left (lit) edge, so the white runs as one unbroken edge at every lean and XII is the same material.
+LIT_EDGE = True
+
+
+def _lit_edge(px):
+    if not LIT_EDGE:
+        return px
+    for row in px:
+        xs = [x for x, v in enumerate(row) if v in (12, 13)]
+        for x in xs:
+            row[x] = 12 if x == xs[0] else 13
+    return px
+
+
 def hand_tile(k, tip=False):
     """8x8: the minute hand crossing the tile from column hand_xb(k) at its bottom edge to hand_xb(k) - k at its
     top edge (positive k: the bottom further right): 3 px of bright gold (a white-gold lit edge), ink both
@@ -155,7 +171,7 @@ def hand_tile(k, tip=False):
     xb = hand_xb(k)
     for y in range(8):
         x0 = xb - (7.5 - y) * k / 8.0
-        half = 1.5 if not tip else min(1.5, 0.25 + y * 0.32)
+        half = 1.5 if not tip or y > 0 else 0.5     # art r26: a taper over the tile bent the -22 tip; a 1 px point
         for x in range(8):
             t = x - x0
             if abs(t) <= half:
@@ -166,7 +182,7 @@ def hand_tile(k, tip=False):
             for x in range(8):
                 if px[y][x] == 0 and abs(x - x0) < 1:
                     px[y][x] = INK
-    return px
+    return _lit_edge(px)
 
 
 ROD_TILE = 224          # clockfx.asm: the minute segments' OBJ tiles (k = -KMAX..KMAX)
@@ -264,7 +280,7 @@ def pattern_tile(p, tip=False):
     for y, r in enumerate(rows):
         for x, col in r.items():
             px[y][x + xc] = col
-    return px
+    return _lit_edge(px)
 
 
 HAND_SEGS = 10          # segments a row holds (HAND_L / 8)
