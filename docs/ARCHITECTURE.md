@@ -397,10 +397,11 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   HandTab rows are 22 bytes. Art r26 (`LIT_EDGE`, `_lit_edge`): every row of every minute tile is gold with one white
   pixel at its left edge, so the white runs as one unbroken lit edge at every lean and XII is the same material (the
   white core beaded along the diagonals); non-pattern tips stay full width to a 1 px point (a taper bent the -22 tip).
-  Art r27: within 18 degrees of XII a beat's in-between frames round to the drawn leans (multiples of 6), so the
-  run's first step never shows an undrawn -11; the hour shaft's right edge is maroon to the ink (no slate colour 8).
+  Art r27/r28: within 18 degrees of XII a beat's in-between frames hold where the hand was (r27 rounded them to the
+  drawn leans: the first step became two jumps 2 frames apart), so it moves in one clean tick; the hour shaft's right edge is maroon to the ink (no slate colour 8).
   In the fade, `FadeEmberPale` takes one green and blue a step from any bloom colour whose green is over 3/4 of its
-  red, so the pale gold lines go amber as they darken instead of khaki.
+  red, so the pale gold lines go amber as they darken instead of khaki; art r28: also sprite colours 128-255 with
+  red 16 and up (the minute hand's white and gold dimmed grey-olive; the party's blues are left alone).
   The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
 - On MAP_CLOCK_HEART the boss tear's burn (bt_fx.asm FxTear) is crimson (green v/4, no blue), not lantern gold, so
   the battle entries there don't flood the dial gold before the finale's bloom (Ch8 art r22). From frame 18 (the

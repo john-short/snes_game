@@ -416,6 +416,9 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r28 fixes (review 8.0, milestones/ch8-art-r28/; A/B milestones/ch8-art-fix-r28/ab/): the first step after
+  XII is one clean tick (in-between frames near XII hold, 3/3); the minute hand's white edge fades amber with the
+  dial, not grey-olive (3/3). "Fade steps repeat" was 6-frame sampling of the even 7-frame steps.
 - Art r27 leftovers (A/B milestones/ch8-art-fix-r27b/ab/): the dial holds back from Tock (BLOOM_TOCK 4 -> 2) so
   the bloom is the first big light (3/3); the Hall (clock_keepers) floor gets the long staggered patchwork plates
   (3/3). Lost: the same plates in the Wells (0/3). Not changed: pulse steps (1/3), pendulum rods (4 px, ink edge
