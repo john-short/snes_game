@@ -1306,6 +1306,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - FxMirror negates an OR_CASTER particle's dx/vx when the caster is an enemy: write enemy templates with vx < 0
   to fly at the party (hookswing vx=+160 flew off screen left, sprite review r10). OR_SHOT goes straight to the
   target; its TP_DX/DY offset the start from the caster's centre (unmirrored): the Wheel Arm's cog leaves its wheel.
+- OR_RECT particles ('rect' op: deaths, boss hits) pick a point on the picture, not its box: up to 8 random points,
+  kept when the BG1 map cell there holds this enemy's palette bits; else the last point (Mode 7, an erased picture).
+  The Warden arms' boxes are mostly empty, and sparks floated loose beside them (Ch8 art r30/r31, 3/3).
+  FxOpRect spawns ONE particle per point (k-th at k*stagger), whatever the template's count: time a death's last
+  rect spawn + life to end before its 'erase' (r31: one release_up glint outlived Orla's erase by 2 frames).
 - The Warden face wakes (BtM7Wake, dark -> gold palette) during the battle fade-in, a step a frame from m7_t 2:
   waking at m7_t 16-48 showed a navy dial turning bronze after the fade, read as a palette pop (Ch8 art r30).
 - A heal on undead (BtHealBurn) shows one number: the green heal number turns gold in place (pop_pal, held past its
