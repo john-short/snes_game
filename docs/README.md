@@ -18,6 +18,7 @@ the code wins: fix the doc.
 | [DESIGN.md](DESIGN.md) | Story, characters, world, systems design, credits rule |
 | [PLAN_CH5-8.md](PLAN_CH5-8.md) | You build Chapters 5-8, side content or the Ch1-4 depth pass: story canon decisions, character arcs, maps, puzzles, encounters, bosses, the world map, the hours and words budget, build order |
 | [ONBOARDING.md](ONBOARDING.md) | You change the opening, Chapter 1, field controls, or anything a new player meets in the first hour: the interaction contract, the teaching plan, the playtest pass bar |
+| [PLAYTEST.md](PLAYTEST.md) | You run a human playtest: the browser bench (artifact), making a scenario, reading and replaying a recording, the double-blind rules |
 | [ECONOMY.md](ECONOMY.md) | You touch gold, shops, gear tiers, drops, heals, enemy levels or XP: what each is for and how to check the curve |
 | [CH8_ENDING.md](CH8_ENDING.md) | You build Chapter 8, the ending, the epilogue or the credits: the Deep Clock maps and puzzles, the Warden, canon for the finale, the clear save, engine needs; draft dialogue in `assets/scripts/drafts/` |
 | [CONTENT.md](CONTENT.md) | The production list: every chapter's maps, events, tilesets and songs |
