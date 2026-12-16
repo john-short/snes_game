@@ -643,6 +643,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   woods (ts_brindle WOODS). A prop drawn inside a wood mass that the player can see but not reach reads as a
   secret: make it reachable or don't draw it. A sprite whose bottom edge pops between frames reads as a glitch.
 
+- `ai2` (half HP): a boss shows the change (BtPhaseSignal); a non-boss instead acts on the *first* entry of its
+  ai2 table once, the first time it is under half (deterministic, used to teach: the Brine Slime's Tonic). Put the
+  teaching action first in a non-boss's ai2.
+- A map exit that is a bare floor cell on the map's edge is invisible to a new player (p02: 15 minutes lost next
+  to it). Every exit needs a shape: a door, stairs, a `hole`, a `ladder` or a cave `mouth`.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **`world_on` stays set during a fight from the world map** (scripts and the bots read it as "on the world"),
   so world-only NMI work must check `bt_on` too (set by StartBattle after the transition, cleared before WorldReenter): the NMI wrote `w_bank` into ch1/ch2's source bank, and the

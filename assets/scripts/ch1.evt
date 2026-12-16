@@ -543,9 +543,6 @@ np2:
 
 script c_altar
   text "A lantern of green glass burns on the altar. Mira says a short prayer for Father."
-  heal
-  sfx heal
-  text "Mira feels rested."
   end
 
 # ---- lighthouse ----
@@ -632,9 +629,10 @@ shove:
 
 script l_shrine
   text "The keepers' shrine lamp. Father tops it up every dusk, and it is still burning."
+  flash
   heal
   sfx heal
-  text "Mira's tiredness lifts in the warm light."
+  text "The warm light washes over Mira. Every scrape and bruise is gone."
   ask "Record your journey?"
   choice -> no
   save
@@ -644,13 +642,30 @@ no:
 # ---- Gull Cave ----
 script g_shrine
   text "A lantern shrine. Its little flame still burns, though every other light has died."
+  flash
   heal
   sfx heal
-  text "Mira's wounds close in the warm light."
+  text "The warm light washes over Mira. Every scrape and bruise is gone."
   ask "Record your journey?"
   choice -> no
   save
 no:
+  end
+
+script g_nest
+  text "A gulls' nest of weed and driftwood, wedged in the rock. The chicks flew weeks ago."
+  end
+
+script g_wreck
+  text "A rowing boat, staved in on the rocks long before the sea went. Gulls nest under her ribs."
+  end
+
+script g_first_slime
+  if G1_SLIME -> done
+  setflag G1_SLIME
+  sfx encounter
+  battle slime_t
+done:
   end
 
 script g_first_bat
