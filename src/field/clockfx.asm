@@ -372,6 +372,31 @@ HandFrame:
  clc
  adc clk_m0
  sta clk_ha
+ clc                        ; art r27 (the run's in-between frame at -11 drew thick at the top with a jog, 3/3):
+ adc #18                    ; within 18 degrees of XII the beat's frames land on the drawn leans (multiples of 6,
+ cmp #37                    ; clockfx_art EXACT_LEANS)
+ bcs @nosnap
+ adc #3
+ ldx #0
+-
+ cmp #6
+ bcc +
+ sbc #6
+ inx
+ bra -
++
+ txa
+ asl a
+ pha
+ asl a
+ clc
+ adc 1,s
+ sta 1,s
+ pla
+ sec
+ sbc #18
+ sta clk_ha
+@nosnap:
  lda clk_h1
  sec
  sbc clk_h0

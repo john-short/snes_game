@@ -394,6 +394,7 @@ FadeOut:
 ; slow fade takes one off the green and blue every second step of the dial's bloom colours, so the gold cools to ember brown as it
 ; darkens. Called from FadeOut (A8).
 FadeEmber:
+ jsr FadeEmberPale
  lda inidisp_shadow       ; every fourth step (one a step went rust red by half way; every second step still ended
  and #3                   ; blood red, art r23: gold -> amber -> black; r25: every step in the last four ended red)
  cmp #1
@@ -432,6 +433,56 @@ FadeEmber:
  inx
  inx
  cpx #256 * 2
+ bne -
+ A8
+ lda #1
+ sta pal_dirty
+ plp
+ rts
+
+; Art r27 (the lit dial's pale gold lines dimmed along their own hue, (22,20,11) g/r 0.82, and read khaki mid-fade):
+; every step, each bloom colour whose green is over 3/4 of its red loses one green and one blue, so the pale golds
+; turn amber as they darken and stop there (the r25 every-step ember on all of them ended red).
+FadeEmberPale:
+ php
+ AI16
+ ldy #0
+-
+ tyx
+ lda.l BloomTab,x
+ and #$00FF
+ asl a
+ tax
+ lda pal_buf,x
+ and #$001F
+ sta t2                   ; red
+ asl a
+ adc t2                   ; 3 red
+ sta t2
+ lda pal_buf,x
+ and #$03E0
+ lsr a
+ lsr a
+ lsr a                    ; green * 4
+ cmp t2
+ bcc +
+ beq +
+ lda pal_buf,x
+ sec
+ sbc #$0020               ; green - 1 (it is over 3/4 red, so not 0)
+ sta pal_buf,x
+ and #$7C00
+ beq +
+ lda pal_buf,x
+ sec
+ sbc #$0400               ; blue - 1
+ sta pal_buf,x
++
+ iny
+ iny
+ iny
+ iny
+ cpy #BLOOM_N * 4
  bne -
  A8
  lda #1
