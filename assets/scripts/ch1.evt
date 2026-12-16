@@ -164,10 +164,6 @@ script h_clock
   text "The kitchen clock, ticking along as if nothing has happened."
   end
 
-script h_pegs
-  text "Pegs by the stair: Mira's scarf, a coil of rope, and a lantern key on a string."
-  end
-
 script h_kitchen
   text "Dried herbs, a row of jars and the big black pan that only comes out for fish stew."
   end
