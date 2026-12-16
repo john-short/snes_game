@@ -582,6 +582,99 @@ done:
   end
 
 # ---- the Gristle ----
+# ---- Gallow rooms: what the furniture says (ONBOARDING contract) ----
+script gi_bar
+  text "Tar-black planks, worn pale where a hundred elbows have rested. The taps drip small beer."
+  end
+
+script gi_lamp
+  text "A lamp bracket with no lamp in it. A paper tag is tied to the hook: TAKEN INTO ADMIRALTY CARE."
+  end
+
+script gi_window
+  text "Mud to the horizon. Masts lean out of it at odd angles, like pins dropped in a cushion."
+  end
+
+script gi_pic
+  text "A painting of Gallow harbour full of water. Someone has chalked a tiny boat onto the frame."
+  end
+
+script gi_hearth
+  text "Driftwood in the grate. It burns green and spits salt."
+  end
+
+script gi_tables
+  if S6_TOLD -> np0
+  text "Mugs left half full. Nobody here is in a hurry to get back to a ship that won't float."
+  end
+np0:
+  text "Shavings and pencil plans for a hull, weighted down with mugs. The Varrin are drawing boats again."
+  end
+
+script gi_kegs
+  text "Small beer. The bung is stamped BRINDLE. It came a long way by cart, now there's no boat."
+  end
+
+script gi_dresser
+  text "Stacked plates, and one tin cup with a name scratched in it: KELL."
+  end
+
+script gs_counter
+  text "Brass scales and a slate: LAMP OIL BY WEIGHT. ADMIRALTY ORDERS FIRST."
+  end
+
+script gs_goods
+  text "Hooks, tallow, twine, and one lamp chimney packed in straw like an egg."
+  end
+
+script gs_lamp
+  text "A good brass lamp, priced at a month's wages. The tag says RESERVED."
+  end
+
+script gs_oil
+  text "Oil cans, all empty. A chalk tally on the wall reads SOLD TO ADMIRALTY, with a long row of strokes."
+  end
+
+script gs_gear
+  text "Lobster pots and fish boxes, dry as bone. Nothing to catch in mud."
+  end
+
+script go_desk
+  text "The lamp order, sealed in red. In the margin someone has written NO, then crossed it out."
+  end
+
+script go_ledgers
+  text "Tide tables, forty years of them. The newest pages are blank columns. No tide to write down."
+  end
+
+script go_trunk
+  text "Signal flags, folded square. No ships to signal."
+  end
+
+script go_chart
+  text "A chart of the bay with the old depths in fathoms. A pencil line runs down the east side: MAWLINE. DEEP."
+  end
+
+script go_wheel
+  text "A ship's wheel, far too big for the room. Its plate reads: TO THE HARBOURMASTER, FROM HIS GRATEFUL CREWS."
+  end
+
+script go_lamp
+  text "The harbourmaster's own lamp, still on its hook. It has not been handed in."
+  end
+
+script gr_bed
+  text "A bunk with the blanket squared off so tight you could bounce a coin on it."
+  end
+
+script gr_table
+  text "Runner wax, a whetstone, and a little wooden fish, half carved."
+  end
+
+script gr_gear
+  text "Everything aboard is lashed down twice, as if the Gristle still expects weather."
+  end
+
 script gr_teo
   text "Teo: Osk told me you came in after me. Thank you. I mean it."
   text "Teo: I was after the manifest. A sealed Admiralty hulk, everyone said she'd be full of silver."
