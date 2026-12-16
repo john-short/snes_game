@@ -111,9 +111,9 @@ PALETTES = [
     P('#141820', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8', skin_d='#141820'),
     # 31 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
     P('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
-    # 32 Novice Ama (portrait): dark skin, a white veil, the abbey's grey habit
-    P('#96603e', '#f4f0e6', '#8a8a90', '#5c5c64', '#c09048', boots='#2c2c30', skin_d='#6c3e28',
-      hair_d='#c4c4cc', clothes_d='#5c5c64', eyes='#1e1410'),
+    # 32 Novice Ama (portrait): dark skin, a pale grey veil (sprite review r7: the portrait's hood is grey), grey habit
+    P('#96603e', '#c4c4cc', '#8a8a90', '#5c5c64', '#c09048', boots='#2c2c30', skin_d='#6c3e28',
+      hair_d='#8a8a90', clothes_d='#5c5c64', eyes='#1e1410'),
     # 33 Captain Durrow (portrait): grey hair and beard, a black naval cap, dark navy, gold
     P('#e8b898', '#a4a2a0', '#1a1e2a', '#323a4e', '#d8b048', boots='#0e1018', skin_d='#cc9474',
       hair_d='#6c6a6a', clothes_d='#0e1018'),
@@ -134,8 +134,8 @@ PALETTES = [
     # 39 Sergeant Brannock (portrait): cropped grey hair, a slate-grey coat, red chevrons
     P('#d09474', '#9c9ca2', '#4a525a', '#2a2e34', '#c83a2a', boots='#141418', skin_d='#a86a4e',
       hair_d='#6a6a70', hair_l='#cfcfd2', clothes_d='#2a2e34'),
-    # 40 Captain Orme (portrait): dark hair, a black cap, the Lantern guard's dark teal, gold
-    P('#d69e78', '#3a2618', '#24474c', '#14282c', '#e0b848', boots='#0c0a14', skin_d='#ae7452',
+    # 40 Captain Orme (portrait): dark hair, a black cap (the cap is the trouser colour: r7 read teal as green), dark teal, gold
+    P('#d69e78', '#3a2618', '#24474c', '#16161c', '#e0b848', boots='#0c0a14', skin_d='#ae7452',
       hair_d='#1e140c', clothes_d='#14282c'),
     # 41 Hannah (portrait): brown hair, a sea-blue shawl over a brown dress
     P('#da9676', '#5e4236', '#4a7aa0', '#5a2a1a', '#7a3e30', boots='#2a1c14', skin_d='#b46a50',
