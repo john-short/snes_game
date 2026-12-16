@@ -129,7 +129,7 @@ def rod_tile(k):
 # hub at HAND_R0 px and runs HAND_L px (its tip stops inside the chapter ring, off the XII numeral), leaning
 # -HAND_AMAX..HAND_AMAX degrees (positive: left of XII; XI is 30). Segments are 8 rows tall.
 HAND_AMAX = 42
-HAND_R0 = 24
+HAND_R0 = 16            # art r22 (24: at the 42 rest the line stopped ~20 px short of the hub ring)
 HAND_L = 78
 # The hour hand (r15: at XII the two merged into one bar): a short broad dark-bronze wedge with an open
 # loop near its point and an ink outline, wider than the minute hand on both sides. Six rows of 16 px strips
@@ -176,6 +176,10 @@ PEND_TILE = 160         # and the tips'
 # fall where the line really crosses a column and come at an even spacing. Free field OBJ tiles in the heart:
 # 106-115 and 120-127 (actors 0-95, storm 96-97, bubbles 100-103/116-119, sky 104-105, menu faces 128+).
 EXACT_A = 10
+# Art r22 (kinks at 6-18 degrees, 3/3, the run's rests): the true-line patterns go to the leans the hands rest on
+# near XII (the run's minutes), not every lean within EXACT_A (those show only for a beat's frame); steeper rests
+# don't fit a pattern in 8 px (3 px line, ink each side, 4+ px of travel).
+EXACT_LEANS = (0, -6, -12, -18)
 EXACT_TILES = list(range(106, 116)) + list(range(120, 128))
 # art r19 (the tip still stepped 14 px at f18276/18300): the tips near XII are true-line patterns too, with the
 # point; OBJ 241-255 (the pendulum's bracket/shadow tiles, unused in the heart)
@@ -190,7 +194,7 @@ def _seg_cols(u, ta):
 
 def exact_patterns(tip=False):
     pats = []
-    for a in range(-EXACT_A, EXACT_A + 1):
+    for a in EXACT_LEANS:
         ta = math.tan(math.radians(a))
         n = hand_n(a)
         for i in ((n - 1,) if tip else range(n - 1)):
@@ -258,7 +262,7 @@ def hand_tab():
             k = max(-KMAX, min(KMAX, B - T))
             tile = (PEND_TILE if i == n - 1 else ROD_TILE) + k + KMAX
             off = B - hand_xb(k)
-            if abs(a) <= EXACT_A and i < n:
+            if a in EXACT_LEANS and i < n:
                 c = _seg_cols(u, ta)
                 if i == n - 1:
                     p = tuple(v - c[7] for v in c)        # the tip: a true-line pattern with its point
@@ -274,7 +278,7 @@ def hand_tab():
                         off = c[7] - hand_xb(0)
             if i == n - 1:
                 # the glint centred on the point (glint tile centre 3,3; r19: 1-3 px clear of it read as floating)
-                if abs(a) <= EXACT_A:
+                if a in EXACT_LEANS:
                     pc = pattern_xc(tuple(v - c[7] for v in c)) + (c[0] - c[7])
                 else:
                     pc = hand_xb(k) - 7.5 * k / 8.0
@@ -530,7 +534,7 @@ def main():
           'PendTab:', db(pend_tab()),
           f'PEND_CHR_BOB = {16 * 32}', f'PEND_CHR_ROD = {(2 * KMAX + 1) * 32 + 128}', f'PEND_KMAX = {KMAX}',
           'PendChr:', db(ch),
-          f'HAND_AMAX = {HAND_AMAX}', f'HAND_ROW = {HAND_ROW}', 'HandTab:', db(hand_tab(), HAND_ROW), 'HandChr:', db(hand_chr()),
+          f'HAND_AMAX = {HAND_AMAX}', f'HAND_R0 = {HAND_R0}', f'HAND_ROW = {HAND_ROW}', 'HandTab:', db(hand_tab(), HAND_ROW), 'HandChr:', db(hand_chr()),
           f'HOUR_MIN = {HOUR_MIN}', f'HOUR_MAX = {HOUR_MAX}', f'HOUR_ROWS = {HOUR_ROWS}',
           f'HOUR_R0 = {HOUR_R0}', f'HOUR_NK = {len(hour_ks())}',
           'HourTab:', db(hour_tab(), HOUR_ROWS + 1), 'HourChr:', db(hour_chr()),

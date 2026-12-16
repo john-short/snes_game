@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r22 fixes (review 7.3, milestones/ch8-art-r22/; A/B sheets milestones/ch8-art-fix-r22/): the hold breathes
+  only in the hub's glow, every 8 frames (3/3; was a whole-dial strobe); the minute hand starts 16 px out so it meets
+  the hub ring at rest (3/3); true-line strips on the run's rests 0/-6/-12/-18 (2/3); the heart's boss tear burns
+  crimson, not gold (3/3); beat pulses ease up in ember amber (2/3); Tick at 33 (clear of the hour stem).
+  Open: sung figure spokes (sprite thread), Lens Flare whites (battle FX).
 - Art r21 fixes (review 7.4, milestones/ch8-art-r21/; A/B sheets milestones/ch8-art-fix-r21/, all 3/3): the hands
   never share an axis (hour hand rests at 15, the minute hand passes it at Tock, the hour reaches XII on the last
   minute as the dial blooms; r20's slot removed, which also ends the black sheath and the first-lean kink); the beats
@@ -1301,6 +1306,24 @@ What changed and why: docs/ECONOMY.md.
   Hoarfrost rises), so it stays when the Hoarfrost stands.
 - P2: `lie` is drawn by hand in profile (emotes.HUMAN_LIE: boots left, face up at the right, hair on the floor).
 - Open: late-game palette swaps (knights, wisps, keepers, louses), hound field sheet.
+
+## Sprite review r7 fixes (milestones/sprites-r7, Dec 16)
+- P1: a boss whose picture shares scanlines with another living enemy (the Warden arms, side by side) no longer
+  lunges (one BG1 scroll per line dragged its neighbours): it blinks twice and holds the beat (`BtSharesLines` in
+  `BtEnemyLunge`). Plain attacks use the same `BtEnemyLunge`/`BtEnemyBack` as Arts, so "Warden attacks!" gets the
+  same tell. Minor enemies still lunge (a neighbour jostles a few px).
+- P1: the Hoarfrost's seated frame is hood and shoulders only (hoarfrost_field `sit()`, no chair of its own), so the
+  `keeper_chair` prop is the one chair seen; on rising he steps down one tile off it instead of a second chair
+  being spawned.
+- P2: Tamsin dashes to `BT_SHOOT_X` at 16 px a frame and heroes walk back at 12, so nobody lingers across Mira.
+- P2: Orla's verse palettes go cold blue -> pale neutral -> straw -> lamp gold (two RGB blends), no pink step.
+- Ch8 art r23: the Warden arms moved a tile right (`WARDEN_ARM_TX` 1/5/9/13, x 8-135, mantle crown `_ARM_MID` 72;
+  warden_arms pos to match), so the Wheel Arm clears the screen edge; wheel and claw fan stay inside their own 4
+  columns, leaving a gap between arms. The sung Orla's dial hands hang behind her body and her two cables run from
+  the dial's sides to the wrist clamps (hands and head cables read as spokes through her face); her chest has no
+  cold grey chevron.
+- Open: Corvane drawn wind-up/thrust frames (needs a mid-battle enemy tile swap), Pendulum S-curve on the arms and
+  the Warden face pose (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
