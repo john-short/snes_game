@@ -64,7 +64,9 @@ def bunk():
     """Tamsin's bunk in the barracks: heal and save (walks there from the yard)."""
     here = n.map_name()
     if here == 'fort_yard':
-        warp_to(10, 22, 'fort_barracks', 'up')
+        # the beam sweeps the barracks door (no shadow there): since the repeat catch is one line and a
+        # fight (cutscene review r17), four tries could all end in catches
+        warp_to(10, 22, 'fort_barracks', 'up', tries=10)
     if n.map_name() != 'fort_barracks':
         print(f'  (bunk: not reachable from {here})')
         return

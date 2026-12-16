@@ -982,7 +982,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   sustained zone's storage rate does not always shrink it (the loop must hold whole periods in 16-sample blocks) and can
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
-  header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+  header and no portrait (scriptc `_SPEAKER_RE`). scriptc now stops with an error instead (cutscene review r18:
+  all 9 of `Proctor Fenwick:`'s lines were narration). Use the short name (`Corvane:`, `Fenwick:`).
+- **A short catch-and-fight cycle can trap the player** (Argus beam, r18): once the beam catch skipped its long
+  scene, the beam caught the party again on the step in front of the barracks door after every fight, and the Ch5
+  chain failed. Doorways (on or right below a warp) count as shadow now. Shorten a repeatable trap's script only
+  with a look at where the player stands when it hands back control.
 - **A legato line re-keys every note, and a KON on a voice still sounding is a click** (warden's trumpet was 3.5
   clicks/min). Shortening the gate (q7) made it worse. Slur the phrase with `&` (driver `$F8`): only the phrase's
   first note keys on. Not every repeated-note riff gains: slurring meridian_guns' riff ends raised its count.
@@ -1251,3 +1256,15 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A palette colour shift during a brightness fade (FadeEmber) changes dark colours far more, relatively, than
   bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
   only bright colours.
+
+- **Fort yard beam at the barracks door (play_ch5).** The door cell has no shadow, so the Argus beam can catch
+  Mira on every try at the door. Since repeat catches are one line and a fight (cutscene r17), the bot needs
+  `warp_to(..., tries=10)` there; `Play.warp_to` takes `tries` (default 4).
+- **A state's game-over checkpoint is a second copy of the save block.** `CHECKPOINT` (`$7E3800`) is taken on every map
+  entry; poking flags/items/party into WRAM after entry leaves Try Again restoring the old values. Patch both
+  (`tools/playtest/capture.py` apply_merge does).
+- Plain attacks resolve on the impact frame (sprite review r8, Dec 16): BtActAttack sets BT_HITNOW ($7E8F92, FX RAM)
+  and BtAttackAnim calls BtImpact right after the hit spark (hero strike pose / enemy at full reach), which runs
+  BtResolveAll there: number, hurt flash and the hero knock-back come with the blow instead of ~20 frames later
+  after the lunge eased home. A crit's FX_CRIT replaces the spark at that point. An enemy's physical Art leaves
+  BT_HITNOW clear (its cast script plays first, then BtResolveAll as before).

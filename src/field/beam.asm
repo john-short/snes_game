@@ -301,6 +301,51 @@ BeamBuild:
  plp
  rtl
 
+; Carry set if the player stands on a warp or right below one (the lee of a doorway).
+BeamDoorLee:
+ lda map_hdr
+ sta ptr1
+ lda map_hdr+1
+ sta ptr1+1
+ ldy #MH_WARPS
+ lda [ptr1],y
+ sta ptr2
+ iny
+ lda [ptr1],y
+ sta ptr2+1
+ lda [ptr2]
+ and #$00FF
+ beq @no
+ sta t5
+ ldy #1
+@w:
+ lda [ptr2],y
+ and #$00FF
+ cmp actor_tx
+ bne @next
+ iny
+ lda [ptr2],y
+ dey
+ and #$00FF
+ cmp actor_ty
+ beq @yes
+ inc a
+ cmp actor_ty
+ beq @yes
+@next:
+ tya
+ clc
+ adc #7
+ tay
+ dec t5
+ bne @w
+@no:
+ clc
+ rts
+@yes:
+ sec
+ rts
+
 ; Main loop: caught in the light (and not in a shadow) -> a patrol fight.
 BeamCheck:
  php
@@ -314,7 +359,8 @@ BeamCheck:
 +
  lda beam_hit
  beq @done
- ; shadow: the cell north of the player is solid
+ ; shadow: the cell north of the player is solid, or a door (the lee of a building: cutscene review r18,
+ ; the beam caught the party again and again on the step in front of the barracks door)
  lda actor_tx
  sta t0
  lda actor_ty
@@ -325,6 +371,8 @@ BeamCheck:
  lda mt_attr,x
  and #MT_SOLID
  bne @done
+ jsr BeamDoorLee
+ bcs @done
  ; caught: the sweep starts over, a little faster
  lda #240
  sta beam_cool

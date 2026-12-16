@@ -416,6 +416,9 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r25 fixes (review 7.8, milestones/ch8-art-r25/; A/B sheets milestones/ch8-art-fix-r25/): the centre disc's
+  turn pulse warms toward ember amber, not khaki (3/3); the fade runs 112 frames and blue drops two a time, so the
+  tail stays amber-brown with no plum or grey step (3/3 at 1x and brightened). A 2 px first lean lost 0/3 (dashes).
 - Art r24 fixes (review 7.6, milestones/ch8-art-r24/; A/B sheets milestones/ch8-art-fix-r24/): hand-drawn
   near-vertical minute strips with a 4 px bridge at each jog and a symmetric point (3/3); the turn pulse eases up and
   down a step every 2 frames (3/3); the fade tail warms the dark ground and the sprites too, so nothing drifts khaki
@@ -2250,6 +2253,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r18 (review r18 7.2/10 fixes, milestones/cutscene-r18, Dec 16)
+- Ch5 chain break (PR 223): the beam re-caught the party at the barracks door after every short catch. BeamCheck
+  now treats a warp cell and the cell right below one as shadow (BeamDoorLee).
+- Fenwick's 9 lines had no nameplate ("Proctor Fenwick" is 15 characters): headers are `Fenwick:` now, and scriptc
+  errors on any speaker name over 14 characters instead of printing it as narration.
+- Lines now match sprites that don't read at 1x: the Interlude Tidewife stands barefoot with her shoes in her hand;
+  the Lens Gallery Proctor polishes his mirror by the pillar and stops (emote) when he sees Pell.
+- ep_night: the tower lines play under five lights in the sky (`sky 5 fade`), then twelve flicker for the kept lights
+  (r18: blank navy screen).
+- Wreck hold: the Bilge Queen is heard in the dark (shown in the fight), Teo sits up when the crates come off, Osk
+  comes round to kneel beside him for the page, and lifts him (Teo off the floor) on "picks him up".
 
 ## Cutscene staging r17 (review r17 7.2/10 fixes, milestones/cutscene-r17, Dec 16)
 - Play-once guards: the Argus beam catch plays in full the first time only (BEAM_SEEN), then a short bark in a
