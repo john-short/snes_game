@@ -659,10 +659,11 @@ def extra_sheets():
         c = Canvas(16, 24)
         c.ellipse(8, 20, 5, 1.4, BDD)                     # its shadow
         pts = [(3, 14), (12, 13), (13, 19), (4, 20)]
+        # only the far corner stirs, a pixel or two: the near corner popping up read as a flicker (playtest r2)
         if lift == 1:
-            pts[3] = (5, 17)                              # the near corner curls up in the draught
+            pts[1] = (12, 12)
         elif lift == 2:
-            pts[1] = (11, 10)                             # the far corner lifts
+            pts[1] = (11, 11)
         for y in range(9, 21):                            # fill the quad (convex: same side of every edge)
             for x in range(2, 15):
                 if all((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= 0

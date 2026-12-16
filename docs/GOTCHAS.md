@@ -638,6 +638,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   (`battle_fx.ENEMY_FX`). Enemy Art target `ally` (5) = `BtRandomEnemyTarget` (any living enemy, itself included);
   a heal on an undead target deals the same amount as damage (BtHeal), whoever casts it.
 
+- Playtest r2: a container-looking prop (crate, barrel, shelf) that says nothing reads as *broken*, worse than
+  no prop. A painted map's edge that shows open grass or a road running off it reads as a way on: close it with
+  woods (ts_brindle WOODS). A prop drawn inside a wood mass that the player can see but not reach reads as a
+  secret: make it reachable or don't draw it. A sprite whose bottom edge pops between frames reads as a glitch.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **`world_on` stays set during a fight from the world map** (scripts and the bots read it as "on the world"),
   so world-only NMI work must check `bt_on` too (set by StartBattle after the transition, cleared before WorldReenter): the NMI wrote `w_bank` into ch1/ch2's source bank, and the
