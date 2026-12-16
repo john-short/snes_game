@@ -869,6 +869,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   Start talk scenes of more than two boxes with `standoff`. chain_lint's "NPC talk" lines are real for those.
 - **Letterbox with the camera clamped at a map edge.** The bands came out uneven (28/16 px at the Rime isle) and read
   as the camera running past the map; don't letterbox a scene that starts at a map's top or bottom edge.
+- **A warp back to a statue's talk tile lands on the plinth row.** The keepers' hall plinths are row 12/19; a warp
+  to the statue's own tile put Mira on the plinth (review r16). Warp to the floor row below.
+- **`pose X kneel` straight before `pose X none` shows nothing.** Poses hold only until the next pose/face/move; put
+  the reset after the line that describes the pose (kennels, review r16).
 - **`move N aside_X` steps the other way when X is blocked.** A blocked aside step silently goes the opposite
   direction, often onto the actor you meant to clear (wreck hold, abbey vault). Use a plain direction you checked.
 - **Dropping a face: close the box hole first.** TextFaceOff hid the face sprites while the map with the face's hole

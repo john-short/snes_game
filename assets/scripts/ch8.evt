@@ -571,7 +571,7 @@ script m8_tobiah
   wait 20
   # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)
   fadeout
-  warp clock_keepers 16 12 up
+  warp clock_keepers 16 13 up
 
 script m8_liss
   hide player
@@ -598,7 +598,7 @@ script m8_liss
   wait 20
   # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)
   fadeout
-  warp clock_keepers 24 12 up
+  warp clock_keepers 24 13 up
 
 script m8_hob
   hide player
@@ -620,7 +620,7 @@ script m8_hob
   wait 30
   # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)
   fadeout
-  warp clock_keepers 24 19 up
+  warp clock_keepers 24 20 up
 
 script k8_plinth
   ifnot K8_HOB -> notyet

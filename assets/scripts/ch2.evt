@@ -67,12 +67,14 @@ script f_mawline
   if MAWLINE -> done
   if MAW_SHOWN -> done
   setflag MAW_SHOWN
-  # beside her up the bank, then down to the edge (chain lint: spawned a tile straight above her)
-  spawn 12 osk 71 29 down
+  # Osk comes along the west bank behind her and crouches on its edge a row up (column 69 is the bank: review r16,
+  # he stood in the water at 70,30; chain lint: not a tile straight above her)
+  spawn 12 osk 67 28 right
   text "The Mawline: a crack in the seabed, wide as a river and black as ink. The last of the Lantern Sea moves at the bottom of it."
   text "Mira: It's too deep to wade, and too wide to jump. How do we get over?"
   text "Osk: The way my grandmother did, when the Mawline was a reef and the Varrin dived it for pearls."
-  move 12 left down
+  move 12 right2 face_right
+  pose 12 kneel
   text "Osk crouches at the edge and counts under his breath, watching the dark water."
   sfx rumble
   shake 20
@@ -89,6 +91,8 @@ script f_mawline
   copytile 72 30 71 51
   copytile 73 30 71 51
   wait 20
+  pose 12 none
+  face 12 down
   text "Mira[surprised]: Stones! Under the water, the whole time?"
   text "Osk: Varrin laid them three hundred years ago. The current hides them, and lets go of them. You have to wait for it."
   text "Mira[surprised]: Osk, look. On the cairn."
@@ -800,8 +804,13 @@ done:
   end
 
 script w_hold_init
-  ifnot TEO_SAVED -> done
+  ifnot TEO_SAVED -> pinned
   hide 1
+  end
+pinned:
+  # Teo lies pinned under the crates until Osk frees him (cutscene review r16: he stood while the text said his
+  # leg was pinned)
+  pose 1 lie
 done:
   end
 
@@ -835,9 +844,13 @@ script w_teo
 free:
   # Mira steps off Teo's head to his side, Osk comes up on his other side (review r14: Mira stood a tile straight
   # above him, Osk beside her)
-  move player left face_down
-  party osk 10 rel 2 0 down
-  face 10 down
+  # two tiles out to each side, so the three don't read as a pile (review r16: all within a tile of each other)
+  move player left2 face_down
+  party osk 10 rel 4 0 down
+  move 10 left face_down
+  pose 10 kneel
+  wait 20
+  pose 10 none
   pose 1 hurt
   wait 20
   text "Osk heaves the crates off his partner. Teo's leg is bad, but he is alive, and furious, and talking."

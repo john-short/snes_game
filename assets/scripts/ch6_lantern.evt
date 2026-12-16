@@ -266,6 +266,7 @@ script l6_ambry
   text "Tamsin: She won't. A frigate captain who promises to stop is a captain who's running short of shot. She'll try one landing, and then she'll go home."
   text "Ambry looks at Tamsin's coat for a long moment, at the place where the Admiralty badge used to be."
   text "Ambry: Then I had better go down and help hold the square."
+  move 12 aside_left face_right
   text "He steps aside. As Pell passes he says, without looking at him: The left mirror on the upper landing. It has always stuck. Kick it."
   hide 12
 done:

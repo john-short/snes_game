@@ -953,6 +953,8 @@ script k6_relight
   boxtop off                # the lens is the subject (review r7)
   text "Mira sets the shard in the lens. It sits in the socket as if it had never left, and the old brass closes around it."
   move 14 up2 right
+  # Senn comes up off the bottom edge of the screen behind her (review r16: cut by the edge)
+  move 13 up2
   move 10 up3 face_right
   text "Maro pours the oil. Osk trims the wick, the way his father showed him, the way every Varrin child is shown and never thinks they'll use."
   wait 30
@@ -976,7 +978,8 @@ script k6_relight
   emote 14 music 90
   text "Elder Maro, very quietly, begins to sing. Not the Keeper's Song: an old Varrin diving song, the one they sing on the boats going out. Senn joins in, off-key."
   emote 13 music 60
-  move 10 right2 face_down
+  # off the lamp's pedestal and out to the rail at the room's edge (review r16: he stood on the pedestal)
+  move 10 down2 left2 face_left
   wait 40
   text "Osk doesn't sing. He stands at the rail and watches the light go round, and every time it passes over the steps below, over the names, he nods once, as if somebody had said hello."
   wait 30
@@ -1308,6 +1311,8 @@ proof:
   text "Brannock: ...Thirty years. He could have told me. I'd have held this rock dark for him if he'd only told me why."
   cast tamsin
   text "Tamsin[sad]: He didn't tell me either, sergeant. I found out when I saw the sea go."
+  # he does step aside (cutscene review r16: narrated only)
+  move 3 aside_right face_left
   text "He stands aside. He hands back the order, and then, after a moment, his keys."
   text "Brannock: The roof door sticks in the wet. Lift it as you push. And lieutenant, there's something up there. Nesting. We hear it at night. We don't go up."
   setflag G6_TALK3

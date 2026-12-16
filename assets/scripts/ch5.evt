@@ -16,7 +16,7 @@
 # YARD_SEEN, OSK_TALKED, DRONE_BEATEN, SIG_SEEN, HOIST1, HOIST2, CODE2,
 # SIGNAL_DONE, MERIDIAN_SEEN, KEEP_SEEN, VASH_BEATEN, GRATE_OPEN, HOB_FREED, HOB_W1, HOB_W2,
 # ARGUS_BROKEN, ARGUS_BEATEN, CH5_END. Side and talk (r2): K_NEST, KESTREL_LOG (the
-# Kestrel crew quest: read by later chapters), CAMP2, CAMP3, TALK_WALLS, TALK_TOWER.
+# Kestrel crew quest: read by later chapters), CAMP2, CAMP3, TALK_WALLS, TALK_TOWER. YM_A/B/C: yard bark cycle.
 #
 # Actor numbers: spawned actors use 10 and up on every Ch5 map (no Ch5 map has
 # more than six NPCs and chests together).
@@ -384,8 +384,8 @@ script f5_osk
   hide 3
   hide 4
   pose tamsin kneel
-  pose tamsin none
   text "Tamsin kneels to open Osk's shackles. He watches her hands the whole time."
+  pose tamsin none
   hide 1
   join osk
   sfx keyitem
@@ -508,7 +508,28 @@ broken:
   end
 
 script f5_yard_marine
+  # a different bark each time the yard's marines catch them, in a cycle of four (cutscene review r16: one line
+  # repeated 5-8 times read as a re-armed trigger)
+  if YM_A -> b
+  setflag YM_A
   text "Marine: Who's that by the guns? Lieutenant? Ma'am, you're with the prisoners!"
+  goto fight
+b:
+  if YM_B -> c
+  setflag YM_B
+  text "Marine: You there! Hands where I can see them!"
+  goto fight
+c:
+  if YM_C -> d
+  setflag YM_C
+  text "Marine: Sergeant! They're out in the yard again!"
+  goto fight
+d:
+  clrflag YM_A
+  clrflag YM_B
+  clrflag YM_C
+  text "Marine: Halt!"
+fight:
   battle fort1
   hide self
   end
@@ -632,13 +653,13 @@ script f5_tamsin_bunk
   ifnot OSK_FREED -> plain
   setflag OSK_TALKED
   text "A bunk made up tight enough to bounce a coin. A sea chest at its foot with T. HALE stencilled on the lid."
-  # Mira at the bunk's foot (28,10); Tamsin up and to her left, Pell back on the open floor, Osk back by the
-  # wall: a loose ring, nobody on a row (review r8: Pell stood on a marine's bed at 26,12)
-  setpos player 28 10
+  # review r16: Mira, Osk and Tamsin still overlapped against the locker; now a ring on the open floor west of the
+  # bunk with a clear tile between everyone, Osk across from Tamsin
+  setpos player 27 11
   face player up
-  party tamsin 0 26 9 right
-  party pell 0 25 11 up
-  party osk 0 29 11 up
+  party tamsin 0 25 9 right
+  party pell 0 25 12 up
+  party osk 0 23 10 right
   text "Tamsin: Mine. Sit, if you like. It's the only safe bed in the fort. The watch won't search an officer's bunk."
   text "Osk[angry]: You were the inspector. On the Brindle boat. You put the iron on Hob's lamp."
   text "Tamsin[sad]: Yes."
@@ -649,11 +670,8 @@ script f5_tamsin_bunk
   text "Osk[sad]: I know. That's the trouble."
   # Osk sits on the end of the bunk itself (28,9), Mira steps aside to give him the room (review r11: sat on
   # the floor beside the bunk he read as standing)
-  move player left face_up
-  # the bunk's foot (28,10): one row up he sat in the middle of the blanket (review r12)
-  move osk up face_left
-  setpos osk 28 10
-  face osk down
+  # across the floor to the bunk's foot (28,10): one row up he sat in the middle of the blanket (review r12)
+  move osk right5 face_down
   pose osk sit
   text "He sits down on the end of her bunk, which creaks."
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."
@@ -1099,6 +1117,7 @@ script f5_argus
   fadewhite 6
   whitein 12
   text "Hob: Mira, down!"
+  pose player kneel
   move 10 right
   fadewhite 4
   sfx hit
@@ -1106,6 +1125,7 @@ script f5_argus
   pose 10 hurt
   whitein 48
   text "White. Hob is in front of her, and the light hits him full in the chest and throws him back across the stones like a doll."
+  pose player none
   emote player excl 40
   text "Mira[surprised]: Father!"
   text "He's breathing. His coat is scorched black, and his candle has gone out."
@@ -1150,16 +1170,28 @@ script f5_lever
   sfx thud
   shake 12
   text "It gives a hand's width and sticks. The beam stutters, goes out, comes back."
-  cast pell osk tamsin
+  # they come up round the lever, close enough to put their hands on it (cutscene review r16: "Osk's hand closes
+  # over hers" played with all four standing apart)
+  party osk 0 rel 1 0 up
+  party tamsin 0 rel 2 0 left
+  party pell 0 rel -1 0 up
   emote pell excl 40
   text "Pell[surprised]: Again! It's going!"
   haul 2 30
   flash
   shake 8
   text "Halfway. The wheels shriek on their track."
+  pose player armsup
+  pose osk armsup
+  pose tamsin armsup
+  pose pell armsup
   text "Then Osk's hand closes over hers, and Tamsin's over his, and Pell hangs his whole small weight off the end."
   text "Osk: On three. One. Two..."
   haul 3 40
+  pose player none
+  pose osk none
+  pose tamsin none
+  pose pell none
   setflag ARGUS_BEATEN
   sfx chain
   flash
