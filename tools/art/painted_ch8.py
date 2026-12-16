@@ -352,8 +352,8 @@ def the_warden(variant='warden'):
         a = k * math.pi / 30
         p.set(cx + math.cos(a) * 29, 40 + math.sin(a) * 29, 4)
     # the dial's hands, stopped at the keeper's hour
-    if variant == 'song':       # Ch8 art r22: both hands rise behind her head (the minute hand ran across her mouth)
-        p.line(cx, 40, cx - 16, 14, 2); p.line(cx, 40, cx + 15, 13, 2)
+    if variant == 'song':       # Ch8 art r23 (hands behind her head read as spokes through it): stopped at half
+        p.line(cx, 40, cx - 2, 66, 2); p.line(cx, 40, cx + 3, 62, 2)   # past six, hidden behind her body
     else:
         p.line(cx, 40, cx - 18, 18, 2); p.line(cx, 40, cx + 24, 30, 2)
     # the chair: arms and seat in brass
@@ -377,7 +377,7 @@ def the_warden(variant='warden'):
         xl = 40 - (y - 56) * 6 / 30.0
         xr = 64 + (y - 56) * 6 / 30.0
         p.set(xr, y, 6); p.set(xl, y + 1, 5)
-    p.blob(cx, 52, 10, 12, [11, 14, 12, 13], rim=6)
+    p.blob(cx, 52, 10, 12, [14 if variant == 'song' else 11, 14, 12, 13], rim=6)   # r23: no cold grey chevron when sung (it stayed grey at gold)
     # brass at her: a keeper's collar and a lantern pin, seams of brass in her
     p.line(cx - 6, 43, cx + 6, 43, 5); p.set(cx, 44, 6)
     p.line(cx - 4, 60, cx - 1, 78, 5); p.line(cx + 5, 60, cx + 7, 80, 4)
@@ -421,8 +421,9 @@ def the_warden(variant='warden'):
             p.set(x - 2, y - 2, 11); p.set(x + 2, y - 2, 11)
         # (Ch8 art r22: the two inner cables crossed her face and body like cracked glass) all four now run
         # from the dial rim to her shoulders and the chair arms, outside her silhouette
-        for (x0, y0, x1, y1) in ((cx - 24, 26, cx - 12, 46), (cx + 24, 26, cx + 12, 46), (cx - 20, 14, cx - 10, 34),
-                                 (cx + 21, 14, cx + 11, 34)):
+        # (Ch8 art r23: cables to her head and shoulders still read as dial spokes through her) two short cables
+        # from the dial's sides to the wrist clamps, nowhere near her head
+        for (x0, y0, x1, y1) in ((cx - 30, 46, cx - 23, 60), (cx + 30, 46, cx + 23, 60)):
             p.line(x0, y0, x1, y1, 9); p.line(x0 + 1, y0, x1 + 1, y1, 10)
         for (x, y) in ((cx - 8, 58), (cx + 6, 62), (cx - 2, 68), (cx + 9, 70), (cx - 9, 76), (cx + 3, 82)):
             p.set(x, y, 7); p.set(x + 1, y, 6); p.set(x, y + 1, 6)
@@ -561,7 +562,8 @@ _ARM_RAMPS = {
 # Ch8 art r18 (still one small clump at 1x, 6th round): 4-tile columns 32 px apart (was 3 tiles, 24 px), the
 # limbs and tools ~1.4x, each limb its own material (copper, steel, gunmetal, glass) over the shared dark
 # mantle, and a double ink outline so they stand off the brass room.
-WARDEN_ARM_TX = {'brass': 0, 'frost': 4, 'iron': 8, 'glass': 12}   # x 0..127 (r19: a tile more room for Mira)
+WARDEN_ARM_TX = {'brass': 1, 'frost': 5, 'iron': 9, 'glass': 13}   # x 8..135 (Ch8 art r23: the Wheel Arm was cut by the screen edge at 0)
+_ARM_MID = 72                           # screen x of the mantle's crown and the core vent (between the inner two)
 _ARM_W = 32
 _ARM_BOTTOM = 136                       # screen y below the mantle (picture bottoms on tile row 17)
 _ARM_H = 112
@@ -576,7 +578,7 @@ _ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/co
 
 def _mantle_y(X):
     """Screen y of the mantle's centre line at screen x: an arch, a back hunched highest in the middle."""
-    return 116 + 0.006 * (X - 64) ** 2   # r6: a higher hunched back, so the arms read as one creature
+    return 116 + 0.006 * (X - _ARM_MID) ** 2   # r6: a higher hunched back, so the arms read as one creature
 
 
 def _warden_arm(kind):
@@ -596,8 +598,8 @@ def _warden_arm(kind):
     for x in range(_ARM_W):              # the mantle: its stretch of the arc, ribbed every 6 px, a rivet every 12
         X = X0 + x
         yc = _mantle_y(X) - _ARM_OFS
-        half = 10.5 - 3.0 * abs(X - 64) / 64   # thickest over the core
-        end = min(X - 2, 126 - X)
+        half = 10.5 - 3.0 * abs(X - _ARM_MID) / 64   # thickest over the core
+        end = min(X - _ARM_MID + 62, _ARM_MID + 62 - X)
         if end < 6:
             half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))
         top, bot = int(round(yc - half)), min(_ARM_H - 1, int(round(yc + half)))
@@ -610,10 +612,10 @@ def _warden_arm(kind):
         if half > 2:
             p.set(x, int(round(yc + 1)), 11 if X % 12 == 2 else 10)
     if kind in ('frost', 'iron'):        # the core's vent where the two inner pieces meet (screen x 64)
-        vy = _mantle_y(64) - _ARM_OFS
+        vy = _mantle_y(_ARM_MID) - _ARM_OFS
         for x in range(_ARM_W):
             for y in range(int(vy) - 6, int(vy) + 6):
-                d = ((X0 + x + 0.5 - 64) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
+                d = ((X0 + x + 0.5 - _ARM_MID) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
                 if d < 1:
                     p.set(x, y, 12 if d < 0.15 else 11 if d < 0.5 else 10)
     sx = 9 if kind == 'glass' else 12   # r20: the Blade Arm stands back from Mira
@@ -637,7 +639,7 @@ def _warden_arm(kind):
             p.line(sx - 4, round(y), sx + 5, round(y), 5)
         collar(top[0], top[1], 4.6)
         p.tube([top, (sx + 3, yb - 50)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
-        cx, cy, R = 18, yb - 64, 12.5
+        cx, cy, R = 16, yb - 63, 11.0   # r23: inside its own 4 columns, clear of the Claw
         for k in range(14):
             a_ = 0.1 + k * 2 * math.pi / 14
             p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, BR)
@@ -653,10 +655,10 @@ def _warden_arm(kind):
         p.tube([j1, el], 6.0, 5.0, M, rim=8)
         p.tube([el, wr], 4.8, 4.0, M, rim=8)
         collar(*el)
-        hx, hy = 14, yb - 41
-        for pts in ([(hx, hy - 3), (hx + 1, hy - 13), (hx + 5, hy - 21), (hx + 10, hy - 24)],
-                    [(hx + 3, hy - 1), (hx + 10, hy - 3), (hx + 15, hy - 3), (hx + 17, hy)],
-                    [(hx + 1, hy + 3), (hx + 5, hy + 10), (hx + 10, hy + 15), (hx + 13, hy + 15)]):
+        hx, hy = 13, yb - 41
+        for pts in ([(hx, hy - 3), (hx + 1, hy - 12), (hx + 4, hy - 19), (hx + 8, hy - 22)],      # r23: the fan
+                    [(hx + 3, hy - 1), (hx + 8, hy - 3), (hx + 12, hy - 3), (hx + 14, hy)],         # stays inside
+                    [(hx + 1, hy + 3), (hx + 4, hy + 9), (hx + 8, hy + 13), (hx + 11, hy + 13)]):  # its columns
             p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
             p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
