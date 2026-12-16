@@ -1348,3 +1348,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   nearest colours, so tiles without a flame could borrow a cycled slot and tiles with one could land elsewhere.
   Now: the merge never targets pinned colours, a tile with a pinned colour is drawn in its pinned palette, and a
   tile without one never uses a pinned slot. Check with a render that paints palette 7 colours 1-3 magenta.
+- Colour math that includes OBJ (CGADSUB bit 4) whitens every sprite inside the window: a warm beam add of
+  `$33` made people standing in the light read as white ghosts. Leave OBJ out (`$23`) unless the sprites should glow.

@@ -28,6 +28,8 @@ script s6_tolle_init
   spawn 10 hob 9 5 down
   if S6_HOB -> again
   setflag S6_HOB
+  # Hob's bed is under the top box edge: bottom box for the whole bedside scene (review r21)
+  boxtop off
   spawn 11 rhee 10 7 left
   spawn 12 osk 5 7 right
   spawn 13 pell 6 8 up
@@ -537,8 +539,11 @@ script k6_valve1
   shake 16
   text "Osk throws his weight on it. It groans, sticks, and turns."
   pose osk none
+  # the camera goes to the channel for the lava stopping (review r21: it stopped off camera)
+  pan 12 17 2
   call tw_skerry_1_cold
   text "Somewhere under the floor, a sluice gate drops. The lava in the channel slows, sinks, and stops, and its skin goes black and hard. Above, inside the walls, something begins to rush and hiss."
+  pan player 2
   cast tamsin pell
   text "Tamsin: That went somewhere. Lava doesn't just stop."
   text "Osk: It went up. The channels run all through the tower. We've sent it to the next floor."
@@ -959,7 +964,6 @@ script k6_relight
   text "Maro pours the oil. Osk trims the wick, the way his father showed him, the way every Varrin child is shown and never thinks they'll use."
   wait 30
   text "Mira strikes the flint."
-  boxtop auto
   close
   sfx puzzle
   wait 20
@@ -985,6 +989,8 @@ script k6_relight
   wait 30
   text "Osk[sad]: ...Hello, Da."
   music keeper
+  # the lit lens stays clear of the box through the relight; back to auto for the talk (review r21)
+  boxtop auto
   face 11 down
   emote 11 excl 40
   text "Pell[surprised]: The water's coming back. In the channel. Look. A hand's width. Less."

@@ -1002,7 +1002,7 @@ StBeamRegs:
  A8
  lda #$10                ; colour math only inside it
  sta cgwsel_shadow
- lda #$33                ; add: BG1 BG2 OBJ backdrop
+ lda #$23                ; add: BG1 BG2 backdrop, not OBJ (cutscene review r21: people in the beam went white)
  sta cgadsub_shadow
  lda st_lb_on
  cmp #2

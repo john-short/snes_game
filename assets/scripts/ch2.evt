@@ -582,6 +582,8 @@ script go_durrow
   if HEARD_OSK -> again
   # a step back first: from the talk tile below him his tall sprite hid her head (review r9)
   move player aside_down face_up
+  # Durrow's desk sits right under the top box edge: talk in a bottom box (review r21)
+  boxtop off
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
   text "Mira: I'm looking for my father, Hob Tolle, the keeper on Brindle. He's crossing the seabed to the Sunken Abbey."
   text "Durrow: Hob? Stubborn old goat. Haven't seen him, but if he's walking east he'll hit the Mawline."
@@ -603,7 +605,7 @@ thanks:
   # Osk beside her on the open floor: following her in he stopped on the side table's stool (review r11)
   setpos osk 9 6
   face osk up
-  boxtop on
+  boxtop off
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
   text "Mira: There were crates in the hold, Captain. Sealed with lead and stamped with a fouled anchor."
@@ -941,8 +943,8 @@ free:
   pose 10 none
   face 10 left
   sfx thud
-  text "Osk hauls him up off the boards and takes his weight on one shoulder, as if he weighs nothing."
-  text "Osk: Then we carry you. Mira, the ladder. We're going back to Gallow."
+  text "Osk hauls him up off the boards and gets a shoulder under his arm. Teo hops beside him on his good leg."
+  text "Osk: Then lean on me. Mira, the ladder. We're going back to Gallow."
   walk 10 up2 face_up
   walk 1 up2 face_up
   walkwait
