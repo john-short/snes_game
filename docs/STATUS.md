@@ -1281,6 +1281,22 @@ What changed and why: docs/ECONOMY.md.
 - Ch8 art r20: the Blade Arm stands upright 3 px further from Mira (root x 9 in its column, centred guard: its lean
   toward her read as crowding); the Hook Arm is pale gunmetal (the dark one sank into the backdrop).
 
+## Sprite review r6 fixes (milestones/sprites-review-r6, Dec 16)
+- P1 (bosses didn't act): an enemy using an Art blinks twice (b_flash 16), coils and thrusts (`BtEnemyLunge`: boss
+  8 px back, 6-frame hold, +22; others 4 / +16), the Art starts at the peak and it eases back (`BtEnemyBack`) while
+  the Art plays (Mode 7 bosses excepted). In `EmBuild` the lunging enemy (bt_cur, b_offx != 0) owns its scanlines
+  first (`EmActor`), so a Warden arm named in the caption moves (its neighbours on those lines move with it: one
+  BG1 scroll per line) and blinks. Face/pendulum poses are the battle FX thread's (bt_mode7).
+- P2: Tamsin fires from `BT_SHOOT_X` (136, just in front of Mira), not point-blank into the enemy.
+- P2: Orla's song face has peaceful closed lids and a small singing mouth (no dark brows, lashes or ring: read as
+  a scream mask); `VERSE_PALS` turns the hue the long way, blue -> lavender -> rose -> lamp gold (a straight blend
+  passed through grey).
+- P2: the Warden arms' shared back is higher and thicker over the core (`_mantle_y` 116 + 0.006 dX^2); Hook pos (8,6).
+- P2: the Rime keeper's chair is its own prop (`keeper_chair`, palette 27, actor 15 in r6_top_init and when the
+  Hoarfrost rises), so it stays when the Hoarfrost stands.
+- P2: `lie` is drawn by hand in profile (emotes.HUMAN_LIE: boots left, face up at the right, hair on the floor).
+- Open: late-game palette swaps (knights, wisps, keepers, louses), hound field sheet.
+
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
   the line is drawn first in OAM (`BtDrawSprites`), so runners pass over the heroes instead of merging with them.
