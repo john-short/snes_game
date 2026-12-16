@@ -2211,6 +2211,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r16 (review r16 7.3/10 fixes, milestones/cutscene-r16, Dec 16)
+- Narrated actions now acted with the existing poses and moves: Osk crouches (kneel) on the Mawline's west bank
+  (he stood in the water), all four on the Argus lever with arms up for the last haul, Tamsin kneels through the
+  shackles line (the pose was cleared before the line), Mira ducks on "Mira, down!", Brannock and Ambry step aside,
+  the old Tidewife sits in her tent, Teo lies pinned in the wreck hold until Osk (kneeling) frees him.
+- Fort yard: the marines' catch bark cycles through four lines (flags YM_A/B/C) instead of one repeated line.
+- Spacing: barracks scene on the open floor west of the bunk (Osk crosses to sit at its foot), wreck hold trio
+  two tiles apart. Off the furniture: keepers' memories warp back to the floor row (16/24,13 and 24,20, not the
+  plinth row), Skerry top Osk goes to the rail (not the lamp pedestal) and Senn comes up off the bottom edge,
+  ep_home Hob sits on the stool at the table's head and Pell on a chair.
+- Ch1 bay black stretches measured (/tmp-style blackrun.py, inidisp per frame): 18-20 frames per fight fade, not
+  padded; the bot fights 11 times on that map, so samples land on them.
+
 ## Cutscene staging r15 (review r15 6.7/10 fixes, milestones/cutscene-r15, Dec 16)
 - Walk-up talks: new stage op `standoff` (22). Talk scenes of more than two boxes start with it: when Mira talked
   from a tile straight above or below the speaker she steps aside and turns back (abbey court Sallow/Wren/rest,

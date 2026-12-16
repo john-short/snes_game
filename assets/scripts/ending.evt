@@ -483,10 +483,14 @@ script e8_ep_roof
   warp ep_home 8 9 up
 
 script e8_ep_home
-  spawn 10 hob 6 5 down
+  # Hob on the stool at the head of the table and Pell on a chair at its foot, both seated (cutscene review r16:
+  # Pell stood with his head over the table and nobody sat on "the bench")
+  spawn 10 hob 6 6 down
+  pose 10 sit
   spawn 11 rhee 9 5 down
   party osk 12 4 7 right
-  party pell 13 6 8 up
+  party pell 13 7 8 up
+  pose pell sit
   party tamsin 14 9 8 up
   music home
   fadein
