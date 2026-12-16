@@ -893,7 +893,7 @@ BtAttackAnim:
  and #$0003              ; (sprite review r8: every dash to a mark, however fast, crossed Mira)
  cmp #3
  bne @dash
- jmp @dashed
+ jmp @shoot
 @dash:
  lda b_x,x
  clc
@@ -939,6 +939,14 @@ BtAttackAnim:
  jsr BtFrame
  dey
  bne -
+ bra @impact
+@shoot:                  ; Tamsin: no step at all (sprite review r9: 16 px of swing put her on Osk)
+ lda #POSE_STRIKE
+ sta b_pose,x
+ jsr BtFrame
+ jsr BtFrame
+ ldx bt_cur
+@impact:
  lda #SFX_SLASH
  phx
  ldx #1
@@ -1013,23 +1021,25 @@ BtAttackAnim:
  lda #FX_HIT_BEAST
  bra ++
 +
- lda b_id,x              ; guns fire: muzzle flash and smoke (EnemyGunTable)
- phx
+ lda b_id,x              ; an enemy's own plain-attack effect (EnemyHitTable: id, FX_*): guns fire a muzzle
+ phx                     ; flash and smoke, the Warden arms throw (sprite review r9: their blows reached no one)
  ldx #0
 -
- cmp.l EnemyGunTable,x
- beq @gun
+ cmp.l EnemyHitTable,x
+ beq @own
  pha
- lda.l EnemyGunTable,x
+ lda.l EnemyHitTable,x
  cmp #$FFFF
  pla
  bcs @nogun
  inx
  inx
+ inx
+ inx
  bra -
-@gun:
+@own:
+ lda.l EnemyHitTable+2,x
  plx
- lda #FX_HIT_GUN
  bra ++
 @nogun:
  plx
@@ -1066,6 +1076,13 @@ BtCastAnim:
  lda b_arg,x
  jsl FxEnemyArtScript    ; an enemy: its own version of the Art, if it has one
  jsl FxStart
+ ldx bt_cur              ; a posed enemy (the Warden arms, Corvane) holds its strike until the Art has
+ lda.l BT_POSE1,x        ; landed (sprite review r9: the Hook was back at rest 12 frames before its hit)
+ beq +
+ jsr BtFxWait
+ jsr BtEnemyBack
+ rts
++
  jsr BtEnemyBack
  jsr BtFxWait
  rts
