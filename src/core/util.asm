@@ -394,9 +394,10 @@ FadeOut:
 ; slow fade takes one off the green and blue every second step of the dial's bloom colours, so the gold cools to ember brown as it
 ; darkens. Called from FadeOut (A8).
 FadeEmber:
- lda inidisp_shadow       ; every second step (one a step went rust red by half way)
- lsr a
- bcs +
+ lda inidisp_shadow       ; every fourth step (one a step went rust red by half way; every second step still ended
+ and #3                   ; blood red, art r23: gold -> amber -> black)
+ cmp #1
+ beq +
  rts
 +
  php
@@ -410,6 +411,10 @@ FadeEmber:
  tax
  lda pal_buf,x
  sta t0
+ and #$001F               ; bright colours only (art r23: the dial's dark ground losing green and blue went dark
+ cmp #20                  ; red against the still-gold rim, a hard-edged disc at the fade's start)
+ bcc @skip
+ lda t0
  and #$03E0               ; green
  beq +
  sec
@@ -428,6 +433,7 @@ FadeEmber:
  and #$001F
  ora t1
  sta pal_buf,x
+@skip:
  iny
  iny
  iny
