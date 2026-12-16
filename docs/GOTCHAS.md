@@ -1104,6 +1104,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Heal burns undead (onboarding Ch3 Tend): BtHeal on a BF_UNDEAD target calls BtHealBurn first: BT_ELFX = 1 (so
+  BtDealDamage gives the weakness gold number, long flash, big recoil, SFX_WEAK) and FX_BURN (gold sparks, a warm
+  2-frame flare, SFX_SIZZLE) after the Art's own green heal. Particles spawn on every entry of bt_targets, so
+  BtHealBurn swaps in a one-entry list for the spawn and puts the real one back (BtResolve is iterating it).
 - Boss phase signal (onboarding B4): the first time an enemy picks from its ai2 table (half HP), BtEnemyChoose sets
   BF_PHASE ($0100) and BtPhaseSignal plays 2 white pulses (b_flash 16), a 36-frame shudder, SFX_RUMBLE + SFX_CLASH
   and a 40-frame beat, at the start of that round. b_flash blinks every 8 frames: keep it <= 16 (no strobe).

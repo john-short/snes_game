@@ -347,6 +347,7 @@ FM_PEND  = $2000                     ; b_fmode: boss death script still to run (
 FX_HIT_ENEMY = 4                     ; HitFxTable entries (battle_fx.py)
 FX_HIT_BEAST = 5
 FX_HIT_GUN = 16                      ; a gun's plain shot (EnemyGunTable)
+FX_BURN = 17                         ; a heal burning an undead foe (BtHeal)
 FX_CRIT = 6
 FX_ITEM = 7
 FX_BOSS_IN = 8

@@ -685,7 +685,7 @@ Append new items and shops at the end of their lists (ids are positions; saves a
 5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
 ## A sound effect
-Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits; `claw` for beast enemies), `crit`, `dissolve`, `ElemSfx` per element, `weak`/`tink` over a hit that meets a weakness/resistance (BtElemSfx); scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.
+Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits; `claw` for beast enemies), `crit`, `dissolve`, `ElemSfx` per element, `weak`/`tink` over a hit that meets a weakness/resistance (BtElemSfx), `sizzle` when a heal burns an undead foe (FX_BURN); scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.
 
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
