@@ -2912,11 +2912,54 @@ FxShColumn:
  lda fx_lim
 +
  sta fx_s+12
+ lda fx_wp2               ; p2: a shaft that narrows toward the top (Glimmer: the straight-sided pale
+ bne @taper               ; rectangle read as a clipped layer, FX review r11 P2-4)
  lda #0
  jsr FxSpanRun
+@tnext:
  ply
  iny
  bra @t
+@taper:                    ; half-width at line L = fx_s+8 - (b_y - L) / 4 above the target's top, at least 2
+ lda b_x,x
+ sta fx_s+18
+ lda b_y,x
+ sta fx_s+20
+ stz fx_s+16
+-
+ lda fx_s+16
+ cmp fx_s+12
+ bcs @tnext
+ lda fx_s+20
+ sec
+ sbc fx_s+16
+ bpl +
+ lda #0
++
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc fx_s+8               ; fx_s+8 - shrink
+ cmp #2
+ bpl +
+ lda #2
++
+ sta fx_s+22
+ lda fx_s+18
+ sec
+ sbc fx_s+22
+ jsr FxClamp
+ sta s_x
+ lda fx_s+18
+ clc
+ adc fx_s+22
+ jsr FxClamp
+ sta s_y
+ lda fx_s+16
+ jsr FxSpan
+ inc fx_s+16
+ bra -
 
 ; letterbox: a bar p1 lines high from the top of the screen down (the status box
 ; is the bottom bar: a bar over the stage cut the party's feet, FX review r3)

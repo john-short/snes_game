@@ -1112,6 +1112,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Review r11 polish (Dec 16): multi-target numbers are staggered 5 frames apart (BtShowNumberOn adds 5 to pop_t
+  per popup still in its first 5 frames; BtDrawPopups skips pop_t > POP_FRAMES; BtActionEnd waits the longest
+  remaining delay on top). W_COLUMN p2 = 1 tapers the column toward the top (Glimmer). Numbers on the Warden's
+  Mode 7 face (m7_on + bflags 4) are always white: gold crit/weak digits vanished into the gold face. bd_shatter
+  (Claw/Blade Arm, Hoarfrost, Prime Lens) peaks at one mid-tone frame (flash 14), not 2 full-white ones.
 - Heal burns undead (onboarding Ch3 Tend): BtHeal on a BF_UNDEAD target calls BtHealBurn first: BT_ELFX = 1 (so
   BtDealDamage gives the weakness gold number, long flash, big recoil, SFX_WEAK) and FX_BURN (gold sparks, a warm
   2-frame flare, SFX_SIZZLE) after the Art's own green heal. Particles spawn on every entry of bt_targets, so

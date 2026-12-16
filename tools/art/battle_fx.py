@@ -652,8 +652,8 @@ def S(*ops):
 HIT_SMALL = [('hitflash', 8)]
 FX = {}
 FX['none'] = S(('pose', 4), ('sfx', 'MAGIC'), ('wait', 16), ('pose', 0), ('end',))
-FX['glimmer'] = S(
-    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 14, 0, 0),
+FX['glimmer'] = S(   # (p2 1: the column narrows toward the top, a shaft, not a clipped rectangle: review r11 P2-4)
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 14, 1, 0),
     ('tint', ADD_STAGE, CW_IN, 10, 10, 6, 6), ('spawn', 'glim_up'), ('wait', 10),
     ('spawn', 'glim_spk'), ('hitflash', 8), ('wait', 10), ('untint', 8), ('wait', 8),
     ('winoff',), ('pose', 0), ('end',))
@@ -883,7 +883,7 @@ FX['corvane_volley'] = S(   # three quick shots, each finding someone
     ('shake', 10), ('wait', 16), ('end',))
 FX['corvane_broadside'] = S(   # the Admiral's broadside: the deck holds its breath, then every gun
     ('win', 1, W_LETTER, 22, 0, 0), ('tint', SUB_STAGE, CW_ALL, 8, 8, 4, 12), ('sfx', 'CLASH'),
-    ('wait', 16), ('untint', 2), ('flash', 31, 2), ('sfx', 'CANNON'), ('cycle', 1), ('spawn', 'boom'),
+    ('wait', 16), ('untint', 2), ('flash', 22, 2), ('sfx', 'CANNON'), ('cycle', 1), ('spawn', 'boom'),
     ('quake', 5, 30), ('wave', 5, 32), ('hitflash', 14), ('shake', 20), ('wait', 7), ('sfx', 'CANNON'),
     ('spawn', 'boom'), ('flash', 20, 4), ('wait', 12), ('spawn', 'boomsmoke'), ('winoff',), ('wait', 16),
     ('cycle', 0), ('end',))
@@ -1048,8 +1048,10 @@ FX['bd_burn'] = S(      # fire: flames climb it, it burns away from the feet up
 FX['bd_shatter'] = S(   # ice / glass: freezes pale, cracks, bursts into shards
     ('sfx', 'FROST'), ('paltint', 24, 28, 31, 30), ('flashslot', 30), ('rect', 'bspark', 6, 4),
     ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('wait', 10),
-    ('flash', 31, 2), ('wait', 2), ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1),
-    ('rect', 'hailbreak', 6, 2), ('flash', 10, 6), ('wait', 40), ('end',))   # (20 x 10 f whited the stage: r10)
+    # (Ch8 art r20: the 2 full-white frames still read as a white-out on the Warden's Claw/Blade Arms: one
+    # mid-tone frame now, then the soft pulse)
+    ('flash', 14, 1), ('wait', 1), ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1),
+    ('rect', 'hailbreak', 6, 2), ('flash', 8, 6), ('wait', 41), ('end',))   # (20 x 10 f whited the stage: r10)
 FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into wisps
     ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
