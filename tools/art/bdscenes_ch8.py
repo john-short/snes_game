@@ -443,8 +443,10 @@ def heart():
         s.put(cyl & (wrapdx(X, top_x + (px - top_x) * Y.clip(0, 70) / 128) < -1.5), IRON[4], hint=1)
         for by in (18, 40, 62):
             s.put(cyl & (np.abs(Y - by) < 1.5), E_GOLD[2], hint=1)
-        s.put(rod, E_GOLD[3], hint=1)
-        s.put(rod & (wrapdx(X, top_x + (px - top_x) * (0.55 + 0.45 * (Y - 70).clip(0) / (hcy - 78))) < 0), E_GOLD[5], hint=1)
+        # (Ch8 art r27: the bright gold rod left of the Wheel Arm read as a sliver of the arm left behind once it
+        # fell) an iron rod with a steel glint, like its cylinder
+        s.put(rod, IRON[3], hint=1)
+        s.put(rod & (wrapdx(X, top_x + (px - top_x) * (0.55 + 0.45 * (Y - 70).clip(0) / (hcy - 78))) < 0), IRON[4], hint=1)
     for chx in (48, 92, 128):                                      # chains: alternate links, catching the light
         for y in range(0, hcy - 14, 4):
             k = (y // 4) % 2

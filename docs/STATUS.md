@@ -416,6 +416,10 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r27 fixes (review 7.9, milestones/ch8-art-r27/; A/B milestones/ch8-art-fix-r27/ab/): the run's first step
+  has no thick in-between frame (beat frames near XII round to drawn leans, 3/3); the hour hand loses its navy
+  edge notches (3/3); the fade's pale gold lines go amber, not khaki (FadeEmberPale: brightened 3/3, 1x split,
+  khaki pixels mid-fade -65 to -80%).
 - Art r26 fixes (review 7.8, milestones/ch8-art-r26/; A/B sheets milestones/ch8-art-fix-r26/ab/): the minute hand
   is one material at every lean (gold, one white lit edge; 3/3 at 3x and 2x, a toss-up at 1x) with a straight
   -22 tip; the heart's boss-entry burn closes through red to maroon, no olive ring (3/3). Lost: a grey-wall ember
@@ -1354,6 +1358,13 @@ What changed and why: docs/ECONOMY.md.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
+
+## Ch8 art r27 sprite fixes (milestones/ch8-art-r27, Dec 16)
+- Sung verses: sing2/sing3 swell the whole stage softly (no `W_COLUMN` window, which drew a hard-edged box through
+  Orla's face); the kept lights are a new pale gold `LIGHT` shape rising from her chest and head (the `EMBER`'s red
+  pixel read as specks on her dress).
+- Warden arms: the Hook is red-hot iron (gold vanished on the gold gears), the Claw's talons stop 3 px sooner, and the
+  backdrop's left piston rod is iron (the bright gold rod read as a sliver of the Wheel Arm left behind).
 
 ## Ch8 art r26 sprite fixes (milestones/ch8-art-r26, Dec 16)
 - Sung Orla: a dark brass edge round her head, a pale gold face, dark lids, brows and mouth (it had little contrast

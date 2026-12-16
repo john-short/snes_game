@@ -785,8 +785,9 @@ script g_journal
   sfx keyitem
   hide self
   text "Mira found Hob's Journal!"
-  pose player kneel
-  wait 20
+  # she reads it standing, facing the heap: Mira's kneel frame shows no legs or feet, so in the playtest her feet
+  # seemed to vanish while she read (John, p02b)
+  face player up
   text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
   text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
   emote player excl 40
@@ -796,7 +797,6 @@ script g_journal
   text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
   emote player music 40
   text "Mira[happy]: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
-  pose player none
   emote player anger 50
   text "Mira[angry]: 'Don't follow.' You don't get to keep me out of this one, Father."
 done:

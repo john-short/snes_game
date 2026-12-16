@@ -414,6 +414,10 @@ def small(kind):
         c.set(3, 3, W); c.set(4, 3, GOLD); c.set(3, 4, ORANGE); c.set(3, 2, PALE)
     elif kind == 'ember1':
         c.set(3, 3, GOLD); c.set(4, 4, ORANGE); c.set(2, 3, RED)
+    elif kind == 'klight0':   # a kept light (Ch8 art r27: the ember's red pixel read as a speck on Orla's dress)
+        c.set(3, 3, W); c.set(2, 3, PALE); c.set(4, 3, PALE); c.set(3, 2, PALE); c.set(3, 4, GOLD)
+    elif kind == 'klight1':
+        c.set(3, 3, PALE); c.set(2, 3, GOLD); c.set(4, 3, GOLD); c.set(3, 2, GOLD); c.set(3, 4, GOLD)
     elif kind == 'flake':
         for d in range(-3, 4):
             c.set(3 + d, 3, ICE); c.set(3, 3 + d, ICE)
@@ -443,7 +447,7 @@ B16 = [  # region B: tiles 352-511 (five 16x16 rows)
 ]
 SMALL = [('BUBBLE', ['bubble0', 'bubble1']), ('STARS', ['star0', 'star1']), ('MOTE', ['mote0', 'mote1']),
          ('NOTE', ['note']), ('ZED', ['zed']), ('DROP', ['drop']), ('EMBER', ['ember0', 'ember1']),
-         ('FLAKE', ['flake'])]
+         ('FLAKE', ['flake']), ('LIGHT', ['klight0', 'klight1'])]
 SHAPE_FRAMES = {n: len(f) for n, f in A16 + B16 + SMALL if f}
 SMALL_TILES = [141, 142, 143, 157, 158, 159, 195, 196, 197, 198, 199, 200, 201, 202, 203, 206, 207]
 
@@ -544,7 +548,8 @@ TEMPLATES = [
     T('glim_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=14, vy=-4, flags=F_BLINK),
     # the song's kept lights leave Orla as warm round motes from her body (the '+' STARS at her feet read as loose
     # sparkles under her, Ch8 art r23 / sprite thread)
-    T('sing_up', OR_TGT, 'EMBER', 2, 3, 32, count=7, stagger=3, rx=12, ry=14, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
+    # (Ch8 art r27: pale gold kept lights rising from her chest and head, no red ember pixels on the dress)
+    T('sing_up', OR_TGT, 'LIGHT', 2, 3, 32, count=7, stagger=3, rx=10, ry=6, dy=-14, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
     T('glim_up', OR_FEET, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
     # Orla's release: the lights rise out of her body, not off the floor (glim_up starts at the picture's feet, which
     # for her is the pedestal's base: Ch8 art r27 P1, two stars sat on the floor below it)
@@ -971,13 +976,13 @@ FX['sing1'] = S(
     ('spawn', 'sing_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24),
     ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
 FX['sing2'] = S(
-    ('win', 1, W_COLUMN, 8, 0, 0), ('tint', ADD_STAGE, CW_IN, 6, 5, 2, 12), ('spawn', 'sing_up'),
-    ('wait', 26), ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8),
-    ('winoff',), ('end',))
+    # (Ch8 art r27: the W_COLUMN window was a hard-edged box through her face: a soft whole-stage swell)
+    ('tint', ADD_STAGE, CW_ALL, 5, 4, 2, 12), ('spawn', 'sing_up'),
+    ('wait', 26), ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
 FX['sing3'] = S(
-    ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'sing_up'),
-    ('tint', ADD_STAGE, CW_IN, 11, 9, 4, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
-    ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
+    ('tint', ADD_STAGE, CW_ALL, 6, 5, 2, 14), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_ALL, 8, 6, 3, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
+    ('wait', 20), ('untint', 14), ('wait', 8), ('end',))
 FX['sing4'] = S(
     ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 8, 6, 2, 16),   # (Ch8 art r26: the 17,14,7 peak
     ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 11, 8, 3, 4),   # washed her out to flat white)
