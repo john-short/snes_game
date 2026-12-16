@@ -22,7 +22,7 @@ FIXED = {
 # that takes one must also take it out of here, so the hand-over is a deliberate edit.
 FREE = {
     0xFC: 'field maps until LZR-packed (Dec 15)', 0xFA: 'dialogue spill (Dec 15)', 0xF9: 'dialogue spill (Dec 15)',
-    0xFD: 'dialogue spill (Dec 15)', 0xEC: 'dialogue spill (Dec 15)', 0xE8: 'dialogue spill (Dec 15)',
+    0xEC: 'dialogue spill (Dec 15)', 0xE8: 'dialogue spill (Dec 15)',
 }
 
 

@@ -471,7 +471,8 @@ def quantize(v):
     remap = {}
     while len(use) > MAX_COLOURS:
         c = min((c for c in use if c not in keep), key=lambda c: use[c])
-        to = min((q for q in use if q != c), key=lambda q: vc_kit._d2(c, q))
+        # never into the cycled lamp colours: lit window glass merged into them and flashed (playtest p03)
+        to = min((q for q in use if q != c and q not in RGB['flam']), key=lambda q: vc_kit._d2(c, q))
         use[to] += use.pop(c)
         for k_, t_ in list(remap.items()):
             if t_ == c:

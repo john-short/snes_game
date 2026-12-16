@@ -372,6 +372,30 @@ warps:
   14 2 gallow 14 23 up
   14 3 gallow 14 23 up
   4 9 gristle 5 8 up
+signs:
+  15 7 g_launch
+  16 7 g_launch
+  17 7 g_launch
+  18 7 g_launch
+  19 7 g_launch
+  20 7 g_launch
+  1 9 g_gristle
+  2 9 g_gristle
+  3 9 g_gristle
+  5 9 g_gristle
+  6 9 g_gristle
+  9 14 g_hulk
+  10 14 g_hulk
+  11 14 g_hulk
+  12 14 g_hulk
+  13 14 g_hulk
+  30 8 g_brig
+  31 8 g_brig
+  32 8 g_brig
+  33 8 g_brig
+  34 8 g_brig
+  35 8 g_brig
+  36 8 g_brig
 chests:
   46 13 kelp_wrap 1
 init: g_init

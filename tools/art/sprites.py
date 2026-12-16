@@ -815,12 +815,17 @@ def build(outdir):
     data = bytearray()
     table = []
     right = {}                                                 # sheet -> first right-facing frame
+    kneels = {}                                                # sheet -> its kneel up frame (side = +1)
     for name, pal, spec in SHEETS:
         frames = sheet_frames(name, spec)
         frames = frames + emotes.pose_frames(name, frames)     # cutscene poses: frames 9-16 (emotes.py)
         if name not in CUSTOM_FRAMES:                          # relit right-facing frames (field cast r2)
             right[name] = len(frames)
             frames = frames + right_frames(name, spec)
+        kd = emotes.kneel_dir_frames(name, frames)             # kneel facing up and to the side (sprite review r10)
+        if kd:
+            kneels[name] = len(frames)
+            frames = frames + kd
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)
@@ -844,7 +849,7 @@ def build(outdir):
         f.write('SpriteSheetTable:\n')
         # pointer to frame 0 of each sheet + palette (sheets never straddle banks)
         layout = []
-        bank_used = 32 * len(PALETTES) + 4 * len(table) + 8 * len(table) + len(table)
+        bank_used = 32 * len(PALETTES) + 4 * len(table) + 8 * len(table) + len(table) + 2 * len(table)
         # first fit, biggest sheets first (a sheet never straddles banks): sequential packing left
         # each bank's tail empty and ran out once the cutscene poses grew (staging r3)
         used = {bk: 0 for bk in SPRITE_BANKS}
@@ -876,11 +881,18 @@ def build(outdir):
         rt = [right.get(name, 0xFF) for (name, _, _) in table]
         for i in range(0, len(rt), 16):
             f.write(' .db ' + ', '.join(f'${v:02X}' for v in rt[i:i + 16]) + '\n')
+        # kneel facings: KneelDirFrame[sheet*2] = up frame, [sheet*2+1] = side frame, $FF none (stage.asm StPose)
+        f.write('KneelDirFrame:\n')
+        kt = []
+        for (name, _, _) in table:
+            kt += [kneels[name], kneels[name] + 1] if name in kneels else [0xFF, 0xFF]
+        for i in range(0, len(kt), 16):
+            f.write(' .db ' + ', '.join(f'${v:02X}' for v in kt[i:i + 16]) + '\n')
         for i, (bank, chunk) in enumerate(chunks):
             fn = f'sprites_{i}.chr'
             open(os.path.join(outdir, fn), 'wb').write(chunk)
             if i == 0:
-                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 13 * len(table):04X}\n")
+                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 15 * len(table):04X}\n")
             else:
                 f.write(f'.org ${bank:02X}8000\n')
             f.write(f' .incbin "gfx/{fn}"\n')

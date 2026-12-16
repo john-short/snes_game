@@ -750,7 +750,7 @@ def layout(v):
                 mm[cy * 16:cy * 16 + 16, cx * 16:cx * 16 + 16] = m[cy * 16:cy * 16 + 16, cx * 16:cx * 16 + 16]
             stamp(v, a, mm, lx, ly, over=True)
         TV.add_anim(v, name, [(LAUNCH[0] + cx, LAUNCH[1] + cy) for (cx, cy) in cells], len(keys), period, draw)
-    anim(rope, [(0, 0, 0), (1, 0, 0)], 18, 'rope')
+    anim(rope, [(0, 0, 0), (1, 0, 0)], 40, 'rope')        # a slow heave: at 18 f it read as walking on the spot (p03)
     anim(lamp, [(0, 0, 0), (1, 1, 1)], 7, 'lamp')
     anim(flag, [(0, 0, 0), (0, 0, 2)], 11, 'flag')
 

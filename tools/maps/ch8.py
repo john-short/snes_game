@@ -104,7 +104,7 @@ def escapement():
 
 
 def gears():
-    m = room_map('clock_gears', encounters='clock', flags='encrare')   # half the fights: the puzzle walks back twice
+    m = room_map('clock_gears', encounters='clock_gear', flags='encrare')   # half the fights: the puzzle walks back twice
     for y in (18, 19, 20):
         m.warp(0, y, 'clock_escapement', 34, 16, 'left')
         m.warp(36, y, 'clock_pendulum', 3, 8, 'down')

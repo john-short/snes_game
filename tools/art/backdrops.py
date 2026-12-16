@@ -28,11 +28,11 @@ import bdscenes_ch8  # noqa: E402,F401  (registers the Chapter 8 scenes)
 
 W, H = 256, 160          # legacy builders draw 256x160; legacy_scene extends them to 224
 FIRST_BANK, LAST_BANK = 0xC0, 0xCF
-BANKS = list(range(0xC0, 0xD0))   # LZR-packed since Dec 15: 30 backdrops fill $C0-$CE; $F0-$F5, $FC, $EE-$EF, $EA went back to the bank map
+BANKS = list(range(0xC0, 0xD0)) + [0xFD]   # art r29: $FD for the gear pit's own backdrop (520 KB of 524 KB in $C0-$CF); LZR-packed since Dec 15: 30 backdrops fill $C0-$CE; $F0-$F5, $FC, $EE-$EF, $EA went back to the bank map
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
          'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
              'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'gate_cave', 'archive_read',
-             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold', 'clock_well']
+             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold', 'clock_well', 'clock_gears']
 
 
 def grad(c, y0, y1, cols, period=4):

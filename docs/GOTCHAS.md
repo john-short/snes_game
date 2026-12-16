@@ -1256,6 +1256,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   one colour can sit in two palettes (the heart's face colours also live in palette 7 for the chair/stand cells).
   Before changing colours at runtime, dump pal_buf and the BG maps from a live state and count which (palette,
   colour) pairs each screen area uses (Ch8 art r18: blooming only palette 6 left a dark box round the chair).
+- Palette 7's slots move whenever any mixed tile in the tileset changes (Ch8 art r29: moving one lamp 1 px swapped
+  the heart's 112+7 and 112+8, so a hand-written CGRAM index bloomed the lamp outline instead of the gold). Build any
+  runtime colour table from the tileset's .pal (clockfx_art.bloom_tab), never from hard-coded palette 7 slots. A
+  decal whose outline pokes one column into a neighbouring tile drags that whole tile into palette 7.
 - A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
   runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.
 - Script `wait N` takes one byte: `wait 330` waits 74 frames. Chain waits for anything over 255 (Ch8 art r19).
@@ -1317,3 +1321,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A stage-wide ADD tint lifts every shadow by the same amount: an even mix (Orla's release had 7,6,4) turns a dark
   scene grey-khaki (Ch8 art r28 P1, frame g/r 0.73 -> 0.80, b/r 0.46 -> 0.52). For "gold", add red and some green
   and no blue (now 6,3,0: g/r 0.68, b/r 0.32).
+
+- **Painted towns: cycled colours leak into other tiles** (playtest p03, Gallow windows "disco"): the lamp
+  flames are colour-cycled (`ts.cycle(7, 1, 3, 9)`, pinned colours in palette 7). Gallow's colour merge used to
+  fold lit window glass into the flame colours, and `vc_kit.to_tileset` drew any tile in its best palette with
+  nearest colours, so tiles without a flame could borrow a cycled slot and tiles with one could land elsewhere.
+  Now: the merge never targets pinned colours, a tile with a pinned colour is drawn in its pinned palette, and a
+  tile without one never uses a pinned slot. Check with a render that paints palette 7 colours 1-3 magenta.

@@ -107,6 +107,10 @@ done:
   end
 
 # the water's edge at the crossing: Mira waits for the current herself
+script f_buoy
+  text "A lantern buoy, washed up on its side. Its lamp cage hangs open and empty: someone has taken the light."
+  end
+
 script f_cross
   if MAWLINE -> up
   ifnot MAW_SHOWN -> deep
@@ -271,6 +275,62 @@ clear:
   copytile 19 5 19 9
   copytile 20 5 20 9
   ret
+
+script g_pump
+  text "Mira works the handle. The pump wheezes and coughs up a cupful of brown water, then nothing."
+  end
+
+script g_shut_loft
+  text "The net loft's big doors are chained shut. Through the crack: nets heaped to the rafters, and nobody to mend them."
+  end
+
+script g_shut_house
+  text "Mira knocks. A window bangs open upstairs."
+  text "Voice: If it's about the lamps, we gave them up! Every one!"
+  text "The window bangs shut."
+  end
+
+script g_shut_bonded
+  text "The doors are sealed with red Admiralty wax. Stencilled across them: BONDED STORES. NO ENTRY."
+  end
+
+script g_shut_cottage
+  text "Mira knocks. Nobody comes. A pair of sea boots stands on the step, caked in dry mud."
+  end
+
+script g_shut_note
+  text "Locked. A note is pinned to the door:"
+  text "\"Gone inland to my sister's. Back when the sea is.\""
+  end
+
+script g_shut_smoke
+  text "The smokehouse door is barred from inside. Smoke curls out under it, and a smell of kippers."
+  end
+
+script g_shut_shed
+  text "The net shed is padlocked. A row of cork floats hangs on a nail by the door."
+  end
+
+script g_launch
+  if CORVANE_MET -> mud
+  text "Two marines lean on the tow rope, boots skidding in the mud. The launch, heaped with lanterns, hardly shifts."
+  text "Marine: Stand clear of the rope, miss. Admiralty business."
+  end
+mud:
+  text "Deep ruts in the mud, where the launch was dragged away east."
+  end
+
+script g_gristle
+  text "A squat little boat with a round cabin and a diving helmet on deck. Smoke from the stovepipe: someone lives aboard."
+  end
+
+script g_hulk
+  text "A fishing smack, capsized and keel up. Her bottom is crusted with barnacles, dry and white."
+  end
+
+script g_brig
+  text "A two-masted brig, beached and heeled over, waiting on a tide that isn't coming."
+  end
 
 script g_notice
   text "A fresh bill, nailed over the old ones, with a red wax seal:"

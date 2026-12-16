@@ -4,7 +4,7 @@
 Each pose is derived from the character's own shipped frames (sprites.sheet_frames,
 after the walk bob), so it keeps the sheet's palette, outline and costume:
 
-  kneel     down view, 3 px lower: belt, coat tails, then knees and boots on the ground row
+  kneel     down view, on one knee 6 px lower (the party also has up and side frames: KneelDirFrame)
   sit       side view (facing left), lowered, the thighs out in front
   lie       on the back in profile, drawn by hand (HUMAN_LIE; sprite review r6)
   armsup    down view, both arms raised beside the head
@@ -98,22 +98,92 @@ def _outline(px):
     return out
 
 
+KNEEL_DROP = 6     # sprite review r10: the kneel must read as a kneel (it was 2-3 px under standing)
+
+
+def _leg_cols(px, feet):
+    """(trouser, boot) colours from a standing frame's leg and boot rows."""
+    trouser = next((c for c in px[feet - 3] if c not in (0, INK)), 8)
+    boot = next((c for c in px[feet - 2] if c not in (0, INK)), 11)
+    return trouser, boot
+
+
 def kneel(down, side, up):
-    """Down view, 3 px lower. (John's playtest: the old frame kept only two leg rows and dropped the boots, so
-    Mira's feet vanished whenever a scene knelt her.) The head and torso to the belt, one row of coat tails or
-    hips, then the standing frame's last four rows (knees, boots, their ink and the shadow) with the knees
-    turned out a pixel each side, so the feet stay on the ground row."""
+    """Down view, on one knee, KNEEL_DROP px lower: the head and torso to the belt, the coat tails spread on the
+    ground with a boot toe out each side. (John's playtest: the first frame dropped the boots; sprite review r10:
+    3 px lower still read as standing.) The side and up views are kneel_side / kneel_up (KneelDirFrame)."""
     feet = _feet_row(down)
+    trouser, boot = _leg_cols(down, feet)
     out = _blank()
-    drop = 3
-    for y in range(WAIST + 1):                        # head and torso down to the belt
-        out[y + drop][:] = down[y][:]
-    out[WAIST + 1 + drop][:] = down[WAIST + 1][:]     # the coat tails / hips just below the belt
-    for sy in range(feet - 3, feet + 1):              # knees, boots, ink, shadow: on the same ground rows
-        row = down[sy][:]
-        if sy == feet - 3:                            # the knees splay out a pixel each side
-            row = row[1:W // 2] + [0, 0] + row[W // 2:W - 1]
-        out[sy][:] = [c if c else out[sy][i] for i, c in enumerate(row)]
+    d = KNEEL_DROP
+    for y in range(WAIST + 1):
+        if y + d < H:
+            out[y + d][:] = down[y][:]
+    row = down[WAIST + 1]
+    xs = [x for x in range(W) if row[x] not in (0, INK)]
+    if xs:
+        x0, x1 = xs[0], xs[-1]
+        tail = [row[x] for x in range(x0, x1 + 1)]
+        for i, c in enumerate(tail):                  # the tails a pixel wider each side, resting on the ground
+            out[22][x0 + i] = c
+        out[22][x0 - 1] = tail[0]; out[22][x1 + 1] = tail[-1]
+        for x in (x0 - 2, x0 - 1):                    # boot toes peeking out under the tails
+            out[23][x] = boot
+        for x in (x1 + 1, x1 + 2):
+            out[23][x] = boot
+        for x in range(x0, x1 + 1):
+            out[23][x] = out[23][x] or (INK if x % 2 else 0)
+    return _outline(out)
+
+
+def kneel_side(down, side, up):
+    """Side view (facing left), on the right knee: torso KNEEL_DROP px lower, the left thigh out in front, its
+    shin down to a planted boot, the right knee on the ground and its boot trailing behind."""
+    feet = _feet_row(side)
+    trouser, boot = _leg_cols(side, feet)
+    out = _blank()
+    d = KNEEL_DROP
+    for y in range(WAIST + 1):
+        if y + d < H:
+            out[y + d][:] = side[y][:]
+    row = side[WAIST + 1]
+    for x in range(W):                                # the coat tails just below the belt
+        if row[x] not in (0, INK):
+            out[22][x] = row[x]
+    xs = [x for x in range(W) if out[21][x] not in (0, INK)]
+    fx = max(1, (xs[0] if xs else 4) - 3)             # the front knee, ahead of the body
+    for x in range(fx, fx + 4):
+        out[21][x] = trouser                          # the thigh, level
+    out[22][fx] = trouser; out[22][fx + 1] = trouser  # the shin
+    for x in range(fx - 1, fx + 3):
+        out[23][x] = boot                             # the planted boot
+    bx = (xs[-1] if xs else 11) - 1
+    out[23][bx - 2] = trouser; out[23][bx - 1] = trouser   # the back knee on the ground
+    for x in range(bx, min(W - 1, bx + 3)):
+        out[23][x] = boot                             # the back boot trailing
+    return _outline(out)
+
+
+def kneel_up(down, side, up):
+    """Up view (back to the camera), on one knee: torso KNEEL_DROP px lower, the coat tails on the ground and the
+    soles of both boots showing under them."""
+    feet = _feet_row(up)
+    trouser, boot = _leg_cols(up, feet)
+    out = _blank()
+    d = KNEEL_DROP
+    for y in range(WAIST + 1):
+        if y + d < H:
+            out[y + d][:] = up[y][:]
+    row = up[WAIST + 1]
+    xs = [x for x in range(W) if row[x] not in (0, INK)]
+    if xs:
+        x0, x1 = xs[0], xs[-1]
+        for x in range(x0, x1 + 1):
+            out[22][x] = row[x]
+        mid = (x0 + x1) // 2
+        for x in (mid - 3, mid - 2, mid + 2, mid + 3):
+            if 0 <= x < W:
+                out[23][x] = boot
     return _outline(out)
 
 
@@ -343,6 +413,19 @@ def pose_frames(name, frames):
         import hoarfrost_field
         builders = [hoarfrost_field.sit if b.__name__ == 'sit' else b for b in builders]
     return [_canvas(b(down, side, up)) for b in builders]
+
+
+KNEEL_FACING_SHEETS = ('mira', 'osk', 'pell', 'tamsin')
+
+
+def kneel_dir_frames(name, frames):
+    """The kneel's up and side frames (sprites.py KneelDirFrame), or [] if the sheet has no kneel or draws its
+    own frames (the Hoarfrost). frames: the sheet's shipped frames (down 0-2, up 3-5, left 6-8)."""
+    if name not in KNEEL_FACING_SHEETS:      # the sprite banks are full: the party only (the scripts kneel the
+        return []                            # player 12 times, Pell and Tamsin once; NPC kneels stay down view)
+    down, up, side = frames[0].px, frames[3].px, frames[6].px
+    sidef = wolf_kneel if name in WOLF_SHEETS else kneel_side
+    return [_canvas(kneel_up(down, side, up)), _canvas(sidef(down, side, up))]
 
 
 def pose_table(sheet_names):

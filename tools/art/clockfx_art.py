@@ -570,6 +570,43 @@ def preview(path):
     img.resize((800, 520), Image.NEAREST).save(path)
 
 
+# Art r29 (a dark 8x8 notch by the XII lamp stayed unlit in the bloom): the heart's palette 7 (Tileset.unify, the
+# tiles that mix the dial with the stands, the chair or the wall) holds copies of the dial's colours, and their slots
+# move whenever any mixed tile changes (r29's 1 px lamp shift swapped 112+7 and 112+8, so the gold copies stopped
+# blooming and the stands' dark outline bloomed instead). So the bloom table is built here from the tileset's own
+# palette: each dial colour of palette 6, then every palette 7 slot holding the same colour, then, for a dial colour
+# with no exact copy, the nearest palette 7 colour within one step a channel (the chapter band's (5,4,4) lands on
+# (5,3,3) in the mixed tiles: the notch). BL_SNAP holds 12 rows (clk_tbl's 32 bytes, BL_HIST after them).
+BLOOM_ROWS = [(11, 0, 15, 3),        # the hub halo and minute track (slot, ring, reach in sixteenths, BloomTgt row)
+              (10, 1, 13, 0),        # the sunburst
+              (9, 2, 12, 0),         # the chapter ring band
+              (6, 3, 14, 0),         # the bars, numerals, bezel
+              (7, 3, 16, 0),
+              (8, 3, 5, 0)]          # the face's ground, a little
+BLOOM_MAX = 12
+
+
+def bloom_tab(pal_path=os.path.join(ROOT, 'build', 'gfx', 'ts_clock_face.pal')):
+    import struct
+    d = open(pal_path, 'rb').read()
+    v = struct.unpack('<%dH' % (len(d) // 2), d)
+    p6, p7 = v[5 * 16:6 * 16], v[6 * 16:7 * 16]        # the file holds CGRAM palettes 1-7
+    rgb = lambda c: (c & 31, (c >> 5) & 31, (c >> 10) & 31)
+    rows, used = [], set()
+    for (slot, ring, reach, tgt) in BLOOM_ROWS:
+        rows.append((96 + slot, ring, reach, tgt))
+        copies = [j for j in range(1, 16) if p7[j] == p6[slot] and j not in used]
+        if not copies:
+            c = rgb(p6[slot])
+            near = [j for j in range(1, 16) if j not in used and max(abs(a - b) for a, b in zip(rgb(p7[j]), c)) <= 1]
+            copies = near[:1]
+        for j in copies:
+            used.add(j)
+            rows.append((112 + j, ring, reach, tgt))
+    assert len(rows) <= BLOOM_MAX, f'bloom table {len(rows)} rows > {BLOOM_MAX} (BL_SNAP)'
+    return rows
+
+
 def main():
     out = os.path.join(ROOT, 'build', 'gfx')
     os.makedirs(out, exist_ok=True)
@@ -587,6 +624,8 @@ def main():
           f'HOUR_R0 = {HOUR_R0}', f'HOUR_NK = {len(hour_ks())}',
           'HourTab:', db(hour_tab(), HOUR_ROWS + 1), 'HourChr:', db(hour_chr()),
           f'HAND_XN = {len(EXACT_TILES)}', 'HandXChr:', db(exact_chr()), 'HandXTipChr:', db(exact_chr(True))]
+    bt = bloom_tab()
+    L_ += [f'BLOOM_N = {len(bt)}', 'BloomTab:'] + [f' .db {a}, {b}, {c}, {d}' for (a, b, c, d) in bt]
     open(os.path.join(out, 'clockfx.asm'), 'w').write('\n'.join(L_) + '\n')
     preview(os.path.join(out, 'clockfx_bob.png'))
     hands_preview(os.path.join(out, 'clockfx_hands.png'))

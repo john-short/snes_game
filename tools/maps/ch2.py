@@ -606,6 +606,7 @@ def flats():
     pic(m, 'whale', 24, 34)
     pic(m, 'smack', 31, 5)
     pic(m, 'smack', 13, 46)
+    m.sign(30, 16, 'f_buoy')                            # playtest p03: six A presses, no answer
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
 
     damp_patches(m, [('damp_a', 26, 31, 0), ('damp_b', 35, 26, 0),               # round the west pools
@@ -722,6 +723,12 @@ def gallow_town():
     m.npc(32, 22, 'sailor', 'down', 'still', 'g_sailor')           # 8 the Merrow's mate, over her
     m.npc(24, 11, 'villager_m2', 'down', 'still', 'g_ropeseller')  # 9 by his coils
     m.sign(26, 11, 'g_notice')
+    # things that look usable answer (playtest p03: shut doors read as broken, the pump drew A presses)
+    m.sign(21, 13, 'g_pump')
+    for (x, y, sc) in ((3, 5, 'g_shut_loft'), (4, 5, 'g_shut_loft'), (25, 5, 'g_shut_house'),
+                       (32, 5, 'g_shut_bonded'), (33, 5, 'g_shut_bonded'), (37, 5, 'g_shut_cottage'),
+                       (41, 5, 'g_shut_note'), (43, 5, 'g_shut_smoke'), (1, 13, 'g_shut_shed')):
+        m.sign(x, y, sc)
     m.chest(2, 16, 'gold', 80)
     for x in GALLOW_STAIRS:                            # down the harbour stairs to the harbour floor
         for y in (24, 25):
@@ -744,6 +751,15 @@ def gallow_harbour():
     m.npc(8, 31 - dy, 'osk', 'left', 'still', 'g_osk', 'unless OSK_JOINED')   # 1
     m.npc(6, 33 - dy, 'varrin', 'right', 'still', 'g6_shipwright', 'if S6_TOLD')   # Ch6: Kell by the Gristle's mooring
     m.chest(46, 35 - dy, 'kelp_wrap')
+    # the boats and the launch answer (playtest p03: he checked the Gristle's hull and the rope team, got nothing)
+    for x in range(15, 21):
+        m.sign(x, 7, 'g_launch')                     # its rope team strides in place until the Corvane scene
+    for x in (1, 2, 3, 5, 6):
+        m.sign(x, 9, 'g_gristle')
+    for x in range(9, 14):
+        m.sign(x, 14, 'g_hulk')
+    for x in range(30, 37):
+        m.sign(x, 8, 'g_brig')
     for x in range(18, 31):
         m.warp(x, 37 - dy, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
     for x in GALLOW_STAIRS + (14,):                    # up the stairs (and the ladder) to the quay
