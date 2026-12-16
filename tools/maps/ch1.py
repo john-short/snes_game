@@ -189,52 +189,45 @@ def tolle_house():
     pic(m, 'hearth', 3, 2)
     m.set(5, 2, 'herbs'); m.set(6, 3, 'jars'); m.set(7, 2, 'pans')
     m.set(9, 2, 'win'); m.set(11, 2, 'clock')
-    m.set(9, 3, 'shelf_top'); m.set(9, 4, 'shelf_bot')
     m.set(12, 2, 'wstairs3_t'); m.set(12, 3, 'wstairs3_m'); m.set(12, 4, 'wstairs3_b')
     m.rect(4, 6, 5, 3, 'rug')
     m.block(5, 7, [['table_l', 'table_meal', 'table_r']])
     m.set(5, 8, 'chair'); m.set(7, 8, 'chair'); m.set(6, 6, 'stool')
     # a keeper's house: lamp oil, wick rope and a spare lens wheel by the stair, not an inn's stores
     m.set(11, 9, 'barrel'); m.set(12, 9, 'oilcans'); m.set(12, 10, 'rope'); m.set(11, 10, 'wheel')
-    m.set(3, 10, 'plant'); m.set(12, 6, 'pot'); m.set(3, 5, 'basket')
     m.set(9, 6, 'floor_lit')
-    m.warp(12, 4, 'tolle_2f', 12, 5, 'down')
-    m.sign(9, 4, 'h_shelf')
+    m.warp(12, 4, 'tolle_2f', 12, 6, 'down')
+    # onboarding (docs/ONBOARDING.md): few free-standing props, each one answers with something worth
+    # knowing; the kitchen things and the clock stay in the wall band as scenery
     m.sign(3, 3, 'h_hearth'); m.sign(4, 3, 'h_hearth')
-    # everything a new player tries in the first rooms answers (playtest r1: the first objects they
-    # pressed A on said nothing, so they decided only people could be talked to and missed the note)
     for x in (5, 6, 7):
         m.sign(x, 7, 'h_table')
     m.sign(5, 8, 'h_table'); m.sign(7, 8, 'h_table'); m.sign(6, 6, 'h_table')
-    m.sign(11, 3, 'h_clock')
-    m.sign(5, 3, 'h_kitchen'); m.sign(6, 3, 'h_kitchen'); m.sign(7, 3, 'h_kitchen')
     for xy in ((11, 9), (12, 9), (12, 10), (11, 10)):
         m.sign(*xy, 'h_stores')
-    m.sign(3, 10, 'h_plant'); m.sign(12, 6, 'h_plant'); m.sign(3, 5, 'h_basket')
     m.write()
     # upper floor: Mira's corner (left) and Father's (right)
-    m = Map('tolle_2f', 'interior', 15, 13, 'void', music='SONG_HOME', title='Tolle House')
-    room(m, 2, 4, 11, 7)
+    m = Map('tolle_2f', 'interior', 15, 11, 'void', music='SONG_HOME', title='Tolle House')
+    room(m, 2, 4, 11, 5)          # a small room: nothing in it is filler (ONBOARDING P1.2)
     m.set(4, 2, 'pic'); m.set(7, 2, 'win'); m.set(10, 2, 'chart'); m.set(11, 3, 'jars')
-    m.set(12, 4, 'wstairs_down')
+    m.set(12, 4, 'wstairs2_t'); m.set(12, 5, 'wstairs2_b')     # the stairwell: two cells, rails
     m.set(3, 4, 'bed_top'); m.set(3, 5, 'bed_bot')
     m.set(4, 4, 'dresser_shells'); m.set(5, 3, 'wardrobe_top'); m.set(5, 4, 'wardrobe_bot')
-    m.set(7, 3, 'shelf_top'); m.set(7, 4, 'shelf_bot')
     m.set(9, 4, 'bedr_top'); m.set(9, 5, 'bedr_bot')
     m.set(10, 4, 'desk'); m.set(11, 4, 'chair')
-    m.rect(4, 7, 3, 2, 'rug_c'); m.set(3, 9, 'plant')
-    m.set(11, 9, 'trunk'); m.set(12, 9, 'crate'); m.set(8, 9, 'lamp')
-    m.set(7, 6, 'floor_lit')
-    m.warp(12, 4, 'tolle_1f', 12, 5, 'down')
+    m.rect(4, 7, 3, 2, 'rug_c')
+    m.warp(12, 5, 'tolle_1f', 12, 5, 'down')
+    # onboarding (docs/ONBOARDING.md): seven things to touch, each telling something; the rest is wall band
     m.sign(10, 4, 'h_father_desk')
     m.sign(9, 4, 's6_hob_bed'); m.sign(9, 5, 's6_hob_bed')
     m.sign(4, 4, 'h_dresser')
     m.sign(3, 4, 'h_mira_bed'); m.sign(3, 5, 'h_mira_bed')
-    m.sign(5, 4, 'h_wardrobe'); m.sign(7, 4, 'h_books'); m.sign(11, 4, 'h_chair')
-    m.sign(3, 9, 'h_plant'); m.sign(8, 9, 'h_lamp')
-    m.sign(11, 9, 'h_trunk'); m.sign(12, 9, 'h_glass')
-    # the stair head: not out of the house before the note is read (Mira sees it herself)
-    m.trigger(12, 5, 'h_stair_note', 'unless NOTE')
+    m.sign(5, 4, 'h_wardrobe'); m.sign(11, 4, 'h_chair'); m.sign(7, 3, 'h_window')
+    # Father's note (ONBOARDING C3): a bright paper on the desk that stirs in the draught (actor 1, move
+    # `face`). Reach the stair head without it and the draught carries it onto the top step, where it
+    # blocks the way until it is picked up (h_note_blow; no words)
+    m.npc(10, 4, 'note', 'down', 'face', 'h_note', 'unless NOTE')
+    m.trigger(11, 5, 'h_note_blow', 'unless NOTE'); m.trigger(12, 6, 'h_note_blow2', 'unless NOTE')
     m.init = 'h_wake'
     m.write()
 
@@ -328,7 +321,8 @@ def lighthouse_maps():
     m.set(3, 8, 'stairs_down')                # hidden until the floor gives way
     m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
-    m.npc(3, 8, 'crates', 'down', 'still', 'l_crates', 'unless TRAPDOOR')
+    m.npc(3, 8, 'crates_lh', 'down', 'still', 'l_crates', 'unless TRAPDOOR')   # toppled (faces up) after the thrum
+    m.init = 'l_base_init'
     m.npc(9, 9, 'lantern', 'down', 'still', 'l_shrine')   # keepers' shrine: heal + save before the cave
     m.write()
     # stair room: the keeper's bunk and logbook
@@ -540,6 +534,11 @@ def gull_cave():
     m.set(33, 27, 'floor'); m.set(34, 27, 'floor')
     m.chest(7, 22, 'tonic', 2)
     m.chest(20, 8, 'gold', 40)
+    # the first fight down here is always one Cave Bat, met leaving the ladder's chamber (ONBOARDING
+    # C10: a safe first try at Fight and Glimmer before the mixed groups)
+    for x in range(2, 11):
+        if str(m.get(x, 6)).split('+')[0] in ('floor', 'floor2', 'floor3', 'pebbles', 'shells', 'kelp'):
+            m.trigger(x, 6, 'g_first_bat', 'unless G1_BAT')
     # floor 1's identity: daylight through cracks in the roof, gulls nesting,
     # a wrecked rowboat, and a sign that Father came this way
     for (x, y) in ((5, 5), (17, 10), (30, 12), (32, 23)):

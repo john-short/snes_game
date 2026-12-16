@@ -59,10 +59,33 @@ script h_wake
   if CH5_END -> s6
   if WOKE -> done
   setflag WOKE
+  # the same night (ONBOARDING C1): Hob comes up with his lantern, leaves the note on his
+  # desk, stands by his sleeping daughter, and goes down the stairs. Names Mira, shows the
+  # note being left and the stairs being used, and tells the player nothing.
+  hide 1
+  tint night
+  spawn 10 hob 12 5 down
+  wait 20
+  fadein
+  wait 30
+  move 10 down left left up face_up
+  wait 30
+  show 1
+  wait 40
+  move 10 down left left left left left left up face_left
+  wait 50
+  text "Hob: Sleep, Mira. I'll be back before you wake."
+  wait 40
+  move 10 down right right right right right right right right up
+  hide 10
+  wait 30
+  fadeout
+  tint off
+  wait 60
   fadein
   wait 20
   text "Mira: Mm... the storm's over? It's so quiet.\pNo waves at all."
-  move player right face_down
+  move player right face_up
   emote player question 50
   text "Mira: Father? He'd usually be singing by now. Maybe he's still up at the lamp."
   text "Mira: He sings that song to the lamp every morning, and he's never once taught me the words. 'When the lamp's yours,' he says."
@@ -84,30 +107,31 @@ pinned:
   text "A shell comb and a stack of Father's sea charts. The Varrin reef chart is missing from the pile."
   end
 
-script h_father_desk
-  if NOTE -> again
-  setflag NOTE
+script h_note
   sfx confirm
+  hide self
+  setflag NOTE
   text "A note in Father's square hand:"
   text "\"Mira - the lamp died in the night, and no storm did that. Gone up to look. Don't follow. - H\""
   text "Mira[happy]: \"Don't follow.\" He knows me better than that."
   text "Mira[angry]: Seventeen years in a lighthouse, and he's never let me past the lamp-room door after dark. Not this time, Father."
   end
-again:
-  text "\"Gone up to look. Don't follow. - H\"\pThe ink is smudged, as if written in a hurry."
-  end
 
-script h_shelf
-  text "Jars of lamp oil, wick thread and a tin of Father's peppermints."
+script h_father_desk
+  text "Father's desk: tide tables, a cold cup, and the logbook open at last night. The last line just says LAMP OUT, pressed so hard the nib tore the page."
   end
 
 script h_hearth
   text "The fire has been banked with ash to burn low. Father only does that when he expects to be gone a long while."
   end
 
-# Everything a new player presses A on in the first two rooms answers, so they learn
-# that things can be looked at before the note matters (playtest r1). Lines that say
-# Father is away have a later branch: the house is visited again in Chapter 6.
+# Tolle House is the training room (docs/ONBOARDING.md): a few free-standing things,
+# every one answers with something worth knowing. Lines that say Father is away have a
+# later branch: the house is visited again in Chapter 6.
+script h_window
+  text "Through the salt-crusted glass: Brindle harbour, and no water in it. The boats lie on their sides in the mud like dropped toys."
+  end
+
 script h_mira_bed
   text "Mira's bed, the blanket kicked half off. The tower creaked all night in the storm, and then, near dawn, it went very still."
   end
@@ -120,36 +144,12 @@ gone:
   text "Mira's coats on one side. On Father's side, an empty peg. His good keeper's coat is gone."
   end
 
-script h_books
-  text "Tide tables going back forty years, three lamp manuals, and a seabird book Mira coloured in when she was six."
-  end
-
 script h_chair
   ifnot CH5_END -> pushed
   text "Father's chair, tucked in square under the desk again."
   end
 pushed:
   text "Father's chair, shoved back from the desk and left crooked. He got up in a hurry."
-  end
-
-script h_plant
-  text "A pot of sea thrift, Mother's flower. Father keeps it alive through every winter."
-  end
-
-script h_lamp
-  ifnot CH5_END -> cold
-  text "A brass reading lamp, trimmed and full of oil."
-  end
-cold:
-  text "Father's brass reading lamp, cold. He lights it every morning before he goes up the tower. Not today."
-  end
-
-script h_trunk
-  text "Father's sea trunk. Oilskins, spare wick and a tin whistle nobody has played in years. The lid sticks, like always."
-  end
-
-script h_glass
-  text "A crate of lamp glass packed in straw: spare panes for the lantern, in case the wind ever breaks one."
   end
 
 script h_table
@@ -160,29 +160,28 @@ laid:
   text "Breakfast laid for one: bread, a heel of cheese and a mug of tea gone cold. Father set it out before he left."
   end
 
-script h_clock
-  text "The kitchen clock, ticking along as if nothing has happened."
-  end
-
-script h_kitchen
-  text "Dried herbs, a row of jars and the big black pan that only comes out for fish stew."
-  end
-
 script h_stores
   text "Keeper's stores: a barrel of lamp oil, cans of more, wick rope, and a spare lens wheel wrapped in sacking."
   end
 
-script h_basket
-  text "A basket of net floats waiting to be mended. Mira was meant to do them yesterday."
+# The stair head, until the note is read (ONBOARDING section 3): no words. The draught
+# up the stairwell lifts the note off the desk and drops it on the top step, where it
+# blocks the stair until the player picks it up. Actor 1 = the note (tolle_2f).
+script h_note_blow
+  if NOTE_BLOWN -> done
+  setflag NOTE_BLOWN
+  sfx miss
+  move 1 down down right right up face_down
+done:
   end
 
-# The stair head, until the note is read: Mira sees it herself, in passing.
-script h_stair_note
-  emote player excl 40
-  wait 30
-  text "Mira: Hold on. There's a paper on Father's desk. He never leaves the desk untidy."
-  move player left2
-  move player face_up
+# the same from the stair foot (12,6): the paper skirts round the other way
+script h_note_blow2
+  if NOTE_BLOWN -> done
+  setflag NOTE_BLOWN
+  sfx miss
+  move 1 down right right face_down
+done:
   end
 
 # ---- Brindle: signs ----
@@ -477,22 +476,35 @@ script l_lamp_scene
   emote player question 50
   text "Mira[sad]: Father? ...He's not here."
   text "Mira[surprised]: The lens... it's split in two. What could do that?"
+  # ONBOARDING C4: the world acts, Mira only reacts. The crash and the toppled crates
+  # downstairs (l_base_init) are left for the player to connect.
+  shake 20
+  sfx rumble
+  wait 40
+  sfx thud
   shake 12
-  sfx hit
   emote player excl 40
-  text "A deep thrum rises through the floor, like something huge turning over far below."
-  text "Mira[surprised]: There's a draught coming up the stairs. From underneath the tower?\pThe storeroom! Under all those crates."
+  wait 20
+  text "Mira[surprised]: That came from below the tower."
 done:
+  end
+
+script l_base_init
+  if LAMP_SEEN -> fell
+  end
+fell:
+  move 1 face_up
   end
 
 script l_crates
   if LAMP_SEEN -> shove
+  move 1 face_down
   text "Stacked crates of lamp oil and spare wicks. Two crates are missing: Father took oil with him."
   end
 shove:
-  text "The thrum has toppled the crates across the floor. Cold air whistles up from somewhere beneath them."
+  text "The crates have come down in a heap. Cold air whistles up through the boards beneath them."
   emote player sweat 50
-  text "Mira braces her shoulder against the heap..."
+  text "Mira drags them aside..."
   sfx hit
   hide self
   setflag TRAPDOOR
@@ -521,6 +533,14 @@ script g_shrine
   choice -> no
   save
 no:
+  end
+
+script g_first_bat
+  if G1_BAT -> done
+  setflag G1_BAT
+  sfx encounter
+  battle bat1
+done:
   end
 
 script g_oilcan
@@ -629,7 +649,7 @@ done:
 
 script g_exit
   if JOURNAL -> out
-  text "Mira[happy]: Daylight! ...But Father came this way for a reason. I should search the den first."
+  text "Mira[sad]: Daylight... But Father came this way for a reason."
   move player up
   end
 out:
