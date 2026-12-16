@@ -395,51 +395,74 @@ def the_warden(variant='warden'):
     p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
     p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
-    if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
-        p.blob(cx + 1, 32, 7.2, 8.7, [3, 3])                       # r6: a soft edge, not a dark mask ring (r8: warm
-        # brass, fixed like the face, so she stands off the cream dial at every verse)
+    if variant == 'song':
         for y in range(57, 86):
             xl = 40 - (y - 56) * 6 / 30.0
             xr = 64 + (y - 56) * 6 / 30.0
             p.set(xl - 1, y, 8); p.set(xr + 1, y, 8)
+    # Ch8 art r29 (the sung face still read small and minimal, 3/3): her head is drawn 1.3x about the chin, so
+    # the face is ~17 px tall at 1x with room for lids, lashes, cheek and fringe
+    k = 1.3 if variant == 'song' else 1.0
+    ax, ay = cx + 1, 40
+
+    def T(x, y):
+        return ax + (x - ax) * k, ay + (y - ay) * k
+
+    def S(x, y, c, w=1):                     # a feature mark: w px wide at the head's scale
+        X, Y = T(x, y)
+        for i in range(max(1, int(round(w * k)))):
+            p.set(round(X) + i, round(Y), c)
+
+    def L(x0, y0, x1, y1, c):
+        (a0, b0), (a1, b1) = T(x0, y0), T(x1, y1)
+        p.line(a0, b0, a1, b1, c)
+
+    if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
+        X, Y = T(cx + 1, 32)
+        p.blob(X, Y, 7.2 * k, 8.7 * k, [3, 3])                     # r6: a soft edge, not a dark mask ring (r8: warm
+        # brass, fixed like the face, so she stands off the cream dial at every verse)
     # sprite review r8 P2-5 (the verse tint turned her face blue, then beige): the sung face is painted in the
     # colours the verses leave alone, warm cream lit pale gold, so only the robe changes; r25: no strands over it
     # Ch8 art r26 (the face had little contrast on the cream dial): a dark brass edge, a pale gold face shaded
     # warm on the far side, dark lids, brows and mouth
-    p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13] if variant != 'song' else [5, 6, 6, 7], rim=6)
-    p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
-    for k in range(4 if variant != 'song' else 3):                  # brass-wire hair falling behind, lit strands
-        x0 = cx - 5 + k * 2 if variant != 'song' else cx - 7 + k
-        p.line(x0, 26, x0 - 4, 42, 4 if k % 2 else 5)
-    p.line(cx - 4, 25, cx + 5, 24, 6); p.set(cx - 6, 30, 6)
+    X, Y = T(cx + 1, 32)
+    p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [5, 6, 6, 7], rim=6)
+    p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], 5)
+    for kk in range(4 if variant != 'song' else 3):                 # brass-wire hair falling behind, lit strands
+        x0 = cx - 5 + kk * 2 if variant != 'song' else cx - 7 + kk
+        L(x0, 26, x0 - 4, 42, 4 if kk % 2 else 5)
+    L(cx - 4, 25, cx + 5, 24, 6); S(cx - 6, 30, 6)
     if variant == 'warden':                                         # the Warden: eyes open, cold
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
     else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
         for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
-            p.set(ex, 32, 2); p.set(ex + 1, 32, 2)                  # (r25: three-pixel arcs read as spectacles)
-            p.set(ex, 30, 4); p.set(ex + 1, 30, 4)                  # r26: soft brows, dark lids for contrast
-        p.set(cx + 4, 38, 5)                                        # r24 (blotchy): one soft chin shade, no more
-    p.set(cx + 5, 34, 14 if variant != 'song' else 6)               # nose shade
+            S(ex, 32, 2, 2)                                         # (r25: three-pixel arcs read as spectacles)
+            S(ex, 30, 4, 2)                                         # r26: soft brows, dark lids for contrast
+        S(cx + 4, 38, 5)                                            # r24 (blotchy): one soft chin shade, no more
+    S(cx + 5, 34, 14 if variant != 'song' else 6)                   # nose shade
     if variant == 'song':                                           # singing: the mouth open, a soft round O
-        p.set(cx + 4, 36, 3); p.set(cx + 4, 37, 2)
+        S(cx + 4, 36, 3); S(cx + 4, 37, 2)
         # Ch8 art r28 (a flat oval with dash eyes): form for the sung face. The far cheek and jaw in shade, a lit
         # cheek and nose bridge toward the dial light, a fringe dipping onto the brow, a lock of hair framing the
         # far side, lashes under the lids
         for y in range(29, 39):
-            p.set(cx - 4 + (1 if y > 36 else 0), y, 5)
+            S(cx - 4 + (1 if y > 36 else 0), y, 5)
         for x in range(cx - 2, cx + 4):
-            p.set(x, 39, 5)
-        p.set(cx + 7, 34, 7); p.set(cx + 6, 35, 7); p.set(cx + 6, 33, 7)
-        p.set(cx + 5, 32, 7)
-        p.poly([(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)], 4)
-        p.line(cx - 6, 28, cx - 6, 39, 4); p.line(cx - 5, 30, cx - 5, 37, 3)
+            S(x, 39, 5)
+        S(cx + 7, 34, 7); S(cx + 6, 35, 7); S(cx + 6, 33, 7)
+        S(cx + 5, 32, 7)
+        p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 4)
+        L(cx - 6, 28, cx - 6, 39, 4); L(cx - 5, 30, cx - 5, 37, 3)
         for ex in (cx + 1, cx + 5):
-            p.set(ex, 33, 4)
+            S(ex + 1, 33, 4)                                        # r29: a lash under each lid's outer end
+        S(cx + 3, 35, 7)                                            # r29: a lit lip line above the mouth
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
-    p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
-    p.set(cx + 1, 16, 13)
+    X, Y = T(cx + 1, 18)
+    p.blob(X, Y, 3.4, 2.0, BR)                                      # a keeper's lamp-crown
+    X, Y = T(cx + 1, 16)
+    p.set(X, Y, 13)
     if variant == 'song':
         # Orla held in the machine (phase 3): iron clamps shut over her wrists, cables from the dial into her
         # back and collar, the kept lights crowding to the surface of her
@@ -596,7 +619,8 @@ _ARM_OFS = _ARM_BOTTOM - _ARM_H          # screen y = canvas y + _ARM_OFS (canva
 _ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/colour per arm")
     'brass': ['#2c120c', '#5a2414', '#8c3c20', '#c06438', '#eaa474'],   # copper
     'frost': ['#16243c', '#2c4a72', '#4a78a8', '#80acd4', '#c8e6f8'],   # rimed steel
-    'iron':  ['#2a2e3a', '#4c5262', '#76808e', '#a4adba', '#dce2ec'],   # pale gunmetal (r20: the dark one sank into the backdrop)
+    'iron':  ['#10302a', '#1e5446', '#2e8068', '#58b490', '#b0e8cc'],   # verdigris bronze (r29: grey gunmetal blended
+    # into the grey pillar behind it; r20: a dark one sank into the backdrop)
     'glass': ['#22163a', '#46306e', '#6e58a8', '#a090d8', '#e0d8fc'],   # violet glass
 }
 

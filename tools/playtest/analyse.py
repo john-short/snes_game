@@ -6,6 +6,8 @@ combined JSON {"session": {...}, "chunks": [...]}. Pass every file; the tool sor
 
     python3 tools/playtest/analyse.py SID FILE... [--out DIR] [--replay] [--every 30] [--idle 5]
 
+--notes FILE...: his snapshots (db_list notes as_file); listed first in the report, pictures in DIR/notes/.
+
 Writes DIR/report.md (default /mnt/project-files/playtest/recordings/SID/):
   - summary: real time, frames, pauses, buttons used, input device
   - route: every map visit with its real time and the tiles walked, plus route_<map>.png over build/maps_png
@@ -130,6 +132,24 @@ class Rec:
         return dict(zip(['frame'] + self.names, best)) if best else {}
 
 
+def load_notes(sid, paths):
+    """Snapshot docs the bench saves at notes/<sid>-<nn> (picture + his drawing + comment), from db_list/db_get
+    as_file JSON lines ({id, data}) or plain JSON; only this session's, in order."""
+    notes = []
+    for p in paths:
+        for line in open(p):
+            if '{' not in line:
+                continue
+            try:
+                o = json.loads(line[line.index('{'):])
+            except ValueError:
+                continue
+            d = o.get('data', o) if isinstance(o, dict) else None
+            if isinstance(d, dict) and d.get('sid') == sid and 'img' in d:
+                notes.append(d)
+    return sorted({n['n']: n for n in notes}.values(), key=lambda n: n['n'])
+
+
 def fmt_t(s):
     return f'{int(s // 60)}:{s % 60:04.1f}'
 
@@ -144,6 +164,7 @@ def main():
     ap.add_argument('--idle', type=float, default=5, help='idle threshold, seconds')
     ap.add_argument('--expect', help='expected outcomes file (default: the scenario folder\'s expect.json)')
     ap.add_argument('--moments', type=int, default=8, help='debrief moments to pick')
+    ap.add_argument('--notes', nargs='*', default=[], help='his snapshot docs (db_list notes as_file); written to notes/')
     ap.add_argument('--scenario-dir', help='folder with lantern.sfc/.sym/start.state (default from the session)')
     a = ap.parse_args()
 
@@ -211,6 +232,21 @@ def main():
     if session.get('comment'):
         P('\n## Their note\n')
         P('> ' + session['comment'].replace('\n', '\n> '))
+    notes = load_notes(a.sid, a.notes)
+    if notes:   # his own words: first, before anything we inferred
+        import base64
+        os.makedirs(os.path.join(out, 'notes'), exist_ok=True)
+        P(f'\n## His snapshots ({len(notes)})\n')
+        for n in notes:
+            fn = f'notes/{n["n"]:02d}.jpg'
+            open(os.path.join(out, fn), 'wb').write(base64.b64decode(n['img'].split(',', 1)[1]))
+            w = n.get('watch') or {}
+            where = f'{mname(w.get("map_id"))} {w.get("actor_tx")},{w.get("actor_ty")}' if w else '?'
+            comment = (n.get('comment') or '').strip().replace('\n', ' / ') or '(no comment)'
+            P(f'- #{n["n"]} at {fmt_t(n.get("t_ms", 0) / 1000)} (frame {n.get("frame")}), {where}, '
+              f'{n.get("strokes", 0)} strokes drawn: "{comment}" ![]({fn})')
+    elif a.notes:
+        P('\n- no snapshots from this session in the notes files')
 
     # ---- route ----
     P('\n## Route\n')

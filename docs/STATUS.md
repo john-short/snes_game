@@ -1366,6 +1366,13 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r29 sprite fixes (milestones/ch8-art-r29, Dec 16)
+- Hook Arm limb is verdigris bronze (grey gunmetal blended into the grey pillar behind it).
+- Sung Orla's head is drawn 1.3x about the chin (the_warden `T`/`S`/`L` helpers), so the face is ~17 px tall at 1x,
+  with a lash under each lid and a lit lip line.
+- Her release (`bd_release`) dissolves her upward over 32 frames (`shred 32 2`) before the erase (it was a hard
+  cut), and its glints (`release_spk`) start lower on her robe. Arms are still within x 8-129 (PARTY_ZONE).
+
 ## Ch8 art r28 sprite fixes (milestones/ch8-art-r28, Dec 16)
 - Sung Orla: the face has form (far cheek and jaw shaded, lit cheek, a fringe on the brow, a lock framing the far
   side, lashes), the dial's 3/4/8/9 o'clock ticks are left out behind her, the kept lights live 18 frames (one
@@ -2299,6 +2306,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r20 (review r20 7.2/10 fixes, milestones/cutscene-r20, Dec 16)
+- Vista: the relights start at scale 320 (the 1:1 start showed the world map's coarse blocks) and no longer turn
+  (the 4-step turn read as a tilted glitch). Memory flashbacks cut straight to the sepia tint, no mosaic
+  (`MEM_MOS` 1: 4 px blocks still read as garbage).
+- Ch5 yard climax plays on the open stones south of the barracks (a fade sets the party there): no column against
+  the map's west edge. At the Argus lever Osk stands right behind Mira (his hands over hers), Tamsin at his shoulder.
+- Gull den: Hob's journal lies spilled in front of the heap (10,11; tools/maps/ch1.py), so Mira reads it outside
+  the nest; play_ch1 talks to it from (10,12).
+- Epilogue lines rewritten to what is on screen: Gallow (the Tern's captain and a sailor walk in), Hask (fishing at
+  the edge, Osk looks down at the water), the fort cheer is heard from out of sight; ep_dusk shows the sea lights
+  in the sky circle (`sky 7`) under Mira's look out.
 
 ## Cutscene staging r19 (review r19 7.0/10 fixes, milestones/cutscene-r19, Dec 16)
 - Wreck hold: Osk kneels, Teo gets up on his shoulder, and the two walk to the ladder together (r19: Teo vanished
