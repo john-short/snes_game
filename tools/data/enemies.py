@@ -95,11 +95,12 @@ ENEMIES = [
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
 
     # ---- chapter 2: Dry Flats (lv 4-7) ----
-    E('Mudskipper',   4, 'fish:mud',      (1.0, 1.0, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
+    # playtest p03: solo L6 Mira fell to 29% in two Mudskippers, 4% in Eel + Mudskipper (3 Tonics): hits eased
+    E('Mudskipper',   4, 'fish:mud',      (1.0, 0.8, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
     E('Flats Crab',   5, 'crab:sand',     (1.0, 1.0, 1.5, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
     E('Skua',         5, 'gull:brown',    (0.8, 1.0, 0.8, 0.5, 0.8, 1.5), weak='storm', ai=[(4, 'attack'), (2, 'Peck'), (1, 'Screech')], drop=('Remedy', 16)),
     E('Sand Ray',     6, 'ray:sand',      (1.1, 1.0, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(2, 'attack'), (1, 'Sting')], drop=('Lamp Oil', 20)),
-    E('Stranded Eel', 6, 'eel:grey',      (1.3, 1.1, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
+    E('Stranded Eel', 6, 'eel:grey',      (1.15, 0.95, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
     E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
     # the Halvard
     E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),

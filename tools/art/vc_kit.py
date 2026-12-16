@@ -340,11 +340,23 @@ def to_tileset(scene, ts, prefix, pins=None, report=print):
         ts.palette(p, [(0, 0, 0)] + pals[p])
     cache = {}
 
+    pinned = {c: p for p, cs in (pins or {}).items() for c in cs}
+
     def assign(s):
+        # pinned (colour-cycled) colours: a tile that has them is drawn in their palette, so it cycles; a tile
+        # that hasn't never borrows them as a nearest colour, so it holds still (playtest p03: Gallow's lit
+        # windows were drawn in the lamp-flame colours and flashed with the lamps)
         k = frozenset(s)
         if k not in cache:
-            p, err = best_palette(s, pals)
-            lut = {c: pals[p].index(c) + 1 if c in pals[p] else pals[p].index(nearest_in(c, pals[p])) + 1 for c in s}
+            need = [pinned[c] for c in s if c in pinned]
+            if need:
+                p = need[0]
+                err = sum(0 if c in pals[p] else _d2(c, nearest_in(c, pals[p])) for c in s)
+            else:
+                p, err = best_palette(s, pals)
+            free = [c for c in pals[p] if c not in pinned] or pals[p]
+            lut = {c: pals[p].index(c) + 1 if c in pals[p] and (need or c not in pinned)
+                   else pals[p].index(nearest_in(c, free)) + 1 for c in s}
             cache[k] = (p, err, lut)
         return cache[k]
 
