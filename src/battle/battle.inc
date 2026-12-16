@@ -20,7 +20,6 @@ BF_PHASE   = $0100      ; its second AI table (ai2, half HP) is in use: the chan
 M7_EYET    = $7E8F90    ; the Warden's eye flare: frames left (FX RAM; BtM7Eye in bt_mode7.asm)
 BT_MISSM   = $7E8F94    ; plain/physical hits: misses rolled before the animation (bit per slot, $8000 = valid; BtPreRollMiss)
 BT_TLDT    = $7E8F96    ; a minor enemy's step-out lunge: its column offset in tiles, 0 = home (BtEnemyTileLunge)
-BT_NOPOP   = $7E8F98    ; BtDealDamage shows no number and no flash (a heal burning undead: BtHealBurn's number turns gold)
 BT_HITNOW  = $7E8F92    ; plain attack: resolve at BtAttackAnim's impact frame (BtImpact; FX RAM)
 M7_EYEN    = 28
 

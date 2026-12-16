@@ -661,7 +661,7 @@ BtShowNumberOn:
  sta t0
  lda b_y,x
  sec
- sbc #32                 ; (+4 below: the number's top at b_y - 28)
+ sbc #26                 ; (+4 below: the number's top at b_y - 22, on the hero, not floating over: r14 P1-2d)
  sta t1
  lda #$FFF0               ; the heroes stand in a staggered line: a number that would cover a neighbour's
  sta t3                  ; goes up a row, over the heads (r4's fixed row down for heroes 2 and 4, and r5's
@@ -674,14 +674,9 @@ BtShowNumberOn:
  bne +
  cpx #SLOT_ENEMY*2
  bcs +
- txa
- and #$0002
- beq @ovskip
- lda t1
- sec
- sbc #16                 ; (a row of 16: with the half bounce the rows never touch, r13 P2-1)
- sta t1
- bra @ovskip
+ lda.l MissRowY,x         ; a fixed row per hero (FX review r14 P2-1: rows from each head put Osk's and
+ sta t1                   ; Tamsin's labels 14 px apart, and they stacked while rising): Mira and Osk on the
+ bra @ovskip              ; upper row, Pell and Tamsin (between them, in front) 20 px lower
 +
  ; past any live number it would cover: multi-target hits on enemies standing
  ; close printed "763763" (FX review r5); up to 3 rows
@@ -734,9 +729,9 @@ BtShowNumberOn:
  bcs +
  lda #24
 +
- cmp #233
+ cmp #225                 ; (232 put Tamsin's 3-digit numbers on the screen's right edge, FX review r14 P2-4)
  bcc +
- lda #232
+ lda #224
 +
  sta t0
  lda t1                   ; a hero's number stepped up past the caption box: keep it under (r9)
@@ -940,6 +935,8 @@ BtDrawPopups:
  sta t0
  rts
 
+MissRowY:                 ; hero slot order Mira, Osk, Pell, Tamsin (PartyPosX 160, 212, 186, 238)
+ .dw 72, 72, 92, 92
 PopBounce:
  .db 0, 5, 9, 12, 13, 13, 12, 9, 5, 0, 3, 4, 4, 3, 0, 0
 

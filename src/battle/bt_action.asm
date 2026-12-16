@@ -785,7 +785,7 @@ BtActionEnd:
  .ai16
  phx
  phy
- ldy #36
+ ldy #24                  ; (36 left 30-40 still frames after every plain hit: FX review r14 P1-2)
  ldx #SLOT_ENEMY*2        ; a boss about to die: 18 frames on the number, not 36 (he stood idle ~35 frames
 -                         ; after the killing number: FX review r6 P2-4)
  lda b_fmode,x
@@ -1008,9 +1008,8 @@ BtAttackAnim:
  jsr BtEnemyLunge
  ldx bt_cur
 @contact:
- lda #4
- sta b_flash,x
- lda #5                  ; the blow lands as the flash ends (was 9: the strike pose sat still)
+ ; (no flash on the attacker: its 4-frame white read as it being hit, FX review r14 P1-1, 3/3)
+ lda #3                  ; the blow lands at full reach (was 5 behind a flash, 9 before that)
  jsr BtWait
  ldx bt_cur
  lda b_flags,x
@@ -1078,6 +1077,8 @@ BtAttackAnim:
  bne -
 +
  jsr BtImpact             ; the number and the hero's knock-back land with the spark, at full reach
+ lda #4                   ; hit-stop: it holds the blow a moment before it draws back (FX review r14 P1-2b)
+ jsr BtWait
  jsr BtEnemyBack          ; and back (the lunge), 5 px a frame
  lda #5
  jsr BtWait
@@ -1211,17 +1212,17 @@ BtEnemyLunge:
 
 ; Battle FX review r13 P1-1 (PR 244's two white blinks read as the attacker being hit, 3/3, and the lunge won a
 ; blind A/B 9/9): an enemy sharing its rows with a neighbour can't scroll, so it steps out of its own BG1 cells
-; instead: back one tile (8 f), then two tiles at the party, a tile a frame, held until BtEnemyBack. Its cells
+; instead: back one tile (6 f), then three tiles at the party (r14), held until BtEnemyBack. Its cells
 ; are moved in the map (BtEnemyCells); the neighbours are redrawn under it, so none is dragged or split.
 BtEnemyTileLunge:
  .ai16
  ldx bt_cur
  lda #$FFFF
  jsr BtEnemyCells
- lda #8
+ lda #6
  jsr BtWait
- ldx bt_cur
- lda #0
+ ldx bt_cur               ; FX review r14 P1-2a (16 px read small on back-row foes): three tiles out, the
+ lda #0                   ; first two a frame each, the last after two (an ease into the strike)
  jsr BtEnemyCells
  jsr BtFrame
  ldx bt_cur
@@ -1230,6 +1231,11 @@ BtEnemyTileLunge:
  jsr BtFrame
  ldx bt_cur
  lda #2
+ jsr BtEnemyCells
+ jsr BtFrame
+ jsr BtFrame
+ ldx bt_cur
+ lda #3
  jsr BtEnemyCells
  jsr BtFrame
  ldx bt_cur
@@ -1883,12 +1889,9 @@ BtDealDamage:
  lda #6
  jsr BtWait
 +
- lda.l BT_NOPOP          ; a heal burning undead: its number is already up (BtHealBurn)
- bne +
  lda bt_temp+2
  lsr a
  jsr BtShowNumberOn
-+
  ldx bt_temp+2
  cpx #SLOT_ENEMY*2
  bcs +
@@ -1919,10 +1922,6 @@ BtDealDamage:
  sta b_flash,x
  stz b_shk,x
 @eldone:
- lda.l BT_NOPOP
- beq +
- stz b_flash,x
-+
  jsr BtElemSfx
  jsr BtM7Hurt            ; (the Warden's Mode 7 face: knocked back and twisted, sprite review r5)
 ++
@@ -2013,10 +2012,7 @@ BtHeal:
  and #BF_UNDEAD
  beq +
  jsr BtHealBurn
- jsr BtDealDamage
- lda #0
- sta.l BT_NOPOP
- rts
+ jmp BtDealDamage
 +
  jsr BtAddHp
  rts
@@ -2026,39 +2022,9 @@ BtHeal:
 ; The spawn reads bt_targets, so a one-target list stands in for the beat (multi-target heals skip allies).
 BtHealBurn:
  .ai16
- ; the heal lands first: a green number as on any ally, held, then it flips to the burn (FX review r12 P1-1:
- ; 3 of 3 readers saw a monk hurting its brother; no text: John teaches by play)
- lda #1
- sta bt_heal
- lda bt_temp+2
- lsr a
- jsr BtShowNumberOn
- stz bt_heal
- ; ... and that same number turns gold in place as the burn takes it: no second number, no white flash
- ; (FX review r13 P1-3: the green number, then a gold one with a hit flash, read as heal-then-hurt, 3/3)
- lda #16                  ; (past its bounce: it sits still from here)
- jsr BtWait
- ldx #0
--
- lda pop_t,x
- beq +
- lda pop_val,x
- cmp bt_dmg
- bne +
- lda pop_pal,x
- cmp #(PAL_FX << 9) | $3000
- bne +
- lda #(4 << 9) | $3000    ; weakness gold
- sta pop_pal,x
- lda #POP_FRAMES - 16
- sta pop_t,x
-+
- inx
- inx
- cpx #16
- bne -
- lda #1
- sta.l BT_NOPOP           ; BtDealDamage: no number, no flash (the recoil and SFX_WEAK stay)
+ ; no green number at all: the light sears it (FX_BURN: flames, embers, a hiss), then BtDealDamage shows a gold
+ ; weakness number with the hit flash and recoil, as any fire hit (FX review r14 P1-3: a green number turning gold
+ ; still read as a heal hurting an ally, 3/3; no caption: John's no-mechanics-text rule)
  lda #1
  sta.l BT_ELFX
  lda bt_ntargets

@@ -727,7 +727,8 @@ FX['lighthouse'] = S(
     # the stage dims everywhere but the turning rays (on pale backdrops an added colour
     # saturates and the rays vanish: presentation review r2 P1)
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 3, 1, 0),
-    ('tint', SUB_STAGE, CW_OUT, 11, 11, 7, 8), ('spawn', 'heal_up'), ('wait', 18),
+    # (r14 P1-4: 11,11,7 in 8 frames read as hard dark boxes as the rays opened, 3/3: lighter, over 16)
+    ('tint', SUB_STAGE, CW_OUT, 7, 7, 4, 16), ('spawn', 'heal_up'), ('wait', 18),
     ('spawn', 'heal_glow'), ('wait', 30), ('untint', 10), ('wait', 10), ('winoff',),
     ('pose', 0), ('end',))
 FX['revive'] = S(
@@ -829,8 +830,9 @@ FX['prism'] = S(
     ('wait', 14), ('flash', 10, 4), ('hitflash', 10), ('wait', 14), ('untint', 10), ('wait', 8),
     ('winoff',), ('end',))
 FX['flare'] = S(
-    ('sfx', 'SHIMMER'), ('flash', 12, 1), ('wait', 3), ('flash', 6, 2), ('wait', 7), ('spawn', 'glim_spk'),
-    ('wait', 16), ('end',))   # 2 white frames then a softer pulse: 10 full-white frames hid the arms (FX review r10)
+    ('sfx', 'SHIMMER'), ('tint', ADD_STAGE, CW_ALL, 9, 9, 7, 3), ('wait', 4), ('untint', 9), ('spawn', 'glim_spk'),
+    ('wait', 16), ('end',))   # (r10: 10 full-white frames hid the arms; r14 P1-4: the 1-frame 'flash' showed as a
+    # hard pale rectangle over 3/4 of the stage, 3/3 read a glitch: a warm swell that rises over 3 frames instead)
 FX['flame_e'] = S(
     ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('wait', 14), ('spawn', 'fireburst'),
     ('hitflash', 8), ('wait', 16), ('cycle', 0), ('end',))
@@ -1059,11 +1061,12 @@ FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top b
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
 FX['victory'] = S(('spawn', 'glim_up'), ('wait', 12), ('spawn', 'glim_spk'), ('wait', 12), ('end',))   # (r6 P2-4: 50-80 empty frames before Victory)
-FX['burn'] = S(   # a heal on an undead foe (BtHeal): the green turns to gold sparks and a warm flare on the
-    # target, with a hiss; the heal's own green number turns gold and BtDealDamage adds the recoil (BT_NOPOP: no
-    # second number, no white flash, FX review r13 P1-3). Onboarding Ch3 Tend.
-    ('sfx', 'SIZZLE'), ('tint', ADD_STAGE, CW_ALL, 10, 6, 1, 2), ('spawn', 'critspk'), ('spawn', 'glim_spk'),
-    ('wait', 3), ('untint', 8), ('wait', 6), ('end',))
+FX['burn'] = S(   # a heal on an undead foe (BtHeal): the light sears it. No green number, no text (John: no
+    # mechanics captions): flames and embers rise off it with a hiss, then BtDealDamage's gold weakness number, hit
+    # flash and recoil, as any fire hit (FX review r14 P1-3: the green number turning gold still read as a heal
+    # hurting an ally; r13: the white sparkles read as a hit)
+    ('sfx', 'SIZZLE'), ('tint', ADD_STAGE, CW_ALL, 8, 3, 0, 3), ('spawn', 'fireburst'), ('spawn', 'embers'),
+    ('wait', 8), ('untint', 10), ('wait', 4), ('end',))
 FX['phase'] = S(   # a boss turns to its half-HP moves (BtPhaseSignal): the stage swells red while it shudders
     # (r12 P1-4: the white flash read as a hit with a missing number, 3 of 3)
     ('sfx', 'RUMBLE'), ('tint', ADD_STAGE, CW_ALL, 11, 2, 0, 14), ('wait', 18), ('untint', 18), ('wait', 12),
