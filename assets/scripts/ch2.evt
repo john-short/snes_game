@@ -67,11 +67,12 @@ script f_mawline
   if MAWLINE -> done
   if MAW_SHOWN -> done
   setflag MAW_SHOWN
-  spawn 12 osk 69 29 down
+  # beside her up the bank, then down to the edge (chain lint: spawned a tile straight above her)
+  spawn 12 osk 71 29 down
   text "The Mawline: a crack in the seabed, wide as a river and black as ink. The last of the Lantern Sea moves at the bottom of it."
   text "Mira: It's too deep to wade, and too wide to jump. How do we get over?"
   text "Osk: The way my grandmother did, when the Mawline was a reef and the Varrin dived it for pearls."
-  move 12 down right
+  move 12 left down
   text "Osk crouches at the edge and counts under his breath, watching the dark water."
   sfx rumble
   shake 20
@@ -169,12 +170,14 @@ script g_init
   # The marines on the tow rope are the launch picture's animated cells
   # (tools/art/ts_gallow_harbour.py); `slide` hauls the whole picture away east.
   speed player 4
-  move player down5 left8
+  # a row lower and a tile between each (chain lint, review r14: Corvane stopped on Durrow's and Mira's heads,
+  # the lieutenant stood on his)
+  move player down6 left8
   face player up
-  spawn 14 osk 15 9 up
-  spawn 15 durrow 17 9 up
+  spawn 14 osk 14 10 up
+  spawn 15 durrow 18 10 up
   spawn 13 corvane 21 6 left
-  spawn 12 tamsin 21 5 left
+  spawn 12 tamsin 22 5 left
   wait 10
   fadein
   wait 40
@@ -800,15 +803,12 @@ done:
 
 script w_queen
   if QUEEN_DEAD -> done
-  # Osk comes down the ladder behind Mira
-  party osk 10 here up
-  move 10 up
-  face 10 down
+  # Osk comes down the ladder behind Mira and steps off to her right (chain lint, review r14: he stood a tile
+  # straight above her through the line, on her head)
+  party osk 10 rel 0 -2 down
+  move 10 right2 down face_down
   text "Teo: Osk! Osk, is that you? Don't come down here, it's..."
   emote 10 excl 40
-  move 10 down
-  move 10 aside_right
-  face 10 down
   sfx rumble
   shake 24
   emote player excl 40
@@ -829,8 +829,10 @@ script w_teo
   text "Teo: Osk! Get me out from under this!"
   end
 free:
-  party osk 10 here down
-  move 10 aside_right
+  # Mira steps off Teo's head to his side, Osk comes up on his other side (review r14: Mira stood a tile straight
+  # above him, Osk beside her)
+  move player left face_down
+  party osk 10 rel 2 0 down
   face 10 down
   pose 1 hurt
   wait 20

@@ -2164,6 +2164,22 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r14 (review r14 6.8/10 fixes, milestones/cutscene-review-r14, Dec 16)
+- Whole-game overlap lint: new `tools/emu/chain_lint.py` wraps any play script and checks every frame with a box
+  up for actors stacked on each other (same rule as `stage_test --lint`), naming the map, the script and the
+  sheets. Run over play_ch1..play_ch8 (every cutscene the bot plays, not only reviewed ones); every staged stack it
+  found was restaged: wreck hold (Osk on Mira at the queen, Teo freed), Gallow harbour arrival, the Flats Mawline,
+  abbey vault, Veil inn, archive top lectern, fort gate/kennels/yard (Argus line-up), Skerry floors and names,
+  Skerry top elders, Mire top, Rime relight, Veil gate (Solenne) and the frigate (Orme), ep_dusk, ep_home.
+- `cast` never places someone a tile straight above or below Mira any more (NearCells: that read as standing on
+  her head). Meridian guns: Osk and Tamsin step in from above, clear of the gun captain.
+- Portrait corner garbage (ep_gallow): a page that drops the face closes the hole in the box map and waits for it
+  to reach VRAM before the face sprites go (`FaceUnhole` in TextFaceOff), so the field never shows through.
+- ep_morning: Osk crosses the lamp room and lifts Mira (surprise pose), then sets her down; line matches.
+- Barracks: the party sits in a loose ring in front of Tamsin's bunk, and every plain rest there seats whoever is
+  with Mira for the rest line (they had vanished). Nave flood: two black frames before the fade-in so the flood's
+  waterline follows the camera jump (first lit frame drew the water at the old line).
+
 ## Cutscene staging r13 (review r13 7.3/10 fixes, milestones/cutscene-review-r13, Dec 16)
 - Keepers' memories (Tobiah, Liss, Hob) play in the rooms they happened in: new stage maps mem_tobiah (clock_heart),
   mem_liss (rime_top), mem_hob (lh_lamp) from ch8_end.py COPIES, each with an m8_* init under `tint sepia` that

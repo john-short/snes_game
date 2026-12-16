@@ -226,9 +226,15 @@ script e8_morning
   text "Tamsin[sad]: She gave it back."
   move player face_down
   emote 11 heart 50
-  text "Osk crosses the lamp room in two strides and picks Mira up off the floor, and holds on, and doesn't say anything at all for a while, very loudly."
+  # he crosses to her and lifts her (cutscene review r14: the line played with Osk standing by the stair)
+  speed 11 4
+  move 11 left2 up2 face_up
+  pose player surprise
+  text "Osk crosses the lamp room in two strides and picks Mira up off her feet, and holds on, and doesn't say anything at all for a while, very loudly."
   text "Osk[sad]: ...You promised. Upstairs. And you kept it."
   text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
+  pose player none
+  move 11 down face_up
   music fade
   wait 30
   fadeout
@@ -465,7 +471,7 @@ script e8_ep_home
   spawn 11 rhee 9 5 down
   party osk 12 4 7 right
   party pell 13 6 8 up
-  party tamsin 14 8 8 up
+  party tamsin 14 9 8 up
   music home
   fadein
   text "Brindle."
@@ -550,7 +556,8 @@ script e8_ep_dusk
   fadein
   text "Dusk, on Brindle Isle. The lamp is lit, and the beam goes out over the sea, and round."
   text "Mira trims the wick, the way a keeper does at dusk. Behind her, Father comes up the last steps of the stair, slowly, with his stick, and stops at the top to get his breath."
-  move 10 up
+  # off the stair head to her side, not a tile straight behind her (chain lint)
+  move 10 right up face_up
   text "Hob: Keeper."
   text "Mira[happy]: Keeper."
   text "Hob: I've got a question for you. Your mother's question. Every keeper gets asked it once, and then they're a keeper."

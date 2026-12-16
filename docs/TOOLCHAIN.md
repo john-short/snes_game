@@ -180,5 +180,9 @@ OVERLAP between them counts once a box is up (a talk tile that hides a head: Dur
 member standing still on a solid metatile (desk, bed, fire ring; read from MAP_BUF/MAP_HI and `mt_attr`). It
 prints one line per finding and exits 3. Run it on every scene you restage (staging r6; every frame and TOUCH in
 r7; walks and SOLID in r8).
+`chain_lint.py tools/emu/play_chN.py [OUTDIR]` runs a chain script with the same OVERLAP rule on every frame where a
+box is up (field mode only): `LINT OVERLAP fF map script: actor i (x,y) / actor j (x,y) [sheets]` plus a screenshot in
+OUTDIR, exit = the play script's. It sees every cutscene the bot plays, reviewed or not (cutscene review r14). Noise
+to ignore by eye: shrine/chest/crate talks, followers (actor 15) and plain NPC talks (Mira beside who she talked to).
 Human playtests in the browser (bench page, scenarios, recording analysis/replay): `tools/playtest/`, see PLAYTEST.md.
 See WORKFLOW.md. `emu.py` drives libretro cores (snes9x or bsnes, built in `/home/user/ext`) headless from Python.

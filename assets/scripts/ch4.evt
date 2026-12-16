@@ -417,6 +417,8 @@ script vi_init
   hide 2
   text "The Lamplighter's Rest. The innkeep takes one look at the boy and one at the wolf, and sets out three ciders without a word."
   text "The boy folds himself into an empty cider barrel by the beds. Then, boots on the step. A rap at the door, hard."
+  # Mira steps back from the door so the proctor stands in it, not on her (chain lint)
+  move player up face_down
   spawn 13 proctor 7 9 up
   text "Proctor: Proctors of the Academy. We seek a student, Pell Quine, fifteen, fair, in the robe of a second-year. A thief."
   text "Osk[happy]: Only us here. Me, the girl, and my fleas. You're welcome to the fleas."
@@ -881,7 +883,7 @@ script x_ledger
   move 10 aside_right
   face 10 up
   party osk 11 here up
-  move 11 down
+  move 11 aside_left
   face 11 up
   wait 20
   text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
