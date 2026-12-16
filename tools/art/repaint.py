@@ -1472,17 +1472,17 @@ def _hand_features(table):
 
 
 # Mira r21 (reviewer: shipped face read older, stubble-like chin shadow): a younger hand map, its expressions
-MIRA_HAND = {   # r21 redraw: near eye rows 16-19 x 17-23, far x 27-30, brows row 15, mouth row 27 x 23-27
+MIRA_HAND = {   # r21 redraw: near eye rows 16-19 x 17-23, far x 27-30, brows row 15, mouth row 25 x 24-26
     'happy': [(19, 14, ['bbbb']), (19, 15, ['llll']), (28, 14, ['bbb']), (28, 15, ['lll']), (17, 20, ['_hhh']),
-              (23, 26, ['k___k']), (23, 27, ['lkkkl']), (24, 28, ['ll'])],
-    'sad': [(21, 14, ['aa']), (19, 15, ['aall']), (28, 14, ['a']), (28, 15, ['laa']), (27, 26, ['l']),
-            (23, 27, ['lkkkl']), (23, 28, ['k___k'])],
+              (23, 24, ['k___k']), (23, 25, ['lkkkl']), (24, 26, ['lhl'])],
+    'sad': [(21, 14, ['aa']), (19, 15, ['aall']), (28, 14, ['a']), (28, 15, ['laa']),
+            (23, 25, ['lkkkl']), (23, 26, ['k___k'])],
     'angry': [(18, 14, ['aa']), (18, 15, ['llaaa']), (21, 16, ['aa']), (24, 15, ['m']), (30, 14, ['a']),
-              (28, 15, ['aal']), (27, 16, ['a']), (19, 17, ['k']), (30, 17, ['k']), (27, 26, ['l']),
-              (22, 27, ['mkkkkkm']), (24, 28, ['ll'])],
+              (28, 15, ['aal']), (27, 16, ['a']), (19, 17, ['k']), (30, 17, ['k']),
+              (22, 25, ['mkkkkkm']), (24, 26, ['lhl'])],
     'surprised': [(20, 13, ['bbbb']), (19, 14, ['llll']), (19, 15, ['llll']), (28, 13, ['bbb']), (28, 14, ['lll']),
-                  (28, 15, ['lll']), (18, 20, ['kkkkk']), (27, 20, ['kkk']), (27, 26, ['l']),
-                  (23, 26, ['_kkk_']), (23, 27, ['kDDDk']), (23, 28, ['_kkk_'])],
+                  (28, 15, ['lll']), (18, 20, ['kkkkk']), (27, 20, ['kkk']),
+                  (23, 24, ['_kkk_']), (23, 25, ['kDDDk']), (23, 26, ['_kkk_'])],
 }
 mira_hand_features = _hand_features(MIRA_HAND)
 
