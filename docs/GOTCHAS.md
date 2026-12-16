@@ -1251,3 +1251,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A palette colour shift during a brightness fade (FadeEmber) changes dark colours far more, relatively, than
   bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
   only bright colours.
+- Plain attacks resolve on the impact frame (sprite review r8, Dec 16): BtActAttack sets BT_HITNOW ($7E8F92, FX RAM)
+  and BtAttackAnim calls BtImpact right after the hit spark (hero strike pose / enemy at full reach), which runs
+  BtResolveAll there: number, hurt flash and the hero knock-back come with the blow instead of ~20 frames later
+  after the lunge eased home. A crit's FX_CRIT replaces the spark at that point. An enemy's physical Art leaves
+  BT_HITNOW clear (its cast script plays first, then BtResolveAll as before).
