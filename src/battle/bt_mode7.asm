@@ -190,6 +190,8 @@ BtM7Init:
  stz m7_t
  stz m7_punch
  stz m7_fall
+ lda #0
+ sta.l M7_EYET
  lda #M7_CENTRE
  sta m7_x
  sta m7_y
@@ -401,8 +403,64 @@ BtM7Punch:
  sta m7_fz
  lda #2
  sta m7_fd
+ lda #M7_EYEN              ; and its eye flares white-hot and fades (sprite review r6 P1: the eye's narrowing
+ sta.l M7_EYET             ; went unseen by 3 of 3 readers); BtAnnounceArt holds the caption for it
 +
  rts
+
+; The Warden's eye flare (BtM7Punch): colours 26-28 (the iris and cracks, slot 0's palette 1) swell to
+; white-hot over M7_EYEN frames and back, one smooth swell (no strobe). Called from BtM7Tick.
+BtM7Eye:
+ .ai16
+ lda.l M7_EYET
+ bne +
+ rts
++
+ dec a
+ sta.l M7_EYET
+ cmp #M7_EYEN / 2          ; step = min(t, N - t) / 3, at most 4
+ bcc +
+ eor #$FFFF
+ sec
+ adc #M7_EYEN
++
+ ldx #0
+-
+ cmp #3
+ bcc +
+ sbc #3
+ inx
+ bra -
++
+ txa
+ cmp #5
+ bcc +
+ lda #4
++
+ asl a
+ pha                       ; (no t0-t7 here: inside WaitFrame)
+ asl a
+ clc
+ adc 1,s
+ tax                       ; step * 6
+ pla
+ lda.l M7EyeSteps,x
+ sta pal_buf+52
+ lda.l M7EyeSteps+2,x
+ sta pal_buf+54
+ lda.l M7EyeSteps+4,x
+ sta pal_buf+56
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ rts
+M7EyeSteps:                 ; m7_clock.py EMBER_LIT toward white-hot, 5 steps (BGR555)
+ .dw $046F, $0D5C, $371F
+ .dw $08D3, $19DD, $475F
+ .dw $0D37, $267E, $539F
+ .dw $119B, $32FE, $63BF
+ .dw $15FF, $3F7F, $73FF
 
 ; Enemy X took damage: the Warden's face is knocked back (zoom out) and twisted, alternating sides by hit,
 ; easing back in ~12 frames (sprite review r5 P1: it held one pose when hit). Keeps X.
@@ -608,6 +666,7 @@ BtM7Tick:
 @mathdone16:
  inc m7_t
  jsr BtM7Wake
+ jsr BtM7Eye
  lda m7_t
  and #$01FF
  sta m7_s0               ; t

@@ -1119,6 +1119,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Warden face tells (sprite review r6, Dec 16): BtM7Punch sets M7_EYET (FX RAM $7E8F90): BtM7Eye (from BtM7Tick
+  after BtM7Wake) swells colours 26-28 (slot 0 palette 1: iris + cracks) to white-hot and back over 28 frames,
+  M7EyeSteps step 0 = the lit EMBER colours (change both if m7_clock.py EMBER_LIT changes). BtAnnounceArt then
+  holds 20 frames with SFX_RUMBLE. warden_pendulum spawns 'pendbob' (BOB shape, OR_CASTER, vy down + ay back up:
+  an arc through the party). Watch BtM7Tick's two `sta m7_inv` spots: the Warden branches past the second.
 - Review r11 polish (Dec 16): multi-target numbers are staggered 5 frames apart (BtShowNumberOn adds 5 to pop_t
   per popup still in its first 5 frames; BtDrawPopups skips pop_t > POP_FRAMES; BtActionEnd waits the longest
   remaining delay on top). W_COLUMN p2 = 1 tapers the column toward the top (Glimmer). Numbers on the Warden's
