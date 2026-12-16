@@ -2145,6 +2145,23 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r13 (review r13 7.3/10 fixes, milestones/cutscene-review-r13, Dec 16)
+- Keepers' memories (Tobiah, Liss, Hob) play in the rooms they happened in: new stage maps mem_tobiah (clock_heart),
+  mem_liss (rime_top), mem_hob (lh_lamp) from ch8_end.py COPIES, each with an m8_* init under `tint sepia` that
+  warps back to the statue, where k8_init plays the party's answer (flags K8_MT/ML/MH). `memory void` is no longer
+  used. Hob's memory has the baby in her fish basket (sprite `babybasket`, Hob's palette). Sepia no longer tints
+  the backdrop (CGADSUB $53).
+- Skerry top: the Cinder Matron rises over the lamp before the fight: her battle picture at 32x40 in four 16x24
+  pieces (sprites.py `matron_pieces`, palette 48, sheets matron_0..3), hidden when she cracks.
+- Clock heart: the arms are under the face until the fight (the field can't draw them at their size); the lines
+  now say so. Hask: a bench at 19-21,22 (ch6.py props), the elders sit on it (Ash got a sit pose). Rime isle:
+  the camera pans to the tower and the station house as they're described.
+- `setleader` now gives the player the leader's palette (Osk at the Deep Clock wells wore Mira's colours, so his
+  lines read as hers). Meridian: the party off the gangway, Osk and Pell stay through Brask's scene, Osk and
+  Tamsin placed off the gun carriages. Gate mouth: Tamsin beside the fire ring. ep_roof: box up top throughout,
+  Tamsin no longer steps onto Imogen. Nave flood: the map fades in before its first line. Camp: Osk lies down
+  after "falls asleep sitting up".
+
 ## Cutscene staging r12 (review r12 7.4/10 fixes, milestones/cutscene-review-r12, Dec 16)
 - Name before the portrait (PR 174 regression): when the field NMI's budget makes the box map wait, the text tiles
   wait too. Skipped pages (A held) draw a frame every 20 characters, so the face and name land first and blank-box

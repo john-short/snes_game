@@ -24,8 +24,13 @@ script r6_isle_init
   party tamsin 0 24 30 up
   fadein
   wait 40
+  # the camera goes up to the tower and the station house while the lines describe them (cutscene review r13:
+  # it stayed on the causeway and the tower first showed at the end of the path)
+  pan 18 9 2
   text "The Rime Light, after three nights over the ice by the lantern mast. It stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
+  pan 9 11 2
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
+  pan player 2
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
   hide osk
   hide tamsin

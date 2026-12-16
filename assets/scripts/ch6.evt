@@ -254,22 +254,24 @@ done:
 script h6_elder_a
   if ELDERS_DONE -> after
   setflag ELDERS_DONE
-  # the elders in one row (Maro 6, Ash 7, Senn 8), the party in a row two tiles below them, a tile between each
+  # the elders on their bench (Senn 8, Maro 6, Ash 7), the party in a row two tiles below them, a tile between each
   fadeout
   hide 1
   hide 2
   hide 3
   hide 4
-  setpos 8 20 23
-  setpos 7 22 23
-  face 6 down
-  face 7 down
-  face 8 down
-  setpos player 19 25
+  # seated on their bench against the round house (19-21,22; ch6.py), Maro in the middle (cutscene review r13)
+  setpos 8 19 22
+  setpos 6 20 22
+  setpos 7 21 22
+  pose 6 sit
+  pose 7 sit
+  pose 8 sit
+  setpos player 20 24
   face player up
-  party osk 0 17 25 up
-  party pell 0 21 25 up
-  party tamsin 0 23 25 up
+  party osk 0 18 24 up
+  party pell 0 22 24 up
+  party tamsin 0 24 24 up
   fadein
   text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
   text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
@@ -866,9 +868,16 @@ script k6_matron
   boxtop off
   shake 12
   emote player excl 40
-  text "The coral heaves. A shape lifts out of it, a great crusted queen with a body like a kiln and eyes like vent-holes, and the heat comes off her in a wall."
+  # she rises out of the coral over the lamp, the head and arms first (cutscene review r13: she was only narrated).
+  # Four 16x24 pieces (sprites.py matron_pieces): 4-5 the top row, 7-8 the row below
+  spawn 7 matron_2 10 16 down
+  spawn 8 matron_3 11 16 down
+  wait 6
+  spawn 4 matron_0 10 15 down
+  spawn 5 matron_1 11 15 down
   flash
   shake 20
+  text "The coral heaves. A shape lifts out of it, a great crusted queen with a body like a kiln and eyes like vent-holes, and the heat comes off her in a wall."
   emote 11 sweat 40
   text "Osk: The lamp's warm. It's been warm all month, with the vents under it. She's been nesting in it."
   text "Mira[surprised]: The shard. Tamsin said it'd be in a locked case. She's grown right over it."
@@ -884,6 +893,12 @@ script k6_matron
   music sorrow
   boxtop off
   text "The Matron cracks. Her glow goes out section by section, like a town's windows going dark at night, and she settles into the cage, and is still, and is only coral."
+  shake 8
+  hide 4
+  hide 5
+  wait 8
+  hide 7
+  hide 8
   face 10 up
   text "Under her, in the socket of the lens, a brass case, its lock already split by the heat. Inside, wrapped in an Admiralty inventory slip, a shard of pale glass the size of a child's hand."
   give skerry_shard

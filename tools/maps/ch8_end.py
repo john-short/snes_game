@@ -45,6 +45,11 @@ COPIES = {
     # the night: Brindle's dry harbour under a night tint, the vista, then the tide coming home over the
     # silt at dawn (`flood` + `rise`; review r5: the scene had been text on a black room)
     'ep_night': ('brindle_bay', 'SONG_NONE', 'Night', 'e8_night'),
+    # the Hall of Keepers' memories (ch8.evt m8_*), each in the room it happened in under a sepia tint, then back
+    # to the statue (cutscene review r13: sprites on a blank void read as a missing map)
+    'mem_tobiah': ('clock_heart', 'SONG_NONE', 'The Deep Clock', 'm8_tobiah'),
+    'mem_liss': ('rime_top', 'SONG_NONE', 'The Rime Light', 'm8_liss'),
+    'mem_hob': ('lh_lamp', 'SONG_NONE', 'Lamp Room', 'm8_hob'),
 }
 # flags a copy drops besides encall/save (the source's weather)
 DROP_FLAGS = {'ep_roof': ('storm',)}

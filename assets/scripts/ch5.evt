@@ -719,8 +719,10 @@ camp3:
   pose osk sit
   fadein
   wait 30
-  pose osk lie
+  # sitting up for the start of the line, slumped by its end (cutscene review r13: he lay flat while it said
+  # "sitting up")
   text "Osk falls asleep sitting up, then sideways, then on Pell, who goes on writing underneath him."
+  pose osk lie
   emote osk zzz 90
   text "Mira: What was it like? Brindle. The night you came."
   text "Tamsin[sad]: Your father made me tea. He knew what I was there for, and he showed me the wick the way you'd show someone a sleeping baby."
