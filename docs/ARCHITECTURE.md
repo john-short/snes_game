@@ -355,15 +355,16 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
   tip on landing), then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0,
   `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 2 degrees each. Each
-  beat that lands at or past XII lights the dial (`HandBloom`, art r18): the face's colours (palette 6 colours 6-11
-  and their copies in palette 7, which the chair and stand cells use; `BloomTab`) are lerped toward a warm gold ring
-  by ring, the hub's first and each ring out 4 frames later (`BL_HIST`, the hub's level every second frame; colours
-  saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has no tick). Tock lights it halfway, each
-  minute of the run sends a pulse out, the last minute lights it whole, and it stays lit through the fade (the
-  script closes the box and holds ~3 s). Within 10 degrees of XII each minute segment but the tip is the true line
-  row by row (`EXACT_TILES`, OBJ 106-115/120-127, one per step pattern), so the steps come evenly; the tip glint sits
-  just past the point (HandTab byte 33). The XII lamp stands at 328,240 (cell 20,14) and Orla at 21,15, clear of the
-  hands' path (art r17 removed the old LAMP_* skip, which dropped whole 8x8 pieces and left the hand short).
+  beat lights the dial (`HandBloom`, art r18/r19): the face's colours (palette 6 colours 6-11 and their copies in
+  palette 7, which the chair and stand cells use; `BloomTab`) are lerped ring by ring toward a gold (`BloomTgt`:
+  near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
+  hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
+  no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
+  Tock halfway, each minute of the run sends a pulse out, the last minute lights it whole, and it stays lit; the
+  script closes the box and holds ~4 s, and `FadeOut` fades in 64 frames, not 30, while `clk_bl` is 16. Tick and
+  Tock put a glint on the point (none on the run). Within 10 degrees of XII each minute segment is the true line row
+  by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
+  HandTab rows are 22 bytes (bank $EB is full). The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
@@ -456,7 +457,8 @@ walk-ups come from behind her instead of out of her sprite.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
   down. Liss's log on rime_top. `memory void` also hides the map at the blur's peak (TM = BG3 + OBJ, TMW 0, both
   kept in `hw_void` for `memory off`): the memory's people stand in a sepia void. For memories of another place
-  (clock_keepers: Tobiah, Liss, Hob; cutscene review r12 had lamp rooms narrated over the statue row).
+  (review r13 read the void as a missing map: clock_keepers now warps to sepia copies of the real rooms instead,
+  mem_* maps, ch8.evt m8_*). The stage tint `sepia` adds to BG1, BG2 and OBJ, not the backdrop.
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
   build/gfx/hwchart.asm, bank `$DF`: 255 chars, colours 32-127 so BG3's 0-31 still draw text). ch5 BGMODE per line:
   Mode 7 on lines 0-147, Mode 1 below (the text band; ch7 TM: BG1+OBJ above, BG3 only below); ch4 (the window

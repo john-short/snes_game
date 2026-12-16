@@ -352,9 +352,11 @@ fresh:
 deck:
   if C7_DECK -> done
   setflag C7_DECK
+  # up off the gangway onto the deck in a spread line ahead of Mira (cutscene review r13: Osk and Pell stood on
+  # the gangway's edges beside her, a pile-up)
   party tamsin 0 24 19 up
-  party osk 0 23 22 up
-  party pell 0 26 22 up
+  party osk 0 21 18 up
+  party pell 0 27 18 up
   fadein
   text "The Meridian's gun deck, open to the dark. She lies with a list to larboard, and everything loose has slid into the scuppers: shot, buckets, a fiddle with no strings."
   text "Her guns are run in and lashed. Lanterns hang from the rigging, too many of them, as if somebody meant to keep every corner lit at once."
@@ -384,6 +386,9 @@ script c7_m_lt
   face player right
   face 7 left
   party tamsin 0 28 15 up
+  # Osk and Pell stay on the deck with them (cutscene review r13: they vanished from the deck with no exit)
+  party osk 0 24 15 up
+  party pell 0 24 13 right
   fadein
   emote tamsin question 40
   text "Brask: Hale. You came down the stair. I told the Admiral you'd come down the stair, and he said, 'Then she'll come up the gangway, and you will let her.'"
@@ -407,6 +412,9 @@ down:
   hide 5
   hide 6
   hide 7
+  hide tamsin
+  hide osk
+  hide pell
   fadein
   end
 
@@ -417,7 +425,9 @@ script c7_guns
   # edge; Mira has the guns' trucks behind her). Away from her, left: r9 found him stepping right, shoulder to shoulder
   move 2 aside_left face_right
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
-  cast tamsin osk
+  # placed off the gun carriages beside her (cutscene review r13: `cast` put Osk on a cannon)
+  party tamsin 0 rel -2 -2 right
+  party osk 0 rel -2 0 right
   face 2 right
   face 3 right
   face 4 right
@@ -435,7 +445,8 @@ script c7_guns
   shake 16
   battle meridian_guns
   setflag C7_GUNS
-  cast tamsin osk
+  party tamsin 0 rel -2 -2 right
+  party osk 0 rel -2 0 right
   pose 3 sit
   pose 4 sit
   text "The last gun slews off its trucks and settles against the rail with a groan. The gun crews sit down where they are, black-faced, and one of them starts to laugh and can't stop."
@@ -444,6 +455,8 @@ script c7_guns
   text "Gun Captain: ...Go on up, then. He's been waiting all night. He had us polish the lamp."
   heal
   uncast
+  hide tamsin
+  hide osk
 done:
   end
 wait:
@@ -551,7 +564,8 @@ script c7_mouth_init
   hide 2
   party osk 10 11 26 right
   party pell 11 15 26 left
-  party tamsin 12 13 24 down
+  # beside the fire ring, not in it, and out of the light pillar's column (cutscene review r13)
+  party tamsin 12 16 24 left
   pose player kneel
   whitein 1
   fadein

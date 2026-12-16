@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r19 fixes (review 7.2, milestones/ch8-art-r19/; A/B sheets milestones/ch8-art-fix-r19/): the dial stays dark
+  until Tick (lamp tint steps removed), then blooms ring by ring (8 frames apart) to amber with a near-white gold
+  centre on the last minute, holds ~4 s and fades over 64 frames; near-XII tips are true-line tiles; glints only on
+  Tick/Tock, on the point; heart backdrop drum under the arms' new vent (x 64). A/B: payoff 2/3, line 3/3, glint 3/3.
+  A light copper hour hand lost in game (0/3) and was not shipped: two hands at 1x is still open.
 - Art r18 fixes (review 7.3, milestones/ch8-art-r18/; A/B sheets milestones/ch8-art-fix-r18/): the ending pays off,
   the dial blooms gold from the hub to the rim on Tock and the run (palette lerp, HandBloom) and holds lit before the
   fade; the minute hand steps evenly near XII (true-line tiles); the r17 rim sparks (stray "+" on XII) are gone and
@@ -1268,6 +1273,8 @@ What changed and why: docs/ECONOMY.md.
   as a stray mark).
 - Ch8 art r19 P2 (the arms crowd Mira): the arms moved one tile left (`WARDEN_ARM_TX` 0/4/8/12, x 0-127, mantle and vent
   centred at x 64), same 32 px spacing; pos [(0,7),(4,7),(8,7),(12,4)].
+- Ch8 art r20: the Blade Arm stands upright 3 px further from Mira (root x 9 in its column, centred guard: its lean
+  toward her read as crowding); the Hook Arm is pale gunmetal (the dark one sank into the backdrop).
 
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
@@ -2146,6 +2153,23 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r13 (review r13 7.3/10 fixes, milestones/cutscene-review-r13, Dec 16)
+- Keepers' memories (Tobiah, Liss, Hob) play in the rooms they happened in: new stage maps mem_tobiah (clock_heart),
+  mem_liss (rime_top), mem_hob (lh_lamp) from ch8_end.py COPIES, each with an m8_* init under `tint sepia` that
+  warps back to the statue, where k8_init plays the party's answer (flags K8_MT/ML/MH). `memory void` is no longer
+  used. Hob's memory has the baby in her fish basket (sprite `babybasket`, Hob's palette). Sepia no longer tints
+  the backdrop (CGADSUB $53).
+- Skerry top: the Cinder Matron rises over the lamp before the fight: her battle picture at 32x40 in four 16x24
+  pieces (sprites.py `matron_pieces`, palette 48, sheets matron_0..3), hidden when she cracks.
+- Clock heart: the arms are under the face until the fight (the field can't draw them at their size); the lines
+  now say so. Hask: a bench at 19-21,22 (ch6.py props), the elders sit on it (Ash got a sit pose). Rime isle:
+  the camera pans to the tower and the station house as they're described.
+- `setleader` now gives the player the leader's palette (Osk at the Deep Clock wells wore Mira's colours, so his
+  lines read as hers). Meridian: the party off the gangway, Osk and Pell stay through Brask's scene, Osk and
+  Tamsin placed off the gun carriages. Gate mouth: Tamsin beside the fire ring. ep_roof: box up top throughout,
+  Tamsin no longer steps onto Imogen. Nave flood: the map fades in before its first line. Camp: Osk lies down
+  after "falls asleep sitting up".
 
 ## Cutscene staging r12 (review r12 7.4/10 fixes, milestones/cutscene-review-r12, Dec 16)
 - Name before the portrait (PR 174 regression): when the field NMI's budget makes the box map wait, the text tiles

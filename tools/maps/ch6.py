@@ -155,7 +155,10 @@ def hask():
                             (26, 31, 'boat_up'), (28, 33, 'boat_up'), (9, 32, 'netpoles'), (25, 33, 'pots'),
                             (29, 27, 'fishrack'), (32, 28, 'baskets'), (33, 29, 'pots'), (31, 32, 'netpoles'),
                             (40, 32, 'boat_up'), (41, 30, 'pots'), (5, 33, 'baskets'), (21, 34, 'reefhead'),
-                            (36, 34, 'baskets')))
+                            (36, 34, 'baskets'),
+                            # the elders' bench against the round house (cutscene review r13: "three elders sit on a
+                            # bench" with no bench; h6_elder_a seats them on it)
+                            (19, 22, 'bench'), (20, 22, 'bench'), (21, 22, 'bench')))
     m.init = 'h6_init'
     m.write()
 

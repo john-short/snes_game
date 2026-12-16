@@ -159,6 +159,10 @@ PALETTES = [
     # (charcoal, not ink black, so the folds and her hair read on the night roof)
     P('#ecc4a4', '#3c3038', '#403c4c', '#24222a', '#9a9ab4', boots='#121014', eyes='#4a5468', skin_d='#c09078',
       hair_d='#1c161c', hair_l='#6e6070', clothes_d='#211e28'),
+    # 48 the Cinder Matron rising at the Skerry top (her battle picture's palette, painted_ch6.cinder_matron;
+    #   matron_pieces checks they match)
+    [(0, 0, 0), (16, 4, 4), (42, 8, 8), (78, 16, 10), (122, 28, 14), (168, 50, 18), (208, 80, 26), (240, 128, 48),
+     (255, 176, 80), (255, 240, 160), (58, 42, 36), (90, 70, 58), (26, 20, 20), (58, 48, 48), (240, 224, 192), (255, 80, 32)],
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
@@ -570,6 +574,31 @@ def extra_sheets():
         c.outline(O)
         return c
     sheets.append(('netcrate', 1, [netcrate()] * 9))
+    # a fish basket with a baby in it, a great deal of hair and one foot in the air (Hob's palette 8, so it
+    # costs no slot beside him; cutscene review r13: Hob's memory narrated the baby on an empty floor)
+    def babybasket():
+        S, SD, HR, HD, BR, BRD, WT, ST, STD = 2, 3, 4, 5, 6, 7, 12, 13, 14
+        c = Canvas(16, 24)
+        c.ellipse(8, 18, 7, 4.2, BRD)                 # the basket, wicker rows in straw and brown
+        c.ellipse(8, 17.5, 6, 3.4, BR)
+        for y in (17, 19, 21):
+            for x in range(2, 15):
+                if (x + y) % 3 == 0 and c.px[y][x]:
+                    c.set(x, y, ST)
+        c.hline(3, 15, 11, STD)                       # the rim
+        c.hline(4, 14, 9, ST)
+        c.rect(4, 14, 9, 2, WT)                       # the blanket in the mouth of it
+        c.ellipse(7, 12, 3.2, 2.8, S)                 # the head
+        c.set(6, 12, 10); c.set(8, 12, 10)            # eyes
+        c.set(9, 13, SD); c.set(7, 14, SD)
+        for (x, y) in ((4, 10), (5, 9), (6, 9), (7, 8), (8, 9), (9, 9), (10, 10), (5, 10), (9, 10), (6, 8), (8, 8)):
+            c.set(x, y, HR)                           # the hair, a great deal of it
+        c.set(7, 7, HD); c.set(4, 11, HD); c.set(10, 11, HD)
+        c.rect(11, 10, 2, 3, S)                       # the foot, on its way to the mouth
+        c.set(12, 10, SD)
+        c.outline(1)
+        return c
+    sheets.append(('babybasket', 8, [babybasket()] * 9))
     # a fallen chimney and charred beams across the street (palette 1)
     def rubble():
         c = Canvas(16, 24)
@@ -715,11 +744,55 @@ def extra_sheets():
         return c
     b0, b1 = bob(0), bob(1)
     sheets.append(('bob', 0, [b0, b1, b0, b0, b1, b0, b0, b1, b0]))
+    # the Cinder Matron rising (Skerry top, k6_matron): matron_0..1 the top row, matron_2..3 the row below
+    for i, pc in enumerate(matron_pieces()[0]):
+        sheets.append((f'matron_{i}', 48, [pc] * 9))
     return sheets
+
+
+def matron_pieces():
+    """The Cinder Matron on the field (cutscene review r13: "a great crusted queen lifts out of it" over an empty
+    cage): her battle picture from the crown to the gown's flare, rising out of the coral, at 32x40 in four 16x24
+    actors (2 across, 2 rows a tile apart: the top row's pieces overlap the bottom row's empty top 8 lines; the
+    sprite banks are nearly full, so not 3 across).
+    Returns ([pieces left to right, top row first], palette)."""
+    from PIL import Image
+    import painted_ch6
+    img, pal = painted_ch6.cinder_matron()
+    x0, ow, oh = 12, 92, 100                                   # crown to the gown's flare, the arm tips cut
+    src = Image.new('RGBA', (ow, oh))
+    for y in range(oh):
+        for x in range(ow):
+            i = img.px[y][x0 + x]
+            if i:
+                src.putpixel((x, y), tuple(pal[i]) + (255,))
+    small = src.resize((32, 40), Image.BOX)
+    c = Canvas(32, 40)
+    for y in range(40):
+        for x in range(32):
+            r, g, b, a = small.getpixel((x, y))
+            if a < 110:
+                continue
+            r, g, b = r * 255 // max(a, 1), g * 255 // max(a, 1), b * 255 // max(a, 1)
+            best = min(range(2, 16), key=lambda k: (pal[k][0] - r) ** 2 + (pal[k][1] - g) ** 2 + (pal[k][2] - b) ** 2)
+            c.set(x, y, best)
+    c.outline(1)
+    pieces = []
+    for row, (y0, h, top) in enumerate(((0, 24, 0), (24, 16, 8))):
+        for col in range(2):
+            p = Canvas(16, 24)
+            for y in range(h):
+                for x in range(16):
+                    v = c.px[y0 + y][col * 16 + x]
+                    if v:
+                        p.set(x, top + y, v)
+            pieces.append(p)
+    return pieces, pal
 
 
 def build(outdir):
     os.makedirs(outdir, exist_ok=True)
+    assert [tuple(c) for c in matron_pieces()[1]] == PALETTES[48], 'sprites: palette 48 != the Matron picture'
     data = bytearray()
     table = []
     right = {}                                                 # sheet -> first right-facing frame

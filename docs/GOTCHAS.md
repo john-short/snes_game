@@ -122,6 +122,13 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- `setleader` must re-pick the player's palette (ActorPickPaletteL): it only changed the sheet, so Osk led in
+  Mira's red and blue and his lines read as hers (cutscene review r13).
+- A map init's `text` before its `fadein` opens the box over the black screen: fade in first.
+- `tint off` on a faded-out screen relights it for a few frames (LightRestore): before a warp, leave the tint on;
+  StageReset clears it on the next map.
+- The sprite banks are nearly full (~2 KB free after r13): a static prop sheet still costs 9 frames (1.7 KB), so
+  share sheets (the Matron is 2x2, not 3x2).
 - Any `WaitFrame` inside a frame's build hands a half-built OAM to the NMI: the actors not drawn yet vanish for a
   frame. `DmaQueueVram` over its budget does that (it waits); it now sets `oam_hold`. A new wait inside
   ScriptFrame/DrawActors needs the same.
@@ -1186,3 +1193,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   colour) pairs each screen area uses (Ch8 art r18: blooming only palette 6 left a dark box round the chair).
 - A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
   runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.
+- Script `wait N` takes one byte: `wait 330` waits 74 frames. Chain waits for anything over 255 (Ch8 art r19).
+- A mock A/B of a sprite over a still map render can disagree with the game: the copper hour hand won 3/3 on the
+  dark map render and lost 0/3 in game over the lit dial. Judge the real capture before shipping.

@@ -79,6 +79,14 @@ ActorSpawn:
  plp
  rtl
 
+; ActorPickPalette for script.asm (OpSetLeader): X = actor index*2
+ActorPickPaletteL:
+ php
+ AI16
+ jsr ActorPickPalette
+ plp
+ rtl
+
 ; actor_pal,x = OAM attribute (high byte) for the sheet's palette: each sheet
 ; names a palette id; ids are given OBJ palette slots in spawn order per map.
 ActorPickPalette:

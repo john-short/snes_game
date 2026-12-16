@@ -51,13 +51,12 @@ script e8_after
   close
   wait 20
   call tw_clock_heart_lit_iii
-  tint warm1
+  # art r19: no warm tint steps while the lamps light (the dial was already gold by Tick, so the bloom read as
+  # a small olive wash); the dial stays dark until the hands strike (clockfx HandBloom)
   wait 30
   call tw_clock_heart_lit_vi
-  tint warm2
   wait 30
   call tw_clock_heart_lit_ix
-  tint warm3
   wait 40
   text "Three small flames come up at the quarters of the great gold face."
   text "The lamp at twelve stays dark."
@@ -70,7 +69,6 @@ script e8_after
   spawn 10 orla 21 15 left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
-  tint warm4
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
   text "Mira[sad]: I know you will."
@@ -112,8 +110,11 @@ script e8_chair
   # art r18: close the box so the held end state shows the whole lit dial
   close
   # art r16: the hands finish turning, then a held beat before the fade
-  # art r18: the last minute lights the whole dial gold (clockfx HandBloom); hold on it about 3 s
-  wait 210
+  # art r18/r19: the last minute lights the whole dial gold (clockfx HandBloom); hold on it 3 s or more after
+  # the run ends (the run takes ~160 frames from CK_RUN), then the slow fade
+  # (wait takes a byte: two waits)
+  wait 200
+  wait 130
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout
@@ -424,6 +425,10 @@ script e8_ep_roof
   party tamsin 11 18 13 left
   tint night
   music corvane_box
+  # the camera on the pair and the box always up top (cutscene review r13: the box came down over them after
+  # the sky, and the wide shot left them small and low)
+  boxtop on
+  pan 17 14 8
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
@@ -432,7 +437,8 @@ script e8_ep_roof
   text "Imogen: Once. At the bit about the keeper's girl having no manners. Then not."
   text "Imogen: Is it true? The P.S.? He used to bring me up here and I could never find the seventh star."
   text "Tamsin[happy]: Let's look."
-  move 11 left face_down
+  # side by side with a tile between, turned out to the sky (review r13: the step left put her on Imogen)
+  face 11 down
   face 10 down
   text "They look. Low in the east, north of the harbour mouth, the old keepers' constellation: the Net."
   sky 6 steady
@@ -444,6 +450,7 @@ script e8_ep_roof
   text "Imogen: Maybe it was waiting for someone."
   text "Imogen: I'm going to practise it. Every night. Like he said."
   sky off
+  boxtop on
   face 11 left
   text "Tamsin[sad]: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."

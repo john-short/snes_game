@@ -2138,6 +2138,8 @@ StTintRegs:
  lda st_tint
  cmp #1
  bne @night
+ lda #$53                ; sepia: not the backdrop, so the black round a small room stays black, an old
+ sta cgadsub_shadow      ; photograph's edge (cutscene review r13: a brown backdrop read as a missing map)
  lda #$20 | 20
  sta coldata_shadow
  lda #$40 | 15

@@ -1195,6 +1195,8 @@ OpSetLeader:           ; change player sprite to party leader's
  sta actor_gfx
  lda #$FFFF
  sta actor_upl
+ ldx #0                  ; and the leader's colours: the player kept Mira's palette slot, so Osk at the
+ jsl ActorPickPaletteL   ; Deep Clock wells wore her red and blue (cutscene review r13)
  clc
  rts
 

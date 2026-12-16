@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Save scenario start states from a bot playthrough (docs/PLAYTEST.md "Start points from the bots").
+
+Runs one of the chain bots (tools/emu/play_ch*.py) unchanged and saves a snes9x state the first time each
+start point is reached with the player in free roam (no event, no text box, no battle, buttons released):
+
+    python3 tools/playtest/capture.py tools/emu/play_ch1.py --at map:gull_1=/tmp/p02.state --at map:flats=/tmp/p03.state
+    python3 tools/playtest/capture.py tools/emu/play_ch2.py --at flag:F_OSK_JOINED=/tmp/p04.state
+
+Then: make_scenario.py p02 --rom build/lantern.sfc --state /tmp/p02.state ...  (same ROM build as the bot ran on).
+The bot keeps running to its end after the last capture unless --stop-after is given (exit 0 once all are saved).
+Optionally --merge-from REC.json copies a tester's own progress (party, inventory, gold, flags at the end of
+their recording) into each saved state, so the next scenario continues from what HE did, not from the bot's run.
+"""
+import argparse
+import json
+import os
+import runpy
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'emu'))
+import drive  # noqa: E402
+
+
+class Done(Exception):
+    pass
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('script')
+    ap.add_argument('--at', action='append', required=True, help='map:NAME=OUT.state | flag:F_NAME=OUT.state')
+    ap.add_argument('--stop-after', action='store_true', help='stop the bot once every point is saved')
+    ap.add_argument('--merge-from', help='a tester recording (analyse.py input) whose end progress to copy in')
+    a = ap.parse_args()
+
+    sym = {k: v & 0x1FFFF for k, v in json.load(open('build/lantern.sym')).items()}
+    maps = {k[4:].lower(): v for k, v in sym.items() if k.startswith('MAP_') and v < 256}
+    points = []
+    for spec in a.at:
+        what, out = spec.split('=', 1)
+        kind, val = what.split(':', 1)
+        if kind == 'map':
+            points.append({'kind': 'map', 'val': maps[val], 'out': out, 'name': what})
+        elif kind == 'flag':
+            n = sym[val]
+            points.append({'kind': 'flag', 'byte': n >> 3, 'bit': 1 << (n & 7), 'out': out, 'name': what})
+        else:
+            sys.exit('unknown point ' + spec)
+
+    merge = load_merge(a.merge_from) if a.merge_from else None
+    orig_wait = drive.Driver.wait
+
+    def wait(self, n):
+        orig_wait(self, n)
+        w = self.e.wram
+        r16 = lambda name: w[sym[name]] | w[sym[name] + 1] << 8
+        if r16('field_mode') or r16('text_open') or r16('bt_on'):
+            return
+        for p in points:
+            if p.get('saved'):
+                continue
+            if p['kind'] == 'map':
+                hit = r16('map_id') == p['val']
+            else:
+                hit = w[sym['flags'] + p['byte']] & p['bit']
+            if hit and settle(self.e, sym, r16):
+                if merge:
+                    apply_merge(self.e, sym, merge)
+                open(p['out'], 'wb').write(self.e.save_state())
+                p['saved'] = True
+                print(f'capture: {p["name"]} -> {p["out"]} (map {r16("map_id")} at {r16("actor_tx")},{r16("actor_ty")})',
+                      flush=True)
+        if a.stop_after and all(p.get('saved') for p in points):
+            raise Done()
+
+    drive.Driver.wait = wait
+    sys.argv = [a.script]
+    code = 0
+    try:
+        runpy.run_path(a.script, run_name='__main__')
+    except Done:
+        pass
+    except SystemExit as e:
+        code = e.code or 0
+    missing = [p['name'] for p in points if not p.get('saved')]
+    if missing:
+        print('capture: NOT reached:', ', '.join(missing))
+        sys.exit(1)
+    sys.exit(0 if a.stop_after else code)
+
+
+def settle(e, sym, r16, need=90, limit=900):
+    """Idle (no buttons) until the player has had control for `need` frames in a row on the same map, at full
+    brightness (inidisp_shadow & 15 == 15). False if an event or text box takes over first (try again later)."""
+    e.set_buttons()
+    mid, ok = r16('map_id'), 0
+    for _ in range(limit):
+        e.run(1)
+        if r16('field_mode') or r16('text_open') or r16('bt_on') or r16('map_id') != mid:
+            return False
+        ok = ok + 1 if e.wram[sym['inidisp_shadow']] & 15 == 15 else 0
+        if ok >= need:
+            return True
+    return False
+
+
+def load_merge(path):
+    """End-of-recording blocks (flags, inv, chr, gold) from a combined {"session","chunks"} recording."""
+    d = json.load(open(path))
+    chunks = sorted(d['chunks'], key=lambda c: c['n'])
+    out = {}
+    for key in ('flags', 'inv', 'chr'):
+        init = next((c[key + '0'] for c in chunks if c.get(key + '0')), None)
+        if init is None:
+            continue
+        b = bytearray(init)
+        for fr, i, v in sorted(x for c in chunks for x in c.get(key, []) or []):   # [frame, index, value]
+            b[i] = v
+        out[key] = bytes(b)
+    names = ['frame'] + [w['name'] for w in d['session']['watch']]
+    last = [dict(zip(names, r)) for c in chunks for r in c['state']]
+    if last and 'gold' in last[-1]:
+        out['gold'] = last[-1]['gold']
+    return out
+
+
+def apply_merge(e, sym, m):
+    for key, name in (('flags', 'flags'), ('inv', 'inventory'), ('chr', 'chars')):
+        if key in m:
+            base = sym[name]
+            for i, v in enumerate(m[key]):
+                e.wram[base + i] = v
+    if 'gold' in m:
+        g = m['gold']
+        for i in range(3):
+            e.wram[sym['gold'] + i] = g >> (8 * i) & 0xFF
+
+
+if __name__ == '__main__':
+    main()
