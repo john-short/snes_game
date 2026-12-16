@@ -1724,6 +1724,11 @@ FxOrigin:
  sta s_y
  bra @tgt
 @rect:
+ ; a point on the picture itself, not its box's empty corners: up to 8 tries for a cell of this enemy's in the BG1
+ ; map (Ch8 art r30/r31, 3/3: sparks off the tall thin Warden arms floated loose in the empty box)
+ lda #8
+ sta fx_s+30
+@rtry:
  ldx s_tgt
  lda b_w,x
  asl a
@@ -1746,6 +1751,40 @@ FxOrigin:
  clc
  adc b_y,x
  sta s_y
+ dec fx_s+30
+ beq @tgt                ; (no cell found: the last point)
+ lsr a
+ lsr a
+ lsr a                   ; cell row
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ sta fx_s+28
+ lda s_x
+ lsr a
+ lsr a
+ lsr a
+ cmp #32
+ bcs @rtry
+ clc
+ adc fx_s+28
+ asl a
+ tax
+ lda.l BT_BG1MAP,x
+ beq @rtry
+ and #$1C00              ; this enemy's palette bits ((slot - SLOT_ENEMY + 1) << 10)
+ sta fx_s+28
+ lda s_tgt
+ lsr a
+ sec
+ sbc #SLOT_ENEMY-1
+ xba
+ asl a
+ asl a
+ cmp fx_s+28
+ bne @rtry
  bra @tgt
 @shot:
 @drain:
