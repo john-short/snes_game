@@ -111,6 +111,8 @@ FieldEnterMap:
  bne +
  jsr CheckpointSave
 +
+ lda #1
+ sta stair_lock
  jsl FadeIn
  plp
  rtl
@@ -413,6 +415,7 @@ FieldMain:
 
 ; Handle input for the player (actor 0).
 TURN_HOLD = 7            ; frames a new direction must be held from a standstill before Mira walks
+STAIR_HOLD = 24          ; the same for the first turn after a warp (stair_lock, set in DoWarp)
 PlayerControl:
  php
  AI16
@@ -498,6 +501,10 @@ PlayerControl:
  ldx #0
  jsr ActorSetFrame
  lda #TURN_HOLD
+ ldy stair_lock          ; first turn after a warp: hold longer before walking, so a slip on a touch pad
+ beq +                   ; doesn't carry her straight back up the stairs she came down (playtest r2)
+ lda #STAIR_HOLD
++
  sta walk_hold
  bra @done
 @same:
@@ -514,6 +521,7 @@ PlayerControl:
  jsl ActorTryMove
  bcs @bump
  stz bump_dir
+ stz stair_lock
  ; first frame of the step
  jsr PlayerSpeed
  jsl FollowStep          ; the follower takes the cell just left (sight.asm)

@@ -315,7 +315,9 @@ def wob(xx, yy, amp=1.0):
 
 
 # woods: rects in cells; every edge sits half a cell off the grid (x.5), so straight edges repeat
-WOODS = [(-1, -1, 35.5, 2.5), (-1, -1, 2.5, 22.5), (31.5, -1, 35.5, 6.5), (45.5, 12.5, 49, 22.5),
+# r2 playtest: the headland's top and the east edge were open grass and the east road ran off the map, so it
+# read as a way on: woods close the top (35.5..49) and the whole east edge, and the road stops at x 44
+WOODS = [(-1, -1, 35.5, 2.5), (-1, -1, 2.5, 22.5), (31.5, -1, 35.5, 6.5), (35.5, -1, 49, 2.5), (45.5, -1, 49, 22.5),
          (41.5, 16.5, 49, 21.5)]
 # clumps along a straight edge, period 64 px: (offset along the edge, radius, offset out of the mass)
 EDGE_CLUMPS = ((5, 7, -1), (16, 10, 1), (27, 6, -2))
@@ -452,7 +454,7 @@ LANES = [
     # every horizontal run is centred on a cell's middle row and every width is one of two, so all the
     # straight edges share their tiles (budget: 1024 tiles for the whole village)
     ([(-1, 12.5), (5, 12.5), (7, 11.5), (15, 11.5)], 2.0),               # west road into the square
-    ([(26, 11.5), (30, 11.5), (34, 13.5), (48.5, 13.5)], 2.0),            # east road, under the cliff
+    ([(26, 11.5), (30, 11.5), (34, 13.5), (44.5, 13.5)], 2.0),            # east road, under the cliff
     ([(38.5, 10.8), (38.5, 12.6)], 1.5),                                 # foot of the steps
     ([(20, 14.5), (20, 22.2)], 2.0),                                     # down to the harbour stair
     ([(1.5, 19.5), (45, 19.5)], 1.5),                                    # the lower lane
@@ -1295,9 +1297,9 @@ def layout(b):
         flowers(b, fx, P(8) + 6, 16, 6, 1, n=7)
     VL.planter(b, P(10), P(8), 1)
     # ---- trees ----
-    for (x, y) in ((12, 7), (24, 14), (41, 14), (9, 15), (45, 6)):       # one tree, so they share tiles
+    for (x, y) in ((12, 7), (24, 14), (41, 14), (9, 15)):       # one tree, so they share tiles
         b.tree(x, y, seed=2, r=18)
-    for (x, y, s) in ((19, 4, 2), (10, 13, 5), (46, 10, 6)):
+    for (x, y, s) in ((19, 4, 2), (10, 13, 5)):
         pine(b, x, y, seed=s)
     for (x, y, s) in ((P(2) + 8, P(16), 1), (P(43), P(11), 2), (P(31), P(10), 3), (P(9), P(21) - 2, 4),
                       (P(27), P(20) + 4, 5), (P(35), P(5), 7)):
@@ -1316,8 +1318,6 @@ def layout(b):
     b.mode = m
     b.attr[my, mx] |= SOLID
     # ---- the net yard, by the shed ----
-    b._pending.append(('nets', P(41) + 4, P(19) + 4))
-    b.attr[20, 41:43] |= SOLID
     lobster_pot(b, P(39), P(17) + 6)
     lobster_pot(b, P(34), P(18))
     VL.basket(b, P(33), P(17), 'fish')

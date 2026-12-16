@@ -195,6 +195,8 @@ walk_stand:    .res 2      ; PlayerControl: nonzero = this frame's input came fr
 walk_ph:       .res 2      ; PlayerSpeed: frame counter into WalkTab/RunTab
 bump_dir:      .res 2      ; PlayerControl: direction + 1 of the bump already knocked (0 = none)
 a_buf:         .res 2      ; PlayerControl: an A press buffered at the end of a step
+text_skip:     .res 2      ; TextShow: A/B pressed on this page (finish it at once)
+stair_lock:    .res 2      ; PlayerControl: frames after a warp arrival when the way back is ignored
 hw_void:       .res 2      ; `memory void`: TM (lo) and TMW (bits 8-12) it saved, bit 15 = in use, while the map is hidden
 hw_ram_end:
 .endv
