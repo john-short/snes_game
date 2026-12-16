@@ -2346,6 +2346,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r22 (review r22 7.6/10 fixes, milestones/cutscene-r22, Dec 16)
+- Orla's chair: Mira kneels beside the chair (15,18, facing right), not under it, and later steps into the seat Orla
+  left (16,18). Orla rises on "stands up" and walks to the XII lamp during the next line. Osk, Pell and Tamsin step
+  up four rows into view for their lines.
+- Gale Rock gate: Osk and Pell are cast with Tamsin for the sentry. Veil inn: Osk is cast for the whole scene.
+- Nave: the Gristle's knock comes "from the door behind him" (Osk enters from the east; the line said west).
+- Durrow: both talks use `standoff`, Osk waits at 9,7, and play_ch2 talks to him from his side (9,5): the sampled
+  first frame was Mira straight under his tall sprite.
+- Oubliette: Hob and Mira sit side by side on the pit's north rim for the talk about Liss.
+- ep_fort: Tamsin walks to the signal lamp (11,6) and the beam starts from it, not from bare floor.
+- Osk kneels for his palm on the mud (Interlude A); "hands shake" cut from the journal line.
+
 ## Cutscene staging r21 (review r21 7.6/10 fixes, milestones/cutscene-r21, Dec 16)
 - Light beams (the `lightbeam` op and the baked searchlight) add their warm colour to BG1/BG2/backdrop only, so
   people standing in a beam keep their own colours (Osk went white through the Vash scene, Gale, Mire, Lantern).

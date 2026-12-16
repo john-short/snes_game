@@ -19,13 +19,16 @@ script e8_after
   text "Orla: Nobody came, so I held on. And then I couldn't let go. If I let this go, I thought, it's gone forever. The tide. The stars. Your mother."
   # right up to the chair and down on one knee facing her (the kneel now has a back view: sprite review r10;
   # review r20: knelt a tile short of the chair)
-  move player up4 face_up
+  # beside the chair, not under it (review r22: kneeling right below, the two sprites merged into one stack)
+  move player up4 left up face_right
   pose player kneel
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."
   text "Mira[sad]: That's the whole rite. Somebody comes down every long winter and sits one night in the chair, so you can rest. Nobody's come for a hundred years."
   text "Mira[sad]: Tonight it's me."
   # art r18: the anger mark read as a stray white X over Osk; a protest mark reads
+  # the three step up into view for their lines (review r22: Osk spoke from under the box)
+  move osk up4 face_up
   emote osk excl 40
   text "Osk[angry]: No."
   text "Osk[angry]: Not alone. You said that at the Rime, and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
@@ -34,9 +37,11 @@ script e8_after
   text "Mira[sad]: I'm not going alone. That's what I worked out. In the hall."
   text "Mira: Father kept me out of the lamp room so nothing would take me. Mother went up on her own and nothing came back. Orla said she'd keep it all herself and look at her."
   text "Mira[sad]: I don't want to hold on to it, Osk. I want to give it. And I want you to hold the lamps while I do."
+  move pell up4 face_left
   emote pell sweat 40
   text "Pell[angry]: You don't know it's one night. The Clock's a hundred years behind. It might want a year. It might want..."
   text "Mira[happy]: Then you'll have to come and wake me up, Pell. You'll think of something. You always do, eventually, after a lot of talking."
+  move tamsin up4 face_up
   emote tamsin dots 50
   text "Tamsin says nothing at all for a long moment. Then she straightens her coat."
   text "Tamsin[sad]: Tell us what to hold."
@@ -64,12 +69,15 @@ script e8_after
   text "The lamp at twelve stays dark."
   pose 10 none
   boxtop off
+  # she rises on this line and walks during the next one (review r22: she was at the lamp before "stands up")
+  emote 10 dots 30
   text "Then Orla stands up out of the chair."
-  move 10 up3 right5
-  hide 10
-  # art r16: Orla beside the XII lamp, clear of the hands' path to I
-  spawn 10 orla 21 15 left
+  # art r16: Orla beside the XII lamp (21,15), clear of the hands' path to I
+  walk 10 right5 up3 face_left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
+  walkwait
+  setpos 10 21 15
+  face 10 left
   call tw_clock_heart_lit4
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
@@ -79,7 +87,10 @@ script e8_after
   end
 
 script e8_chair
-  move player up3
+  # into the chair Orla left (she sat at 16,18)
+  move player right face_down
+  setpos player 16 18
+  face player down
   pose player sit
   text "Mira sits down in the keeper's chair."
   text "It's an ordinary chair. It's worn pale on the arms where a thousand years of hands have held on. She puts her hands where theirs were."
@@ -434,7 +445,8 @@ script e8_ep_fort
   tint night
   fadein
   text "Fort Corvane, at dusk."
-  walk 10 up3 face_up
+  # up to the signal lamp at 11,6: the beam starts from the lamp, not from bare floor (review r22)
+  walk 10 up5 right face_up
   text "On top of the signal tower, the great lens they called the Argus has been turned on its iron turret to face the sea instead of the yard."
   walkwait
   text "Lieutenant Tamsin Hale, commanding, who has been offered a captain's rank twice this fortnight and refused it both times, strikes the flint herself."
@@ -442,7 +454,7 @@ script e8_ep_fort
   pose 10 surprise
   sfx fire
   flash
-  lightbeam 10 7 150
+  lightbeam 11 6 150
   wait 40
   pose 10 none
   face 10 down

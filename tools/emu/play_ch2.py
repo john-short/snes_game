@@ -122,7 +122,7 @@ try:
     go(20, 11); snap('the market square')
     # ---- the harbourmaster ----
     warp_to(20, 6, 'gallow_office', 'up')
-    go(8, 6); n.talk('up', 1, 50); n.finish()
+    go(9, 5); n.talk('left', 1, 50); n.finish()   # from his side: no stack on the first frame (review r22)
     warp_to(6, 10, 'gallow', 'down')
     # ---- Osk at the moorings ----
     to_harbour()
@@ -264,7 +264,7 @@ try:
     go(14, 12); n.talk('down', 1, 50); n.finish(); d.wait(60); n.finish()
     if n.map_name() != 'gallow_office':
         raise GameOver('Teo scene did not end in the harbourmaster office')
-    go(8, 6); n.talk('up', 1, 50); n.finish()
+    go(9, 5); n.talk('left', 1, 50); n.finish()   # from his side: no stack on the first frame (review r22)
     for _ in range(6):                       # Durrow, then Corvane on the quay (gallow's init)
         d.wait(60); n.finish()
     if n.map_name() != 'gallow_harbour':
