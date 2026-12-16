@@ -407,8 +407,17 @@ BtActFight:
  jsr MsgShow
  jsr BtM7TellHold
 +
+ ; the hit lands on the impact frame (BtAttackAnim calls BtImpact): sprite review r8 (3/3) saw Corvane's 160
+ ; come up ~20 frames after the blow, once the lunge had eased home
+ lda #1
+ sta.l BT_HITNOW
  jsr BtAttackAnim
+ lda.l BT_HITNOW         ; (still set: no impact point was reached)
+ beq +
  jsr BtResolveAll
++
+ lda #0
+ sta.l BT_HITNOW
  jmp BtActionEnd
 StrAttacks: .db " attacks!", 0
 
@@ -958,6 +967,7 @@ BtAttackAnim:
  lda b_id,x              ; each hero's own spark (knife, hook, rod, pistol)
  and #$0003
  jsr BtHitSpark
+ jsr BtImpact            ; number, hurt flash and knock-back with the spark
  lda #10                 ; r4 P1-1: the key strike pose holds (was 6)
  jsr BtWait
  ; follow-through: the swing carries on past the target while the body eases back
@@ -993,7 +1003,7 @@ BtAttackAnim:
 @contact:
  lda #4
  sta b_flash,x
- lda #9
+ lda #5                  ; the blow lands as the flash ends (was 9: the strike pose sat still)
  jsr BtWait
  ldx bt_cur
  lda b_flags,x
@@ -1044,6 +1054,7 @@ BtAttackAnim:
  lda #FX_HIT_ENEMY
 ++
  jsr BtHitSpark
+ jsr BtImpact             ; the number and the hero's knock-back land with the spark, at full reach
  jsr BtEnemyBack          ; and back (the lunge), 5 px a frame
  lda #5
  jsr BtWait
@@ -1270,6 +1281,19 @@ BtEnemyBack:
  bra -
 +
  stz b_offx,x
+ rts
+
+; A plain attack's impact frame: resolve the hit now (number, hurt flash, knock-back) if the caller asked for it
+; (BT_HITNOW set by BtActAttack; an enemy's physical Art resolves after its cast script instead). X = bt_cur after.
+BtImpact:
+ .ai16
+ lda.l BT_HITNOW
+ beq +
+ lda #0
+ sta.l BT_HITNOW
+ jsr BtResolveAll
++
+ ldx bt_cur
  rts
 
 ; Run battle frames until the effect script ends.
