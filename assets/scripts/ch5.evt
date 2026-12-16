@@ -180,12 +180,12 @@ script f5_capture
   lightbeam above 14 0
   sfx rumble
   fadewhite 6
-  # under the white: the three on the column Vash walks down, so he ends a step from Mira for the lantern
-  # (review r19: he held out a hand from tiles away)
-  setpos player 19 15
+  # under the white: the three just right of the column Vash walks down, so he ends a diagonal step from Mira for
+  # the lantern (review r19: he held out a hand from tiles away; straight above her he would stand on her head)
+  setpos player 20 15
   face player up
   setpos 8 18 16
-  setpos 9 20 16
+  setpos 9 21 16
   shake 20
   wait 30
   whitein 40
