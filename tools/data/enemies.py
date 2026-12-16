@@ -476,7 +476,7 @@ FORMATIONS = [
     F('clock_solo3', ['Lost Keeper']),
     F('warden_arms', ['Wheel Arm', 'Claw Arm', 'Hook Arm', 'Blade Arm'], boss=True, song='warden', win=3, quiet=True, pos=[(1, 7), (5, 7), (9, 6), (13, 4)]),   # three of four (was two: too short to threaten); side by side on painted_ch8.WARDEN_ARM_TX columns, all ending on row 17, so their mantle pieces join into one body (Ch8 art r13)
     F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
-    F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True),
+    F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True, pos=[(3, 2)]),   # sprite review r7: a tile off the left edge (the dark pillar there swallowed her arms)
     F('bat1', ['Cave Bat']),                                  # Gull Cave's first fight, fixed (ONBOARDING C10)
 ]
 

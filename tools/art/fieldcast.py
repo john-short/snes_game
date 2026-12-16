@@ -920,11 +920,14 @@ def _costume(c, d, step, spec, extras, ty, ly):
     """Costume pieces over the torso (ty = shoulder row) and legs (ly)."""
     cs = _cloth_slots()
     if 'shawl' in extras:
-        sh = {'down': [(3, 0, "oaaaaaaAAo"), (2, 1, "oaaaaaaaAAAo"), (2, 2, "oAa......AAo"),
-                       (3, 3, "oA......Ao")],
+        # sprite review r7 (Rhee's portrait shawl is the big orange shape; the field one read as a thin collar):
+        # the shawl covers the shoulders and the chest, a point at the front
+        sh = {'down': [(3, 0, "oaaaaaaAAo"), (2, 1, "oaaaaaaaAAAo"), (2, 2, "oAaaaaaaaAAo"),
+                       (3, 3, "oAaaaaaAAo"), (5, 4, "oAAAAo"), (6, 5, "oAAo")],
               'up': [(3, 0, "oaaaaaaAAo"), (2, 1, "oaaaaaaaAAAo"), (2, 2, "oaaaaaaaaAAo"),
                      (3, 3, "oAaaaaaAAo"), (5, 4, "oAAAAo")],
-              'left': [(4, 0, "oaaaaAo"), (3, 1, "oaaaaaAAo"), (3, 2, "oA...aAAo"), (9, 3, "oAo")]}[d]
+              'left': [(4, 0, "oaaaaAo"), (3, 1, "oaaaaaAAo"), (3, 2, "oAaaaaAAo"), (4, 3, "oAaaAAo"),
+                       (5, 4, "oAAo")]}[d]
         for (x0, y, txt) in sh:
             for i, ch in enumerate(txt):
                 if ch != '.':
