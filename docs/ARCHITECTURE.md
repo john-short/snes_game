@@ -445,7 +445,8 @@ script; RunScript's end resets it and `sp_prev`.
 
 **Cast placement** (`party M SLOT near`, which `cast` uses; `StNear`): first a cell from `NearGap` (2 to the side,
 a row back either side, 2 behind, further out) that is free and has no visible actor on it or any of its 8
-neighbours, so cast members stand a clear tile from everyone; if none, the old adjacent `NearCells` order.
+neighbours, so cast members stand a clear tile from everyone; if none, `NearCells` (beside, diagonal, then further
+out; never a tile straight above or below the player: that reads as standing on her head, review r14).
 `party M SLOT rel DX DY DIR` (x byte 254, y byte `(dx+8) | (dy+8) << 4`) spawns at an offset from the player:
 walk-ups come from behind her instead of out of her sprite.
 - **glow**: a lamp's flare. Colour window 1 per line is a four-point star round a small disc (`GlowW`, radius 0-63,
