@@ -85,6 +85,7 @@ FX_WAVETA = FX_WAVET & $FFFF
 FX_HURT = $7E8F00                      ; FxHurtTint: saved hero OBJ palettes (4 x 32 bytes)
 FX_HURTF = $7E8F80                     ; FxHurtTint: per-hero "tinted" flags (4 words)
 FX_HURTT = $7E8F88                     ; FxHurtTint scratch (3 words)
+BT_ELFX = $7E8F8E                      ; the hit's element match (bt_action BtElemScale): 1 weak, 2 resisted
 FX_WAVEHB = FX_WAVEH & $FFFF                 ; (DB = $7E)
 W_RAYS = 3                            ; FxShapes index of FxShRays (battle_fx.py W_RAYS)
 P4 = pal_buf + (128 + 4 * 16) * 2     ; OBJ palette 4 in the palette shadow           ; windows never reach the status box
