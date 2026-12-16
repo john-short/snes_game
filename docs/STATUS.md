@@ -1371,6 +1371,14 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r30 sprite fixes (milestones/ch8-art-r30, Dec 16)
+- Sung Orla: the sung dial face is cool pewter (`#c4ccd8`), so her warm gold face and the warming robe stand off it
+  (the face read as a mask in the halo's hue); darker brows, a wider open mouth.
+- Release (`bd_release`): she melts into blocks of light (BG1 mosaic to 12 over 24 frames; she is the only enemy
+  left) and is erased at full mosaic, so the throne goes with her (the line shred read as a raster tear); a softer
+  wash (4,2,0) so the finale bloom stays the first big light; the release glints end before the erase.
+- Hook swings back less and the Claw's talons stop at x 23: 10 px between them.
+
 ## Sprite review r10 fixes (milestones/sprites-r10, Dec 16)
 - P1: the kneel is a real kneel, 6 px lower than standing (emotes `KNEEL_DROP`), and the party (Mira, Osk, Pell,
   Tamsin) has up and side kneel frames: `pose X kneel` picks by the actor's facing (stage.asm StPose,
