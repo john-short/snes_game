@@ -123,7 +123,6 @@ legend:
   ¼ gr116
   ½ gr117
   ¾ gr118
-  ¿ gr119
 map:
   .................
   .,:::::::::::::;.
@@ -134,13 +133,32 @@ map:
   .,rstuvswxyzABC;.
   .,DEFGHIJKLMNOP;.
   .,QRSTUVWXYZ¡¢£;.
-  .,e¤¥¦§¨©ª«¬®¯°;.
-  .,rstuv±²³vstu´;.
-  .,µ¶·¸¹º»¼¹¶·¸½;.
-  .¾¾¾¾¾¾¾¿¾¾¾¾¾¾¾.
+  .,e¤¥¦§¨©ª§«¬®¯;.
+  .,rstuv°±²vstu³;.
+  .,´µ¶·¸¹º»¸µ¶·¼;.
+  .½½½½½½½¾½½½½½½½.
 npcs:
   5 4 villager_f down still gi_keeper
   6 8 sailor left still gi_drinker
   13 7 villager_m2 left still gi_varrin_talk
 warps:
   8 12 gallow 8 6 down
+signs:
+  3 5 gi_bar
+  4 5 gi_bar
+  6 5 gi_bar
+  7 5 gi_bar
+  11 2 gi_lamp
+  8 2 gi_window
+  10 2 gi_pic
+  12 3 gi_hearth
+  13 3 gi_hearth
+  10 7 gi_tables
+  11 7 gi_tables
+  12 7 gi_tables
+  3 8 gi_tables
+  4 8 gi_tables
+  5 8 gi_tables
+  14 4 gi_kegs
+  14 5 gi_kegs
+  14 8 gi_dresser
