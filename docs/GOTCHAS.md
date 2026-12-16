@@ -1299,6 +1299,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   stay escapable. tests/test_story_fights.py guards the wiring.
 - OR_FEET is the bottom of the enemy's picture: for a figure on a pedestal (sung Orla) that is the floor. Her release
   uses 'release_up' (OR_TGT, ry 10) so the lights rise out of her body (Ch8 art r27 P1: two stars on the floor).
+
+- **Cave rock tongues read as floating walls** (playtest p02b): a rock cell with open floor below gets a two-cell
+  face (`rock_face2` over `rock_face`). If the rock run is only two cells tall, the whole run is face and its top
+  lip borders open floor: the slab draws with no rock mass behind it, and in a dark cave it hangs in the lantern
+  ring. Run `no_face_stubs(m, keep)` after `tidy_rock` on every cave map (tools/maps/ch1.py): it opens one-cell
+  faces and faces with open floor two cells up. Pass puzzle/neck rock in `keep`.
 - Enemies that share picture rows never use the per-line BG1 scroll (John's playtest p02b: the idle neighbour split
   in two when the other one lunged): BtSharesLines now covers every enemy, not just bosses, so a lunge becomes the
   drawn poses or two blinks, and the hit shake (BtDealDamage, BtPhaseSignal, FxOpShake via BtSharesLinesL) is

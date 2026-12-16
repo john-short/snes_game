@@ -553,6 +553,13 @@ class Play:
                 self.d.wait(30)
                 print(f'  (patching up after a fight: {len(down)} down)')
                 self.field_heal(40)
+            elif (self.auto_heal_pct and self.hp(pty[0])[0] and self.low(self.auto_heal_pct)
+                  and self.d.r8('spc_song') not in self.FIGHT):
+                # chapters that patch up after fights do it for every fight, not only those met in step()
+                # (gate on dev a2a5d092: two fort yard fights by the barracks door left 0 and 6% HP, the
+                # third lost on every seed)
+                self.d.wait(30)
+                self.field_heal(self.auto_heal_pct + 15)
         except Exception as ex:
             print(f'  (patch-up skipped: {ex})')
         return r
