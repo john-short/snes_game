@@ -416,6 +416,10 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r30 room nits (A/B milestones/ch8-art-fix-r30b/ab/): the Hall gets three light pools along the runner's south
+  edge and a staggered pit below (3/3; plate mottle off to fit 1024 tiles, pools cost ~25 tiles each); the Crown gets
+  the staggered patchwork plates and a light pool on the medallion (3/3). Not changed: pendulum rope (sprite rods,
+  lost three times), Escapement one-frame wedge (not reproduced).
 - Art r30 fixes (review 8.1, milestones/ch8-art-r30/; A/B milestones/ch8-art-fix-r30/ab/): the Escapement and
   Gears backdrops are redrawn apart (3/3): `clock` shows the escape wheel's saw teeth, the anchor and its pallets
   over the panel wall; `clock_gears` has no gears in the sky, only chains and weights, the great wheels turning below
