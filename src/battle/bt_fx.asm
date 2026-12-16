@@ -1449,6 +1449,11 @@ FxOpShake:
  tax
  jsr FxIsMiss            ; nor shake
  bcs ++
+ cpx #SLOT_ENEMY*2
+ bcc +++
+ jsl BtSharesLinesL      ; an enemy whose band holds a neighbour doesn't shake: the scroll would split it
+ bcs ++                  ; (John's playtest p02b)
++++
  lda s_n
  sta b_shk,x
 ++

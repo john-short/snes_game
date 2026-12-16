@@ -1299,3 +1299,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   stay escapable. tests/test_story_fights.py guards the wiring.
 - OR_FEET is the bottom of the enemy's picture: for a figure on a pedestal (sung Orla) that is the floor. Her release
   uses 'release_up' (OR_TGT, ry 10) so the lights rise out of her body (Ch8 art r27 P1: two stars on the floor).
+- Enemies that share picture rows never use the per-line BG1 scroll (John's playtest p02b: the idle neighbour split
+  in two when the other one lunged): BtSharesLines now covers every enemy, not just bosses, so a lunge becomes the
+  drawn poses or two blinks, and the hit shake (BtDealDamage, BtPhaseSignal, FxOpShake via BtSharesLinesL) is
+  skipped: the flash alone.
+- The lantern circle (LightBuild, dark maps) cost most of a frame: gull_2/gull_3 ran 45-48% of frames late. It now
+  works the 4 window bytes out once per |dy| (LIGHT_ROWS $7E3000, 85 rows; the rim jitter by |dy|), copies them to
+  the 224 lines, and skips the build when centre and flicker are unchanged (LKEY_* $7E3180, reset by
+  LightRestoreCore; fog maps always rebuild, their bands scroll). Both caves are at the lit maps' 3-4% now.
+  Measure per-map field lag by wrapping a play script: nmi_ready == 0 after an emulated frame outside battle.

@@ -42,6 +42,15 @@ DAWN_B     = 16
 ; from tools/art/fog.py): 2+ thick (BG masked outside the outer circle, so
 ; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
 ; the whole scene washed pale by the fog), 0 clear (a lit map).
+LIGHT_ROWS = $7E3000       ; LightBuild: the lantern's WH0-WH3 by |dy| (85 rows x 4 bytes)
+LKEY_CX    = $7E3180       ; LightBuild: centre and flicker of the last build ($FFFF = rebuild)
+LKEY_CY    = $7E3182
+LKEY_FL    = $7E3184
+LROWS_A    = LIGHT_ROWS & $FFFF   ; (absolute, DB = $7E)
+LKCX_A     = LKEY_CX & $FFFF
+LKCY_A     = LKEY_CY & $FFFF
+LKFL_A     = LKEY_FL & $FFFF
+CLOUD_A    = CLOUD_TBL & $FFFF
 FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
 FOG_C0     = (6 << 10) | (8 << 5) | 6   ; backdrop behind thick fog (BGR): a dark green-grey. Art r4: one even step above
                            ; the fog-lifted ring (was 7/9/6 + banks to 5: a hard bright wall at the outer circle)
@@ -68,6 +77,9 @@ LightRestore:
 LightRestoreCore:
  php
  A8
+ lda #$FF                ; the next LightBuild rebuilds whatever it finds (LKEY_CX = $FFFF)
+ sta.l LKEY_CX
+ sta.l LKEY_CX+1
  stz tmw_shadow          ; window masking only on dark maps (set in @dark)
  stz fog_lv
  lda hdmaen_shadow       ; ch2 off: @fog turns it on for fog banks, and
@@ -634,15 +646,21 @@ LightBuild:
  ; math (subtract LIGHT_DARK) is prevented inside window 2: full light inside,
  ; a dim ring between, black outside. HDMA ch3 mode 4 writes WH0-WH3 every
  ; line into CLOUD_TBL's double buffer (dark maps never have clouds). Each
- ; edge is jittered 0-2 px per line (LightRim) so the circles are not perfect.
+ ; edge is jittered 0-2 px (LightRim) so the circles are not perfect.
+ ; Speed (John's playtest p02b: gull_2/gull_3 ran 45-48% of frames late, the
+ ; old per-line build took most of a frame): the circle is symmetric about the
+ ; player, so the 4 bytes are worked out once per |dy| into LIGHT_ROWS (85
+ ; rows, the rim jitter by |dy|), then copied to the 224 lines; and when the
+ ; centre and the flicker haven't moved since the last build (and no fog bands
+ ; scroll), nothing is rebuilt at all.
  AI16
  pha
  phx
- lda light_buf
- eor #$0400
- and #$0400
- sta light_buf
- tax
+ phy
+ phb
+ pea $7E7E               ; DB = $7E: low RAM, the row cache and the table by absolute,X/Y
+ plb
+ plb
  lda actor_x             ; centre of the player sprite on screen
  sec
  sbc cam_x
@@ -660,52 +678,47 @@ LightBuild:
  lsr a
  lsr a
  and #$0007
- phx
  tax
  lda.l LightFlick,x
  and #$00FF
- plx
  sta light_fl
- stz light_line
- A8
- lda #$80 | 112
- sta.l CLOUD_TBL,x
- A16
- inx
-@line:
- lda light_line
- cmp #112
- bne +
- A8
- lda #$80 | 112
- sta.l CLOUD_TBL,x
- A16
- inx
-+
- lda light_line
- sec
- sbc light_cy
- bpl +
- eor #$FFFF
- inc a
-+
- sta light_hw            ; |dy|
- cmp #LIGHT_RO+1         ; outer circle -> WH0/WH1
- bcc +
- jmp @black
-+
- phx
- tax
+ lda fog_lv              ; fog bands scroll every frame: always rebuild there
+ and #$00FF
+ bne @build
+ lda light_cx
+ cmp LKCX_A
+ bne @build
+ lda light_cy
+ cmp LKCY_A
+ bne @build
+ lda light_fl
+ cmp LKFL_A
+ bne @build
+ jmp @done               ; the front buffer already holds this circle
+@build:
+ lda light_cx
+ sta LKCX_A
+ lda light_cy
+ sta LKCY_A
+ lda light_fl
+ sta LKFL_A
+ lda light_buf
+ eor #$0400
+ and #$0400
+ sta light_buf
+ ; ---- rows by |dy|: X = |dy|, Y = |dy| * 4
+ ldx #0
+ ldy #0
+@row:
  lda.l LightHWo,x
  and #$00FF
- plx
  sec
  sbc light_fl
  bpl +
- jmp @black
+ jmp @rblack
 +
- sta light_vm
- lda light_line
+ sta light_hw
+ txa
  and #$001F
  phx
  tax
@@ -713,32 +726,30 @@ LightBuild:
  and #$00FF
  plx
  clc
- adc light_vm
+ adc light_hw
  jsr LightSpan
- sta.l CLOUD_TBL,x
+ sta LROWS_A,y
  lda map_flags           ; 'dim' maps (8192): on odd lines the full light reaches the outer
  and #$2000              ; circle, so the ring between is a 50% line dither: full, dithered,
- beq +                   ; dim (early-art r5: the dim disc read hard-edged)
- lda light_line
+ beq +                   ; dim (early-art r5: the dim disc read hard-edged). Line parity =
+ txa                     ; (cy + |dy|) & 1 on both sides of the centre.
+ clc
+ adc light_cy
  and #$0001
  beq +
- lda.l CLOUD_TBL,x
- sta.l CLOUD_TBL+2,x
- bra @next
+ lda LROWS_A,y
+ sta LROWS_A + 2,y
+ bra @rnext
 +
- lda light_hw            ; inner circle -> WH2/WH3
- cmp #LIGHT_RI+1
+ cpx #LIGHT_RI+1         ; inner circle -> WH2/WH3
  bcs @noinner
- phx
- tax
  lda.l LightHWi,x
  and #$00FF
- plx
  sec
  sbc light_fl
  bmi @noinner
- sta light_vm
- lda light_line
+ sta light_hw
+ txa
  clc
  adc #11
  and #$001F
@@ -748,43 +759,99 @@ LightBuild:
  and #$00FF
  plx
  clc
- adc light_vm
+ adc light_hw
  jsr LightSpan
  bra @inner
 @noinner:
  lda #$00FF
 @inner:
- sta.l CLOUD_TBL+2,x
+ sta LROWS_A + 2,y
+@rnext:
+ iny
+ iny
+ iny
+ iny
+ inx
+ cpx #LIGHT_RO+1
+ beq @lines
+ jmp @row
+@rblack:
+ lda #$00FF              ; left 255, right 0: empty windows
+ sta LROWS_A,y
+ sta LROWS_A + 2,y
+ bra @rnext
+ ; ---- the 224 lines: copy row |line - cy| (black past LIGHT_RO)
+@lines:
+ ldx light_buf
+ stz light_line
+ A8
+ lda #$80 | 112
+ sta CLOUD_A,x
+ A16
+ inx
+@line:
+ lda light_line
+ cmp #112
+ bne +
+ A8
+ lda #$80 | 112
+ sta CLOUD_A,x
+ A16
+ inx
+ lda light_line
++
+ sec
+ sbc light_cy
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #LIGHT_RO+1
+ bcs @black
+ asl a
+ asl a
+ tay
+ lda LROWS_A,y
+ sta CLOUD_A,x
+ lda LROWS_A + 2,y
+ sta CLOUD_A + 2,x
  bra @next
 @black:
- lda #$00FF              ; left 255, right 0: empty windows
- sta.l CLOUD_TBL,x
- sta.l CLOUD_TBL+2,x
+ lda #$00FF
+ sta CLOUD_A,x
+ sta CLOUD_A + 2,x
 @next:
- inx
- inx
- inx
- inx
+ txa
+ clc
+ adc #4
+ tax
  inc light_line
  lda light_line
  cmp #224
- beq +
- jmp @line
-+
+ bne @line
  A8
  lda #0
- sta.l CLOUD_TBL,x
+ sta CLOUD_A,x
  A16
  lda light_buf
  clc
- adc #CLOUD_TBL & $FFFF
+ adc #CLOUD_A
  sta light_ptr
+ plb                     ; (FogBands reads with the caller's DB)
  A8
  lda fog_lv
  beq +
  jsr FogBands
 +
  AI16
+ ply
+ plx
+ pla
+ plp
+ rtl
+@done:
+ plb
+ ply
  plx
  pla
  plp
