@@ -134,6 +134,16 @@ This turns the element system into something the player discovers: "light *hurts
 | **B8 Healing burns the drowned (Mend on undead)** | Abbey (Ch3): Drowned Monks cast **Tend** (enemy Art, target `ally` = a living fellow enemy, maybe itself) on a brother, as they did in life: the same green Mend sparkle, then a damage number, and the monk flinches. On a Sexton Beetle or Abbey Jelly beside it, the same Tend heals: the contrast is the lesson | The player tries Mira's Mend on a monk (Left from the ally cursor jumps to the foes while an undead one is out): it burns | Pilgrim Shades and Drowned Marines (Ch6-7) are undead too | The Hoarfrost (Rime Light, Mira alone): Mira's in-character line ("The way I'd give it to a friend who was hurt") is the only hint |
 | **B7 Guard and Run exist** | Smoke Pot in Gull Cave (gull_2 38,4) | | | Optional. These stay discoverable; nobody needs them on the main path |
 
+**Playtest p02 changes (Dec 16).** The human tester spammed Fight, never cast Glimmer, never used a Tonic in
+battle and died in fight 2 at level 1. Now: the fixed first fight is a **Roost Bat** (Fight does ~4, it hits for
+~2, Glimmer kills it in one: spamming is safe but slow, so the other commands get tried); the second fight is
+fixed too (`g_first_slime`, gull_1 x 15): a **Brine Slime** whose `ai2` starts with the enemy Art **Tonic**, and
+a non-boss takes its ai2's first entry once, the moment it drops under half (BtEnemyChoose), so it always gulps a
+Tonic and heals: the word the player has in their Items list, shown working. Floor 1's random groups are single
+enemies or one pair. Every Gull Cave exit is a `hole` (down) or `ladder` (up), never a bare floor cell on the
+map edge; floor 1's last roof light falls by the hole. Shrines `flash` and say the wounds are gone; the chapel
+altar no longer heals (it read as *the* healer and he walked back to it).
+
 ### C. Specific redesigns
 
 **C1 Prologue introduces Mira (P1).** After the lamp dies, cut to the Tolle house at night

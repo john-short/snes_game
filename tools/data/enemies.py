@@ -61,6 +61,7 @@ ENEMY_ARTS = [
     ('Glint',        'dmg',   50, 'light', 'one',  '-'),
     ('Swallow',      'status', 0, 'water', 'one',  'swallow'),   # the Mire Mother: fire on her frees them
     ('Tend',         'heal',  40, 'light', 'ally', '-'),     # a drowned monk tends a brother; undead burn (ONBOARDING B5)
+    ('Tonic',        'heal',  20, 'none',  'self', '-'),     # a slime gulps a washed-up Tonic (ONBOARDING B3)
 ]
 
 
@@ -84,7 +85,7 @@ ENEMIES = [
     # xp=2.0: half as many fights to the same levels (whole-game flow review r1: ~60 fights in Ch1's first hour)
     E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40), xp=2.0),
     E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30), xp=2.0),
-    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 20), xp=2.0),
+    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], ai2=[(1, 'Tonic'), (4, 'attack')], drop=('Lamp Oil', 20), xp=2.0),
     E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 16), xp=2.0),
     E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20), xp=2.0),
     E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50), xp=2.0),
@@ -264,6 +265,9 @@ ENEMIES = [
       ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 100)),
     E('Varley', 40, 'soldier:drowned', (1.35, 1.1, 0.95, 1.0, 1.0, 1.05), weak='light', resist='dark water', undead=True, xp=1.5, gold=1.5,
       ai=[(2, 'attack'), (2, 'Volley')], drop=('Smelling Salts', 60)),
+    # Gull Cave's fixed first fight (ONBOARDING B1/B2, playtest p02): Fight barely scratches it and it barely
+    # scratches back, so spamming Fight is safe but slow; Glimmer (light, its weakness) drops it in one
+    E('Roost Bat',    2, 'bat:brown',     (0.75, 0.45, 4.5, 0.6, 0.8, 1.2), weak='light', ai=[(1, 'attack')], xp=3.0),
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
@@ -479,7 +483,9 @@ FORMATIONS = [
     F('warden_arms', ['Wheel Arm', 'Claw Arm', 'Hook Arm', 'Blade Arm'], boss=True, song='warden', win=3, quiet=True, pos=[(1, 0), (5, 0), (9, 0), (13, 0)], bottom=18),   # three of four (was two: too short to threaten); side by side on painted_ch8.WARDEN_ARM_TX columns, all ending on row 17, so their mantle pieces join into one body (Ch8 art r13)
     F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
     F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True, pos=[(3, 2)]),   # sprite review r7: a tile off the left edge (the dark pillar there swallowed her arms)
-    F('bat1', ['Cave Bat']),                                  # Gull Cave's first fight, fixed (ONBOARDING C10)
+    F('bat1', ['Roost Bat']),
+    F('bat_one', ['Cave Bat']),
+    F('slime_t', ['Brine Slime']),                                  # Gull Cave's first fight, fixed (ONBOARDING C10)
 ]
 
 # Encounter groups: name -> (backdrop, [formation names]); maps reference a group.
@@ -487,7 +493,7 @@ ENCOUNTER_GROUPS = {
     'none':      ('beach', []),
     'brindle':   ('beach', ['crab1', 'gull1', 'crab1', 'crab_gull', 'slime1', 'crab2', 'gull2']),
     'cave_quiet': ('den', []),                # boss rooms: cave backdrop, no random fights
-    'gullcave1': ('cave', ['bat3', 'bat_slime', 'slime_crab', 'bat_slime', 'crab2']),   # floor 1: no jellies/eels
+    'gullcave1': ('cave', ['bat_one', 'slime1', 'slime_crab', 'bat_slime', 'crab2']),   # playtest p02: lv-1 safe   # floor 1: no jellies/eels
     'gullcave':  ('cave', ['bat3', 'bat_slime', 'jelly2', 'eel1', 'eel_bat', 'slime_crab']),
     'flats':     ('flats', ['flats1', 'flats2', 'flats3', 'flats4', 'flats5', 'flats6', 'flats7']),
     'wreck':     ('hold', ['wreck1', 'wreck2', 'wreck3', 'wreck4', 'wreck5', 'wreck2']),

@@ -991,7 +991,7 @@ ENEMY_FX = {
     'Ink Spray': 'status_e', 'Toll': 'toll', 'Dirge': 'song_e', 'Drain': 'drain', 'Tidal Rush': 'tidal',
     'Volley': 'volley', 'Ember Spit': 'flame_e', 'Flame Wave': 'flamewave', 'Frost Breath': 'breath',
     'Icicle': 'icicle', 'Thunderclap': 'thunderclap', 'Gale': 'wind_e', 'Bog Spit': 'sting',
-    'Glare': 'glare', 'Prism Ray': 'prism', 'Crush': 'crush', 'Cannon': 'cannon', 'Regrow': 'heal_e', 'Tend': 'mend',
+    'Glare': 'glare', 'Prism Ray': 'prism', 'Crush': 'crush', 'Cannon': 'cannon', 'Regrow': 'heal_e', 'Tend': 'mend', 'Tonic': 'heal_e',
     'Rally Cry': 'buff_e', 'Gnaw': 'bite', 'Lure': 'sleep_e', 'Abyss Gaze': 'gaze', 'Tick': 'dark',
     'Rewind': 'rewind', 'Starve Light': 'drain', 'Pendulum': 'pendulum', 'Broadside': 'broadside',
     'Command': 'buff_e', 'Last Light': 'lastlight', 'Flutter': 'wind_e', 'Beam Sweep': 'glare',

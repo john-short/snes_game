@@ -22,6 +22,13 @@ BtEnemyChoose:
  lda b_flags,x
  ora #BF_PHASE
  sta b_flags,x
+ and #BF_BOSS             ; a boss shows the change; anyone else takes its ai2's first entry once, at once
+ bne ++                   ; (the Brine Slime drinks a Tonic the first time it's under half: onboarding B3)
+ lda #$0088
+ sta ptr0+2
+ ldy #0
+ bra @chosen
+++
  jsr BtPhaseSignal
  lda b_ai2,x
  sta ptr0
@@ -59,6 +66,7 @@ BtEnemyChoose:
  iny
  bra -
 +
+@chosen:
  iny
  lda [ptr0],y
  and #$00FF
