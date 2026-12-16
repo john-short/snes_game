@@ -1129,7 +1129,7 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
     # (Ch8 art r30: the wash was nearly as big as the finale bloom: 4,2,0)
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 4, 2, 0, 40), ('rect', 'release_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 4), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
     # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
     # (Ch8 art r29: she vanished in a hard cut) she dissolves upward, line by line, as the lights leave her
     # (r30: the line-by-line shred read as a raster tear and the throne went in one step) she melts into blocks of
