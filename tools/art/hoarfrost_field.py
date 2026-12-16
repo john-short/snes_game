@@ -165,8 +165,8 @@ CHAIR = [   # the keeper's chair from behind: a wide solid back with a top rail 
 
 
 def sit(down, side, up):
-    """Seated in the keeper's chair with its back to the camera: the back view, 3 px lower (sitting), and the
-    chair's back drawn over it so only the hood and shoulders rise above the rail."""
+    """Seated in the keeper's chair with its back to the camera: the back view, 3 px lower (sitting), cut at the
+    chair's rail (the chair prop stands in front of it)."""
     px = [[0] * 16 for _ in range(24)]
     base = _grid(UP)
     for y in range(24 - 3):
@@ -175,8 +175,8 @@ def sit(down, side, up):
         for x in range(12, 16):
             if px[y][x] in (2, 12, 13):
                 px[y][x] = 0
-    _stamp(px, CHAIR, 0, 12)
-    for x in range(4, 13):
-        if px[23][x] == 0 and x % 2 == 0:
-            px[23][x] = 1
+    # sprite review r7 P1-4: the chair is its own prop (sprites 'keeper_chair', actor 15 in ch6_rime) in every
+    # state, so the seated frame is only what rises above its rail: the hood and shoulders (rows 0-11)
+    for y in range(12, 24):
+        px[y] = [0] * 16
     return px

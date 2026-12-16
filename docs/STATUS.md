@@ -1310,6 +1310,24 @@ What changed and why: docs/ECONOMY.md.
   Hoarfrost rises), so it stays when the Hoarfrost stands.
 - P2: `lie` is drawn by hand in profile (emotes.HUMAN_LIE: boots left, face up at the right, hair on the floor).
 - Open: late-game palette swaps (knights, wisps, keepers, louses), hound field sheet.
+
+## Sprite review r7 fixes (milestones/sprites-r7, Dec 16)
+- P1: a boss whose picture shares scanlines with another living enemy (the Warden arms, side by side) no longer
+  lunges (one BG1 scroll per line dragged its neighbours): it blinks twice and holds the beat (`BtSharesLines` in
+  `BtEnemyLunge`). Plain attacks use the same `BtEnemyLunge`/`BtEnemyBack` as Arts, so "Warden attacks!" gets the
+  same tell. Minor enemies still lunge (a neighbour jostles a few px).
+- P1: the Hoarfrost's seated frame is hood and shoulders only (hoarfrost_field `sit()`, no chair of its own), so the
+  `keeper_chair` prop is the one chair seen; on rising he steps down one tile off it instead of a second chair
+  being spawned.
+- P2: Tamsin dashes to `BT_SHOOT_X` at 16 px a frame and heroes walk back at 12, so nobody lingers across Mira.
+- P2: Orla's verse palettes go cold blue -> pale neutral -> straw -> lamp gold (two RGB blends), no pink step.
+- Ch8 art r23: the Warden arms moved a tile right (`WARDEN_ARM_TX` 1/5/9/13, x 8-135, mantle crown `_ARM_MID` 72;
+  warden_arms pos to match), so the Wheel Arm clears the screen edge; wheel and claw fan stay inside their own 4
+  columns, leaving a gap between arms. The sung Orla's dial hands hang behind her body and her two cables run from
+  the dial's sides to the wrist clamps (hands and head cables read as spokes through her face); her chest has no
+  cold grey chevron.
+- Open: Corvane drawn wind-up/thrust frames (needs a mid-battle enemy tile swap), Pendulum S-curve on the arms and
+  the Warden face pose (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
