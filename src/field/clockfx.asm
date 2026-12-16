@@ -71,6 +71,7 @@ ClockRestore:
  stz clk_bl                 ; the heart's gold bloom (HandBloom) starts dark on each entry
  stz clk_lv
  stz clk_bsv
+ stz clk_rise
  stz clk_jolt
  stz clk_dimrm
  stz clk_dim
@@ -275,6 +276,7 @@ HandFrame:
  stz clk_bl
  stz clk_lv
  stz clk_bsv
+ stz clk_rise
  rts
 +
  lda clk_upl
@@ -558,7 +560,9 @@ HandFrame:
 ; lights it whole (16), and it stays lit through the fade. Colours are saved (BL_SNAP) when the bloom starts.
 BLOOM_TICK = 3
 BLOOM_TOCK = 7
-BLOOM_PULSE = 5
+BLOOM_PULSE = 9
+BLOOM_HOLD = 11               ; the hold breathes between this and 16 after the last minute's full flash
+HOLD_FLASH = 40              ; frames of full light before it settles to BLOOM_HOLD
 BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
 BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every fourth frame, (frame_count / 4) & 7
 ; the golds it blooms toward (r19: one yellow (31,26,12) read olive half way): 0 amber for the outer rings, 3 a
@@ -611,9 +615,12 @@ BloomBeat:
  bcc +
  lda #16                    ; the last minute: all of it
  sta clk_bl
+ lda #1                     ; and the hold's clock starts (HandBloom)
+ sta clk_rise
  rts
 +
- lda clk_bl                 ; a minute of the run: a pulse out from the hub
+ inc clk_bl                 ; a minute of the run (art r20: "the turn beats only flicker"): the dial steps up a
+ lda clk_bl                 ; little each minute and a big pulse runs out from the hub
  clc
  adc #BLOOM_PULSE
  cmp #17
@@ -621,11 +628,33 @@ BloomBeat:
  lda #16
 +
  sta clk_lv
-@out:
  rts
 
 HandBloom:
  .ai16
+ lda clk_rise               ; the hold (clk_rise: the pendulums' scratch; none in the heart)
+ beq @nohold
+ cmp #HOLD_FLASH
+ bcs +
+ inc clk_rise               ; the last minute's full flash, then the hold breathes
+ bra @nohold
++
+ lda frame_count            ; in the hold the hub's level moves every fourth frame between BLOOM_HOLD and 16 (a
+ and #3                     ; 40-frame breath), so with each ring 8 frames behind the one inside it, bands of light
+ bne @lvdone                ; keep running out across the dial (art r20: nothing moved in the 4 s hold)
+ lda clk_lv
+ cmp clk_bl
+ bne @nohold
+ lda clk_bl
+ cmp #16
+ lda #BLOOM_HOLD
+ bcc +
+ sta clk_bl
+ bra @nohold
++
+ lda #16
+ sta clk_bl
+@nohold:
  lda clk_lv                 ; the hub's level steps toward the target, one a frame
  cmp clk_bl
  beq ++
@@ -636,6 +665,8 @@ HandBloom:
  inc a
 ++
  sta clk_lv
+@lvdone:
+ lda clk_lv
  ora clk_bsv
  bne +
  rts                        ; dark and never lit: leave the palette be
