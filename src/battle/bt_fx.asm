@@ -581,6 +581,19 @@ FxTear:
  lsr a
  lsr a
  sta fx_s+18              ; v/4
+ lda map_id               ; Ch8 art r22: on the Deep Clock's heart the gold burn flooded the dial three times
+ cmp #MAP_CLOCK_HEART     ; before the finale's bloom ("not the first big light", 3/3): there it burns crimson
+ bne @gold                ; (the Warden's core), green v/4, no blue
+ lda fx_s+18
+ ora #$40
+ A8
+ sta coldata2_shadow
+ lda #$80
+ sta coldata3_shadow
+ A16
+ bra @burnt
+@gold:
+ lda fx_s+18
  lsr a
  clc
  adc fx_s+18              ; 3v/8
@@ -596,6 +609,7 @@ FxTear:
  A8
  sta coldata3_shadow
  A16
+@burnt:
  ; ... and the sprites leave under the opening flash (frame 2): they stayed crisp over the shear and the burn,
  ; so the screen read as broken (Ch8 art r13, 3/3; r9: still crisp at frame 8). Battle setup turns OBJ back on.
  lda 1,s

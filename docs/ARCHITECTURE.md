@@ -343,8 +343,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - The heart's clock hands (art r14/r15): on MAP_CLOCK_HEART `HandFrame` draws both hands as sprites from the hub
   (world 264,296), always, so they keep one look from the first frame to the last; the dial (ts_clock `face_decal(
   hands=False)`) is painted without them. Minute hand: 8-row segments (`HandTab`/`HandChr`, clockfx_art.py), bright
-  gold, tip 102 px out (inside the chapter ring), lean `clk_ha` -42..42 degrees (positive = left of XII; 30 = XI).
-  Each HandTab row (34 bytes) gives every segment its own slope tile and offset, taken from where the true line
+  gold, from `HAND_R0` 16 px above the hub (art r22: at 24 the 42-degree rest stopped short of the hub ring) to
+  a tip 96 px out, lean `clk_ha` -42..42 degrees (positive = left of XII; 30 = XI).
+  Each HandTab row (22 bytes) gives every segment its own slope tile and offset, taken from where the true line
   crosses that segment's bottom and top edges, and `hand_xb(k)` fixes each tile's bottom-edge column, so the
   segments join exactly (art r16: shared slopes with rounded offsets left jogs).
   Hour hand (art r17): a spade, a 9 px maroon shaft with bronze lit and shadow edges swelling to a 19 px head 13 px
@@ -356,7 +357,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   hour hand to XII three degrees a minute, landing on the last minute as the dial blooms. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
   the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
-  tip on landing), then hold. Marks by flag (ending.evt e8_chair): none 42/15 (`MIN_REST`, `HOUR_REST`), `CK_TICK` 27/15,
+  tip on landing), then hold. Marks by flag (ending.evt e8_chair): none 42/15 (`MIN_REST`, `HOUR_REST`), `CK_TICK` 33/15,
   `CK_TOCK` 0/15, `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 3 degrees
   each (to XII). Each
   beat lights the dial (`HandBloom`, art r18/r19): the face's colours (palette 6 colours 6-11 and their copies in
@@ -364,15 +365,20 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
-  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that falls back
-  (`BLOOM_PULSE` 6; art r21: r20's stepping beats lit the dial ~80% before the bloom), the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
-  every fourth frame between `BLOOM_HOLD` (11) and 16, so bands run out ring by ring (`clk_rise` is the hold timer,
+  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that eases up a step
+  a frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back (art r22: `@pulse` in HandBloom); before the bloom the outer
+  rings warm toward an ember amber (BloomTgt row 6: a part-way lerp to the bloom's gold read olive), the last minute
+  lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
+  every eighth frame between `BLOOM_HOLD` (13) and 16 and the outer ring (BloomTab ring 3) stays full, so only the
+  hub's glow, sunburst and chapter band breathe (art r22: the whole dial stepping every 4 frames read as a strobe) (`clk_rise` is the hold timer,
   cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 6 frames a step, not 2,
   while `clk_bsv` is set, and every second step `FadeEmber` (util.asm) takes one off the green and blue of the
   bloom's colours (BloomTab), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
-  Tock put a glint on the point (none on the run). Within 10 degrees of XII each minute segment is the true line row
-  by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
-  HandTab rows are 22 bytes (bank $EB is full). The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
+  Tock put a glint on the point (none on the run). At the run's rests near XII (`EXACT_LEANS` 0/-6/-12/-18, art r22; was
+  every lean within 10 degrees) each minute segment is the true line row by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
+  HandTab rows are 22 bytes. The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
+- On MAP_CLOCK_HEART the boss tear's burn (bt_fx.asm FxTear) is crimson (green v/4, no blue), not lantern gold, so
+  the battle entries there don't flood the dial gold before the finale's bloom (Ch8 art r22).
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
