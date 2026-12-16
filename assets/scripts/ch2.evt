@@ -580,8 +580,8 @@ script go_durrow
   if DURROW_THANKS -> after
   if TEO_SAVED -> thanks
   if HEARD_OSK -> again
-  # a step back first: from the talk tile below him his tall sprite hid her head (review r9)
-  move player aside_down face_up
+  # from straight below him his tall sprite hid her head (review r9): step aside; from the side, stay (review r22)
+  standoff
   # Durrow's desk sits right under the top box edge: talk in a bottom box (review r21)
   boxtop off
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
@@ -600,10 +600,10 @@ again:
   text "Durrow: Osk Varr, at the moorings past the west stair. Tell him I sent you. Then duck."
   end
 thanks:
-  # a step back from the desk, so she isn't standing under his chin (review r8)
-  move player aside_down face_up
+  # not under his chin (review r8): step aside when she talked from below (review r22: t0 stack)
+  standoff
   # Osk beside her on the open floor: following her in he stopped on the side table's stool (review r11)
-  setpos osk 9 6
+  setpos osk 9 7
   face osk up
   boxtop off
   text "Durrow: You brought Teo back alive? From the Halvard?"

@@ -1063,7 +1063,8 @@ script q6_sentry
   # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
   standoff
   text "Sentry: Halt. This station is closed by order of the Admiral. Turn your boat round and sail on."
-  cast tamsin
+  # the whole party stands at the door (review r22: Osk and Pell vanished between the causeway and the gate)
+  cast tamsin osk pell
   text "Tamsin[happy]: Corporal Dunne. You've grown a moustache. It isn't working."
   text "Sentry: ...Cadet Hale? Ma'am. Lieutenant, I mean. They said you'd gone over. They said at the fort you'd shot a man and run off with prisoners."
   text "Tamsin[sad]: I didn't shoot anyone. The rest is true."
