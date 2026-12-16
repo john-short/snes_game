@@ -128,6 +128,60 @@ def plate_floor(s, FL, cols, seed, pw=34, hint=2, rivet=True, quiet=0.5):
     return fl
 
 
+def grate_floor(s, FL, cols, glow, seed, hint=2):
+    """Art r32 ("every Ch8 floor is the same riveted plate"): iron grating over the pit in perspective, the pit's
+    glow showing through the gaps (brighter toward the middle and the back), a solid riveted plate path down the
+    middle where the bridge's deck runs."""
+    fl = Y >= FL
+    p = persp(Y, FL)
+    z = 1.0 / np.maximum(0.06, p + 0.08)
+    rowf = z * 2.6
+    fy = rowf - np.floor(rowf)
+    xv = (X - 128) * z * 0.11 + 128
+    colf = (xv + 1000) / 2.4
+    fx = colf - np.floor(colf)
+    g = np.clip(0.95 - 0.45 * np.abs(X - 128) / 128 - 0.5 * p, 0, 1)   # A/B: calmer in the battler band
+    s.put(fl, ramp(g, glow), dith=0.4, hint=hint)                            # the glow under the grating
+    bar = fl & ((fy < 0.3 + 0.1 * p) | (fx < 0.3 + 0.1 * p))
+    tone = 0.38 + 0.2 * p + (vnoise((48, 16), seed, 2) - 0.5) * 0.12
+    s.put(bar, ramp(np.clip(tone, 0, 1), cols), dith=0.3, hint=hint)
+    s.put(bar & (fy < 0.1 + 0.06 * p) & (fx >= 0.3 + 0.1 * p), cols[-2], hint=hint)   # the bars' lit top edge
+    # the deck: a plate path down the middle (the battlers stand on grating either side of it)
+    deck = fl & (np.abs(xv - 128) < 3.6)
+    s.put(deck, ramp(np.clip(tone + 0.06, 0, 1), cols), dith=0.3, hint=hint)
+    s.put(deck & (np.abs(np.abs(xv - 128) - 3.6) < 0.25 + 0.2 * (1 - p)), cols[0], hint=hint)
+    rv = deck & (np.abs(np.abs(xv - 128) - 3.0) < 0.2) & (fy > 0.4) & (fy < 0.4 + 0.18 * (1 - p) + 0.1)
+    s.put(rv, cols[-1], hint=hint)
+    return fl
+
+
+def stone_floor(s, FL, cols, seed, wet='#58d0c8', hint=2):
+    """Art r32: worn stone flags in perspective (the shaft ledge, the Hall's stone): staggered courses of uneven
+    flags, dark joints, a lit front arris, a few damp patches holding the pipes' light."""
+    fl = Y >= FL
+    p = persp(Y, FL)
+    z = 1.0 / np.maximum(0.06, p + 0.08)
+    rowf = z * 1.25
+    row = np.floor(rowf)
+    fy = rowf - row
+    xv = (X - 128) * z * 0.11 + 128
+    w = 4.2 + hash01(row.astype(int), seed) * 1.6
+    colf = (xv + 1000 + row * 2.3) / w
+    col = np.floor(colf)
+    fx = colf - col
+    sid = (row * 97 + col).astype(int)
+    tone = 0.36 + (hash01(sid, seed + 3) - 0.5) * 0.22 + (vnoise((24, 12), seed + 1, 3) - 0.5) * 0.16 + 0.16 * p
+    s.put(fl, ramp(np.clip(tone, 0, 1), cols), dith=0.4, hint=hint)
+    jh = fl & (fy < 0.05 + 0.05 * (1 - p))
+    jv = fl & (fx < 0.025 + 0.02 * (1 - p))
+    s.put(jh | jv, cols[0], hint=hint)
+    s.put(fl & (fy >= 0.05 + 0.05 * (1 - p)) & (fy < 0.1 + 0.07 * (1 - p)) & ~jv, cols[4], hint=hint)
+    damp = fl & (vnoise((20, 8), seed + 7, 2) > 0.7)
+    s.shade(damp & ~jh & ~jv, (wet, 0.22))
+    s.put(damp & (fy > 0.3) & (fy < 0.3 + 0.08) & (hash01(sid, seed + 9) > 0.5), wet, hint=hint)    # a wet glint
+    return fl
+
+
 def panel_wall(s, y0, y1, frame, panel, seed, hint=1, pw=(26, 40)):
     """Brass panels in iron frames across the back wall (periodic in x)."""
     rng = np.random.default_rng(seed)
@@ -210,35 +264,63 @@ def clock():
     # ---- far (art r30: the gear band above the wall read as the gear pit's, 3/3 "siblings"): the escapement
     # itself, one great saw-toothed escape wheel rising behind the wall, the anchor's two pallets biting its
     # teeth and the crutch rod swinging down from the anchor's arbor; two beat rods either side
-    escape_wheel(s, 128, 96, 78, 30, BRASS, dark=0.62, hint=0)
-    for (ax, ay, bx, by) in ((128, 4, 84, 30), (128, 4, 172, 30)):            # the anchor's arms
-        arm = line_mask([(ax, ay), (bx, by)], 4, wrap=False)
-        s.put(arm, IRON[2], hint=0)                                          # iron, so they read over the brass
-        s.put(arm & line_mask([(ax, ay - 1), (bx, by - 1)], 2, wrap=False), IRON[5], hint=0)
-    for (px, py) in ((84, 30), (172, 30)):                                   # the pallets: dark jewels in the teeth
-        pal = ell_d(px, py + 3, 4, 5) < 1
+    # art r32 ("top third sparse, the wheel cut off by the top edge"): the movement's iron frame closes the top (a
+    # cross plate, two pillars), the anchor hangs from a cock under the plate with its arbor in view, the wheel sits
+    # lower (whole teeth, its rim over the wall), and a lamp hangs at the left: the room's warm light has a source
+    WT = 70                                                                  # the wall's top (r30: 62)
+    CX, CY, R = 128, 96, 58
+    escape_wheel(s, CX, CY, R, 30, BRASS, dark=0.66, hint=0)
+    top = (Y < 9)
+    s.put(top, IRON[2], hint=0)
+    s.put(top & (Y >= 7), IRON[1], hint=0)
+    s.put(top & (Y == 6), IRON[5], hint=0)
+    s.put(top & (np.abs(((X + 6) % 24) - 12) < 1) & (Y == 3), IRON[5], hint=0)   # bolt heads along the plate
+    for x in (34, 222):                                                      # the pillars, turned, brass-capped
+        pil = (np.abs(wrapdx(X, x)) < 5) & (Y >= 9) & (Y < WT)
+        t = np.clip(0.5 - wrapdx(X, x) / 10, 0, 1)
+        s.put(pil, ramp(0.15 + t * 0.4, IRON), hint=0)
+        for cy in (12, 40):
+            cap = (np.abs(wrapdx(X, x)) < 7) & (Y >= cy) & (Y < cy + 4)
+            s.put(cap, ramp(0.55, BRASS), hint=0)
+            s.put(cap & (Y == cy), BRASS[5], hint=0)
+            s.put(cap & (Y == cy + 3), BRASS[1], hint=0)
+    AX, AY = CX, 20
+    cock = (np.abs(X - AX) < 6 - (Y - 9) * 0.25) & (Y >= 9) & (Y < AY)    # the cock: a tapered bracket
+    s.put(cock, IRON[3], hint=0)
+    s.put(cock & (X < AX - 2), IRON[5], hint=0)
+    pr = R + 6
+    pals = [(CX + pr * math.sin(t), CY - pr * math.cos(t)) for t in (-0.62, 0.62)]
+    for (bx, by) in pals:                                                    # the anchor's arms
+        arm = line_mask([(AX, AY), (bx, by - 4)], 4, wrap=False)
+        s.put(arm, IRON[2], hint=0)
+        s.put(arm & line_mask([(AX, AY - 1), (bx, by - 5)], 2, wrap=False), IRON[5], hint=0)
+    for (px, py) in pals:                                                    # the pallets: dark jewels in the teeth
+        pal = ell_d(px, py, 4, 5) < 1
         s.put(pal, '#6a1a1a', hint=0)
-        s.put(pal & (ell_d(px - 1, py + 1, 1.5, 1.5) < 1), '#c85040', hint=0)
-    hub = ell_d(128, 4, 7, 7) < 1
-    s.put(hub, IRON[4], hint=0)
-    s.put(ell_d(128, 4, 3, 3) < 1, BRASS[5], hint=0)
-    crutch = line_mask([(128, 4), (140, 60)], 2, wrap=False)                 # mid-swing, to the right
+        s.put(pal & (ell_d(px - 1, py - 2, 1.5, 1.5) < 1), '#c85040', hint=0)
+    s.put(ell_d(AX, AY, 7, 7) < 1, IRON[4], hint=0)
+    s.put(ell_d(AX, AY, 3, 3) < 1, BRASS[5], hint=0)
+    crutch = line_mask([(AX, AY), (AX + 10, WT)], 2, wrap=False)             # mid-swing, to the right
     s.put(crutch, IRON[4], hint=0)
-    s.put(crutch & line_mask([(127, 4), (139, 60)], 1, wrap=False), IRON[6], hint=0)
-    for x in (30, 226):                                                      # beat rods, a weight on each
-        s.put((np.abs(wrapdx(X, x)) < 1.5) & (Y < 62), IRON[3], hint=0)
-        s.put((np.abs(wrapdx(X, x) + 1) < 0.6) & (Y < 62), IRON[5], hint=0)
-        w = (np.abs(wrapdx(X, x)) < 5) & (Y >= 34 + (x % 7)) & (Y < 46 + (x % 7))
-        s.put(w, IRON[2], hint=0)
-        s.put(w & (wrapdx(X, x) < -3), IRON[5], hint=0)
-    s.shade(Y < 64, ('#0c0a10', 0.25 * smooth((64 - Y) / 64)))
+    s.put(crutch & line_mask([(AX - 1, AY), (AX + 9, WT)], 1, wrap=False), IRON[6], hint=0)
+    # the lamp: on a chain from the plate, between the left pillar and the wheel
+    LX, LY = 62, 34
+    s.put((np.abs(X - LX) < 1) & (Y >= 9) & (Y < LY - 6) & ((Y // 2) % 2 == 0), IRON[5], hint=0)
+    s.shade((Y < WT) & ~top, ('#ffcf88', 0.22 * smooth(1 - ell_d(LX, LY, 46, 40))))
+    cage = ell_d(LX, LY, 5, 7)
+    s.put(cage < 1, '#e4a048', hint=0)
+    s.put(cage < 0.55, '#fff0b0', hint=0)
+    s.put((cage < 1) & (cage > 0.7) & (np.abs(X - LX) > 2), IRON[2], hint=0)
+    s.put((np.abs(X - LX) < 4) & (np.abs(Y - (LY - 7)) < 1.2), IRON[3], hint=0)
+    s.put((np.abs(X - LX) < 4) & (np.abs(Y - (LY + 7)) < 1.2), IRON[3], hint=0)
+    s.shade((Y < WT) & (Y >= 9), ('#0c0a10', 0.2 * smooth((WT - Y) / WT) * smooth(ell_d(LX, LY, 30, 30) - 0.5)))
     # ---- the wall: brass panels in iron frames, the conduit pipes
-    panel_wall(s, 62, FL, IRON, PANEL_G, 811)
+    panel_wall(s, WT, FL, IRON, PANEL_G, 811)
     for x in (24, 102, 168, 236):
-        pipe(s, x, 58, FL, 5, IRON, PIPE, hint=0, a=0.3)
+        pipe(s, x, WT - 4, FL, 5, IRON, PIPE, hint=0, a=0.3)
     # the wall's lip and the shadow at its foot
-    s.put((Y >= 58) & (Y < 62), IRON[4], hint=1)
-    s.put((Y >= 58) & (Y < 59), IRON[6], hint=1)
+    s.put((Y >= WT - 4) & (Y < WT), IRON[4], hint=1)
+    s.put((Y >= WT - 4) & (Y < WT - 3), IRON[6], hint=1)
     # warm light from the upper left: the room's lamp
     s.shade((Y < FL), ('#ffcf88', 0.12 * smooth(1 - ell_d(54, 70, 150, 70))))
     # ---- the floor: riveted plate, a brass inlay track, worn paths
@@ -291,7 +373,7 @@ def clock_conduit():
     smear = (ell_d(BX + 14, BY - 2, 20, 10) < 1) & ~bob & (Y < FL)
     s.shade(smear, ('#ecd8a0', 0.08))
     # ---- the ledge's edge at the back of the floor: iron lip, then plate
-    plate_floor(s, FL, C_PLATE, 832)
+    stone_floor(s, FL, W_STONE, 832)              # art r32: the ledge is worn stone, not the escapement's plate
     s.put((Y >= FL) & (Y < FL + 3), C_IRON[4], hint=2)
     s.put((Y >= FL) & (Y < FL + 1), C_IRON[6], hint=2)
     s.shade((Y >= FL + 3) & (Y < FL + 9), 0.65)
@@ -589,7 +671,7 @@ def clock_gears():
         post = (np.abs(wrapdx(X, x)) < 2) & (Y >= FL - 14) & (Y < FL)
         s.put(post, IRON[3], hint=1)
         s.put(post & (wrapdx(X, x) < -0.5), IRON[5], hint=1)
-    plate_floor(s, FL, grey(C_PLATE, 0.2), 842)      # darker iron plate than the escapement's grey brass plate
+    grate_floor(s, FL, IRON, ['#140a06', '#2a1408', '#4a220c', '#7a3a12', '#b0601c'], 842)   # art r32: grating over the glow
     s.put((Y >= FL) & (Y < FL + 3), IRON[4], hint=2)
     s.put((Y >= FL) & (Y < FL + 1), IRON[6], hint=2)
     s.shade((Y >= FL + 3) & (Y < FL + 8), 0.6)

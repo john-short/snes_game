@@ -422,6 +422,13 @@ What changed and why: docs/ECONOMY.md.
   BG colours outside BloomTab via BloomSkip, and blue drops 2 a step while over half the green): 2x sheet 3/3, 3x sheet
   1/3, brightest hand pixels hue 23-25 -> 31-36. Not changed: hour hand edge notches, Hall statue variety (the Hall
   tileset is at 1024 tiles).
+- Art r32 remaining items (A/B milestones/ch8-art-fix-r32/ab/): the hour hand's edges step cleanly (2/3): each strip
+  row shifts by a whole pixel and the strip rows step by exactly the strips' slope, so no jog at strip joints and no
+  width wobble. Battle backdrops (all 3/3): the escapement's top third is the movement's iron frame (cross plate,
+  brass-capped pillars), the anchor on a cock under the plate, the wheel whole under it, a hanging lamp as the warm
+  light's source; the gear pit stands on iron grating over the pit's glow (grate_floor, a plate deck down the middle);
+  the shaft/Hall/wells ledge is worn stone flags with damp teal glints (stone_floor). Not changed: the pendulum rod over
+  the wall (three earlier tries lost: 4 px rod, ink edge, stop at the wall), Hall statue variety (Hall at 1024 tiles).
 - Art r30 room nits (A/B milestones/ch8-art-fix-r30b/ab/): the Hall gets three light pools along the runner's south
   edge and a staggered pit below (3/3; plate mottle off to fit 1024 tiles, pools cost ~25 tiles each); the Crown gets
   the staggered patchwork plates and a light pool on the medallion (3/3). Not changed: pendulum rope (sprite rods,
