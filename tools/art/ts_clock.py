@@ -2549,8 +2549,15 @@ def rooms():
     door_shut = [(C(37), C(14), shutter_decal(16, 32, open_=False))]
     door_open = [(C(37), C(14), shutter_decal(16, 32, open_=True))]
     R['clock_keepers'] = dict(
-        plates=dict(pw=64, ph=32, stagger=True, mottle=True),   # Ch8 art r27 (big repeated square plates, 3/3): the patchwork
+        # art r30: mottle off (no tiles left for the light pools below; 1010/1024 before)
+        plates=dict(pw=64, ph=32, stagger=True, mottle=False),   # Ch8 art r27 (big repeated square plates, 3/3): the patchwork
+        # art r30 room nits: the pit's row of gear/frame shapes under the floor read as the letters "OHTI" (1/3):
+        # staggered like the wells'
         w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep', pit_lift=True,
+        # art r30 (Hall 7.8, "no floor light", 2/3): the wall lamps' light on the floor, three pools along the
+        # runner's south edge (each pool costs ~25 tiles)
+        pools=[(C(x) + 18, C(17) + 6) for x in (10, 18, 26)],
+        pit_stagger=True,
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],
         features=[(C(2), 'conduit'), (C(37) + 8, 'conduit')],      # review r2: a hall wall, not the pipe grille
@@ -2605,6 +2612,8 @@ def rooms():
     # ==== the crown: the last shrine, the lift, the door to the heart ====
     R['clock_crown'] = dict(
         w=22, h=22, seed=861, kind='plate', wall='works', mass='pit', void_mass='pit',
+        # art r30 room nits (Crown "a large dim empty floor", 1/3): the long staggered patchwork plates (won in the Hall)
+        plates=dict(pw=64, ph=32, stagger=True, mottle=True),
         floor=[('ell', C(11), C(15), C(8), C(5.5)), ('rect', C(10), C(8), C(12), C(11))],
         features=[(C(10), 'arch', C(9)), (C(4), 'gearwall'), (C(15), 'gearwall'), (C(8), 'conduit'),
                   (C(13) + 4, 'conduit')],
@@ -2614,7 +2623,7 @@ def rooms():
                + [(C(cx) + 8 - 10, C(cy) + 12 - 47, lampstand_decal()) for (cx, cy) in CROWN_STANDS],
         post_decals=[(C(11) + 8 - 27, C(15) - 22, medallion_decal(26))],
         block=[(C(5), C(15), C(7), C(17))] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in CROWN_STANDS],
-        inlays=[('glow', C(11), C(15), 60, 30)], pools=[(C(15) + 8, C(13) + 14)],
+        inlays=[('glow', C(11), C(15), 60, 30)], pools=[(C(15) + 8, C(13) + 14), (C(11) + 8, C(15) + 6)],
         radial=[(C(11) + 8, C(15) + 5, C(7), C(5.5) - 10, 12)],
         wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
     )
