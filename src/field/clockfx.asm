@@ -266,6 +266,7 @@ BEAT_LAND = 2                 ; the frame the beat reaches its mark (the oversho
 GLINT_LEN = 10
 BeatCurve: .db 10, 16, 16, 16     ; sixteenths of the move: a two-frame snap that lands dead (art r17: Tick sprang back,
                                    ; Tock didn't; overshoot frames near XII showed the line's pixel steps as a kink)
+RunMin: .dw 0, 0, -18, -22, -26, -30   ; minute lean per run beat (index clk_rb 0..RUN_BEATS)
 HandFrame:
  .ai16
  lda map_id
@@ -313,14 +314,10 @@ HandFrame:
  bcc +
  stz clk_rn
 +
- lda clk_rb                 ; minute: -6 * beats
- asl a
- sta t3
- asl a
- clc
- adc t3
- eor #$FFFF
- inc a
+ lda clk_rb                 ; minute: RunMin (art r25: XII straight to the 1:3 angle; the near-vertical
+ asl a                      ; leans read as a zigzag for ten rounds, so the run holds XII a beat, then steps)
+ tax
+ lda.l RunMin,x
  sta t3
  lda clk_rb                 ; hour: HOUR_REST - 3 * beats, at XII on the last minute (art r21); past it
  asl a                      ; the clamp holds it at XII
