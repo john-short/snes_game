@@ -679,7 +679,7 @@ BtShowNumberOn:
  beq @ovskip
  lda t1
  sec
- sbc #14
+ sbc #16                 ; (a row of 16: with the half bounce the rows never touch, r13 P2-1)
  sta t1
  bra @ovskip
 +
@@ -847,6 +847,13 @@ BtDrawPopups:
  lda.l PopBounce,x
  plx
  and #$00FF
+ sta t1                  ; MISS bounces half as high: a full bounce lifted a lower-row label into the one
+ lda pop_val,x           ; above it in its first frames ("MISSMISS", FX review r13 P2-1)
+ inc a
+ bne +
+ lsr t1
++
+ lda t1
  eor #$FFFF
  sec
  adc pop_y,x             ; y = pop_y - bounce

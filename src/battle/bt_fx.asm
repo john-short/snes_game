@@ -183,6 +183,8 @@ FxInit:
  lda #$FFFF
  sta fx_wvt               ; FX_WAVET holds nothing yet
  lda #0
+ sta.l BT_TLDT            ; no enemy stepped out of its cells (BtEnemyTileLunge)
+ sta.l BT_NOPOP
  sta.l FX_HURTF
  sta.l FX_HURTF+2
  sta.l FX_HURTF+4
@@ -453,7 +455,9 @@ FxIris:
 
 ; FxTear's burn level per frame (0-20, COLDATA red; green and blue follow): flash, glow, burn
 FxTearBurn:
- .db 20, 20, 18, 16, 13, 11, 9, 8, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 10, 12, 14, 16, 18, 20, 20, 20, 20, 20
+ ; Ch8 art r29 (navy straight to full red-orange in one frame, 3/3): the flash peaks at 15, not 20, and frames
+; 0-3 ease in from the map's own colour math (FxTear @burnt), so it rises over 4 frames
+.db 12, 14, 15, 15, 14, 12, 10, 8, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 10, 12, 14, 16, 18, 20, 20, 20, 20, 20
 
 ; boss tear: HOFS per line on ch5 (BG1) and ch6 (BG2), mode 2, from the camera
 FxTear:
@@ -491,7 +495,32 @@ FxTear:
  lda hdmaen_shadow
  ora #$60
  sta hdmaen_shadow
+ ; the map's colour math before the tear (a night tint, the heart's lamps): the opening flash eases from it,
+ ; and a half-add tint (night) stays half, so the scene does not double in brightness on frame 0 (Ch8 art r29)
+ A16
+ stz fx_s+20
+ stz fx_s+22
+ stz fx_s+24
+ stz fx_s+26
+ A8
+ lda cgadsub_shadow
+ bmi @nooldt              ; a subtract tint: start from nothing
+ bit #$3F
+ beq @nooldt
+ and #$40
+ sta fx_s+26              ; half
+ lda coldata_shadow
+ and #$1F
+ sta fx_s+20
+ lda coldata2_shadow
+ and #$1F
+ sta fx_s+22
+ lda coldata3_shadow
+ and #$1F
+ sta fx_s+24
+@nooldt:
  lda #$33                 ; white burns in at the end
+ ora fx_s+26
  sta cgadsub_shadow
  stz cgwsel_shadow
  stz coldata2_shadow      ; a map's own tint channels would colour the burn
@@ -587,11 +616,16 @@ FxTear:
  lda 1,s                  ; Ch8 art r26 (the hub ring went olive as the burn dimmed out, 3/3: a gold ring + red,
  cmp #18                  ; dimmed, is dim yellow): over the closing ramp take green and blue away instead, so
  bcs @crim                ; the gold goes red-orange and dims through maroon
- lda fx_s+18
+ lda fx_s+18              ; Ch8 art r29 (saturated red-orange, 3/3): green 3v/8, blue v/8 (was v/4, 0)
+ lsr a
+ sta fx_s+30              ; v/8
+ clc
+ adc fx_s+18
  ora #$40
  A8
  sta coldata2_shadow
- lda #$80
+ lda fx_s+30
+ ora #$80
  sta coldata3_shadow
  A16
  bra @burnt
@@ -607,6 +641,7 @@ FxTear:
  ora #$80
  sta coldata3_shadow
  lda #$B3                 ; subtract
+ ora fx_s+26              ; (half, after a half-add tint)
  sta cgadsub_shadow
  A16
  bra @burnt
@@ -628,6 +663,55 @@ FxTear:
  sta coldata3_shadow
  A16
 @burnt:
+ ; frames 0-3: ease from the old colour math, level = (old * (3 - f) + new * (f + 1)) / 4 (Ch8 art r29)
+ lda 1,s
+ cmp #4
+ bcs @eased
+ sta fx_s+16              ; f
+ ldy #0                   ; shadow: coldata, coldata2, coldata3 (red, green, blue)
+ ldx #0                   ; old level word
+@ease:
+ A8
+ lda coldata_shadow,y
+ and #$1F
+ A16
+ and #$001F
+ sta fx_s+18              ; this frame's level
+ stz fx_s+28
+ phy
+ ldy #0
+@esum:
+ cpy fx_s+16
+ beq @enew
+ bcc @enew
+ lda fx_s+20,x
+ bra @eadd
+@enew:
+ lda fx_s+18
+@eadd:
+ clc
+ adc fx_s+28
+ sta fx_s+28
+ iny
+ cpy #4
+ bne @esum
+ ply
+ lda fx_s+28
+ lsr a
+ lsr a
+ sta fx_s+18
+ A8
+ lda coldata_shadow,y
+ and #$E0
+ ora fx_s+18
+ sta coldata_shadow,y
+ A16
+ inx
+ inx
+ iny
+ cpy #3
+ bne @ease
+@eased:
  ; ... and the sprites leave under the opening flash (frame 2): they stayed crisp over the shear and the burn,
  ; so the screen read as broken (Ch8 art r13, 3/3; r9: still crisp at frame 8). Battle setup turns OBJ back on.
  lda 1,s
@@ -1790,6 +1874,15 @@ FxOrigin:
  pha
  ldx bt_cur
  jsr FxCentre
+ ldx s_tmpl              ; a shot may leave from a point of the caster's picture (TP_DX/DY, not mirrored):
+ lda.l FXB + TP_DX,x     ; the Wheel Arm's cog from its wheel, not its post (sprite review r10)
+ clc
+ adc s_x
+ sta s_x
+ lda.l FXB + TP_DY,x
+ clc
+ adc s_y
+ sta s_y
  lda fx_s+12
  tax
  lda s_x
