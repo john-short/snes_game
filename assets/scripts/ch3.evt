@@ -244,7 +244,10 @@ no:
 script ch_writ
   text "Pinned to the desk: a writ on heavy paper, with a red wax seal."
   text "\"By the Admiralty of the Lantern Sea: stores to be held under seal in the crypt of the Abbey of the Rock. Not to be opened. By order, Admiral Corvane.\""
+  # Osk at her side for his line (review r19: he spoke with only Mira on screen)
+  cast osk
   text "Osk[angry]: Corvane. Our sad friend from Durrow's office."
+  uncast
   end
 
 # ===========================================================================

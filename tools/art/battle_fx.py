@@ -973,11 +973,11 @@ FX['sing2'] = S(
     ('winoff',), ('end',))
 FX['sing3'] = S(
     ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'sing_up'),
-    ('tint', ADD_STAGE, CW_IN, 13, 11, 6, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_IN, 11, 9, 4, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
     ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
 FX['sing4'] = S(
-    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16),
-    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 17, 14, 7, 4),
+    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 8, 6, 2, 16),   # (Ch8 art r26: the 17,14,7 peak
+    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 11, 8, 3, 4),   # washed her out to flat white)
     ('spawn', 'sing_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
@@ -1100,8 +1100,10 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16), ('flash', 10, 6), ('wait', 22),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
-    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),
+    # (Ch8 art r26: she washed out to a flat white-yellow shape: a softer stage lift, and the palette lerp runs
+    # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
+    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 7, 6, 4, 40), ('rect', 'glim_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'glim_up', 6, 8),
     # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
     ('wait', 62), ('erase',), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture

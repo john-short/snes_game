@@ -990,6 +990,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`). scriptc now stops with an error instead (cutscene review r18:
   all 9 of `Proctor Fenwick:`'s lines were narration). Use the short name (`Corvane:`, `Fenwick:`).
+- **`sky N` draws N stars from `SkyNet`, which holds 7**: a bigger count reads the bytes after the table as star
+  positions. `sky N fade` (mode 1) drops the last star for good after 96 frames, so `sky 5 fade` shows 4.
+- **fort_cells_2 and other generated maps are rewritten from tools/maps/*.py on a full build**: edit the
+  generator, not the .map.
 - **A short catch-and-fight cycle can trap the player** (Argus beam, r18): once the beam catch skipped its long
   scene, the beam caught the party again on the step in front of the barracks door after every fight, and the Ch5
   chain failed. Doorways (on or right below a warp) count as shadow now. Shorten a repeatable trap's script only
