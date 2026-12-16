@@ -167,9 +167,12 @@ python3 tools/playtest/make_scenario.py p01 --commit d2b99615 --stop map:gull_1 
              {"id": "g3", "what": "stands at the stair head", "tile": ["tolle_2f", 12, 5]}]}
   ```
   Goal kinds: `flag`, `map`, `tile` [map,x,y] (stands there), `talk` [map,x,y] (a text box opens while facing
-  that cell: NPCs, chests, shrines, props), `battle_map` NAME (a fight starts there), and `metric`:
+  that cell: NPCs, chests, shrines, props), `battle_map` NAME (a fight starts there), `choice` REGEX (a party member's battle command, matched
+  case-insensitively against e.g. `Arts glimmer`, `Item tonic`, `Fight`; narrow it with `form` FORM_X, `map_of` NAME,
+  `member` N), `gameover: true` (first game over), and `metric`:
   `first_a_effect` (first A press in free roam that something answers) or `silent_a` (count of A presses in free
-  roam that nothing answers within 40 frames, over `window_s`, pass if at most `max`).
+  roam that nothing answers within 40 frames, over `window_s`, pass if at most `max`) or `talk_count` (distinct cells
+  that opened a text box on `map`, pass if at least `min`: "does he still try furniture here?").
   Modifiers: `after: <id>` (time measured from that goal instead of t0), `before: <id>` (only counts if hit
   before that goal), `bad: true` (hitting it is a failure signal, e.g. a fallback hint fired), `optional: true`
   (not reaching it is fine), `early_s` / `late_s` (the window). Order matters: `after`/`before` refer to goals

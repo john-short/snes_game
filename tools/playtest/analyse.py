@@ -17,7 +17,7 @@ With --replay the inputs are run in the headless snes9x (tools/emu/emu.py, the s
 scenario's ROM + state; WRAM CRCs recorded in the browser are checked (a mismatch = desync, reported), and
 screenshots are saved at every map change, every idle spot, every no-effect press cluster and every --every s.
 """
-import argparse, json, os, sys, zlib
+import argparse, json, os, re, sys, zlib
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -299,6 +299,7 @@ def main():
     song_go = sym.get('SONG_GAMEOVER', -1)
     P('\n## Battles\n')
     battles, cur, gameovers = [], None, []
+    all_choices = []          # (frame, member, what, form, map) for expect.json 'choice' goals
     prev_song = None
     for row in r.state:
         d = dict(zip(['frame'] + r.names, row))
@@ -353,6 +354,7 @@ def main():
                 bs = r.block_at('bst', d['frame'])
                 hp = [(w16(bs, 2 * k), w16(bs, 16 + 2 * k)) for k in range(4)] if bs else []
                 choices.append((d['frame'], prev_m // 2, what, hp))
+                all_choices.append((d['frame'], prev_m // 2, what, b['form'], b['map']))
             prev_m = m
             bs = r.block_at('bst', d['frame'])
             if bs:
@@ -487,7 +489,8 @@ def main():
 
     # ---- expected outcomes (private: scenarios/<id>/expect.json, never on the test page) ----
     # goal kinds: flag | map | tile [map,x,y] | talk [map,x,y] (a text box opens while facing that cell) |
-    # battle_map NAME | metric first_a_effect / silent_a (window_s, max). Modifiers: after (time from another goal),
+    # battle_map NAME | choice REGEX (battle command text, opt. form FORM_X / map_of NAME / member N) |
+    # gameover true | metric first_a_effect / silent_a (window_s, max) / talk_count (map, min). Modifiers: after (time from another goal),
     # before (counts only if hit before that goal), bad (hitting it is a failure signal), optional, early_s/late_s.
     exp_path = a.expect or os.path.join(sdir, 'expect.json')
     goal_rows = []
@@ -540,6 +543,14 @@ def main():
             if 'battle_map' in g:
                 mid = map_ids.get(g['battle_map'])
                 return next((b['start'] for b in battles if b['map'] == mid), None)
+            if 'choice' in g:                        # a battle command matching this regex ("Arts Glimmer", "Item Tonic")
+                fid = sym.get(g['form']) if g.get('form') else None
+                mid = map_ids.get(g['map_of']) if g.get('map_of') else None
+                return next((f for f, mb, w, fo, mp in all_choices if re.search(g['choice'], w, re.I)
+                             and (fid is None or fo == fid) and (mid is None or mp == mid)
+                             and ('member' not in g or mb == g['member'])), None)
+            if g.get('gameover'):
+                return gameovers[0] if gameovers else None
             if g.get('metric') == 'first_a_effect':
                 return next((f for f, ok in a_presses(t0f, r.frames) if ok), None)
             return None
@@ -563,6 +574,19 @@ def main():
                 v = 'as expected' if len(silent) <= g.get('max', 0) else 'MISSED'
                 goal_rows.append((g, len(silent), v))
                 P(f'| {g.get("what", gid)} | first {win} s, max {g.get("max", 0)} | {len(silent)} silent A | {v} |')
+                continue
+            if g.get('metric') == 'talk_count':          # distinct cells that answered A (text box) on one map
+                mid = map_ids.get(g['map'])
+                cells = set()
+                for p0, d in zip(rows, rows[1:]):
+                    if d.get('text_open') and not p0.get('text_open') and p0.get('map_id') == mid:
+                        dx, dy = FACE.get(p0.get('actor_dir'), (9, 9))
+                        cells.add((p0.get('actor_tx') + dx, p0.get('actor_ty') + dy))
+                v = 'as expected' if len(cells) >= g.get('min', 1) else 'BELOW'
+                if not any(d.get('map_id') == mid for d in rows):
+                    v = 'not visited'
+                goal_rows.append((g, len(cells), v))
+                P(f'| {g.get("what", gid)} | at least {g.get("min", 1)} | {len(cells)} cells {sorted(cells)} | {v} |')
                 continue
             h = hit(g, t0f)
             if h is not None and g.get('before') and hits.get(g['before']) is not None and h > hits[g['before']]:
