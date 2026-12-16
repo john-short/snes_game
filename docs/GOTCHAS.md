@@ -122,6 +122,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Any `WaitFrame` inside a frame's build hands a half-built OAM to the NMI: the actors not drawn yet vanish for a
   frame. `DmaQueueVram` over its budget does that (it waits); it now sets `oam_hold`. A new wait inside
   ScriptFrame/DrawActors needs the same.
+- On a dark map the lantern window masks sprites outside its circle (TMW): with the map hidden (`memory void`),
+  actors a few tiles from Mira simply vanished until TMW was cleared too. FaceShow clears the OBJ bit for the same
+  reason.
+- A sprite 3-4 rows above Mira can sit under a top text box (BG3 has priority): place a scene's speaker below the
+  box's band (screen y >= 72) when the box is up top.
 - An NMI that runs past vblank blacks the top lines of the picture (forced blank is on until its end). The field
   NMI has a byte budget (`NMI_BUDGET` in nmi.asm): anything new that uploads from the NMI in the field must count
   against it. Measured on snes9x: 3.5 KB of uploads (OAM in) ended near line 249, 3.9 KB on line 3, 5.2 KB on
