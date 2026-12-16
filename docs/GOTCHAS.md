@@ -122,6 +122,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Any `WaitFrame` inside a frame's build hands a half-built OAM to the NMI: the actors not drawn yet vanish for a
   frame. `DmaQueueVram` over its budget does that (it waits); it now sets `oam_hold`. A new wait inside
   ScriptFrame/DrawActors needs the same.
+- An NMI that runs past vblank blacks the top lines of the picture (forced blank is on until its end). The field
+  NMI has a byte budget (`NMI_BUDGET` in nmi.asm): anything new that uploads from the NMI in the field must count
+  against it. Measured on snes9x: 3.5 KB of uploads (OAM in) ended near line 249, 3.9 KB on line 3, 5.2 KB on
+  line 9-14; many small queue entries cost more than their bytes. `LS_PALCHECK` logs TOPBAND for such frames.
 - CGRAM writes must finish inside vblank. HDMA ch4 (the window gradient) writes CGADD on every picture line, even
   under forced blank, so a palette or queued colour upload that runs past line 224 (an NMI held off by a long
   main-loop DMA, or a heavy upload frame) lands on the wrong colours and stays until the next whole upload (r9:
