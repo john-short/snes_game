@@ -65,7 +65,8 @@ script e8_after
   text "Then Orla stands up out of the chair."
   move 10 up2 right up
   hide 10
-  spawn 10 orla 17 15 up
+  # art r16: Orla beside the XII lamp, clear of the hands' path to I
+  spawn 10 orla 20 15 left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
   tint warm4
@@ -107,6 +108,8 @@ script e8_chair
   wait 60
   setflag CK_RUN
   text "And the Deep Clock turns."
+  # art r16: the hands finish turning, then a held beat before the fade
+  wait 120
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout

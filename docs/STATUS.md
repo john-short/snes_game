@@ -416,6 +416,12 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r16 fixes (review 7.4, milestones/ch8-art-r16/; A/B sheets milestones/ch8-art-fix-r16/): the minute hand is one
+  clean line at every lean (each segment has its own slope and meets the next exactly), Tick and Tock are the same
+  two-frame snap with an overshoot, the hour hand is broader and darker (maroon with bronze edges, 60% of the minute
+  hand) so two hands read at XII, and on "turns" both hands go on to I (the hour hand 10 degrees) with Orla moved to
+  20,15 out of their path and a held beat before the fade. A/B 3/3 on all four (beats, XII, turn, line). The final
+  fade's red/olive steps are INIDISP brightness truncating very dark 5-bit colours (not a bug). Open: entry blacks.
 - Art r15 fixes (review 6.9, milestones/ch8-art-r15/; shots milestones/ch8-art-fix-r15/): both heart clock hands
   are sprites all the time (clockfx `HandFrame`; the dial is painted without hands), one style throughout. Tick and
   Tock are two beats (a 9-frame move with overshoot and settle, a glint at the tip, then a hold), the hour hand moves
