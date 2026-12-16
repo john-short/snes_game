@@ -122,6 +122,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Any `WaitFrame` inside a frame's build hands a half-built OAM to the NMI: the actors not drawn yet vanish for a
   frame. `DmaQueueVram` over its budget does that (it waits); it now sets `oam_hold`. A new wait inside
   ScriptFrame/DrawActors needs the same.
+- On a dark map the lantern window masks sprites outside its circle (TMW): with the map hidden (`memory void`),
+  actors a few tiles from Mira simply vanished until TMW was cleared too. FaceShow clears the OBJ bit for the same
+  reason.
+- A sprite 3-4 rows above Mira can sit under a top text box (BG3 has priority): place a scene's speaker below the
+  box's band (screen y >= 72) when the box is up top.
 - An NMI that runs past vblank blacks the top lines of the picture (forced blank is on until its end). The field
   NMI has a byte budget (`NMI_BUDGET` in nmi.asm): anything new that uploads from the NMI in the field must count
   against it. Measured on snes9x: 3.5 KB of uploads (OAM in) ended near line 249, 3.9 KB on line 3, 5.2 KB on
@@ -1145,3 +1150,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Hiding part of a sprite line "behind" a background prop by skipping whole 8x8 OBJ pieces inside a box cuts the
   line visibly short (Ch8 art r17: the minute hand lost 15-20 px near the XII lamp and its tip glint floated alone).
   Move the prop out of the path instead, or mask per pixel.
+- The browser bench's WebAssembly snes9x must keep emscripten's in-memory FILESYSTEM: built with `FILESYSTEM=0`
+  it believes an MSU-1 file exists, its save states gain an `MSU` block, and native/wasm states stop loading in
+  each other (`retro_unserialize` fails). Replays across the two also need the same snes9x commit (PLAYTEST.md).
+- The artifact host serves only web file types (.js, .wasm, .json, images...): a `.sfc`/`.bin` is refused at
+  publish, so the bench ships ROMs and states as gzip+base64 JSON.
+- A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
+  runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.

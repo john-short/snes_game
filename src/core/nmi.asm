@@ -146,6 +146,8 @@ Nmi:
  bcs @mapgo
  lda #1
  sta nmi_mapw
+ ldx #0                  ; and the text waits with it: new canvas tiles under the old map showed a speaker's
+ stx nmi_ptr+2           ; name in the wrong place and colour while the face's hole waited (review r12)
  bra @nobg3
 @mapgo:
  stz nmi_mapw
@@ -191,8 +193,10 @@ Nmi:
  ldx #200
  stx nmi_ptr+2
 +
- lda bg3_alt             ; field: text tiles get what the budget left (at least 8 a frame)
- bne @vcap
+ lda bg3_alt             ; field: text tiles get what the budget left (at least 8 a frame; none while the
+ bne @vcap               ; map waits)
+ ldx nmi_ptr+2
+ beq @novwf
  A16
  lda nmi_ptr
  lsr a
@@ -210,6 +214,7 @@ Nmi:
  A8
 @vcap:
  jsr VwfNmiUpload
+@novwf:
  lda bg3_alt             ; a clear held back by the budget keeps the map waiting until all of it is up
  bne +                   ; (field), so the box never shows a half-cleared page with the new map
  ldx vwf_lo

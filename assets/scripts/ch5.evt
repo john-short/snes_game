@@ -650,8 +650,9 @@ script f5_tamsin_bunk
   # Osk sits on the end of the bunk itself (28,9), Mira steps aside to give him the room (review r11: sat on
   # the floor beside the bunk he read as standing)
   move player left face_up
-  move osk up2 face_left
-  setpos osk 28 9
+  # the bunk's foot (28,10): one row up he sat in the middle of the blanket (review r12)
+  move osk up face_left
+  setpos osk 28 10
   face osk down
   pose osk sit
   text "He sits down on the end of her bunk, which creaks."
@@ -710,12 +711,15 @@ camp3:
   face player left
   party tamsin 0 23 9 right
   party pell 0 27 10 down
-  party osk 0 28 11 left
+  # Osk on the open floor at Pell's side (28,11 is the lamp cabinet: review r12), slumped on him for the line
+  party osk 0 28 10 left
   pose player sit
   pose tamsin sit
   pose pell sit
   pose osk sit
   fadein
+  wait 30
+  pose osk lie
   text "Osk falls asleep sitting up, then sideways, then on Pell, who goes on writing underneath him."
   emote osk zzz 90
   text "Mira: What was it like? Brindle. The night you came."
