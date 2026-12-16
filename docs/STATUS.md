@@ -1359,6 +1359,11 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Kneel pose with legs and feet (John's playtest via staging, Dec 16)
+- emotes `kneel` (every sheet that kneels: the party, Vash, Brannock, Wick, Hannah, Hoarfrost) keeps the belt, one
+  row of coat tails, then the standing frame's knees (turned out a pixel), boots, ink and shadow on the same ground
+  rows, 3 px lower. The old frame kept two leg rows, dropped the boots and floated a pixel, so Mira's feet vanished.
+
 ## Ch8 art r27 sprite fixes (milestones/ch8-art-r27, Dec 16)
 - Sung verses: sing2/sing3 swell the whole stage softly (no `W_COLUMN` window, which drew a hard-edged box through
   Orla's face); the kept lights are a new pale gold `LIGHT` shape rising from her chest and head (the `EMBER`'s red

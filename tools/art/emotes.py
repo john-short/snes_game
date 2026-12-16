@@ -4,7 +4,7 @@
 Each pose is derived from the character's own shipped frames (sprites.sheet_frames,
 after the walk bob), so it keeps the sheet's palette, outline and costume:
 
-  kneel     down view, 4 px lower: the legs fold under (head and torso kept)
+  kneel     down view, 3 px lower: belt, coat tails, then knees and boots on the ground row
   sit       side view (facing left), lowered, the thighs out in front
   lie       on the back in profile, drawn by hand (HUMAN_LIE; sprite review r6)
   armsup    down view, both arms raised beside the head
@@ -99,15 +99,22 @@ def _outline(px):
 
 
 def kneel(down, side, up):
+    """Down view, 3 px lower. (John's playtest: the old frame kept only two leg rows and dropped the boots, so
+    Mira's feet vanished whenever a scene knelt her.) The head and torso to the belt, one row of coat tails or
+    hips, then the standing frame's last four rows (knees, boots, their ink and the shadow) with the knees
+    turned out a pixel each side, so the feet stay on the ground row."""
     feet = _feet_row(down)
     out = _blank()
-    body_end = WAIST + 1                              # head and torso down to the belt
-    for y in range(body_end):
-        out[y + 4][:] = down[y][:]
-    for k, sy in enumerate((feet - 3, feet - 1, feet)):   # knees, shins folded under, the shadow
-        if 0 <= sy < H and body_end + 4 + k < H:
-            out[body_end + 4 + k][:] = [c if c else out[body_end + 4 + k][i] for i, c in enumerate(down[sy])]
-    return out
+    drop = 3
+    for y in range(WAIST + 1):                        # head and torso down to the belt
+        out[y + drop][:] = down[y][:]
+    out[WAIST + 1 + drop][:] = down[WAIST + 1][:]     # the coat tails / hips just below the belt
+    for sy in range(feet - 3, feet + 1):              # knees, boots, ink, shadow: on the same ground rows
+        row = down[sy][:]
+        if sy == feet - 3:                            # the knees splay out a pixel each side
+            row = row[1:W // 2] + [0, 0] + row[W // 2:W - 1]
+        out[sy][:] = [c if c else out[sy][i] for i, c in enumerate(row)]
+    return _outline(out)
 
 
 def sit(down, side, up):
