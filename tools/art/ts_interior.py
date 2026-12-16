@@ -828,6 +828,35 @@ def build_interior(outdir=None, name='interior'):
     ts.add('stairs_up', stairs_up(FS), attr=DOOR)
     ts.add('wstairs_up', stairs_up(PL), attr=DOOR)
 
+    def stairs_up_tall(cols, out):
+        """A wooden stair climbing the back wall into a dark opening, three cells tall (floor cell, then the two
+        wall cells above it): light treads with dark risers between dark stringers, a banister on the open side.
+        The one-cell stairs_up read as a floor patch to the first playtester (Tolle House ground floor)."""
+        c = Canvas(16, 48)
+        c.rect(0, 0, 16, 48, out)
+        c.rect(1, 0, 14, 12, out)                             # the opening in the ceiling
+        c.hline(0, 0, 16, cols[1]); c.vline(0, 0, 12, cols[1]); c.vline(15, 0, 12, cols[1])   # its frame
+        y = 46
+        k = 0
+        while y > 10:
+            c.rect(3, y - 4, 11, 4, cols[3] if k % 2 == 0 else cols[2])   # tread
+            c.hline(3, y - 4, 11, cols[3])                   # nosing catches the light
+            c.hline(3, y, 11, cols[0]) if y < 47 else None   # riser shadow under the next tread
+            c.hline(3, y - 5, 11, out)                       # the step's back edge
+            y -= 6; k += 1
+        c.rect(3, 11, 11, 4, cols[0]); c.hline(3, 11, 11, cols[1])   # the top step, half lost in the dark
+        c.rect(1, 12, 2, 36, cols[0]); c.rect(13, 12, 2, 36, cols[0])   # stringers
+        c.vline(1, 12, 36, cols[1]); c.vline(14, 12, 36, cols[1])
+        for py in range(16, 48, 8):                          # banister posts on the open (left) side
+            c.rect(0, py, 2, 6, cols[3]); c.set(0, py + 5, cols[1])
+        c.vline(0, 12, 36, cols[2])
+        c.hline(0, 47, 16, cols[1])
+        return c
+    st3 = stairs_up_tall(PL, F_OUT)
+    ts.add('wstairs3_t', st3.sub(0, 0, 16, 16), attr=SOLID)
+    ts.add('wstairs3_m', st3.sub(0, 16, 16, 16), attr=SOLID)
+    ts.add('wstairs3_b', st3.sub(0, 32, 16, 16), attr=DOOR)
+
     def stairs_down(base, cols, out):
         """A stairwell cut in the floor, going down away from the viewer (the player walks up into it):
         rails both sides, treads that narrow and darken step by step into a black drop at the far end,

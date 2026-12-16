@@ -412,7 +412,7 @@ FieldMain:
  bra @loop
 
 ; Handle input for the player (actor 0).
-TURN_HOLD = 5            ; frames a new direction must be held from a standstill before Mira walks
+TURN_HOLD = 7            ; frames a new direction must be held from a standstill before Mira walks
 PlayerControl:
  php
  AI16
