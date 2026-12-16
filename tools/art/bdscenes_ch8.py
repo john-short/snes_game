@@ -4,7 +4,7 @@ inside its own field rooms (tools/art/ts_clock.py), same materials, same key
 colours, same light (STYLE_GUIDE 2), and they step down in value as the party
 goes down:
 
-clock          the escapement (brass dressing): a wall of
+clock          the escapement (brass dressing; r30: the escape wheel and anchor): a wall of
                brass panels in iron frames, a train of great gears turning in
                the dark behind it, conduit pipes, riveted plate underfoot,
                warm light from the upper left.
@@ -13,8 +13,8 @@ clock_conduit  the pendulum shaft, the Hall, the wells (conduit dressing): a
                blue-green light, machinery falling away into the dark, the great
                pendulum's rod and bob crossing the shaft. The Regulator fights
                here.
-clock_gears    the gear pit (art r29): a bridge over the pit, a great wheel
-               standing behind it, one set flat in the floor.
+clock_gears    the gear pit (art r29, r30): a bridge over the pit, chains and
+               weights overhead, the great wheels turning below, lit from under.
 heart          the heart (ember dressing): the clock face itself as the floor,
                gold numerals and chapter ring in perspective, the hands, two of
                the four lamp stands burning low, the works of the Clock all
@@ -175,6 +175,31 @@ def pipe(s, x, y0, y1, w, cols, glow, hint=0, a=0.35, pulse=0):
     return m
 
 
+def escape_wheel(s, cx, cy, R, teeth, cols, dark=1.0, hint=0):
+    """An escape wheel seen face on: saw teeth (a slow ramp then a sheer drop, all leaning one way), a thin rim,
+    four crossed spokes; lit upper left like gear()."""
+    dx = wrapdx(X, cx)
+    dy = Y - cy
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    ph = ((a + math.pi) / (2 * math.pi) * teeth) % 1
+    tip = R + 10 * ph ** 1.6
+    outer = d <= tip
+    lit = np.clip(0.55 - 0.45 * dx / R - 0.45 * dy / R, 0, 1)
+    rim = outer & (d > R - 6)
+    s.put(rim, ramp(np.clip((0.25 + lit * 0.75) * dark, 0, 1), cols), dith=0.4, hint=hint)
+    s.put(outer & (d > R) & (ph > 0.9), ramp(0.6 * dark, cols), hint=hint)           # the sheer face catches light
+    s.put(rim & (np.abs(d - (R - 6)) < 1.0), ramp(0.12 * dark, cols), hint=hint)
+    inner = d <= R - 6
+    sp = np.zeros(d.shape, bool)
+    for k in range(4):
+        t = k * math.pi / 2 + 0.4
+        sp |= inner & (np.abs(-dx * math.sin(t) + dy * math.cos(t)) < 3.5) & (dx * math.cos(t) + dy * math.sin(t) > 0)
+    s.put(sp, ramp(np.clip((0.2 + lit * 0.6) * dark, 0, 1), cols), dith=0.3, hint=hint)
+    s.put(d <= 12, ramp(np.clip(0.5 * dark, 0, 1), cols), hint=hint)
+    return outer
+
+
 # =====================================================================
 # clock: the escapement and the gear pit
 # =====================================================================
@@ -182,19 +207,30 @@ def clock():
     s = Scene('clock')
     FL = 102
     s.sky = [(0, '#0c0a10'), (40, '#120e10'), (FL - 1, '#1a1410'), (FL, '#1a1410'), (223, '#100c0c')]
-    # ---- far: the gear train turning in the dark above the wall
-    for (cx, cy, R, t, sp, dk) in ((60, 26, 46, 30, 6, 0.55), (150, 8, 34, 22, 5, 0.45), (206, 38, 28, 18, 6, 0.6),
-                                   (118, 52, 16, 12, 4, 0.5), (246, 4, 22, 14, 4, 0.4)):
-        gear(s, cx, cy, R, t, BRASS, spokes=sp, depth=4, dark=dk, hint=0)
-    # an escapement wheel (the anchor rocking on it) at the top middle
-    gear(s, 128, 30, 20, 15, BRASS, spokes=4, depth=2, dark=0.85, hint=0)
-    anchor = line_mask([(108, 6), (128, 16), (148, 6)], 3) | line_mask([(128, 0), (128, 18)], 3)
-    s.put(anchor, BRASS[4], hint=0)
-    s.put(anchor & (Y < 8), BRASS[5], hint=0)
-    # shafts and chains down into the wall
-    for x in (34, 92, 178, 232):
-        s.put((np.abs(wrapdx(X, x)) < 1.5) & (Y < 64), IRON[3], hint=0)
-        s.put((np.abs(wrapdx(X, x) + 1) < 0.6) & (Y < 64), IRON[5], hint=0)
+    # ---- far (art r30: the gear band above the wall read as the gear pit's, 3/3 "siblings"): the escapement
+    # itself, one great saw-toothed escape wheel rising behind the wall, the anchor's two pallets biting its
+    # teeth and the crutch rod swinging down from the anchor's arbor; two beat rods either side
+    escape_wheel(s, 128, 96, 78, 30, BRASS, dark=0.62, hint=0)
+    for (ax, ay, bx, by) in ((128, 4, 84, 30), (128, 4, 172, 30)):            # the anchor's arms
+        arm = line_mask([(ax, ay), (bx, by)], 4, wrap=False)
+        s.put(arm, IRON[2], hint=0)                                          # iron, so they read over the brass
+        s.put(arm & line_mask([(ax, ay - 1), (bx, by - 1)], 2, wrap=False), IRON[5], hint=0)
+    for (px, py) in ((84, 30), (172, 30)):                                   # the pallets: dark jewels in the teeth
+        pal = ell_d(px, py + 3, 4, 5) < 1
+        s.put(pal, '#6a1a1a', hint=0)
+        s.put(pal & (ell_d(px - 1, py + 1, 1.5, 1.5) < 1), '#c85040', hint=0)
+    hub = ell_d(128, 4, 7, 7) < 1
+    s.put(hub, IRON[4], hint=0)
+    s.put(ell_d(128, 4, 3, 3) < 1, BRASS[5], hint=0)
+    crutch = line_mask([(128, 4), (140, 60)], 2, wrap=False)                 # mid-swing, to the right
+    s.put(crutch, IRON[4], hint=0)
+    s.put(crutch & line_mask([(127, 4), (139, 60)], 1, wrap=False), IRON[6], hint=0)
+    for x in (30, 226):                                                      # beat rods, a weight on each
+        s.put((np.abs(wrapdx(X, x)) < 1.5) & (Y < 62), IRON[3], hint=0)
+        s.put((np.abs(wrapdx(X, x) + 1) < 0.6) & (Y < 62), IRON[5], hint=0)
+        w = (np.abs(wrapdx(X, x)) < 5) & (Y >= 34 + (x % 7)) & (Y < 46 + (x % 7))
+        s.put(w, IRON[2], hint=0)
+        s.put(w & (wrapdx(X, x) < -3), IRON[5], hint=0)
     s.shade(Y < 64, ('#0c0a10', 0.25 * smooth((64 - Y) / 64)))
     # ---- the wall: brass panels in iron frames, the conduit pipes
     panel_wall(s, 62, FL, IRON, PANEL_G, 811)
@@ -515,47 +551,51 @@ def heart():
 # clock_gears: the gear pit (art r29: it shared 'clock' with the escapement, 3/3 noticed)
 # =====================================================================
 def clock_gears():
-    """The gear pit seen from one of its bridges: no wall at all, the pit falling away into the dark on
-    every side with its gear train (the field's pit mass: dim wheels and chains), one great spoked wheel
-    standing up behind the bridge and meshing with a second, and underfoot the bridge itself, iron plate
-    with a rail at its far edge and one of the room's brass wheels set flat into it. Same brass, iron and
-    grey plate as the field; warm light from the upper left."""
+    """Art r30 (3/3 still read it as the escapement's sibling, "the same brass gear wall"): no gears in the sky at
+    all. The pit seen from a bridge: overhead only the dark and the chains and counterweights hanging into it, a
+    girder across the top; the great wheels turn BELOW the bridge, so only their upper arcs rise past the rail, lit
+    from the pit's own glow under them (warm, from below), meshing; underfoot iron grating, not plate."""
     s = Scene('clock_gears')
     FL = 108
-    s.sky = [(0, '#08070c'), (60, '#0c0a10'), (FL - 1, '#100c10'), (FL, '#1a1410'), (223, '#100c0c')]
-    # ---- far: the pit's gear train, small and dark, chains hanging down through it
-    for (cx, cy, R, t, sp, dk) in ((22, 20, 26, 18, 6, 0.32), (96, 4, 20, 14, 5, 0.28), (244, 84, 22, 16, 6, 0.3),
-                                   (176, 96, 14, 12, 4, 0.26), (40, 92, 16, 12, 4, 0.26), (140, 100, 10, 10, 4, 0.22)):
-        gear(s, cx, cy, R, t, C_BRASS, spokes=sp, depth=2, dark=dk, hint=0)
-    for x in (8, 62, 120, 196, 232):
-        ch = (np.abs(wrapdx(X, x)) < 1.0) & (Y < FL)
-        s.put(ch & ((Y // 3) % 2 == 0), IRON[3], hint=0)
+    s.sky = [(0, '#060508'), (50, '#08070a'), (FL - 30, '#120c0a'), (FL - 1, '#2a1a10'), (FL, '#1a1410'), (223, '#100c0c')]
+    # ---- overhead: a girder, chains and counterweights hanging down into the pit
+    gird = (Y >= 6) & (Y < 14)
+    s.put(gird, IRON[2], hint=0)
+    s.put(gird & (Y < 7), IRON[4], hint=0)
+    s.put(gird & (np.abs(((X + 4) % 16) - 8 - (Y - 6)) < 1.2), IRON[3], hint=0)       # its lattice
+    for (x, y1, wt) in ((22, 58, 1), (64, 34, 0), (150, 46, 1), (196, 28, 0), (238, 64, 1)):
+        ch = (np.abs(wrapdx(X, x)) < 1.0) & (Y >= 14) & (Y < y1)
+        s.put(ch & ((Y // 3) % 2 == 0), IRON[4], hint=0)
         s.put(ch & ((Y // 3) % 2 == 1), IRON[2], hint=0)
-    s.shade(Y < FL, ('#08070c', 0.45 * smooth((Y - 20) / 90)))          # the pit going down into the dark
-    # ---- the great wheel behind the bridge (spokes, its axle on an iron bracket), meshing with a second
-    gear(s, 92, 46, 54, 36, BRASS, spokes=8, depth=5, dark=0.64, hint=1, rim=7, spoke_w=3)
-    gear(s, 180, 26, 32, 22, BRASS, spokes=6, depth=4, dark=0.52, hint=1, rim=5, spoke_w=2.5)
-    br = (np.abs(wrapdx(X, 92)) < 4) & (Y > 46) & (Y < FL)
-    s.put(br, IRON[2], hint=1)
-    s.put(br & (np.abs(wrapdx(X, 92) + 3) < 1), IRON[4], hint=1)
-    s.shade((Y < FL), ('#ffcf88', 0.10 * smooth(1 - ell_d(60, 30, 130, 80))))
-    # ---- the bridge: its far rail (posts and a bar), then iron plate in perspective
+        if wt:
+            w = (np.abs(wrapdx(X, x)) < 6) & (Y >= y1) & (Y < y1 + 14)
+            s.put(w, IRON[3], hint=0)
+            s.put(w & (wrapdx(X, x) < -3), IRON[5], hint=0)
+            s.put(w & (Y >= y1 + 12), IRON[1], hint=0)
+        else:
+            hk = ell_d(x, y1 + 3, 3, 3)
+            s.put((hk < 1) & (hk > 0.5), IRON[5], hint=0)
+    # ---- the pit's glow rising from under the bridge
+    s.shade(Y < FL, ('#e07a28', 0.45 * smooth((Y - (FL - 56)) / 56)))
+    # ---- the great wheels below: upper arcs past the rail, lit from below
+    gear(s, 72, FL + 34, 92, 48, BRASS, spokes=10, depth=0, dark=0.78, hint=1, rim=8, spoke_w=3.5)
+    gear(s, 214, FL + 8, 50, 26, BRASS, spokes=6, depth=0, dark=0.6, hint=1, rim=6, spoke_w=3)
+    s.shade((Y < FL) & (Y > FL - 70), ('#ffb060', 0.16 * smooth((Y - (FL - 70)) / 70)))
+    # ---- the bridge: rail posts and bar, then iron grating
     rail = (Y >= FL - 12) & (Y < FL - 9)
     s.put(rail, IRON[4], hint=1)
     s.put(rail & (Y < FL - 11), IRON[6], hint=1)
     for x in range(10, 256, 32):
-        post = (np.abs(wrapdx(X, x)) < 1.5) & (Y >= FL - 12) & (Y < FL)
+        post = (np.abs(wrapdx(X, x)) < 2) & (Y >= FL - 14) & (Y < FL)
         s.put(post, IRON[3], hint=1)
         s.put(post & (wrapdx(X, x) < -0.5), IRON[5], hint=1)
-    plate_floor(s, FL, GREY_PLATE, 842)
+    plate_floor(s, FL, grey(C_PLATE, 0.2), 842)      # darker iron plate than the escapement's grey brass plate
     s.put((Y >= FL) & (Y < FL + 3), IRON[4], hint=2)
     s.put((Y >= FL) & (Y < FL + 1), IRON[6], hint=2)
     s.shade((Y >= FL + 3) & (Y < FL + 8), 0.6)
-    # one of the room's wheels set flat in the bridge, between the two sides
-    gear(s, 128, 132, 46, 30, BRASS, spokes=8, depth=0, dark=0.62, hint=2, rim=5, spoke_w=2.5, tilt=0.3)
-    s.shade(Y >= FL, ('#ffcf88', 0.07 * smooth(1 - ell_d(60, 130, 140, 40))))
+    s.shade(Y >= FL, ('#e07a28', 0.10 * smooth(1 - ell_d(128, 150, 160, 30))))      # the glow through the grating
     s.floor = FL
-    stage_light(s, 0.16, '#f0e4cc')
+    stage_light(s, 0.18, '#f0e4cc')
     return s
 
 
