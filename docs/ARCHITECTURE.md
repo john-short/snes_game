@@ -68,6 +68,7 @@ that overflows is reported by the assembler.
 | stack | top at `$1FFF` |
 | `$7E2000` | BG3 tilemap shadow (2 KB) |
 | `$7E2800-$2FFF` | cloud-shadow HDMA tables (double-buffered at `$2800` and `$2C00`, 899 bytes each) |
+| `$7E3000-$3185` | lantern row cache `LIGHT_ROWS` (85 x 4 bytes, one per distance from the centre line) and the last build key `LKEY_*` (light.asm) |
 | `$7E3400-$37FF` | fog-bank HDMA tables (ch2, double-buffered at `$3400` and `$3600`; the lantern table moved to `$7E2800`) |
 | `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`, wave products `$8E00`, hurt-flash palette save `$8F00`-`$8F8F`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
 | `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
@@ -372,7 +373,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
-  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that eases up a step
+  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 2; art r27: 4 warmed the dial too much before the bloom), each minute of the run sends a pulse out that eases up a step
   every second frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back the same way (art r24: a step a frame reached the
   rings as a one-sample jump) (art r22: `@pulse` in HandBloom); any colour under half way (f < 9), the hub's disc
   too (art r25: its pulse toward the near-white read khaki),

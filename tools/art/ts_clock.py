@@ -2516,6 +2516,7 @@ def rooms():
     door_shut = [(C(37), C(14), shutter_decal(16, 32, open_=False))]
     door_open = [(C(37), C(14), shutter_decal(16, 32, open_=True))]
     R['clock_keepers'] = dict(
+        plates=dict(pw=64, ph=32, stagger=True, mottle=True),   # Ch8 art r27 (big repeated square plates, 3/3): the patchwork
         w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep', pit_lift=True,
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],
@@ -2543,6 +2544,7 @@ def rooms():
     wdec = [(C(x) - 16, C(y) - 16, well_decal(lit=(k != 'w'), kind=wkind[k])) for k, (x, y) in wells.items()]
     wblk = [(C(x) - 6, C(y) - 6, C(x) + 22, C(y) + 20) for (x, y) in wells.values()]
     R['clock_wells'] = dict(
+        # art r27 tried the long staggered patchwork here too: lost the A/B 0/3 (the round room reads better in 32 px plates)
         w=32, h=34, seed=851, kind='plate', wall='shaft', mass='pit_deep', void_mass='pit_deep', pit_lift=True, pit_stagger=True, drop=(16, 'machine'),   # art r11: machinery in the void (was flat ink)
         floor=[('ell', C(16), C(20), C(6.5), C(6.5)),
                ('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),

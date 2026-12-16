@@ -165,8 +165,11 @@ BtAllAsleepFor:
 BtPhaseSignal:
  .ai16
  phx
+ jsr BtSharesLines        ; (not when its band holds a neighbour: the scroll would split it, playtest p02b)
+ bcs +
  lda #36                  ; it shudders while the stage swells red (FX_PHASE: no white flash, which read as a
  sta b_shk,x              ; hit with a missing number, FX review r12 P1-4)
++
  lda #SFX_CLASH
  ldx #0
  jsl SpcSfx
@@ -1217,17 +1220,25 @@ BtEnemyLunge:
  bne -
  rts
 
-; Carry set if boss X's picture shares a tile row with another living enemy's (the Warden arms).
-; Minor enemies always clear: their lunge still drags a neighbour a few px, which reads as a jostle.
-; Keeps X.
+; Carry set if enemy X's picture shares a tile row with another living enemy's (the Warden arms, side-by-side
+; minor foes). A lunge or a hit shake is a BG1 scroll per scanline, so it would cut through the neighbour:
+; John's playtest p02b (twice) saw the idle enemy split in two when its neighbour attacked. Keeps X.
+; (long: the FX engine's shake op, bank FX_BANK)
+BtSharesLinesL:
+ php
+ AI16
+ jsr BtSharesLines
+ bcs +
+ plp
+ clc
+ rtl
++
+ plp
+ sec
+ rtl
+
 BtSharesLines:
  .ai16
- lda b_flags,x
- and #BF_BOSS
- bne +
- clc
- rts
-+
  phy
  lda b_ty,x
  sta t0                  ; X's rows [t0, t1)
@@ -1850,14 +1861,19 @@ BtDealDamage:
 +
  lda #8
  sta b_flash,x
- lda #12                 ; and it recoils: BG1 shakes over its band (bt_motion.asm)
+ jsr BtSharesLines       ; and it recoils: BG1 shakes over its band (bt_motion.asm), unless that band holds a
+ bcs +                   ; neighbour too (it would split it): then the flash alone
+ lda #12
  sta b_shk,x
++
  lda.l BT_ELFX           ; weak: a longer flash and a bigger stagger; resisted: a short flash, no flinch
  beq @eldone             ; (onboarding B0)
  cmp #1
  bne @elres
  lda #14
  sta b_flash,x
+ jsr BtSharesLines
+ bcs @eldone
  lda #22
  sta b_shk,x
  bra @eldone
