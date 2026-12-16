@@ -524,6 +524,24 @@ def extra_sheets():
         return c
     cr = crates()
     sheets.append(('crates', 1, [cr] * 9))
+    # the lighthouse store's crates (lh_base, ONBOARDING C4): facing down = stacked; facing up = knocked
+    # over by the thrum, a dark seam of trapdoor showing under them and cold air (pale specks) rising
+    def crates_down():
+        c = Canvas(16, 24)
+        c.rect(2, 19, 12, 2, BDD)                         # the seam of a trapdoor in the floor
+        c.hline(2, 18, 12, IN)
+        for (x0, y0, w, h) in ((0, 14, 8, 7), (8, 16, 8, 6)):   # two crates lying on their sides
+            c.rect(x0, y0, w, h, WD)
+            c.hline(x0, y0, w, BD)
+            c.hline(x0, y0 + h - 1, w, WDD)
+            c.vline(x0, y0, h, WDD); c.vline(x0 + w - 1, y0, h, WDD)
+        c.line(1, 15, 6, 19, WDD)
+        c.outline(O)
+        for (x, y) in ((5, 11), (9, 9), (12, 12), (7, 6)):      # draught specks
+            c.set(x, y, WH)
+        return c
+    cd = crates_down()
+    sheets.append(('crates_lh', 1, [cr] * 3 + [cd] * 3 + [cr] * 3))
     # one upturned fish crate with a net heaped on it, a cork float on the corner (ep_gallow: Bessa mends her net
     # at it, cutscene review r11: the net and the crate were only narrated)
     def netcrate():
@@ -603,6 +621,28 @@ def extra_sheets():
         return c
     jn = journal()
     sheets.append(('journal', 1, [jn] * 9))
+
+    # Father's note (tolle_2f, ONBOARDING C3): a folded sheet, the brightest thing in the room. Move type
+    # `face` turns it every second or two, and its three facings are three ways the draught lifts it
+    # (flat / near corner up / far corner up), so it flutters with no engine work. On the desk, or blown
+    # onto the stairwell's top step by the draught (h_note_blow).
+    def note(lift):
+        c = Canvas(16, 24)
+        c.ellipse(8, 20, 5, 1.4, BDD)                     # its shadow
+        pts = [(3, 14), (12, 13), (13, 19), (4, 20)]
+        if lift == 1:
+            pts[3] = (5, 17)                              # the near corner curls up in the draught
+        elif lift == 2:
+            pts[1] = (11, 10)                             # the far corner lifts
+        for y in range(9, 21):                            # fill the quad (convex: same side of every edge)
+            for x in range(2, 15):
+                if all((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= 0
+                       for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1])):
+                    c.set(x, y, WH)
+        c.line(5, 16, 10, 15, IN); c.line(5, 18, 9, 17, IN)  # Father's square hand
+        c.outline(O)
+        return c
+    sheets.append(('note', 1, [note(0)] * 3 + [note(1)] * 3 + [note(2)] * 3))
 
     # a mud crab picking over the dry seabed (palette 12: accent red shell);
     # two leg poses, claws up when it faces you, a side view for walking

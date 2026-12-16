@@ -14,55 +14,51 @@ legend:
   * chart
   % wall_lo
   & wardrobe_top
-  @ shelf_top
-  $ jars
-  ? fws20
-  / fws30+bed_top
-  \ fw00+dresser_shells
-  | fws10+wardrobe_bot
-  - fws30+shelf_bot
-  _ fws00
-  ~ fws10+bedr_top
-  ^ fw20+desk
-  < fw30+chair
-  > wstairs_down
-  ( fw21
-  ) fw31+bed_bot
-  [ fw01
-  ] fw11
-  { fw31
-  } fw11+bedr_bot
+  @ jars
+  $ fws20
+  ? fws30+bed_top
+  / fw00+dresser_shells
+  \ fws10+wardrobe_bot
+  | fws30
+  - fws00
+  _ fws10+bedr_top
+  ~ fw20+desk
+  ^ fw30+chair
+  < wstairs2_t
+  > fw21
+  ( fw31+bed_bot
+  ) fw01
+  [ fw11
+  ] fw31
+  { fw11+bedr_bot
+  } wstairs2_b
   0 fw20
   1 fw30
   2 fw00
   3 fw10
-  4 fwl30
-  5 rug_c
-  6 fw31+plant
-  7 fw01+lamp
-  8 fw31+trunk
-  9 fw01+crate
-  a wall_bot_l
-  b wall_bot
-  c wall_bot_r
+  4 rug_c
+  5 wall_bot_l
+  6 wall_bot
+  7 wall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!!=!!+!!*!!;.
-  .,%%%&%@%%%$%;.
-  .,?/\|?-_~^<>;.
-  .,()[]({[}({[;.
-  .,01230423012;.
-  .,({555{[]({[;.
-  .,01555123012;.
-  .,(6[]({7](89;.
+  .,%%%&%%%%%@%;.
+  .,$?/\$|-_~^<;.
+  .,>()[>]){>]};.
   .,01230123012;.
-  .abbbbbbbbbbbc.
+  .,>]444])[>]);.
+  .,01444123012;.
+  .5666666666667.
   ...............
+npcs:
+  10 4 note down face h_note unless NOTE
 warps:
-  12 4 tolle_1f 12 5 down
+  12 5 tolle_1f 12 5 down
 triggers:
-  12 5 h_stair_note unless NOTE
+  11 5 h_note_blow unless NOTE
+  12 6 h_note_blow2 unless NOTE
 signs:
   10 4 h_father_desk
   9 4 s6_hob_bed
@@ -71,10 +67,6 @@ signs:
   3 4 h_mira_bed
   3 5 h_mira_bed
   5 4 h_wardrobe
-  7 4 h_books
   11 4 h_chair
-  3 9 h_plant
-  8 9 h_lamp
-  11 9 h_trunk
-  12 9 h_glass
+  7 3 h_window
 init: h_wake
