@@ -1130,13 +1130,13 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
     # (Ch8 art r30: the wash was nearly as big as the finale bloom: 4,2,0)
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 4, 2, 0, 40), ('rect', 'release_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 4), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
-    # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
-    # (Ch8 art r29: she vanished in a hard cut) she dissolves upward, line by line, as the lights leave her
-    # (r30: the line-by-line shred read as a raster tear and the throne went in one step) she melts into blocks of
-    # light: BG1 mosaic ramps up over 24 frames (she is the only enemy left, so only her picture blurs), then the
-    # erase at full mosaic; the glints above end before it, so none float over the empty housing
-    ('wait', 30), ('mosaic', 12, 24), ('wait', 28), ('erase',), ('mosaic', 0, 1), ('untint', 30), ('wait', 30), ('end',))
+    # (Ch8 art r31: the coarsest mosaic cut straight to the bright empty housing) as the lights leave her she dims:
+    # her palette lerps toward a dark warm brown over 70 frames (the housing's own dark), the mosaic gathers her
+    # into blocks over the last 40, and the erase comes once the blocks are near the housing's colour. Every glint
+    # (rect spawns + template stagger + life) has ended by t=94; the erase is at t=100.
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 4), ('paltint', 10, 6, 3, 70), ('rect', 'release_up', 6, 6),
+    ('wait', 30), ('mosaic', 12, 22), ('wait', 40), ('erase',), ('mosaic', 0, 1),
+    ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))

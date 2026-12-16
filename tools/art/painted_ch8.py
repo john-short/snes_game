@@ -325,14 +325,18 @@ def the_warden(variant='warden'):
     pal = _pal([INK,
                 '#3a2418', '#583018', '#904820', '#c07828', '#e0b040', '#f0d890',   # 2-7 brass
                 '#1c1c2c', '#2c3040', '#44505c', '#6a7880',                         # 8-11 iron arms
+                # (sung, Ch8 art r31: 9-10 are her skin, shade and mid; enemy_gfx VERSE_PALS warms them per verse)
                 '#d0e8f0', '#f8f8f0',                                             # 12-13 her light
                 '#80b8e0',                                                        # 14 light shade (cool)
-                '#e8e0c0' if variant != 'song' else '#c4ccd8'])                  # 15 dial face
-    # (Ch8 art r30: the sung gold face read as a mask in the halo's own hue: the sung dial face is a cool pale
-    # pewter, so her warm face and the warming robe stand off it at every verse)
+                '#e8e0c0' if variant != 'song' else '#9ca6b8'])                  # 15 dial face
+    # (Ch8 art r30: the sung gold face read as a mask in the halo's own hue: the sung dial face is cool pewter, so
+    # her face and the warming robe stand off it at every verse; r31: a mid pewter, darker than her skin)
     BR = [2, 3, 4, 5, 6, 7]
     IR = [8, 9, 10, 11]
     L = [14, 12, 13]
+    if variant == 'song':
+        pal[9] = (0xa0, 0x88, 0x88); pal[10] = (0xe0, 0xc8, 0xc0)   # cool pale skin (verse 0: the gown is blue)
+        IR = [8, 8, 11, 11]                                            # the clamps keep to 8 and 11
     p = Paint(104, 100, [BR, IR, L])
     cx = 52
     # four Clock arms folded behind, like a beetle's legs (two each side)
@@ -428,7 +432,7 @@ def the_warden(variant='warden'):
     # Ch8 art r26 (the face had little contrast on the cream dial): a dark brass edge, a pale gold face shaded
     # warm on the far side, dark lids, brows and mouth
     X, Y = T(cx + 1, 32)
-    p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [5, 6, 6, 7], rim=6)
+    p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [9, 10, 10, 10], rim=6 if variant != 'song' else 10)
     # sprite review r10 (sung: face and hair the same gold): her hair is dark bronze when sung, the face stays gold
     HA, HB, HL = (5, 4, 6) if variant != 'song' else (3, 2, 4)
     p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], HA)
@@ -439,28 +443,27 @@ def the_warden(variant='warden'):
     if variant == 'warden':                                         # the Warden: eyes open, cold
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
-    else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
-        for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
-            S(ex, 32, 2, 2)                                         # (r25: three-pixel arcs read as spectacles)
-            S(ex, 30, 4 if variant != 'song' else 3, 2)             # r26: soft brows, dark lids (r30: darker)
-        S(cx + 4, 38, 5)                                            # r24 (blotchy): one soft chin shade, no more
-    S(cx + 5, 34, 14 if variant != 'song' else 6)                   # nose shade
-    if variant == 'song':                                           # singing: the mouth open, a soft round O
-        S(cx + 4, 36, 3, 1.6); S(cx + 4, 37, 2, 1.6)               # r30: a wider open mouth
-        # Ch8 art r28 (a flat oval with dash eyes): form for the sung face. The far cheek and jaw in shade, a lit
-        # cheek and nose bridge toward the dial light, a fringe dipping onto the brow, a lock of hair framing the
-        # far side, lashes under the lids
+    if variant != 'song':
+        S(cx + 5, 34, 14)                                           # nose shade
+    if variant == 'song':
+        # Ch8 art r31 (third round of "a flat mask"): a face with planes and open eyes. Skin in its own colours
+        # (9 shade, 10 mid, 7 the lit cheek) that warm with the verses, apart from the bronze hair and the pewter
+        # dial; the far cheek and jaw turned into shade, the nose bridge and near cheek lit; eyes open and raised
+        # as she sings, whites (15) with dark irises under a lid line; brows; an open mouth with a shaded lip
         for y in range(29, 39):
-            S(cx - 4 + (1 if y > 36 else 0), y, 5)
+            S(cx - 4 + (1 if y > 36 else 0), y, 9)                  # far cheek plane
         for x in range(cx - 2, cx + 4):
-            S(x, 39, 5)
-        S(cx + 7, 34, 7); S(cx + 6, 35, 7); S(cx + 6, 33, 7)
-        S(cx + 5, 32, 7)
+            S(x, 39, 9)                                             # under the jaw
+        S(cx - 3, 30, 9); S(cx - 3, 37, 9)
+        S(cx + 5, 35, 9)                                            # under the nose
         p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 3)
         L(cx - 6, 28, cx - 6, 39, 3); L(cx - 5, 30, cx - 5, 37, 2)
         for ex in (cx + 1, cx + 5):
-            S(ex + 1, 33, 4)                                        # r29: a lash under each lid's outer end
-        S(cx + 3, 35, 7)                                            # r29: a lit lip line above the mouth
+            S(ex, 32, 13, 2)                                        # the white of the eye
+            S(ex + 1, 32, 2); S(ex + 1, 31, 2)                      # the iris, raised (she looks up as she sings)
+            S(ex, 31, 2, 2)                                         # the upper lid
+            S(ex, 30, 3, 2)                                         # the brow
+        S(cx + 4, 37, 2, 1.6); S(cx + 4, 38, 9, 1.6)                # the open mouth, the lip below in shade
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     X, Y = T(cx + 1, 18)
@@ -471,7 +474,7 @@ def the_warden(variant='warden'):
         # Orla held in the machine (phase 3): iron clamps shut over her wrists, cables from the dial into her
         # back and collar, the kept lights crowding to the surface of her
         for (x, y) in ((30, 64), (74, 64)):
-            p.blob(x, y, 4.4, 3.2, IR, rim=10)
+            p.blob(x, y, 4.4, 3.2, IR, rim=10 if variant != 'song' else 8)
             p.line(x - 4, y, x + 4, y, 8)
             p.set(x - 2, y - 2, 11); p.set(x + 2, y - 2, 11)
         # (Ch8 art r22: the two inner cables crossed her face and body like cracked glass) all four now run
@@ -482,13 +485,14 @@ def the_warden(variant='warden'):
     return p.finish(), pal
 
 
-def _clock_pendulum(w, h, cx, ramp_pal):
+def _clock_pendulum(w, h, cx, ramp_pal, iron=(8, 9, 10, 11)):
     """The case pendulum hung under the keeper's chair: an iron hanger, a gridiron rod and a lit brass bob.
     Drawn on its own strip so no other picture pixel shares its scanlines (bt_motion shears those lines)."""
-    p = Paint(w, h, [[2, 3, 4, 5, 6, 7], [8, 9, 10, 11]])
-    p.poly([(cx - 9, 0), (cx + 9, 0), (cx + 5, 4), (cx - 5, 4)], lambda x, y: 9 if x < cx else 10)
-    p.blob(cx, 4, 2.6, 2.6, [8, 10, 11]); p.set(cx, 4, 1)
-    for dx, c in ((-2, 9), (0, 11), (2, 9)):
+    i8, i9, i10, i11 = iron                    # (sung: 9-10 are her skin, so the iron keeps to 8 and 11)
+    p = Paint(w, h, [[2, 3, 4, 5, 6, 7], list(iron)])
+    p.poly([(cx - 9, 0), (cx + 9, 0), (cx + 5, 4), (cx - 5, 4)], lambda x, y: i9 if x < cx else i10)
+    p.blob(cx, 4, 2.6, 2.6, [i8, i10, i11]); p.set(cx, 4, 1)
+    for dx, c in ((-2, i9), (0, i11), (2, i9)):
         p.line(cx + dx, 6, cx + dx, h - 14, c)
     for y in range(10, h - 14, 6):
         p.line(cx - 3, y, cx + 3, y, 4)
@@ -518,7 +522,7 @@ def _warden_picture(variant):
     y1 = ys[-1] + 1
     xs = [x for x in range(top.w) if any(top.px[y][x] for y in range(top.h))]
     cx = (xs[0] + xs[-1]) // 2
-    pend = _clock_pendulum(top.w, WARDEN_PEND_H, cx, pal)
+    pend = _clock_pendulum(top.w, WARDEN_PEND_H, cx, pal, (8, 9, 10, 11) if variant == 'warden' else (8, 8, 11, 11))
     c = Canvas(top.w, y1 + WARDEN_PEND_H)
     for y in range(y1):
         c.px[y] = top.px[y][:]
@@ -697,7 +701,8 @@ def _warden_arm(kind, pose=0):
             p.line(sx - 4, round(y), sx + 5, round(y), 5)
         collar(top[0], top[1], 4.6)
         p.tube([top, (sx + 3, yb - 50 + lift)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
-        cx, cy, R = 16, yb - 63 + lift, 11.0   # r23: inside its own 4 columns, clear of the Claw
+        cx, cy, R = 18, yb - 63 + lift, 10.0   # r23: inside its own 4 columns, clear of the Claw (r31: 2 px in from
+        # the screen's left edge, which cut its teeth)
         turn = (0.0, -math.pi / 7, math.pi / 4)[pose]             # r8: the wheel turns a step per frame (r10: back
         # against its spin for the wind-up, then forward)
         # Ch8 art r26 (the gold wheel sank into the gold gears behind it): copper teeth, a dark iron rim and
