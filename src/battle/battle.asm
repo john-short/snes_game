@@ -947,6 +947,169 @@ BtEnemyPose:
  ply
  rts
 
+; Enemy X's picture drawn A tiles (signed) right of its place (BtEnemyTileLunge, battle FX review r13): its
+; cells leave the map (by its palette bits), every other present enemy is redrawn at home, then X's idle picture
+; at the offset, in front; the map goes up in the next vblank. BT_TLDT = A. Keeps X.
+BtEnemyCells:
+ .ai16
+ phy
+ phx
+ pha
+ sec
+ sbc.l BT_TLDT
+ asl a
+ asl a
+ asl a
+ clc
+ adc b_x,x               ; its screen x moves too: the ground shadow and effect origins follow it
+ sta b_x,x
+ pla
+ sta.l BT_TLDT
+ ; X's rows: clear its cells across the whole row width
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ tay                     ; shadow offset of the first row
+ lda b_h,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t0                  ; cells to look at (h rows of 32)
+ txa
+ lsr a
+ sec
+ sbc #SLOT_ENEMY-1
+ xba
+ asl a
+ asl a
+ sta t1                  ; X's palette bits
+ tyx
+-
+ lda.l BT_BG1MAP,x
+ beq +
+ and #$1C00
+ cmp t1
+ bne +
+ lda #0
+ sta.l BT_BG1MAP,x
++
+ inx
+ inx
+ dec t0
+ bne -
+ ; the others at home
+ ldx #SLOT_ENEMY*2
+-
+ txa
+ cmp 1,s
+ beq +
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda b_flags,x
+ and #BF_GONE
+ bne +
+ lda #0
+ jsr @draw
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ ; X at its offset
+ plx
+ phx
+ lda.l BT_TLDT
+ jsr @draw
+ jsr BtQueueBg1
+ plx
+ ply
+ rts
+; X's idle cells at A tiles right of home (columns off the map are skipped). Keeps X.
+@draw:
+ phx
+ sta t6                  ; column offset
+ txa
+ lsr a
+ sec
+ sbc #SLOT_ENEMY-1
+ xba
+ asl a
+ asl a
+ ora b_tile,x
+ ora #$2000
+ sta t7                  ; base entry
+ lda b_gfx,x
+ asl a
+ asl a
+ asl a
+ asl a
+ tay
+ phx
+ tyx
+ lda.l EnemyGfxTable+10,x
+ sta ptr1
+ lda.l EnemyGfxTable+12,x
+ and #$00FF
+ sta ptr1+2
+ plx
+ lda b_tx,x
+ clc
+ adc t6
+ sta t2                  ; this row's first column
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t3                  ; shadow offset of the row start (column 0)
+ lda b_w,x
+ sta t4
+ lda b_h,x
+ sta t5
+ ldy #0
+@row:
+ lda t2
+ sta t0                  ; column
+ lda t4
+ sta t1
+@col:
+ lda t0
+ cmp #32                 ; (unsigned: a negative column is skipped too)
+ bcs +
+ asl a
+ clc
+ adc t3
+ tax
+ lda [ptr1],y
+ cmp #$FFFF
+ beq +
+ clc
+ adc t7
+ sta.l BT_BG1MAP,x
++
+ iny
+ iny
+ inc t0
+ dec t1
+ bne @col
+ lda t3
+ clc
+ adc #64
+ sta t3
+ dec t5
+ bne @row
+ plx
+ rts
+
 ; Upload the BG1 shadow (screen off).
 BtUploadBg1:
  .ai16

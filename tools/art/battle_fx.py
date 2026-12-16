@@ -282,14 +282,23 @@ def muzzle(f, right=False):   # flash of a shot to the left (party); right=True 
     return radial(16, fn)
 
 
-def ring():
+def cog():
+    """the Wheel Arm's thrown brass cog: eight teeth, a hub and a hole (sprite review r10: the old pale ring
+    read as frost and not as a cog)"""
     def fn(dx, dy, r):
-        if 5.5 < r < 7.3:
-            return W if dy < -2 else ICE
-        if 4.8 < r <= 5.5:
-            return CYAN
+        a = math.atan2(dy, dx)
+        lit = -dx - dy
+        tooth = math.cos(a * 8) > 0.1
+        if r < 1.6:
+            return 0
+        if r < 3.2:
+            return AMBER
+        if r < 5.6 or (r < 7.4 and tooth):
+            return PALE if lit > 5 else GOLD if lit > -1 else AMBER if lit > -6 else ORANGE
         return 0
-    return radial(16, fn)
+    c = radial(16, fn)
+    c.outline(O)
+    return c
 
 
 def bob():
@@ -440,7 +449,7 @@ B16 = [  # region B: tiles 352-511 (five 16x16 rows)
     ('SHARD', [shard(0), shard(1)]), ('GSHARD', [shard(0, True), shard(1, True)]), ('CRYSTAL', [crystal(f) for f in range(3)]),
     ('WAVE', [wave(0), wave(1)]), ('WIND', [wind()]),
     ('BOLT', [bolt(0), bolt(1)]), ('WISP', [wisp(0), wisp(1)]), ('CHEVRON', [chevron()]),
-    ('MUZZLE', [muzzle(0), muzzle(1)]), ('MUZZLER', [muzzle(0, True), muzzle(1, True)]), ('RING', [ring()]),
+    ('MUZZLE', [muzzle(0), muzzle(1)]), ('MUZZLER', [muzzle(0, True), muzzle(1, True)]), ('COG', [cog()]),
     ('ANCHOR', None),         # 32x32 at the start of row 4 (448/450 + 480/482)
     ('SPLASH', [splash(0), splash(1)]), ('STAR', [star16(0), star16(1)]),
     ('GLOW', [glow(0), glow(1)]), ('BOB', [bob()]),
@@ -568,9 +577,10 @@ TEMPLATES = [
     # side (vy down, ay pulling back up: the lowest point at frame 16), two afterimages behind it
     T('pendbob', OR_CASTER, 'BOB', 1, 2, 30, count=3, stagger=1, dy=-20, vx=-100, vy=128, ay=-8),
     # the Warden arms' plain blows (FX_HIT_WHEEL..HOOK): a spinning cog, three frost talons, the hook on its chain
-    T('cogshot', OR_SHOT, 'RING', 1, 2, 12),
+    T('cogshot', OR_SHOT, 'COG', 1, 2, 12, dy=-30),   # dy: from the wheel at the arm's top, not its post (sprite review r10)
     T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
-    T('hookswing', OR_CASTER, 'BOB', 1, 2, 12, count=2, stagger=2, dy=-10, vx=160, vy=40, ay=-4),
+    T('hookswing', OR_SHOT, 'BOB', 1, 2, 14, dy=-10),   # straight at its target (sprite review r10: an
+    # OR_CASTER throw with vx=+160 was mirrored for an enemy caster and flew off screen left; -160 fell short)
     # fire
     T('fireball', OR_SHOT, 'FIREBALL', 2, 2, 14),
     T('emberfly', OR_SHOT, 'EMBER', 2, 2, 16, count=4, stagger=2, ry=4, flags=F_SMALL),
@@ -599,7 +609,7 @@ TEMPLATES = [
     T('splash', OR_FEET, 'SPLASH', 2, 4, 16, count=2, stagger=4, rx=10, flags=F_ONCE),
     T('crest', OR_TGT, 'WAVE', 2, 3, 22, count=2, stagger=6, dx=-56, vx=88, ry=4),
     T('drops', OR_TGT, 'DROP', 1, 2, 24, count=6, vy=-30, ay=4, rvx=22, rvy=10, flags=F_SMALL),
-    T('whirl', OR_TGT, 'RING', 1, 2, 30, count=3, stagger=8, flags=F_BLINK),
+    T('whirl', OR_TGT, 'WAVE', 1, 2, 30, count=3, stagger=8, flags=F_BLINK),   # (RING became the Wheel Arm's COG)
     # dark
     T('wisp_in', OR_DRAIN, 'WISP', 2, 3, 20, count=4, stagger=3, rx=8, ry=8),
     T('wisps', OR_TGT, 'WISP', 2, 3, 24, count=5, stagger=3, rx=18, ry=14, vy=-8, flags=F_BLINK),
@@ -1047,7 +1057,8 @@ FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top b
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
 FX['victory'] = S(('spawn', 'glim_up'), ('wait', 12), ('spawn', 'glim_spk'), ('wait', 12), ('end',))   # (r6 P2-4: 50-80 empty frames before Victory)
 FX['burn'] = S(   # a heal on an undead foe (BtHeal): the green turns to gold sparks and a warm flare on the
-    # target, with a hiss; the gold number and recoil come from BtDealDamage (BT_ELFX weak). Onboarding Ch3 Tend.
+    # target, with a hiss; the heal's own green number turns gold and BtDealDamage adds the recoil (BT_NOPOP: no
+    # second number, no white flash, FX review r13 P1-3). Onboarding Ch3 Tend.
     ('sfx', 'SIZZLE'), ('tint', ADD_STAGE, CW_ALL, 10, 6, 1, 2), ('spawn', 'critspk'), ('spawn', 'glim_spk'),
     ('wait', 3), ('untint', 8), ('wait', 6), ('end',))
 FX['phase'] = S(   # a boss turns to its half-HP moves (BtPhaseSignal): the stage swells red while it shudders
@@ -1077,7 +1088,9 @@ FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the t
     ('shred', 40, 1), ('rect', 'bexplode', 6, 6), ('tint', ADD_STAGE, CW_ALL, 11, 9, 5, 30), ('wait', 30),
     *boss_common_end())
 FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
-    ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
+    # flashslot 18 (was 30): the white faded out as the sink began, so it read as going translucent then popping
+    # back solid (FX review r13 P2-7); now it is back to full colour while it still shudders, before it sinks
+    ('flashslot', 18), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
     # (no palette tint: a full tint flattened it to a hard brown silhouette, presentation r2 P1)
     ('sfx', 'DISSOLVE'), ('shred', 52, 3), ('sink', 72, 52), ('quake', 1, 52), ('rect', 'dustbig', 2, 10),
     ('rect', 'bbubble', 10, 5), ('wait', 54), ('erase',), ('sink', 0, 1),

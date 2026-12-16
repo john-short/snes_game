@@ -183,6 +183,8 @@ FxInit:
  lda #$FFFF
  sta fx_wvt               ; FX_WAVET holds nothing yet
  lda #0
+ sta.l BT_TLDT            ; no enemy stepped out of its cells (BtEnemyTileLunge)
+ sta.l BT_NOPOP
  sta.l FX_HURTF
  sta.l FX_HURTF+2
  sta.l FX_HURTF+4
@@ -1872,6 +1874,15 @@ FxOrigin:
  pha
  ldx bt_cur
  jsr FxCentre
+ ldx s_tmpl              ; a shot may leave from a point of the caster's picture (TP_DX/DY, not mirrored):
+ lda.l FXB + TP_DX,x     ; the Wheel Arm's cog from its wheel, not its post (sprite review r10)
+ clc
+ adc s_x
+ sta s_x
+ lda.l FXB + TP_DY,x
+ clc
+ adc s_y
+ sta s_y
  lda fx_s+12
  tax
  lda s_x
