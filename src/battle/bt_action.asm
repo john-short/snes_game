@@ -1453,6 +1453,7 @@ BtDealDamage:
  sta b_flash,x
  lda #12                 ; and it recoils: BG1 shakes over its band (bt_motion.asm)
  sta b_shk,x
+ jsr BtM7Hurt            ; (the Warden's Mode 7 face: knocked back and twisted, sprite review r5)
 ++
  lda bt_dmg
  jsr BtApplyDamageTo
