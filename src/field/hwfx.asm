@@ -126,7 +126,8 @@ StAurora:
  rts
 
 ; The flashback filter: mosaic up, the tint changes, mosaic down.
-MEM_MOS = 4              ; one past the largest mosaic size used (size 3 = 4 px blocks; r7: 6 px still read as garbage)
+MEM_MOS = 1              ; one past the largest mosaic size used: 1 = no mosaic, a straight cut to the tint (r7: 6 px
+                         ; blocks read as garbage; r20: 4 px blocks still did, 3/3 readers)
 StMemory:
  .ai16
  jsl ScrFetchL
