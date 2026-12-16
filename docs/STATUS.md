@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r19 fixes (review 7.2, milestones/ch8-art-r19/; A/B sheets milestones/ch8-art-fix-r19/): the dial stays dark
+  until Tick (lamp tint steps removed), then blooms ring by ring (8 frames apart) to amber with a near-white gold
+  centre on the last minute, holds ~4 s and fades over 64 frames; near-XII tips are true-line tiles; glints only on
+  Tick/Tock, on the point; heart backdrop drum under the arms' new vent (x 64). A/B: payoff 2/3, line 3/3, glint 3/3.
+  A light copper hour hand lost in game (0/3) and was not shipped: two hands at 1x is still open.
 - Art r18 fixes (review 7.3, milestones/ch8-art-r18/; A/B sheets milestones/ch8-art-fix-r18/): the ending pays off,
   the dial blooms gold from the hub to the rim on Tock and the run (palette lerp, HandBloom) and holds lit before the
   fade; the minute hand steps evenly near XII (true-line tiles); the r17 rim sparks (stray "+" on XII) are gone and
@@ -1266,6 +1271,8 @@ What changed and why: docs/ECONOMY.md.
   gunmetal Hook crane, violet glass Blade) over the shared dark mantle (vent at x 72), double ink outline. Canvas
   32 x 112; pos [(1,7),(5,7),(9,7),(13,4)]. The `anger` emote is a bubble with a four-corner vein (the bare X read
   as a stray mark).
+- Ch8 art r19 P2 (the arms crowd Mira): the arms moved one tile left (`WARDEN_ARM_TX` 0/4/8/12, x 0-127, mantle and vent
+  centred at x 64), same 32 px spacing; pos [(0,7),(4,7),(8,7),(12,4)].
 
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of

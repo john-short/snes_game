@@ -177,6 +177,9 @@ PEND_TILE = 160         # and the tips'
 # 106-115 and 120-127 (actors 0-95, storm 96-97, bubbles 100-103/116-119, sky 104-105, menu faces 128+).
 EXACT_A = 10
 EXACT_TILES = list(range(106, 116)) + list(range(120, 128))
+# art r19 (the tip still stepped 14 px at f18276/18300): the tips near XII are true-line patterns too, with the
+# point; OBJ 241-255 (the pendulum's bracket/shadow tiles, unused in the heart)
+EXACT_TIP_TILES = list(range(241, 256))
 
 
 def _seg_cols(u, ta):
@@ -185,17 +188,17 @@ def _seg_cols(u, ta):
     return [int(math.floor(-(u + (7 - y) + 0.5) * ta + 0.5)) for y in range(8)]
 
 
-def exact_patterns():
+def exact_patterns(tip=False):
     pats = []
     for a in range(-EXACT_A, EXACT_A + 1):
         ta = math.tan(math.radians(a))
         n = hand_n(a)
-        for i in range(n - 1):
+        for i in ((n - 1,) if tip else range(n - 1)):
             c = _seg_cols(HAND_R0 + 8 * i, ta)
             p = tuple(v - c[7] for v in c)
-            if any(p) and p not in pats:
+            if (tip or any(p)) and p not in pats:
                 pats.append(p)
-    assert len(pats) <= len(EXACT_TILES), len(pats)
+    assert len(pats) <= len(EXACT_TIP_TILES if tip else EXACT_TILES), len(pats)
     return pats
 
 
@@ -204,20 +207,31 @@ def pattern_xc(p):
     return 4 - (min(p) + max(p) + 1) // 2
 
 
-def pattern_tile(p):
+def pattern_tile(p, tip=False):
+    """8x8: the line on the columns of pattern p (3 px: white-gold lit edge, gold; ink each side). A tip
+    narrows to a point over its top rows."""
     px = [[0] * 8 for _ in range(8)]
     xc = pattern_xc(p)
     for y in range(8):
         c = xc + p[y]
+        w = (-1, 0, 1)
+        if tip and y < 2:
+            w = (0,)
+        elif tip and y < 5:
+            w = (-1, 0)
         for x in range(8):
             t = x - c
-            if t == -1:
-                px[y][x] = 12
-            elif t in (0, 1):
-                px[y][x] = 13
-            elif t in (-2, 2):
+            if t in w:
+                px[y][x] = 12 if t == w[0] and len(w) > 1 else 13
+            elif t == w[0] - 1 or t == w[-1] + 1:
                 px[y][x] = INK
+        if tip and y == 0:
+            px[y][c] = 12
     return px
+
+
+HAND_SEGS = 10          # segments a row holds (HAND_L / 8)
+HAND_ROW = 2 + 2 * HAND_SEGS
 
 
 def hand_n(a):
@@ -225,8 +239,8 @@ def hand_n(a):
 
 
 def hand_tab():
-    """Per lean a = -HAND_AMAX..HAND_AMAX degrees (row a + HAND_AMAX, 34 bytes): n segments, then per segment
-    its OBJ tile and that tile's x offset from the hub (signed byte), up to 16, then the tip glint's x offset
+    """Per lean a = -HAND_AMAX..HAND_AMAX degrees (row a + HAND_AMAX, HAND_ROW bytes): n segments, then per segment
+    its OBJ tile and that tile's x offset from the hub (signed byte), HAND_SEGS of them, then the tip glint's x offset
     from the tip tile. Segment i's top is HAND_R0 + 8 * (i + 1) px above the hub. Away from XII each segment's
     slope is where the true line crosses its bottom and top edges (rounded), so the segments join with no jogs;
     near XII (EXACT_A) they are the true line row by row (exact_patterns)."""
@@ -236,7 +250,8 @@ def hand_tab():
         ta = math.tan(math.radians(a))
         n = hand_n(a)
         row = [n]
-        for i in range(16):
+        assert n <= HAND_SEGS
+        for i in range(HAND_SEGS):
             u = HAND_R0 + 8 * i
             B = int(round(-u * ta))
             T = int(round(-(u + 8) * ta))
@@ -246,7 +261,9 @@ def hand_tab():
             if abs(a) <= EXACT_A and i < n:
                 c = _seg_cols(u, ta)
                 if i == n - 1:
-                    off = c[7] - hand_xb(k)               # the tip: its bottom row on the true line too
+                    p = tuple(v - c[7] for v in c)        # the tip: a true-line pattern with its point
+                    tile = EXACT_TIP_TILES[exact_patterns(True).index(p)]
+                    off = c[7] - pattern_xc(p)
                 else:
                     p = tuple(v - c[7] for v in c)
                     if any(p):
@@ -256,20 +273,22 @@ def hand_tab():
                         tile = ROD_TILE + KMAX
                         off = c[7] - hand_xb(0)
             if i == n - 1:
-                # the glint 1 px clear of the point, on the line's way out (r18: it sat on the tip as a clump)
-                px0 = hand_xb(k) - 7.5 * k / 8.0
-                gdx = int(round(px0 - 5 * math.sin(math.radians(a)) - 3))
-                glint = gdx
+                # the glint centred on the point (glint tile centre 3,3; r19: 1-3 px clear of it read as floating)
+                if abs(a) <= EXACT_A:
+                    pc = pattern_xc(tuple(v - c[7] for v in c)) + (c[0] - c[7])
+                else:
+                    pc = hand_xb(k) - 7.5 * k / 8.0
+                glint = int(round(pc - 3))
             row += [tile, off & 0xFF]
         out += bytes(row + [glint & 0xFF])
     return bytes(out)
 
 
-def exact_chr():
+def exact_chr(tip=False):
     out = bytearray()
-    pats = exact_patterns()
-    for j in range(len(EXACT_TILES)):
-        t = pattern_tile(pats[j]) if j < len(pats) else [[0] * 8 for _ in range(8)]
+    pats = exact_patterns(tip)
+    for j in range(len(EXACT_TIP_TILES if tip else EXACT_TILES)):
+        t = pattern_tile(pats[j], tip) if j < len(pats) else [[0] * 8 for _ in range(8)]
         out += gfx.encode_tile([t[y][x] for y in range(8) for x in range(8)], 4)
     return bytes(out)
 
@@ -296,14 +315,14 @@ def hour_body(u, v):
         half = HOUR_HEAD * (top - u) / (top - hc)         # to the point
     if abs(v) > half:
         return 0
+    # art r19 tried a light copper spade (won a mock A/B on the dark face 3/3, lost in game 0/3: salmon sat too
+    # close in value to the gold minute hand on the lit dial), so the maroon stays
     if v < -half + 1.2:
         return 14                                         # lit bronze edge
     if v > half - 1.2:
-        # art r18 (at 1x the gold line split the spade, "one hand with a maroon ornament"): the head is rimmed
-        # in bronze on both sides, so it reads as one plate behind the minute hand
+        # art r18: the head is rimmed in bronze on both sides, so it reads as one plate behind the minute hand
         return 14 if u > hc - 9 else 8
-    return 5                                              # maroon body (r17 A/B: an orange body sat too close in
-                                                          # value to the gold minute hand at XII)
+    return 5                                              # maroon body
 
 
 def hour_strip(i, k):
@@ -376,6 +395,10 @@ def hour_chr():
 
 def tile_px(tile):
     """The pixels of a minute-hand OBJ tile, by its tile number (HandTab)."""
+    if tile in EXACT_TIP_TILES:
+        pats = exact_patterns(True)
+        j = EXACT_TIP_TILES.index(tile)
+        return pattern_tile(pats[j], True) if j < len(pats) else [[0] * 8 for _ in range(8)]
     if tile in EXACT_TILES:
         pats = exact_patterns()
         j = EXACT_TILES.index(tile)
@@ -401,7 +424,7 @@ def hands_preview(path, pairs=((30, 10), (23, 7), (15, 5), (0, 0), (-18, -6), (-
         row = ht[(ha - HOUR_MIN) * R_:(ha - HOUR_MIN) * R_ + R_]
         kk = ks[row[0]]
         draws = []
-        r = mt[(ma + HAND_AMAX) * 34:(ma + HAND_AMAX) * 34 + 34]
+        r = mt[(ma + HAND_AMAX) * HAND_ROW:(ma + HAND_AMAX) * HAND_ROW + HAND_ROW]
         for i in range(r[0]):
             off = r[2 + 2 * i] - 256 if r[2 + 2 * i] > 127 else r[2 + 2 * i]
             draws.append((tile_px(r[1 + 2 * i]), hx + off, hy - HAND_R0 - 8 * (i + 1)))
@@ -499,11 +522,11 @@ def main():
           'PendTab:', db(pend_tab()),
           f'PEND_CHR_BOB = {16 * 32}', f'PEND_CHR_ROD = {(2 * KMAX + 1) * 32 + 128}', f'PEND_KMAX = {KMAX}',
           'PendChr:', db(ch),
-          f'HAND_AMAX = {HAND_AMAX}', 'HandTab:', db(hand_tab(), 34), 'HandChr:', db(hand_chr()),
+          f'HAND_AMAX = {HAND_AMAX}', f'HAND_ROW = {HAND_ROW}', 'HandTab:', db(hand_tab(), HAND_ROW), 'HandChr:', db(hand_chr()),
           f'HOUR_MIN = {HOUR_MIN}', f'HOUR_MAX = {HOUR_MAX}', f'HOUR_ROWS = {HOUR_ROWS}',
           f'HOUR_R0 = {HOUR_R0}', f'HOUR_NK = {len(hour_ks())}',
           'HourTab:', db(hour_tab(), HOUR_ROWS + 1), 'HourChr:', db(hour_chr()),
-          f'HAND_XN = {len(EXACT_TILES)}', 'HandXChr:', db(exact_chr())]
+          f'HAND_XN = {len(EXACT_TILES)}', 'HandXChr:', db(exact_chr()), 'HandXTipChr:', db(exact_chr(True))]
     open(os.path.join(out, 'clockfx.asm'), 'w').write('\n'.join(L_) + '\n')
     preview(os.path.join(out, 'clockfx_bob.png'))
     hands_preview(os.path.join(out, 'clockfx_hands.png'))

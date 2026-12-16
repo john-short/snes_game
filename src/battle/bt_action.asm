@@ -16,6 +16,15 @@ BtEnemyChoose:
  bcc +
  lda b_ai2,x
  sta ptr0
+ lda b_flags,x            ; the first time: show the change before it acts on it (onboarding B4)
+ and #BF_PHASE
+ bne +
+ lda b_flags,x
+ ora #BF_PHASE
+ sta b_flags,x
+ jsr BtPhaseSignal
+ lda b_ai2,x
+ sta ptr0
 +
  lda #$0088
  sta ptr0+2
@@ -100,6 +109,12 @@ BtEnemyChoose:
  sta b_target,x
  rts
 +
+ cmp #5                  ; 'ally': a living fellow enemy (maybe itself): Tend on undead burns
+ bne +
+ jsr BtRandomEnemyTarget
+ sta b_target,x
+ rts
++
  jsr BtRandomPartyTarget
  sta b_target,x
  rts
@@ -135,6 +150,26 @@ BtAllAsleepFor:
 @no:
  plx
  clc
+ rts
+
+; Enemy X turns to its second AI table (half HP, e.g. the Hermit King's Rally Cry): a visible change with no
+; words (onboarding B4). It flares white, shudders hard and rumbles; then a beat. Keeps X.
+BtPhaseSignal:
+ .ai16
+ phx
+ lda #16                  ; 2 white pulses (b_flash blinks every 8 frames: 24 gave 3 in a third of a second)
+ sta b_flash,x
+ lda #36
+ sta b_shk,x
+ lda #SFX_RUMBLE
+ ldx #0
+ jsl SpcSfx
+ lda #SFX_CLASH
+ ldx #1
+ jsl SpcSfx
+ lda #40
+ jsr BtWait
+ plx
  rts
 
 ; A = random living party slot (0-2).

@@ -51,13 +51,12 @@ script e8_after
   close
   wait 20
   call tw_clock_heart_lit_iii
-  tint warm1
+  # art r19: no warm tint steps while the lamps light (the dial was already gold by Tick, so the bloom read as
+  # a small olive wash); the dial stays dark until the hands strike (clockfx HandBloom)
   wait 30
   call tw_clock_heart_lit_vi
-  tint warm2
   wait 30
   call tw_clock_heart_lit_ix
-  tint warm3
   wait 40
   text "Three small flames come up at the quarters of the great gold face."
   text "The lamp at twelve stays dark."
@@ -70,7 +69,6 @@ script e8_after
   spawn 10 orla 21 15 left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
-  tint warm4
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
   text "Mira[sad]: I know you will."
@@ -112,8 +110,11 @@ script e8_chair
   # art r18: close the box so the held end state shows the whole lit dial
   close
   # art r16: the hands finish turning, then a held beat before the fade
-  # art r18: the last minute lights the whole dial gold (clockfx HandBloom); hold on it about 3 s
-  wait 210
+  # art r18/r19: the last minute lights the whole dial gold (clockfx HandBloom); hold on it 3 s or more after
+  # the run ends (the run takes ~160 frames from CK_RUN), then the slow fade
+  # (wait takes a byte: two waits)
+  wait 200
+  wait 130
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout

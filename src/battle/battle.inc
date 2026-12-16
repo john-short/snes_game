@@ -16,6 +16,7 @@ BF_UNDEAD  = $0010
 BF_GONE    = $0020      ; enemy picture erased
 BF_BEAST   = $0040      ; claws or beak: its attack plays SFX_CLAW, not SFX_THUD
 BF_BLADE   = $0080      ; sword or cutlass: its attack plays SFX_SLASH (enemy data flag 8)
+BF_PHASE   = $0100      ; its second AI table (ai2, half HP) is in use: the change was shown (BtPhaseSignal)
 
 ; b_status
 ST_POISON  = $0001
