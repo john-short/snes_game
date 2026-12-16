@@ -686,8 +686,8 @@ FxScaleS:
 ; Battle end: hand ch6 and the windows back.
 ; Hurt flash for party member X (called from BtDrawMember every drawn frame).
 ; For the first 6 frames of the 16-frame hit (b_hit >= 11) the hero's own OBJ palette
-; (0-3, BtLoadPal) is saved to FX_HURT and lit half-white for 2 frames, then given a mild red cast for 4
-; (red + (31-red)/4, green and blue x 3/4; FX_HURTF = 1 white, 2 red), skipping colours 0-1 so the ink outline and inner lines stay; the hero
+; (0-3, BtLoadPal) is saved to FX_HURT and lit a quarter of the way to white for 2 frames, then an eighth for 4
+; (FX_HURTF = 1, 2), skipping colours 0-1 so the ink outline and inner lines stay; the hero
 ; keeps their own colours and shading. Sprite review r3 P2-6 and battle FX r5: the old cast (green/blue / 2 for 9
 ; frames) turned every hero into one red silhouette. Then the saved palette goes back while the
 ; recoil pose plays on. Preserves X and Y.
@@ -751,28 +751,29 @@ FxHurtTint:
  lda.l FX_HURTT+4
  cmp #2
  beq @red
- lda.l FX_HURTT
- lsr a                   ; half way to white, every channel ((c >> 1) + 15): a
- and #$3DEF              ; hit reads as a bright impact on the hero's own shading
- clc                     ; (the red casts read as a flat red silhouette: FX reviews
- adc #$3DEF              ; r3, r4); the same flash the enemies get
- bra @put
-@red:
- lda.l FX_HURTT          ; green and blue x 3/4, red + (31 - red) / 4: mild, so the shading holds
- lsr a
- lsr a
- and #$1CE0
+ lda.l FX_HURTT          ; a quarter of the way to white, every channel (c - c/4 + 7): a bright impact that
+ lsr a                   ; keeps 3/4 of the hero's own shading. Half way ((c >> 1) + 15) halved the contrast
+ lsr a                   ; and Pell/Tamsin read as flat pink silhouettes (sprite review r5 P1-3); the red
+ and #$1CE7              ; casts were flat red before that (FX reviews r3, r4)
  sta.l FX_HURTT+2
  lda.l FX_HURTT
  sec
  sbc.l FX_HURTT+2
- sta.l FX_HURTT
- eor #$FFFF
- and #$001F
- lsr a
- lsr a
  clc
- adc.l FX_HURTT
+ adc #$1CE7
+ bra @put
+@red:
+ lda.l FX_HURTT          ; frames 3-6: an eighth of the way to white (c - c/8 + 3), easing off the impact. The
+ lsr a                   ; red cast (red + (31-red)/4, green/blue x 3/4) went magenta-flat under the night
+ lsr a                   ; stages' colour math on the heroes: "a solid orange silhouette" (sprite review r5)
+ lsr a
+ and #$0C63
+ sta.l FX_HURTT+2
+ lda.l FX_HURTT
+ sec
+ sbc.l FX_HURTT+2
+ clc
+ adc #$0C63
 @put:
  sta.l $7E0000 + pal_buf + 128 * 2,x
  inx

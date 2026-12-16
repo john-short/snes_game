@@ -1610,7 +1610,7 @@ BtDrawStatus:
  jsr BtHdrCanvas
  lda #BTH_TILE + 2
  ldx #StrHdrLP & $FFFF
- ldy #5
+ ldy #1                  ; (5 before the LP column moved 5 px left, FX review r11)
  jsr BtHdrCanvas
 +
  ldx #((BTS_WROW + 1) * 32 + 19) * 2
@@ -1918,7 +1918,8 @@ BtsRow:
  lda bts_new+4
  jsl VwfPrintNum
  lda bts_new+6
- ldx #145                ; LP 3 px left: the tags keep a gap from the frame (battle FX r9)
+ ldx #140                ; LP right edge: 8 px clear of the tags (r11 P1-1: a tag tight against the LP
+                         ; number read as a stray tile), the tags 3 px clear of the frame (battle FX r9)
  jsl VwfPrintNum
  lda bts_new+8
  and #$00FF

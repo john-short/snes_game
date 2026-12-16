@@ -1547,10 +1547,13 @@ BtHeal:
  rts
 
 ; add bt_dmg to target bt_temp+2 HP (cap), show green number
+; The number shows the HP actually gained (bt_dmg kept for the next target): the nominal amount over full-HP
+; heroes read wrong (Lighthouse 485 on everyone, FX review r11 P1-3).
 BtAddHp:
  .ai16
  ldx bt_temp+2
  lda b_hp,x
+ pha                      ; old HP
  clc
  adc bt_dmg
  bcs +
@@ -1560,14 +1563,33 @@ BtAddHp:
  lda b_mhp,x
 ++
  sta b_hp,x
- lda #1
- sta bt_heal
- txa
- lsr a
- jsr BtShowNumberOn
+ sec
+ sbc 1,s
+ sta 1,s                  ; gained
+ jsr BtShowGained
  lda #SFX_HEAL
  ldx #0
  jsl SpcSfx
+ rts
+
+; Show the gain on the stack (under the return address) as target bt_temp+2's green number, with bt_dmg kept;
+; drops the gain.
+BtShowGained:
+ .ai16
+ lda bt_dmg
+ pha
+ lda 5,s
+ sta bt_dmg
+ lda #1
+ sta bt_heal
+ lda bt_temp+2
+ lsr a
+ jsr BtShowNumberOn
+ pla
+ sta bt_dmg
+ lda 1,s                  ; return address over the gain
+ sta 3,s
+ pla
  rts
 
 BtRevive:
@@ -1644,16 +1666,15 @@ BtFullRestore:
  and #BF_ALIVE
  beq +
  lda b_mhp,x
+ sec
+ sbc b_hp,x
+ pha                      ; HP gained (the number)
+ lda b_mhp,x
  sta b_hp,x
- sta bt_dmg
  lda b_mlp,x
  sta b_lp,x
  stz b_status,x
- lda #1
- sta bt_heal
- txa
- lsr a
- jsr BtShowNumberOn
+ jsr BtShowGained
 +
  rts
 
@@ -1678,6 +1699,15 @@ BtInflict:
  jsr BtSetStatus
  rts
 @fail:
+ lda bt_stat              ; a sleep Art missing someone who is asleep anyway: no MISS over the z (MISS
+ cmp #2                   ; stacked over a half-asleep party, FX review r11 P1-2)
+ bne +
+ ldx bt_temp+2
+ lda b_status,x
+ and #ST_SLEEP
+ beq +
+ rts
++
  lda #$FFFF
  sta bt_dmg
  lda bt_temp+2
