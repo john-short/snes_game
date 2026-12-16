@@ -42,7 +42,6 @@ ClockTickOff:
  php
  AI16
  pha
- stz clk_kick
  lda clk_jt
  beq +
  stz clk_jt
@@ -69,7 +68,9 @@ ClockRestore:
 +
  stz clk_upl
  stz clk_jt
- stz clk_kick
+ stz clk_bl                 ; the heart's gold bloom (HandBloom) starts dark on each entry
+ stz clk_lv
+ stz clk_bsv
  stz clk_jolt
  stz clk_dimrm
  stz clk_dim
@@ -197,7 +198,6 @@ ClockFrame:
  dex
  bpl -
  lda clk_jolt
- ora clk_kick
  ora clk_jt
  beq +
  jsr JoltTick
@@ -242,12 +242,13 @@ ClockFrame:
 ; place with an overshoot and settle (BeatCurve: a two-frame snap, art r16 "Tick eases, Tock snaps"), then a hold. Where they want to be comes from the
 ; ending's flags: none XI/10, CK_TICK 15/5, CK_TOCK XII/0, CK_RUN on from XII a minute (6 degrees) every
 ; RUN_PERIOD frames, the hour hand two degrees a minute ("And the Deep Clock turns": it keeps going). Each
-; landing sparks a warm glint at the minute hand's tip; Tock and each minute of the run also send a spark round the
-; dial (HandRim). The XII lamp stands far enough right (ts_clock STAND_FEET[0]) that the hand never crosses it.
+; landing sparks a glint just past the minute hand's tip; Tock and each minute of the run also light the dial gold
+; from the hub out (HandBloom, art r18). The XII lamp stands far enough right (ts_clock STAND_FEET[0]) that the hand never crosses it.
 ; Drawn from the hub (world HAND_HX, HAND_HY): the minute hand first (in front), up in 8-row segments (HandTab),
 ; then the hour hand as rows of 24 px strips (HourTab), in the player's sprite palette, after the actors (so Mira
 ; in the chair stays in front). Tiles take the pendulum's slots (no pendulums in the heart): minute segments at
-; ROD_TILE, tips at PEND_TILE, the hour strips and glints at HOUR_TILE.
+; ROD_TILE, tips at PEND_TILE, near-XII line tiles at 106-115/120-127 (HandXChr), the hour strips and glints at
+; HOUR_TILE.
 HAND_HX = 264
 HAND_HY = 296
 HOUR_TILE = 177               ; OBJ tiles 177-223: the hour strips (HOUR_NK sets of HOUR_ROWS * 3), 2 glints
@@ -271,6 +272,9 @@ HandFrame:
  stz clk_gl
  stz clk_rn
  stz clk_rb
+ stz clk_bl
+ stz clk_lv
+ stz clk_bsv
  rts
 +
  lda clk_upl
@@ -279,6 +283,8 @@ HandFrame:
  QVRAM HandChr, VRAM_OBJ_TILES + ROD_TILE * 16, 17 * 32
  QVRAM HandChr + 17 * 32, VRAM_OBJ_TILES + PEND_TILE * 16, 17 * 32
  QVRAM HourChr, VRAM_OBJ_TILES + HOUR_TILE * 16, (HOUR_NK * HOUR_ROWS * 3 + 2) * 32
+ QVRAM HandXChr, VRAM_OBJ_TILES + 106 * 16, 10 * 32       ; art r18: the near-XII line tiles (clockfx_art EXACT_TILES)
+ QVRAM HandXChr + 10 * 32, VRAM_OBJ_TILES + 120 * 16, 8 * 32
 +
  .ai16                      ; QVRAM's plp: the assembler tracks widths in line order
  ; where the hands want to be: t3 minute, t4 hour
@@ -374,11 +380,7 @@ HandFrame:
  bne +
  lda #GLINT_LEN             ; the landing: a glint at the tip (r15 A/B: the tick wave's bands read as a glitch)
  sta clk_gl
- lda clk_m1                 ; at XII and after (Tock, the run): a spark round the dial too
- dec a
- bpl +
- lda #1
- sta clk_sw
+ jsr BloomBeat              ; at XII and after: gold light runs out across the dial
 +
  lda clk_bt
  cmp #BEAT_LEN
@@ -430,6 +432,7 @@ HandFrame:
  clc
  adc t3
  tax                        ; X = HandTab row
+ stx clk_step               ; (pendulum scratch; none in the heart) for the glint's offset
  lda.l HandTab,x
  and #$00FF
  sta clk_n                  ; segments
@@ -441,7 +444,8 @@ HandFrame:
 @seg:
  lda.l HandTab+1,x
  and #$00FF
- sta clk_rod                ; this segment's slope tile 0-16 (its own, so the segments join: art r16)
+ sta clk_rod                ; this segment's OBJ tile (its own slope, so the segments join: art r16; near XII the
+                            ; true line row by row, art r18; the last is a tip tile)
  lda.l HandTab+2,x
  jsr SByte
  clc
@@ -453,13 +457,6 @@ HandFrame:
  sta t1
  iny
  lda clk_rod
- cpy clk_n
- bne +
- clc
- adc #PEND_TILE - ROD_TILE  ; the last segment: the tip
-+
- clc
- adc #ROD_TILE
  ora clk_attr
  sta t2
  cpy clk_n
@@ -551,79 +548,216 @@ HandFrame:
  beq +
  dec clk_gl
 +
- jmp HandRim
+ jmp HandBloom
 
-; Art r17 ("turns" needs one dial-wide motion): on Tock and every minute of the run, a spark runs once round
-; the dial's hour bars (RimTab, clockwise from XII, two frames a bar), two of them opposite each other, each with a
-; small one trailing it.
-RIM_LEN = 26
-HandRim:
+; Art r18 ("no payoff": after Tock the hand stepped and the screen faded with nothing lighting across the dial;
+; r17's rim sparks read as stray "+" pixels left on XII). The dial's own colours bloom gold from the hub out to the
+; rim: the face's colours are lerped toward a warm gold, ring by ring, the hub's ring first and each ring
+; further out 4 frames behind it (BL_HIST keeps the hub's level for the last 16 frames, every second one). Tock lights it
+; halfway (BLOOM_TOCK), each minute of the run sends a pulse out (BLOOM_PULSE over the level), the last minute
+; lights it whole (16), and it stays lit through the fade. Colours are saved (BL_SNAP) when the bloom starts.
+BLOOM_TOCK = 7
+BLOOM_PULSE = 5
+BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
+BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every second frame, (frame_count / 2) & 7
+BL_TR = 31                     ; the gold the dial blooms toward
+BL_TG = 26
+BL_TB = 12
+; per colour: CGRAM index, ring (0 = the hub's; each ring further out follows 4 frames later), most of the way it
+; goes (sixteenths; the inner face stays darker than the rim so the gold hands still read on it). The heart's face
+; is palette 6 (ts_clock FACE/GOLD after unify: 6-7 gold, 8-11 the face's ground, chapter ring, sunburst, halo);
+; palette 7 (the chair's and stands' cells) holds copies of some, which must follow or they show as dark boxes.
+BloomTab:
+ .db 96 + 11, 0, 13            ; the hub halo and minute track
+ .db 112 + 14, 0, 13
+ .db 96 + 10, 1, 11            ; the sunburst
+ .db 112 + 13, 1, 11
+ .db 96 + 9, 2, 10             ; the chapter ring band
+ .db 96 + 6, 3, 14             ; the bars, numerals, bezel
+ .db 112 + 5, 3, 14
+ .db 96 + 7, 3, 16
+ .db 112 + 7, 3, 16
+ .db 96 + 8, 3, 3              ; the face's ground, a little
+ .db 112 + 3, 3, 3
+BLOOM_N = 11
+
+; A beat landed: at XII or past it (Tock, each minute of the run), light the dial.
+BloomBeat:
  .ai16
- lda clk_sw
+ lda clk_m1
+ dec a
+ bpl @out                   ; Tick (before XII): nothing
+ lda #F_CK_RUN
+ jsl TestFlag
  bne +
+ lda #BLOOM_TOCK            ; Tock: halfway
+ sta clk_bl
  rts
 +
- inc clk_sw
- cmp #RIM_LEN
+ lda clk_rb
+ cmp #RUN_BEATS
  bcc +
- stz clk_sw
+ lda #16                    ; the last minute: all of it
+ sta clk_bl
  rts
 +
- dec a
- lsr a                      ; the bar 0-12
- sta t4
- jsr RimPair                ; two sparks, opposite each other, chasing round
- lda t4
+ lda clk_bl                 ; a minute of the run: a pulse out from the hub
  clc
- adc #6
- sta t4
- jsr RimPair
- rts
-
-; t4 = bar: a big spark there and a small one on the bar behind it.
-RimPair:
- .ai16
- lda t4
- sta t5
- lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 3
- jsr RimPut
- lda t4
- dec a
- bmi +
- sta t5
- lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 3 + 1
- jsr RimPut
-+
- rts
-
-; A = tile, t5 = bar: a glint on that hour bar.
-RimPut:
- .ai16
- ora clk_attr
- sta t2
- lda t5
- cmp #12
+ adc #BLOOM_PULSE
+ cmp #17
  bcc +
- sec
- sbc #12
+ lda #16
 +
+ sta clk_lv
+@out:
+ rts
+
+HandBloom:
+ .ai16
+ lda clk_lv                 ; the hub's level steps toward the target, one a frame
+ cmp clk_bl
+ beq ++
+ bcc +
+ dec a
+ bra ++
++
+ inc a
+++
+ sta clk_lv
+ ora clk_bsv
+ bne +
+ rts                        ; dark and never lit: leave the palette be
++
+ lda clk_bsv
+ bne @saved
+ ldy #0                     ; first light: save the colours
+ ldx #0
+-
+ phx
+ tyx
+ lda.l BloomTab,x
+ and #$00FF
  asl a
  tax
- lda.l RimTab,x
- jsr SByte
- clc
- adc #HAND_HX - 3
+ lda pal_buf,x
+ plx
+ sta BL_SNAP,x
+ inx
+ inx
+ iny
+ iny
+ iny
+ cpy #BLOOM_N * 3
+ bne -
+ inc clk_bsv
+ ldx #7                     ; and the history starts dark
+-
+ A8
+ stz BL_HIST,x
+ A16
+ dex
+ bpl -
+@saved:
+ lda frame_count
+ lsr a
+ and #7
+ tax
+ A8
+ lda clk_lv
+ sta BL_HIST,x
+ A16
+ ldy #0                     ; Y = BloomTab row * 3
+ stz t4                     ; t4 = BL_SNAP offset (row * 2)
+@col:
+ tyx
+ lda.l BloomTab+1,x         ; ring -> the hub's level 2 * ring samples ago
+ and #$00FF
+ asl a
+ sta t3
+ lda frame_count
+ lsr a
  sec
- sbc cam_x
- sta t0
- lda.l RimTab+1,x
- jsr SByte
- clc
- adc #HAND_HY - 3
+ sbc t3
+ and #7
+ tax
+ lda BL_HIST,x
+ and #$00FF
+ sta t5
+ tyx
+ lda.l BloomTab+2,x
+ and #$00FF
+ jsr BeatMul                ; level * reach / 16
+ sta t5                     ; f (sixteenths) for this colour
+ ldx t4
+ lda BL_SNAP,x
+ sta t3                     ; the saved colour
+ and #$001F                 ; red
+ sta t2
+ lda #BL_TR
  sec
- sbc cam_y
+ sbc t2
+ jsr BeatMul
+ clc
+ adc t2
+ sta t1                     ; the new colour, built up in t1
+ lda t3
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ and #$001F                 ; green
+ sta t2
+ lda #BL_TG
+ sec
+ sbc t2
+ jsr BeatMul
+ clc
+ adc t2
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ ora t1
  sta t1
- jmp HandPut
+ lda t3
+ xba
+ lsr a
+ lsr a
+ and #$001F                 ; blue
+ sta t2
+ lda #BL_TB
+ sec
+ sbc t2
+ jsr BeatMul
+ clc
+ adc t2
+ xba
+ asl a
+ asl a
+ ora t1
+ sta t1
+ tyx
+ lda.l BloomTab,x
+ and #$00FF
+ asl a
+ tax
+ lda t1
+ cmp pal_buf,x
+ beq +
+ sta pal_buf,x
+ lda #1
+ sta pal_dirty
++
+ inc t4
+ inc t4
+ iny
+ iny
+ iny
+ cpy #BLOOM_N * 3
+ bne @col
+ rts
 
 ; A = a table byte: sign-extended to 16 bits.
 SByte:
@@ -686,8 +820,17 @@ HandPut:
 ; The glint (before the tip, so in front of it): big for its first half, then small. Keeps t0-t2.
 HandGlint:
  .ai16
+ phx
  lda t2
  pha
+ lda t0
+ pha
+ ldx clk_step               ; art r18: 1 px clear of the point, along the hand (HandTab byte 33: x from the tip tile)
+ lda.l HandTab+33,x
+ jsr SByte
+ clc
+ adc t0
+ sta t0
  lda clk_gl
  cmp #GLINT_LEN / 2 + 1
  lda #HOUR_TILE + HOUR_NK * HOUR_ROWS * 3
@@ -699,13 +842,16 @@ HandGlint:
  lda t1
  pha
  sec
- sbc #4
+ sbc #8
  sta t1
  jsr HandPut
  pla
  sta t1
  pla
+ sta t0
+ pla
  sta t2
+ plx
  rts
 
 ; One pendulum: X = actor*2.
@@ -989,7 +1135,6 @@ JoltTick:
  ora hw_lbh
  beq +
  stz clk_jt
- stz clk_kick
  rts
 +
  lda inidisp_shadow         ; a fade in progress owns the brightness
@@ -998,8 +1143,6 @@ JoltTick:
  bne @stop
  lda clk_jt
  bne @run
- lda clk_kick               ; a caller can start one at once (unused since art r15's A/B)
- bne +
  lda clk_jolt
  beq @stop
  lda frame_count
@@ -1007,7 +1150,6 @@ JoltTick:
  beq +
  rts
 +
- stz clk_kick
  A8                         ; set ch7 up at each wave (hwfx may have used it since)
  stz $4370                  ; mode 0: INIDISP once a line
  stz $4371                  ; B = $00: INIDISP
@@ -1054,7 +1196,6 @@ JoltTick:
  cmp #CLK_JOLT_LEN + 1
  bcc +
 @stop:
- stz clk_kick
  lda clk_jt
  beq +
  stz clk_jt

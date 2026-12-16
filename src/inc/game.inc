@@ -301,10 +301,11 @@ clk_m1:        .res 2
 clk_h0:        .res 2
 clk_h1:        .res 2
 clk_gl:        .res 2      ; glint frames left at the minute tip
-clk_kick:      .res 2      ; start a tick wave now (a beat landed)
+clk_bl:        .res 2      ; the heart's gold bloom: the hub's target level 0-16 (HandBloom)
 clk_rn:        .res 2      ; CK_RUN: frame in the minute, minutes run
 clk_rb:        .res 2
-clk_sw:        .res 2      ; frame of the spark running round the dial (0 = none; HandRim)
+clk_lv:        .res 2      ; the hub's bloom level now (it leads; the outer rings follow it, BL_HIST)
+clk_bsv:       .res 2      ; nonzero: the dial's colours are saved in BL_SNAP (clk_tbl, free in the heart: no tick there)
 clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
 stage_ram_end:
 .endv

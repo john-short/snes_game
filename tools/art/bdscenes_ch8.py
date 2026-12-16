@@ -460,7 +460,9 @@ def heart():
     # art r10 (the arms still read as no body, 2/3): the Warden's trunk. A great dark iron drum rising out of the
     # collar behind the arms: near-black so the gold arms read against it, ribbed, a gold band and rivets at its
     # crown, four shoulder sockets where the arms join, and the red core glowing through a slot in its front
-    dcx, dcy, drx, dry = hcx, hcy - 34, 46, 40
+    # art r18: the sprite thread spread the arms on 4-tile columns 32 px apart (shoulders at screen x 20/52/84/116,
+    # the mantle's vent at x 72, painted_ch8 WARDEN_ARM_TX/_mantle_y): the drum and its core sit over the vent
+    dcx, dcy, drx, dry = 72, hcy - 34, 50, 40
     drum = (ell_d(dcx, dcy, drx, dry) < 1) & (Y < hcy)
     s.put(drum, E_FACE[0], hint=1)
     side = drum & (wrapdx(X, dcx) > drx * 0.55)
@@ -482,7 +484,7 @@ def heart():
     s.shade(drum, ('#e04010', 0.65 * smooth(1 - ell_d(dcx, dcy + 2, 22, 26))))
     s.put(ell_d(dcx, dcy + 2, 5, 10) < 1, E_GOLD[3], hint=1)
     s.put(ell_d(dcx, dcy + 2, 2.2, 6) < 1, E_GOLD[5], hint=1)
-    for (sx, sy) in ((dcx - 34, dcy + 18), (dcx - 14, dcy + 26), (dcx + 14, dcy + 26), (dcx + 34, dcy + 18)):
+    for (sx, sy) in ((20, dcy + 20), (52, dcy + 26), (84, dcy + 26), (116, dcy + 20)):
         s.put(ell_d(sx, sy, 7, 5) < 1, E_GOLD[2], hint=1)               # shoulder sockets
         s.put(ell_d(sx, sy, 5, 3.4) < 1, E_FACE[0], hint=1)
         s.put(ell_d(sx, sy - 1.5, 5, 1.6) < 1, E_GOLD[0], hint=1)

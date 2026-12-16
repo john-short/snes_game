@@ -277,7 +277,7 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None, stagger=Fal
     for rr in range(H_ // ph + 2):
         for cc in range(W_ // pw + 3):
             t = r.random()
-            tones[(rr, cc)] = 1 if t < 0.04 else (3 if t < 0.12 else 2)     # review r4: fewer dark squares
+            tones[(rr, cc)] = 3 if t < 0.12 else 2      # review r4: fewer dark squares; art r18: none (lone dark plates read as misplaced shadow tiles in the Hall)
             if mottle:                  # Ch8 art r13 (escapement/gears a wide plain grid, 3/3): long staggered plates
                 tones[(rr, cc)] = 1 if t < 0.22 else (3 if t < 0.40 else 2)   # in a worn patchwork of three tones
     tone = np.vectorize(lambda a, b: tones.get((a, b), 2))(row, col)
