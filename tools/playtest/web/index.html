@@ -31,6 +31,22 @@ button.main{background:var(--acc);color:#1a1406;border-color:var(--acc);font-wei
 textarea{font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:#15161a;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:140px;resize:vertical;width:100%}
 #end .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
+/* snapshot: take a picture during play, draw on it, comment */
+#snap{position:fixed;inset:0;z-index:10;background:rgba(10,10,12,.92);display:flex;align-items:center;justify-content:center;padding:10px;overflow:auto;touch-action:auto}
+#snap>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;width:min(560px,100%);margin:auto}
+#snapCv{width:100%;max-width:536px;aspect-ratio:8/7;height:auto;touch-action:none;cursor:crosshair;border-radius:6px;align-self:center}
+#snap .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#snap .sw{width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--line)}
+#snap .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+#snap textarea{min-height:70px;-webkit-user-select:text;user-select:text}
+#snap .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#snap .side{display:flex;flex-direction:column;gap:10px;flex:1}
+@media (orientation:landscape) and (max-height:620px){
+ #snap>div{flex-direction:row;width:min(980px,100%);align-items:stretch}
+ #snapCv{width:auto;height:calc(100vh - 48px);max-height:448px;max-width:60vw}
+ #snap textarea{flex:1;min-height:50px}
+}
+
 /* touch pad: shown on touch devices */
 #pad{display:none}
 body.touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -112,8 +128,25 @@ body.debrief{touch-action:auto!important;-webkit-user-select:text;user-select:te
   <div id="dbItems"></div>
   <p id="dbState" class="saved"></p>
 </section>
+<div id="snap" class="hide" role="dialog" aria-label="Snapshot">
+  <div>
+    <canvas id="snapCv" width="512" height="448"></canvas>
+    <div class="side">
+      <div class="tools">
+        <button class="sw" data-c="#ff3b3b" style="background:#ff3b3b" aria-pressed="true" aria-label="Red"></button>
+        <button class="sw" data-c="#ffe14a" style="background:#ffe14a" aria-pressed="false" aria-label="Yellow"></button>
+        <button class="sw" data-c="#3be8ff" style="background:#3be8ff" aria-pressed="false" aria-label="Blue"></button>
+        <button id="snapUndo">Undo</button><button id="snapClear">Clear</button>
+      </div>
+      <label for="snapNote" style="font-weight:600">Comment</label>
+      <textarea id="snapNote"></textarea>
+      <div class="row"><button id="snapCancel">Cancel</button><button id="snapSave" class="main">Save</button></div>
+    </div>
+  </div>
+</div>
 <div id="bar">
   <button id="keysBtn" aria-expanded="false">Keys</button>
+  <button id="snapBtn">Snapshot</button>
   <button id="fullBtn">Full screen</button>
   <button id="finishBtn">Finish</button>
   <span id="status"></span>
