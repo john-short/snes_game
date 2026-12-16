@@ -1246,3 +1246,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A palette colour shift during a brightness fade (FadeEmber) changes dark colours far more, relatively, than
   bright ones: one unit off a dark ground's green reads as a hard-edged dark shape against a still-bright rim. Shift
   only bright colours.
+
+- **A state's game-over checkpoint is a second copy of the save block.** `CHECKPOINT` (`$7E3800`) is taken on every map
+  entry; poking flags/items/party into WRAM after entry leaves Try Again restoring the old values. Patch both
+  (`tools/playtest/capture.py` apply_merge does).
