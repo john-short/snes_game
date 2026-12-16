@@ -908,6 +908,15 @@ def build_interior(outdir=None, name='interior'):
         cv.rect(4, 10, 2, 4, WD[1]); cv.rect(10, 10, 2, 4, WD[1])
     obj('chair', chair, attr=0)
 
+    def chair_hi(cv):                       # the keeper's high-backed chair: its back, standing in the cell above the
+        cv.rect(3, 3, 2, 13, WD[1]); cv.rect(11, 3, 2, 13, WD[1])     # seat (`chair`), so it shows over a sitter
+        cv.set(3, 2, WD[3]); cv.set(12, 2, WD[3]); cv.rect(3, 1, 2, 1, WD[2]); cv.rect(11, 1, 2, 1, WD[2])
+        cv.rect(5, 4, 6, 3, WD[2]); cv.hline(5, 4, 6, WD[4]); cv.hline(5, 6, 6, WD[1])
+        for x in (6, 9):
+            cv.rect(x, 7, 1, 9, WD[2])
+        cv.rect(5, 11, 6, 2, WD[3])
+    obj('chair_hi', chair_hi, attr=0, shadow=False)
+
     def stool(cv):
         K.lit_ellipse(cv, 7.5, 7, 4.5, 2.5, [WD[2], WD[3], WD[4]])
         cv.rect(4, 9, 2, 5, WD[1]); cv.rect(10, 9, 2, 5, WD[1]); cv.rect(7, 9, 2, 4, WD[0])

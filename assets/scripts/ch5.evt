@@ -647,8 +647,12 @@ script f5_tamsin_bunk
   text "Tamsin: I'm not asking you for anything now."
   emote osk dots 40
   text "Osk[sad]: I know. That's the trouble."
+  # Osk sits on the end of the bunk itself (28,9), Mira steps aside to give him the room (review r11: sat on
+  # the floor beside the bunk he read as standing)
+  move player left face_up
   move osk up2 face_left
-  # seated before the line that says so (review r9: the narration showed him standing)
+  setpos osk 28 9
+  face osk down
   pose osk sit
   text "He sits down on the end of her bunk, which creaks."
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."

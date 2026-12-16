@@ -862,6 +862,8 @@ script k6_matron
   move 11 up face_up
   party tamsin 12 here up
   move 12 down2 face_up
+  # the lamp and the queen are the subject, up top: the box at the bottom (review r11: the globe was covered)
+  boxtop off
   shake 12
   emote player excl 40
   text "The coral heaves. A shape lifts out of it, a great crusted queen with a body like a kiln and eyes like vent-holes, and the heat comes off her in a wall."
@@ -880,11 +882,13 @@ script k6_matron
   battle cinder_matron
   setflag MATRON_BEATEN
   music sorrow
+  boxtop off
   text "The Matron cracks. Her glow goes out section by section, like a town's windows going dark at night, and she settles into the cage, and is still, and is only coral."
   face 10 up
   text "Under her, in the socket of the lens, a brass case, its lock already split by the heat. Inside, wrapped in an Admiralty inventory slip, a shard of pale glass the size of a child's hand."
   give skerry_shard
   text "Mira takes the Skerry Shard."
+  boxtop auto
   spawn 13 varrin_elder 10 24 up
   spawn 14 senn 11 24 up
   speed 13 1

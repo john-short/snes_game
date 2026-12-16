@@ -322,7 +322,13 @@ script a6_safe
   text "Mother Sallow: I'm going to the Mire Light. Tonight, on the reed boats, before this rises any further. I'll put the cap back on that lamp myself."
   text "Sister Wren: Mother, no..."
   text "Mother Sallow: Don't follow me, keeper. You've done enough. You've done far, far too much."
+  # she gets up and goes, west down the steps, while the line reads (review r11: she never left the altar)
+  pose 10 none
+  speed 10 1
+  walk 10 left down4 left5
   text "She goes down the steps on her stick, to the west door, where the sisters keep the reed boats, and nobody stops her. Nobody quite knows how."
+  walkwait
+  hide 10
   emote player dots 40
   text "Mira[sad]: ...Wren. What sleeps in the Sump?"
   text "Sister Wren: Come to the Mire, and I'll show you. I'll go ahead with the boats. I'm not letting her do this alone. And I'm not letting her be right."
