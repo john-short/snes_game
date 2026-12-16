@@ -402,19 +402,48 @@ FadeEmber:
 +
  php
  AI16
- ldy #0                   ; only the bloom's colours (clockfx BloomTab): the walls' dithered greys showed a
--                         ; red checker when the whole of palettes 6-7 warmed (r21 A/B)
+ ldy #0                   ; the bloom's colours (clockfx BloomTab): the walls' dithered greys showed a red checker
+-                         ; when the whole of palettes 6-7 warmed (r21 A/B)
  tyx
  lda.l BloomTab,x
  and #$00FF
  asl a
  tax
  lda pal_buf,x
+ and #$001F               ; bright colours only while the screen is still bright (art r23: the dark ground losing
+ cmp #20                  ; green went dark red against the still-gold rim, a disc); in the tail all of them
+ bcs +                    ; (art r24: the untouched ground drifted khaki as the gold went out)
+ lda inidisp_shadow
+ and #$000F
+ cmp #7
+ bcs @skip
++
+ jsr EmberOne
+@skip:
+ iny
+ iny
+ iny
+ iny
+ cpy #BLOOM_N * 4
+ bne -
+ ldx #128 * 2             ; and the sprites (art r24: the party went grey before the dial did)
+-
+ jsr EmberOne
+ inx
+ inx
+ cpx #256 * 2
+ bne -
+ A8
+ lda #1
+ sta pal_dirty
+ plp
+ rts
+
+; one off the green and blue of pal_buf colour X (A16)
+EmberOne:
+ .ai16
+ lda pal_buf,x
  sta t0
- and #$001F               ; bright colours only (art r23: the dial's dark ground losing green and blue went dark
- cmp #20                  ; red against the still-gold rim, a hard-edged disc at the fade's start)
- bcc @skip
- lda t0
  and #$03E0               ; green
  beq +
  sec
@@ -433,17 +462,6 @@ FadeEmber:
  and #$001F
  ora t1
  sta pal_buf,x
-@skip:
- iny
- iny
- iny
- iny
- cpy #BLOOM_N * 4
- bne -
- A8
- lda #1
- sta pal_dirty
- plp
  rts
 
 ; Upload `t0` bytes from 24-bit [ptr0] to VRAM word address in A, during forced
