@@ -348,6 +348,8 @@ def the_warden(variant='warden'):
     p.blob(cx, 40, 34, 34, BR, rim=3)
     p.blob(cx, 40, 30, 30, [15, 15])
     for k in range(12):                                             # hour marks
+        if variant == 'song' and k in (0, 1, 5, 6):                 # r28: the 3/4/8/9 ticks ran into her head
+            continue                                                # and sleeves
         a = k * math.pi / 6
         p.line(cx + math.cos(a) * 25, 40 + math.sin(a) * 25, cx + math.cos(a) * 28, 40 + math.sin(a) * 28, 2)
     for k in range(60):
@@ -421,6 +423,19 @@ def the_warden(variant='warden'):
     p.set(cx + 5, 34, 14 if variant != 'song' else 6)               # nose shade
     if variant == 'song':                                           # singing: the mouth open, a soft round O
         p.set(cx + 4, 36, 3); p.set(cx + 4, 37, 2)
+        # Ch8 art r28 (a flat oval with dash eyes): form for the sung face. The far cheek and jaw in shade, a lit
+        # cheek and nose bridge toward the dial light, a fringe dipping onto the brow, a lock of hair framing the
+        # far side, lashes under the lids
+        for y in range(29, 39):
+            p.set(cx - 4 + (1 if y > 36 else 0), y, 5)
+        for x in range(cx - 2, cx + 4):
+            p.set(x, 39, 5)
+        p.set(cx + 7, 34, 7); p.set(cx + 6, 35, 7); p.set(cx + 6, 33, 7)
+        p.set(cx + 5, 32, 7)
+        p.poly([(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)], 4)
+        p.line(cx - 6, 28, cx - 6, 39, 4); p.line(cx - 5, 30, cx - 5, 37, 3)
+        for ex in (cx + 1, cx + 5):
+            p.set(ex, 33, 4)
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
@@ -632,7 +647,7 @@ def _warden_arm(kind, pose=0):
                 d = ((X0 + x + 0.5 - _ARM_MID) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
                 if d < 1:
                     p.set(x, y, 12 if d < 0.15 else 11 if d < 0.5 else 10)
-    sx = 9 if kind == 'glass' else 12   # r20: the Blade Arm stands back from Mira
+    sx = 11 if kind == 'glass' else 12   # r20: the Blade Arm stands back from Mira (r28: 11, clear of the hook)
     yb = _mantle_y(X0 + sx) - _ARM_OFS
     B = _ARM_H - 1
     for (dx0, dx1, w0) in ((-4, -8, 3.0), (4, 6, 2.6)):            # two roots down into the drum's foot
@@ -680,7 +695,7 @@ def _warden_arm(kind, pose=0):
                [(3, -1), (8, -3), (12, -3), (14, 0)],                                      # stays inside
                [(1, 3), (4, 9), (8, 13), (11, 13)])                                        # its columns
         for f in fan:
-            pts = [(min(27, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
+            pts = [(min(25, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
             p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
             p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
@@ -693,16 +708,18 @@ def _warden_arm(kind, pose=0):
         p.tube([j1, (sx - 1, yb - 34), mt], 4.8, 3.6, M, rim=8)
         for y in range(int(mt[1]) + 5, int(yb) - 10, 6):
             p.line(sx - 3, y, sx + 3, y + 2, 5)
-        jt = (29, yb - 66)
+        jt = (25, yb - 66)               # r28: the hook touched the sword's column: crane tip 4 px in
         p.tube([mt, jt], 3.0, 2.4, M, rim=8)
         collar(*mt, 4.0)
         collar(jt[0], jt[1], 2.8)
         # the chain from the crane's tip to the hook's eye (r9: the poses differed by a few pixels): straight down
         # at rest, swung back 40 degrees for the wind-up, reeled up short and out for the strike
-        top = [(28.0, yb - 43), (15.6, yb - 47), (30.0, yb - 55)][pose]
-        n = int(math.hypot(top[0] - 28.5, top[1] - jt[1] - 3))
+        # r28: inside its own columns (the swing back read as reaching over the Claw): hanging, drawn up and
+        # back, flung out and up
+        top = [(24.0, yb - 43), (19.0, yb - 52), (26.0, yb - 57)][pose]
+        n = int(math.hypot(top[0] - 24.5, top[1] - jt[1] - 3))
         for k in range(n):
-            x = 28.5 + (top[0] - 28.5) * k / n
+            x = 24.5 + (top[0] - 24.5) * k / n
             y = jt[1] + 3 + (top[1] - jt[1] - 3) * k / n
             p.set(x, y, 1 if k % 3 == 0 else 13)
             p.set(x + 1, y, 1 if k % 3 == 1 else 2)
@@ -721,7 +738,7 @@ def _warden_arm(kind, pose=0):
         collar(*nk, 4.4)
         gy = nk[1] - 5
         for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
-            p.line(sx - 9, round(gy + dy), sx + 9, round(gy + dy), c)
+            p.line(sx - 7, round(gy + dy), sx + 7, round(gy + dy), c)
         base, tip = (sx + 0.5, gy - 1), [(sx + 1.5, 13), (sx - 6, 16), (sx + 13, 22)][pose]   # r24: the tip clear of
         # the message window; r8: it tilts back for the wind-up and cuts forward on the strike
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])

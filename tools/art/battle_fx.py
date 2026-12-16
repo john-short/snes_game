@@ -549,7 +549,7 @@ TEMPLATES = [
     # the song's kept lights leave Orla as warm round motes from her body (the '+' STARS at her feet read as loose
     # sparkles under her, Ch8 art r23 / sprite thread)
     # (Ch8 art r27: pale gold kept lights rising from her chest and head, no red ember pixels on the dress)
-    T('sing_up', OR_TGT, 'LIGHT', 2, 3, 32, count=7, stagger=3, rx=10, ry=6, dy=-14, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
+    T('sing_up', OR_TGT, 'LIGHT', 2, 3, 18, count=7, stagger=3, rx=10, ry=6, dy=-14, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
     T('glim_up', OR_FEET, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
     # Orla's release: the lights rise out of her body, not off the floor (glim_up starts at the picture's feet, which
     # for her is the pedestal's base: Ch8 art r27 P1, two stars sat on the floor below it)
