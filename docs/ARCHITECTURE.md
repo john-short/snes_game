@@ -350,7 +350,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Hour hand (art r17): a spade, a 9 px maroon shaft with bronze lit and shadow edges swelling to a 19 px head 13 px
   below its point (about 60% of the minute hand), 5 rows of 24 px strips (`HourTab`/`HourChr`, three tiles each, one
   strip set per slope, k -1/0/1), lean `clk_hh` -10..10; the shaft is wider than the minute hand so the spade keeps
-  its silhouette when the hands overlap at XII. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
+  its silhouette when the hands overlap at XII. The upright strips (k 0, the hour hand at XII, i.e. at Tock) are
+  slotted (art r20, `SLOT_HALF`): a dark slot with a peach rim down the middle, so the gold minute hand lies in a gap
+  with light on both sides and the two read as two hands at 1x. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
   the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
   tip on landing), then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0,
@@ -360,8 +362,11 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
-  Tock halfway, each minute of the run sends a pulse out, the last minute lights it whole, and it stays lit; the
-  script closes the box and holds ~4 s, and `FadeOut` fades in 64 frames, not 30, while `clk_bl` is 16. Tick and
+  Tock halfway, each minute of the run steps the target up one and sends a pulse out (`BLOOM_PULSE` 9 over it, art
+  r20), the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
+  every fourth frame between `BLOOM_HOLD` (11) and 16, so bands run out ring by ring (`clk_rise` is the hold timer,
+  cleared with `clk_bsv`). The script closes the box and holds ~4 s, and `FadeOut` waits 4 frames a step, not 2,
+  while `clk_bsv` is set. Tick and
   Tock put a glint on the point (none on the run). Within 10 degrees of XII each minute segment is the true line row
   by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
   HandTab rows are 22 bytes (bank $EB is full). The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.
