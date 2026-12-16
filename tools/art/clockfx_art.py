@@ -388,7 +388,9 @@ def hour_strip(i, k):
     """24x8: hour row i (its top HOUR_R0 + 8 * (i + 1) px above the hub) at slope k: three tiles."""
     def m(x, y):
         u = HOUR_R0 + 8 * i + 7.5 - y
-        v = x - (11.5 + (y - 3.5) * k / 8.0)
+        # art r32 ("ragged right-edge notches", 3/3): each row shifts by a whole pixel, so both edges step
+        # together (runs of 4 at k 2, a straight strip at k 1) and the width never wobbles
+        v = x - 11.5 - math.floor((y - 3.5) * k / 8.0 + 0.5)
         return hour_body(u, v)
     px = [[m(x, y) for x in range(24)] for y in range(8)]
     out = [r[:] for r in px]
@@ -410,9 +412,11 @@ def hour_tab():
         ta = math.tan(math.radians(a))
         k = int(round(8 * ta))
         row = [ks.index(k)]
+        # art r32: the rows step by exactly k (the strips' own slope), from the true lean at the bottom row, so
+        # no strip joint jogs a pixel (round(-yc * ta) per row did, at 15 every few rows)
+        off0 = int(round(-(HOUR_R0 + 4) * ta - 11.5))
         for i in range(HOUR_ROWS):
-            yc = HOUR_R0 + 8 * i + 4
-            row.append(int(round(-yc * ta - 11.5)) & 0xFF)
+            row.append((off0 - k * i) & 0xFF)
         out += bytes(row)
     return bytes(out)
 
