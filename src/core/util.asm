@@ -484,6 +484,39 @@ FadeEmberPale:
  iny
  cpy #BLOOM_N * 4
  bne -
+ ldx #128 * 2             ; art r28 (the minute hand's white edge dimmed neutral, grey-olive, 2/3): the bright
+-                         ; sprite colours too (red 16 and up: the hand's white and gold, not the party's blues)
+ lda pal_buf,x
+ and #$001F
+ cmp #16
+ bcc @onext
+ sta t2
+ asl a
+ adc t2
+ sta t2                   ; 3 red
+ lda pal_buf,x
+ and #$03E0
+ lsr a
+ lsr a
+ lsr a                    ; green * 4
+ cmp t2
+ bcc @onext
+ beq @onext
+ lda pal_buf,x
+ sec
+ sbc #$0020
+ sta pal_buf,x
+ and #$7C00
+ beq @onext
+ lda pal_buf,x
+ sec
+ sbc #$0400
+ sta pal_buf,x
+@onext:
+ inx
+ inx
+ cpx #256 * 2
+ bne -
  A8
  lda #1
  sta pal_dirty
