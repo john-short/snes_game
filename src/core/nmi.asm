@@ -29,6 +29,8 @@ Nmi:
  sta INIDISP         ; force blank during uploads (we are in vblank anyway)
 
  ; ---- OAM ----
+ lda oam_hold            ; a frame handed over halfway through its OAM build (DmaQueueCommon): keep the last
+ bne @nooam
  stz OAMADDL
  stz OAMADDH
  lda #$00            ; 1 reg write once
@@ -42,6 +44,7 @@ Nmi:
  stx DAS0L
  lda #$01
  sta MDMAEN
+@nooam:
 
  ; ---- palette ----
  ; colours only inside vblank: HDMA ch4 (the window gradient) writes CGADD on every picture line, forced blank
@@ -79,12 +82,15 @@ Nmi:
 
  ; ---- BG3 tilemap shadow ----
  ldx #168                ; VWF tiles this NMI (VwfNmiUpload): 2.6 KB (a whole dialogue page or battle list), or
- stx nmi_ptr+2           ; 768 bytes when the 2 KB map goes up too (never more than map + 48 tiles)
+ stx nmi_ptr+2           ; 896 bytes when the 2 KB map goes up too (never more than map + 56 tiles)
  lda bg3_dirty
  beq @nobg3
- ; more than 48 canvas tiles waiting: they go up first, whole, and the map waits a frame. A box opening or a
- ; page clear went up 48 tiles a frame beside the map, so for a frame the box showed the old text with its
- ; first 48 tiles blank ("the half-line at the box top", cutscene review r9)
+ ; a canvas clear of more than 48 tiles waiting: it goes up first, whole, and the map waits a frame. A box
+ ; opening or a page clear went up 48 tiles a frame beside the map, so for a frame the box showed the old text
+ ; with its first 48 tiles blank ("the half-line at the box top", cutscene review r9). Only a clear: deferring
+ ; the map for any 48+ tiles (r9) left a face's hole in the box under a whole narration page (review r10)
+ lda vwf_clr
+ beq +
  ldx vwf_lo
  cpx vwf_hi
  beq +
@@ -93,11 +99,11 @@ Nmi:
  lda vwf_hi
  sec
  sbc vwf_lo
- cmp #48
+ cmp #56                 ; (56: a battle caption's whole 28x2 canvas goes up with its map, FX r10)
  A8
  bcs @nobg3
 +
- ldx #48
+ ldx #56
  stx nmi_ptr+2
  stz bg3_dirty
  lda #$80
@@ -124,13 +130,14 @@ Nmi:
  lda vwf_big             ; one whole 196-tile canvas in this NMI (the results panel's level-up pages: a
  beq +                   ; second canvas has no room; shown in two NMIs the page tore, unmapped it showed
  ldx nmi_ptr+2           ; blank: FX review r7). Not when the map went up too: then the next NMI.
- cpx #48
+ cpx #56
  beq +
  stz vwf_big
  ldx #200
  stx nmi_ptr+2
 +
  jsr VwfNmiUpload
+ stz vwf_clr             ; whatever was waiting of a clear is up now (168 tiles: a whole dialogue canvas)
 
  ; ---- general DMA queue ----
  jsr DmaQueueFlush
@@ -432,7 +439,10 @@ DmaQueueCommon:
  and #$00FF
  beq @ok
 @wait:
- jsl WaitFrame
+ lda #1                    ; this wait can come halfway through building the frame's OAM (an actor's new frame
+ sta oam_hold              ; queued after a face's tiles in DrawActors): the NMI keeps the last whole OAM, or the
+ jsl WaitFrame             ; actors not drawn yet vanish for a frame (cutscene review r10, the clock heart emote)
+ stz oam_hold
  bra @retry
 @ok:
  lda dmaq_bytes

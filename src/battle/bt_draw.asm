@@ -3,8 +3,13 @@
 ; damage numbers, palette flashes and enemy death fades.
 ; ---------------------------------------------------------------------------
 
-; One battle frame: effects, sprites, vblank.
+; lowest t1 a popup may start at: pop_y = t1 + 4, and the bounce lifts it up to 13 px (PopBounce), so the
+; peak stays at y 40, under the caption box (clamping only the start let the bounce carry the tall Warden arms'
+; numbers under it, FX review r10 P1-3)
+POP_MINY = 49
+
 POP_FRAMES = 40          ; a damage number's life (FF6 / CT keep theirs ~40-60: presentation r2)
+; One battle frame: effects, sprites, vblank.
 BtFrame:
  .ai16
  phx
@@ -376,6 +381,34 @@ BtDrawMember:
  sec
  sbc #23
  sta t1
+ lda b_status,x           ; asleep: a z drifts up from the head, over and over (r9 P1-2)
+ and #ST_SLEEP
+ beq @nz
+ lda t1
+ pha
+ lda bt_frame
+ lsr a
+ lsr a
+ and #$000F               ; 0-15 px risen
+ pha
+ lda t1
+ clc
+ adc #6
+ sec
+ sbc 1,s
+ sta t1
+ pla
+ lsr a
+ clc
+ adc b_x,x                ; drifting right as it rises
+ sta t0
+ lda #FXT_ZED | (4 << 9) | $3000
+ sta t2
+ lda #0
+ jsl OamPut
+ pla
+ sta t1
+@nz:
  ; palette = hero id (BtLoadPal puts the four tinted hero palettes in 0-3);
  ; the hurt flash tints that palette in place (FxHurtTint)
  jsl FxHurtTint
@@ -443,6 +476,12 @@ BtMemberPose:
 +
  lda b_pose,x
  bne @pose
+ lda b_status,x           ; asleep: slumped (the ready stance read as awake: FX review r9 P1-2)
+ and #ST_SLEEP
+ beq +
+ lda #POSE_WEAK
+ rts
++
  lda b_buff,x
  and #BU_GUARD
  beq ++
@@ -596,9 +635,11 @@ BtShowNumberOn:
  lda b_y,x
  sec
  sbc #16                  ; FX review r6 P2-3: at b_y - 6 a boss's number sat on its face for 30 frames
- cmp #40                  ; (under the caption box)
- bpl +
- lda #40
+ bmi ++                   ; (under the caption box: bpl let 30 through, the Warden arms' numbers went
+ cmp #POP_MINY             ; under its bottom edge, FX review r9 P1-1)
+ bcs +
+++
+ lda #POP_MINY
 +
  sta t1
  cpx #SLOT_ENEMY*2
@@ -659,6 +700,14 @@ BtShowNumberOn:
  ply
  pla
  sta t3
+ lda t1                   ; a hero's number stepped up past the caption box: keep it under (r9)
+ bmi +
+ cmp #POP_MINY
+ bcs ++
++
+ lda #POP_MINY
+ sta t1
+++
  ; find a free popup
  ldx #0
 -
@@ -1886,12 +1935,12 @@ BtsRow:
  lda bts_new+4
  jsl VwfPrintNum
  lda bts_new+6
- ldx #148
+ ldx #145                ; LP 3 px left: the tags keep a gap from the frame (battle FX r9)
  jsl VwfPrintNum
  lda bts_new+8
  and #$00FF
  beq @done
- ldx #151
+ ldx #148
  stx vwf_x
  jsl VwfPutChar
  lda bts_new+8
@@ -1900,7 +1949,7 @@ BtsRow:
  beq @done
  clc
  adc #$7F
- ldx #160
+ ldx #157
  stx vwf_x
  jsl VwfPutChar
 @done:
@@ -2398,8 +2447,9 @@ MsgShow:
  ; the text first, uploaded, then the window and the canvas map in one go: drawn
  ; the other way round the box sat empty for 2-4 frames (FX review r4)
  ; (no wait for a pending map upload: that frame showed the old caption cleared, a 1-2 frame gap between
- ; the target and the action captions, FX review r8 P2-1; the NMI sends a 56-tile canvas first, whole,
- ; and the map a frame later)
+ ; the target and the action captions, FX review r8 P2-1). No VwfSync either: the caption's 56 tiles are
+ ; the battle list's first rows (both at vwf_base 0), so a canvas sent before its map showed the caption
+ ; cut into the still-mapped list (FX review r10 P1-1). The NMI sends map + 56 tiles in one go.
  jsr @canvas
  lda #TEXT_ATTR
  jsl VwfPrep
@@ -2415,7 +2465,6 @@ MsgShow:
  lda #4
  sta vwf_y
  jsl VwfPrintStr
- jsl VwfSync
  lda #1                  ; window cols 1-30, rows 1-4: inside the TV-safe area
  sta t0
  sta t1

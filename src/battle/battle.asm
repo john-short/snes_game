@@ -1606,6 +1606,9 @@ BtVicPanel:
  jsl VwfSync              ; every row up before the count starts: VpCounts re-dirties
                           ; lines 0-1 each frame, so a trailing upload never got past them
  jsr VpShow
+ jsr BtFrame              ; the panel's map up now, alone: each tick's row redraw is a canvas clear of more
+                          ; than 48 tiles, and the NMI holds the map back behind those, so the panel stayed
+                          ; hidden for the whole count (FX review r10 P1-2)
  ; count up
  jsr VpNextInit
  lda bt_xp_sum
@@ -1622,7 +1625,6 @@ BtVicPanel:
  lsr a
  lsr a
  lsr a
- lsr a
  inc a
  clc
  adc bt_vexp
@@ -1634,7 +1636,6 @@ BtVicPanel:
 ++
  sta bt_vexp
  lda bt_gold_sum
- lsr a
  lsr a
  lsr a
  lsr a
@@ -1657,17 +1658,18 @@ BtVicPanel:
  lda bt_gold_sum
  sta bt_vgold
 +
- lda bt_frame             ; the numbers redraw every other frame (clear + two
- lsr a                    ; VWF numbers + upload went over the frame: lag in
- bcc +                    ; every short fight's results, FX review r4)
+ ; EXP, gold and all four rows drawn with no frame passing, then sent in one NMI (vwf_big): in pairs on
+ ; alternate frames the rows disagreed, one Lv 42 beside Lv 41 (FX review r9 P1-3). A tick takes ~6 frames, so
+ ; the count is 16 ticks (~1.6 s; 32 ticks ran 3.2 s, review r10).
  jsr VpCounts
- bra ++
-+
- lda bt_frame             ; the frames between: two members' Next (r6 P2-6)
- lsr a
- and #$0001
+ lda #0
  jsr VpNexts
-++
+ lda #1
+ jsr VpNexts
+ A8
+ lda #1
+ sta vwf_big
+ A16
  lda bt_frame
  and #$0003
  bne +
@@ -1683,12 +1685,15 @@ BtVicPanel:
  cmp bt_gold_sum
  bne @count
  jsr VpCounts             ; (the totals, whichever frame the count ended on)
- jsr BtFrame
  lda #0
  jsr VpNexts
- jsr BtFrame
  lda #1
  jsr VpNexts
+ A8
+ lda #1
+ sta vwf_big
+ A16
+ jsr BtFrame
  ldx #0                   ; bt_vgain back to empty gain records for BtGainXp
 -
  stz bt_vgain,x
@@ -1712,6 +1717,7 @@ BtVicPanel:
  inx
  cpx #NB_PARTY*2
  bne @p
+ jsr VpHoldGains           ; status rows keep the old max HP/LP until each hero's card (r9 P2-2)
  ; the rows again with the new levels: drawn with no frame passing, then sent in one NMI (vwf_big:
  ; uploaded over frames one row showed half new, FX review r8 P1-1)
  jsl WaitFrame            ; any map upload first (it caps the NMI)
@@ -1755,6 +1761,79 @@ BtVicPanel:
  beq +
  stz bt_mcur
 +
+ rts
+
+; After BtGainXp: take each slot's HP/LP gains back off b_hp/b_mhp/b_lp/b_mlp, so the status rows show the old
+; values until that hero's level-up card puts them back (VpGainHpLp). Every slot with gains has a card.
+VpHoldGains:
+ .ai16
+ ldx #0
+-
+ lda #0
+ jsr VpGainHpLp
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ rts
+
+; Slot X: A = 1 adds its panel HP/LP gains (bt_vgain + slot*10) to the battler's HP/LP and maxima, 0 takes them
+; off. Keeps X.
+VpGainHpLp:
+ .ai16
+ phx
+ pha
+ txa
+ sta t0
+ asl a
+ asl a
+ clc
+ adc t0
+ tay                      ; slot*10
+ pla
+ bne @add
+ lda b_mhp,x
+ sec
+ sbc bt_vgain,y
+ sta b_mhp,x
+ lda b_hp,x
+ sec
+ sbc bt_vgain,y
+ bcs +
+ lda #1
++
+ sta b_hp,x
+ lda b_mlp,x
+ sec
+ sbc bt_vgain+2,y
+ sta b_mlp,x
+ lda b_lp,x
+ sec
+ sbc bt_vgain+2,y
+ bcs +
+ lda #0
++
+ sta b_lp,x
+ plx
+ rts
+@add:
+ lda b_mhp,x
+ clc
+ adc bt_vgain,y
+ sta b_mhp,x
+ lda b_hp,x
+ clc
+ adc bt_vgain,y
+ sta b_hp,x
+ lda b_mlp,x
+ clc
+ adc bt_vgain+2,y
+ sta b_mlp,x
+ lda b_lp,x
+ clc
+ adc bt_vgain+2,y
+ sta b_lp,x
+ plx
  rts
 
 ; carry set when slot X (party) gained a level
@@ -2361,12 +2440,68 @@ VpLevelPage:
  A16
  jsl VwfSync
  jsr VpShow               ; (the same cells: box and page already up)
- jsr BtDrawStatus         ; the status rows' new max HP/LP with the first card (r6 P2-6; r8: not before it)
+ ldx bt_cur               ; this hero's new max HP/LP with their own card (r6 P2-6; r8, r9 P2-2)
+ lda #1
+ jsr VpGainHpLp
+ jsr BtDrawStatus
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
- lda #180
- jsr BtWaitOrButton
+ lda #120                 ; 2 s, or A/B (held 180 f with nothing to say so: FX review r10 P2-2)
+ jsr VpPromptWait
+ rts
+
+; BtWaitOrButton with a blinking down arrow in the panel's bottom-right cell (col 29, row 8: canvas tile 195,
+; right of any card text), put back to its canvas tile at the end.
+VP_PROMPT_TILE = VWF_TILE0 + 6*28 + 27
+VpPromptWait:
+ .ai16
+ phx
+ jsr BtSpeedScale
+ tax
+-
+ jsr BtFrame
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ bne +
+ lda bt_frame
+ and #$000F
+ bne ++
+ lda bt_frame
+ and #$0010
+ jsr VpPromptCell
+++
+ dex
+ bne -
++
+ lda #0
+ jsr VpPromptCell
+ plx
+ rts
+; A nonzero: the arrow, zero: the canvas tile
+VpPromptCell:
+ .ai16
+ tay
+ lda text_attr
+ pha
+ lda #29
+ sta t0
+ lda #VP_ROWS-1
+ sta t1
+ tya
+ beq +
+ lda #TEXT_ATTR
+ sta text_attr
+ lda #TILE_LIST_DOWN + $20
+ bra ++
++
+ lda #TEXT_ATTR | (VP_PROMPT_TILE & $FF00)
+ sta text_attr
+ lda #(VP_PROMPT_TILE & $FF) + $20
+++
+ jsl PrintChar
+ pla
+ sta text_attr
  rts
 
 ; pen y to line A, keeping vwf_x

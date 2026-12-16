@@ -68,6 +68,14 @@ BtEnemyChoose:
 @art:
  dec a
  sta b_arg,x
+ jsr BtAllAsleepFor       ; a sleep Art on a party that is all asleep already: attack instead (repeated
+ bcc +                    ; "fast asleep" boxes and MISS over the z's, FX review r10 P2-4)
+ lda #CMD_FIGHT
+ sta b_cmd,x
+ jsr BtRandomPartyTarget
+ sta b_target,x
+ rts
++
  lda #CMD_ART
  sta b_cmd,x
  lda b_arg,x
@@ -94,6 +102,39 @@ BtEnemyChoose:
 +
  jsr BtRandomPartyTarget
  sta b_target,x
+ rts
+
+; Carry set if Art b_arg,x (enemy X) puts to sleep and every living party member is asleep. Keeps X.
+BtAllAsleepFor:
+ .ai16
+ phx
+ lda b_arg,x
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_STATUS,x
+ and #$00FF
+ cmp #2
+ bne @no
+ ldx #NB_PARTY*2-2
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda b_status,x
+ and #ST_SLEEP
+ beq @no
++
+ dex
+ dex
+ bpl -
+ plx
+ sec
+ rts
+@no:
+ plx
+ clc
  rts
 
 ; A = random living party slot (0-2).

@@ -416,6 +416,12 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r16 fixes (review 7.4, milestones/ch8-art-r16/; A/B sheets milestones/ch8-art-fix-r16/): the minute hand is one
+  clean line at every lean (each segment has its own slope and meets the next exactly), Tick and Tock are the same
+  two-frame snap with an overshoot, the hour hand is broader and darker (maroon with bronze edges, 60% of the minute
+  hand) so two hands read at XII, and on "turns" both hands go on to I (the hour hand 10 degrees) with Orla moved to
+  20,15 out of their path and a held beat before the fade. A/B 3/3 on all four (beats, XII, turn, line). The final
+  fade's red/olive steps are INIDISP brightness truncating very dark 5-bit colours (not a bug). Open: entry blacks.
 - Art r15 fixes (review 6.9, milestones/ch8-art-r15/; shots milestones/ch8-art-fix-r15/): both heart clock hands
   are sprites all the time (clockfx `HandFrame`; the dial is painted without hands), one style throughout. Tick and
   Tock are two beats (a 9-frame move with overshoot and settle, a glint at the tip, then a hold), the hour hand moves
@@ -1048,7 +1054,8 @@ What changed and why: docs/ECONOMY.md.
   icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
   under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
   Battle FX r8 (Dec 15): battle ailments are tags, a solid 7x7 block with the letter cut out (P poison, Z sleep,
-  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3.
+  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3. Battle FX r9: LP and the tags 3 px left
+  (LP ends x 145, tags at 148/157) so the second tag keeps a gap from the frame.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -2119,6 +2126,16 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r10 (review r10 7.0/10 fixes, milestones/cutscene-r10, Dec 15)
+- Portrait slot garbage (r9 regression): the NMI holds the map back only for a whole-canvas clear; a page that drops a
+  face waits a frame for the hole to close. New BOXSTALE check (gate --full, with the palette check).
+- Meridian: Osk and Tamsin stay on until the battle flash takes them. Rime top: box up top for Osk's line. ep_morning:
+  Mira walks to Hob's chair while she sings and kneels beside him.
+- Clock heart emote vanish: a DMA queue wait halfway through DrawActors handed a half-built OAM to the NMI; the NMI
+  now keeps the last OAM for such a frame (`oam_hold`). Reproduced and checked in the Ch8 chain.
+- Open: box over the tower-top lamps, ep_gallow /
+  Kestrel narrated actions, static holds, conversation distance at the Gale top.
 
 ## Cutscene staging r9 (review r9 6.7/10 fixes, milestones/cutscene-r9, Dec 15)
 - Palette leaks: colours only in vblank and before VRAM (HDMA ch4 redirected late ones), FadeIn re-sends the palette:

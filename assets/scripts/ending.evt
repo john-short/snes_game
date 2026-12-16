@@ -65,7 +65,8 @@ script e8_after
   text "Then Orla stands up out of the chair."
   move 10 up2 right up
   hide 10
-  spawn 10 orla 17 15 up
+  # art r16: Orla beside the XII lamp, clear of the hands' path to I
+  spawn 10 orla 20 15 left
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
   tint warm4
@@ -107,6 +108,8 @@ script e8_chair
   wait 60
   setflag CK_RUN
   text "And the Deep Clock turns."
+  # art r16: the hands finish turning, then a held beat before the fade
+  wait 120
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout
@@ -177,10 +180,12 @@ script e8_morning
   move player face_up
   text "The wick wants trimming. She trims it, shuts the lamp, and sings to it, not loud, the way you'd talk to a dog you liked."
   text "Mira[happy]: \"Wake, little lamp, and look about; the night came in, the tide went out...\""
+  # she goes to him while she sings, and he wakes with her beside the chair (review r10: the line played with
+  # them five tiles apart, neither facing the other)
+  move player down left3 up2 face_left
   pose 10 none
   move 10 face_right
   text "In the chair, Father opens his eyes."
-  move player down left2 face_left
   text "Mira[happy]: \"Go round, go round for everyone...\""
   text "Hob: \"...and I'll be here when day is done.\""
   text "He sings the last line with her. His voice cracks on 'here'. Neither of them minds."
@@ -189,11 +194,12 @@ script e8_morning
   text "Hob: ...Huh."
   text "Hob: The lamp lit itself at midnight. I saw it from my bed. Took me an hour to get up the stair. And at dawn you were on the floor, just there. I don't think you came up the stair."
   text "Mira[sad]: I came up the chain. I was the light, Father. All night. And then I wasn't, and I was here."
-  move player up left face_left
+  pose player kneel
   text "Hob looks at her for a long time, the way he looked at her in the oubliette."
   text "Hob: You were the light for a night. Like the old keepers, once in a long winter. Your mother said they did that. I thought it was a story."
   text "Mira[happy]: It isn't a story. It's a rite. Somebody'll have to go down again, some winter. It doesn't have to be me every time. It goes round."
   text "Hob opens his mouth, and shuts it again, and doesn't say anything at all."
+  pose player none
   text "He picks up his stick and lays it across his knees. He doesn't get up."
   text "Hob: It's yours. The lamp. I'm not giving it to you. It was always going to be yours. I was only keeping it warm."
   text "Mira[happy]: You'll still have to help. Your knees are terrible, but your hands are good."

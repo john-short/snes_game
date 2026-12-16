@@ -1444,6 +1444,9 @@ TextShow:
  sta text_ptr+1
  stz text_dsp
  jsr TextCanvas
+ jsl VwfSync             ; the clear goes up whole (the NMI holds the map for it) before the page's header
+                         ; changes the map: else the box kept the last face's hole while a narration page was
+                         ; drawn in lag frames (cutscene review r10, the garbage in the portrait slot)
  jsr TextPageStart
 @loop:
  jsr TextGetc
@@ -1557,7 +1560,7 @@ TextPageStart:
  and #$00FF
  cmp #$0E
  beq @speaker
- jsl FaceOff
+ jsr TextFaceOff
  jsr TextPenRows
  lda #0
  ldx #TEXT_ATTR
@@ -1590,7 +1593,7 @@ TextPageStart:
  sta vwf_x0
  bra @name
 @noface:
- jsl FaceOff
+ jsr TextFaceOff
 @name:
  lda vwf_x0
  sta vwf_x
@@ -1612,6 +1615,20 @@ TextPageStart:
  sta vwf_y
  lda #12
  sta vwf_pitch
+ rts
+
+; FaceOff for a page without a face. When a face was up, one frame for its map change (the hole closing) before
+; the page is drawn: a whole page drawn at once runs over several frames with no upload, and the box showed the
+; old face's hole all that time (cutscene review r10: garbage in the portrait slot, 9 times in Ch3-8)
+TextFaceOff:
+ .ai16
+ lda face_cur
+ beq +
+ jsl FaceOff
+ jsl ScriptFrame
+ rts
++
+ jsl FaceOff
  rts
 
 TextPenRows:
