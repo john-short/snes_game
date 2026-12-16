@@ -156,10 +156,11 @@ def VERSE_PALS(art):
     # Ch8 art r24 (the halfway blend of blue and parchment was a dead grey): one hand-picked colour per verse for
     # her light (12 lit, 13 highlight, 14 shade): ice, pale dawn, straw, lamp gold. Each step stays saturated.
     VERSE = [
-        {12: '#cce8f4', 13: '#f4fcff', 14: '#8cb8d4'},    # verse 1: brighter ice, the cold lifting
-        {12: '#f4e6c8', 13: '#fffaf0', 14: '#d8b890'},    # verse 2: clean cream (r9: the khaki shade read muddy)
-        {12: '#fcd890', 13: '#fff4d0', 14: '#e8a858'},    # verse 3: straw, warmer again
-        {12: '#ffc870', 13: '#fff0c0', 14: '#e89048'},    # verse 4: lamp gold
+        # (Ch8 art r31: her skin, 9 shade and 10 mid, warms with the gown: cool and pale at the start, lamp-lit gold)
+        {12: '#cce8f4', 13: '#f4fcff', 14: '#8cb8d4', 9: '#a88c88', 10: '#e8ccc0'},   # verse 1: brighter ice
+        {12: '#f4e6c8', 13: '#fffaf0', 14: '#d8b890', 9: '#b08870', 10: '#f0d0b4'},   # verse 2: clean cream
+        {12: '#fcd890', 13: '#fff4d0', 14: '#e8a858', 9: '#b87c58', 10: '#f4c8a0'},   # verse 3: straw
+        {12: '#ffc870', 13: '#fff0c0', 14: '#e89048', 9: '#c07848', 10: '#f8c088'},   # verse 4: lamp gold
     ]
     out = b''
     for v in VERSE:

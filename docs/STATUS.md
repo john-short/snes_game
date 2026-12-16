@@ -1388,6 +1388,15 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r31 sprite fixes (milestones/ch8-art-r31, Dec 16)
+- Sung Orla's face redrawn (third round of "flat mask"): her skin has its own colours (palette 9 shade, 10 mid; the
+  clamps and pendulum keep to iron 8 and 11 when sung) that enemy_gfx VERSE_PALS warm with the gown, cool and pale
+  at verse 0 to lamp-lit at verse 4; open raised eyes with whites (13) and dark irises under a lid line, brows, a
+  shaded far cheek and jaw, an open mouth; the sung dial is a mid pewter (`#9ca6b8`), darker than her skin.
+- Release (`bd_release`): as the lights leave her she dims toward the housing's dark brown (paltint 10,6,3 over
+  70 frames), the mosaic gathers her into blocks, and she is erased at t=100, after every glint has ended (t=94).
+- Wheel Arm: wheel at cx 18, R 10, 3 px clear of the screen's left edge.
+
 ## Ch8 art r30 sprite fixes (milestones/ch8-art-r30, Dec 16)
 - Sung Orla: the sung dial face is cool pewter (`#c4ccd8`), so her warm gold face and the warming robe stand off it
   (the face read as a mask in the halo's hue); darker brows, a wider open mouth.
