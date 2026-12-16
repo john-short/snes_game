@@ -982,7 +982,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   sustained zone's storage rate does not always shrink it (the loop must hold whole periods in 16-sample blocks) and can
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
-  header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+  header and no portrait (scriptc `_SPEAKER_RE`). scriptc now stops with an error instead (cutscene review r18:
+  all 9 of `Proctor Fenwick:`'s lines were narration). Use the short name (`Corvane:`, `Fenwick:`).
+- **A short catch-and-fight cycle can trap the player** (Argus beam, r18): once the beam catch skipped its long
+  scene, the beam caught the party again on the step in front of the barracks door after every fight, and the Ch5
+  chain failed. Doorways (on or right below a warp) count as shadow now. Shorten a repeatable trap's script only
+  with a look at where the player stands when it hands back control.
 - **A legato line re-keys every note, and a KON on a voice still sounding is a click** (warden's trumpet was 3.5
   clicks/min). Shortening the gate (q7) made it worse. Slur the phrase with `&` (driver `$F8`): only the phrase's
   first note keys on. Not every repeated-note riff gains: slurring meridian_guns' riff ends raised its count.

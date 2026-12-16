@@ -825,7 +825,9 @@ script w_queen
   sfx rumble
   shake 24
   emote player excl 40
-  text "Something unrolls from around the mast stump: plate after grey plate, legs by the dozen, feelers as long as oars."
+  # heard in the dark, then seen in the fight (cutscene review r18: "unrolls from the mast stump" with no creature
+  # on the map)
+  text "Out in the dark past the mast stump, something big starts to move: a dry clicking, like dozens of legs on old planks."
   text "Osk: Bilge Queen. A sea louse that never stopped growing. They live in wrecks and eat whatever falls in."
   text "Mira[angry]: Then she's eaten her last."
   hide 10
@@ -847,17 +849,21 @@ free:
   # two tiles out to each side, so the three don't read as a pile (review r16: all within a tile of each other)
   move player left2 face_down
   party osk 10 rel 4 0 down
-  move 10 left face_down
+  move 10 left
+  move 10 down face_left
   pose 10 kneel
   wait 20
   pose 10 none
-  pose 1 hurt
+  pose 1 sit
   wait 20
   text "Osk heaves the crates off his partner. Teo's leg is bad, but he is alive, and furious, and talking."
   text "Teo: A day and a night! A whole night I listened to that thing chewing on the hull, waiting for me to stop moving."
   text "Osk[angry]: You said easy money."
   text "Teo: I did say that."
   text "Teo: Osk. Inside my shirt. I got what I came for."
+  pose 10 kneel
+  wait 16
+  pose 10 none
   text "Osk pulls out a damp page torn from a ledger. The cargo is listed only as STORES, SEALED."
   text "Teo: Read the bottom. 'Abbey of the Rock, to be landed by Varrin boats at night. Remainder to Fort Corvane. Received for the Admiralty: Commodore Vash.'"
   text "Teo: Varrin boats, Osk. Ours. Did you know?"
@@ -866,6 +872,12 @@ free:
   text "Mira: The abbey. Where Father was going."
   text "Osk: Can you walk?"
   text "Teo: No."
+  # Osk stoops over him and Teo is gone off the floor: lifted (review r18: Teo stayed lying)
+  pose 10 kneel
+  wait 20
+  hide 1
+  pose 10 none
+  sfx thud
   text "Osk picks him up as if he weighs nothing."
   text "Osk: Then we carry you. Mira, the ladder. We're going back to Gallow."
   hide 10
