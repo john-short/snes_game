@@ -165,18 +165,21 @@ CHAIR = [   # the keeper's chair from behind: a wide solid back with a top rail 
 
 
 def sit(down, side, up):
-    """Seated in the keeper's chair with its back to the camera: the back view, 3 px lower (sitting), cut at the
-    chair's rail (the chair prop stands in front of it)."""
+    """Seated in the keeper's chair with its back to the camera: the back view 1 px lower, cut at the chair's
+    rail (the chair prop, actor 15, stands in front and stays in every state). Above the rail: the hood and the
+    shoulders; over the chair's sides: the ice hands on the armrests and the lantern hung from the right one
+    (sprite review r8 P1-3: a bare hood tip read as a helmet on a dresser)."""
     px = [[0] * 16 for _ in range(24)]
     base = _grid(UP)
-    for y in range(24 - 3):
-        px[y + 3] = base[y][:]
-    for y in range(24):                                # nothing of the lantern: it is set down
+    for y in range(24 - 1):
+        px[y + 1] = base[y][:]
+    for y in range(24):                                # the back view's own lantern: hung again below
         for x in range(12, 16):
             if px[y][x] in (2, 12, 13):
                 px[y][x] = 0
-    # sprite review r7 P1-4: the chair is its own prop (sprites 'keeper_chair', actor 15 in ch6_rime) in every
-    # state, so the seated frame is only what rises above its rail: the hood and shoulders (rows 0-11)
-    for y in range(12, 24):
+    for y in range(13, 24):
         px[y] = [0] * 16
+    _stamp(px, ["oLo", "oLLo"], 0, 14)                 # the left hand on its armrest
+    _stamp(px, ["oLo", "oLLo"], 12, 14)                # the right hand ...
+    _stamp(px, LANTERN, 12, 16)                        # ... and the lantern below it, its blue flame lit
     return px

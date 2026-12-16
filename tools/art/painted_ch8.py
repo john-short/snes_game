@@ -382,7 +382,8 @@ def the_warden(variant='warden'):
     p.blob(cx, 52, 10, 12, [14 if variant == 'song' else 11, 14, 12, 13], rim=6)   # r23: no cold grey chevron when sung (it stayed grey at gold)
     # brass at her: a keeper's collar and a lantern pin, seams of brass in her
     p.line(cx - 6, 43, cx + 6, 43, 5); p.set(cx, 44, 6)
-    p.line(cx - 4, 60, cx - 1, 78, 5); p.line(cx + 5, 60, cx + 7, 80, 4)
+    if variant != 'song':        # (Ch8 art r25: on the sung robe the dark seams read as blood drips)
+        p.line(cx - 4, 60, cx - 1, 78, 5); p.line(cx + 5, 60, cx + 7, 80, 4)
     # kept lights glimmering inside her (gold motes)
     for (x, y) in ((cx - 3, 52), (cx + 4, 56), (cx - 6, 66), (cx + 2, 70), (cx + 8, 74), (cx - 2, 80)):
         p.set(x, y, 6); p.set(x + 1, y, 7)
@@ -391,26 +392,30 @@ def the_warden(variant='warden'):
     p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
     if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
-        p.blob(cx + 1, 32, 7.2, 8.7, [14, 14])                     # r6: a soft shade edge, not a dark mask ring
+        p.blob(cx + 1, 32, 7.2, 8.7, [5, 5])                       # r6: a soft edge, not a dark mask ring (r8: warm
+        # brass, fixed like the face, so she stands off the cream dial at every verse)
         for y in range(57, 86):
             xl = 40 - (y - 56) * 6 / 30.0
             xr = 64 + (y - 56) * 6 / 30.0
             p.set(xl - 1, y, 8); p.set(xr + 1, y, 8)
-    p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13], rim=6)
+    # sprite review r8 P2-5 (the verse tint turned her face blue, then beige): the sung face is painted in the
+    # colours the verses leave alone, warm cream lit pale gold, so only the robe changes; r25: no strands over it
+    p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13] if variant != 'song' else [6, 15, 15, 7], rim=6)
     p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
-    for k in range(4):                                              # brass-wire hair falling behind, lit strands
-        p.line(cx - 5 + k * 2, 26, cx - 9 + k * 2, 42, 4 if k % 2 else 5)
+    for k in range(4 if variant != 'song' else 3):                  # brass-wire hair falling behind, lit strands
+        x0 = cx - 5 + k * 2 if variant != 'song' else cx - 7 + k
+        p.line(x0, 26, x0 - 4, 42, 4 if k % 2 else 5)
     p.line(cx - 4, 25, cx + 5, 24, 6); p.set(cx - 6, 30, 6)
     if variant == 'warden':                                         # the Warden: eyes open, cold
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
     else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
         for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
-            p.set(ex, 31, 9); p.set(ex + 1, 32, 9); p.set(ex + 2, 31, 9)   # not dark brows and lashes (a scream mask)
-        p.set(cx + 4, 38, 14)                                       # r24 (blotchy): one soft chin shade, no more
-    p.set(cx + 5, 34, 14)                                           # nose shade
-    if variant == 'song':                                           # singing: the mouth open
-        p.set(cx + 4, 37, 8); p.set(cx + 3, 37, 9); p.set(cx + 5, 37, 9)   # a small singing mouth
+            p.set(ex, 32, 4); p.set(ex + 1, 32, 4)                  # (r25: three-pixel arcs read as spectacles)
+        p.set(cx + 4, 38, 6)                                        # r24 (blotchy): one soft chin shade, no more
+    p.set(cx + 5, 34, 14 if variant != 'song' else 6)               # nose shade
+    if variant == 'song':                                           # singing: the mouth open, a soft round O
+        p.set(cx + 4, 36, 5); p.set(cx + 4, 37, 4)
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
@@ -584,12 +589,16 @@ def _mantle_y(X):
     return 116 + 0.006 * (X - _ARM_MID) ** 2   # r6: a higher hunched back, so the arms read as one creature
 
 
-def _warden_arm(kind):
+def _warden_arm(kind, pose=0):
     """One of the Warden's four arms, growing from a plated shoulder out of the shared dark mantle (see
     WARDEN_ARM_TX), its red core glowing in the joints. Each limb has its own material and build, and the tool
     it is named for is big at its tip: the Wheel Arm a copper piston under a brass wheel, the Claw Arm a crouched
     steel elbow with three talons fanned open, the Hook Arm a gunmetal crane with the hook on a chain, the Blade
-    Arm a short glass neck under a sword standing tallest of all."""
+    Arm a short glass neck under a sword standing tallest of all.
+
+    pose (sprite review r8 P1-1, the arms only blinked): 0 at rest, 1 the wind-up, 2 the strike, each inside the
+    arm's own 4 columns (the arms stand side by side): the wheel turns and its piston drives, the claw rears and
+    rakes, the hook swings back and up, the sword tilts back then cuts forward. painted.POSES; BtEnemyLunge."""
     pal = _pal([INK] + ['#1c140e', '#3e2c18', '#6c4c26'] + _ARM_LIMB[kind] +
                ['#801c0c', '#e04010', '#ffb070'] + ['#d09a30', '#fff080', '#f8f8ff'])
     MN = [2, 3, 4]                       # the mantle
@@ -635,33 +644,39 @@ def _warden_arm(kind):
         p.set(round(x), round(y), 12)
     j1 = (sx, yb - 7)
     if kind == 'brass':                                             # Wheel Arm: copper piston, brass wheel
-        top = (sx + 1, yb - 36)
+        lift = (0, 4, -5)[pose]                                    # the piston draws down, then drives up
+        top = (sx + 1, yb - 36 + lift)
         p.tube([j1, top], 5.6, 5.0, M, rim=8)
         for t in (0.3, 0.65):
             y = j1[1] + (top[1] - j1[1]) * t
             p.line(sx - 4, round(y), sx + 5, round(y), 5)
         collar(top[0], top[1], 4.6)
-        p.tube([top, (sx + 3, yb - 50)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
-        cx, cy, R = 16, yb - 63, 11.0   # r23: inside its own 4 columns, clear of the Claw
+        p.tube([top, (sx + 3, yb - 50 + lift)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
+        cx, cy, R = 16, yb - 63 + lift, 11.0   # r23: inside its own 4 columns, clear of the Claw
+        turn = (0.0, math.pi / 8, math.pi / 4)[pose]              # r8: the wheel turns a step per frame
         for k in range(14):
-            a_ = 0.1 + k * 2 * math.pi / 14
+            a_ = 0.1 + turn + k * 2 * math.pi / 14
             p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, BR)
         p.blob(cx, cy, R, R, [2, 13, 13, 14])
         p.blob(cx, cy, R - 3.2, R - 3.2, [1, 1])
         for k in range(6):
-            a_ = 0.3 + k * math.pi / 3
+            a_ = 0.3 + turn + k * math.pi / 3
             for w_ in (-0.06, 0.06):
                 p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 13)
         p.blob(cx, cy, 3.4, 3.4, [10, 11]); p.set(cx, cy, 12)
     elif kind == 'frost':                                           # Claw Arm: low, a wide open steel hand
-        el, wr = (sx - 3, yb - 24), (sx, yb - 38)
+        el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 4, yb - 28), (sx - 2, yb - 46)),
+                  ((sx - 1, yb - 22), (sx + 4, yb - 32))][pose]       # r8: rears up, then rakes down and in
         p.tube([j1, el], 6.0, 5.0, M, rim=8)
         p.tube([el, wr], 4.8, 4.0, M, rim=8)
         collar(*el)
-        hx, hy = 13, yb - 41
-        for pts in ([(hx, hy - 3), (hx + 1, hy - 12), (hx + 4, hy - 19), (hx + 8, hy - 22)],      # r23: the fan
-                    [(hx + 3, hy - 1), (hx + 8, hy - 3), (hx + 12, hy - 3), (hx + 14, hy)],         # stays inside
-                    [(hx + 1, hy + 3), (hx + 4, hy + 9), (hx + 8, hy + 13), (hx + 11, hy + 13)]):  # its columns
+        hx, hy = [(13, yb - 41), (11, yb - 49), (16, yb - 35)][pose]
+        sp = (1.0, 1.15, 0.6)[pose]                                # talons fan wide, then close on the rake
+        fan = ([(0, -3), (1, -12), (4, -19), (8, -22)],                                   # r23: the fan
+               [(3, -1), (8, -3), (12, -3), (14, 0)],                                      # stays inside
+               [(1, 3), (4, 9), (8, 13), (11, 13)])                                        # its columns
+        for f in fan:
+            pts = [(min(30, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
             p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
             p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
@@ -684,6 +699,8 @@ def _warden_arm(kind):
         bx, by = 28, yb - 50
         p.tube([(bx, by), (bx, by + 7)], 2.6, 2.6, BR)
         cx, cy, rr = 21.5, by + 13, 6.8
+        if pose:                                                    # r8: the hook swings back, then up and out
+            cx, cy = [(0, 0), (14.5, by + 11), (24.0, by + 6)][pose]
         arc = [(cx + math.cos(k * math.pi / 8) * rr, cy + math.sin(k * math.pi / 8) * rr) for k in range(0, 9)]
         p.tube([(bx, by + 7)] + arc, 3.2, 2.2, BR)
         p.tube([arc[-1], (cx - rr, cy - 4), (cx - rr + 2, cy - 7.5)], 2.2, 1.0, BR)
@@ -696,7 +713,8 @@ def _warden_arm(kind):
         gy = nk[1] - 5
         for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
             p.line(sx - 9, round(gy + dy), sx + 9, round(gy + dy), c)
-        base, tip = (sx + 0.5, gy - 1), (sx + 1.5, 13)   # r24: the tip clear of the message window
+        base, tip = (sx + 0.5, gy - 1), [(sx + 1.5, 13), (sx - 6, 16), (sx + 13, 22)][pose]   # r24: the tip clear of
+        # the message window; r8: it tilts back for the wind-up and cuts forward on the strike
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])
         ux, uy = (tip[0] - base[0]) / L, (tip[1] - base[1]) / L
         w0 = 4.4
@@ -745,6 +763,7 @@ PAINTED_CH8 = {
     'warden_arm:frost': warden_arm_frost,
     'warden_arm:iron': warden_arm_iron,
     'warden_arm:glass': warden_arm_glass,
+    **{f'warden_arm:{k}#{q}': (lambda k=k, q=q: _warden_arm(k, q)) for k in ('brass', 'frost', 'iron', 'glass') for q in (1, 2)},
 }
 
 
