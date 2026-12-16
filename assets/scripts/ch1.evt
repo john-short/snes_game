@@ -652,6 +652,18 @@ script g_shrine
 no:
   end
 
+script g_junk
+  text "A harbour lantern, crushed flat and dragged down here. There are more of them, further in."
+  end
+
+script g_boulder
+  text "A round stone, polished smooth by the sea that filled this cave until the tide went out."
+  end
+
+script g_spire
+  text "A spire of rock grown up from the floor, drip by drip, crusted with barnacles."
+  end
+
 script g_nest
   text "A gulls' nest of weed and driftwood, wedged in the rock. The chicks flew weeks ago."
   end
@@ -729,6 +741,7 @@ script g_sluice
   sfx heal
   shake 24
   text "Somewhere to the south, water roars away through the rock."
+  checkpoint
   end
 done:
   text "The sluice wheel is turned as far as it will go."
@@ -751,8 +764,16 @@ script g_boss
   if HERMIT_DEAD -> done
   music none
   shake 20
-  text "The shell heap at the back of the den shifts. And rises."
-  text "A crab the size of a rowboat unfolds its legs, its shell crusted with bottles, bells and broken lanterns."
+  wait 20
+  emote player excl 30
+  face 2 up
+  sfx thud
+  shake 12
+  wait 30
+  face 2 left
+  sfx thud
+  shake 24
+  wait 40
   emote player anger 50
   text "Mira[angry]: The harbour lanterns... so that's where they went. Father came down here. If you've hurt him..."
   battle hermit_king
@@ -785,8 +806,9 @@ script g_journal
   sfx keyitem
   hide self
   text "Mira found Hob's Journal!"
-  pose player kneel
-  wait 20
+  # she reads it standing, facing the heap: Mira's kneel frame shows no legs or feet, so in the playtest her feet
+  # seemed to vanish while she read (John, p02b)
+  face player up
   text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
   text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
   emote player excl 40
@@ -796,7 +818,6 @@ script g_journal
   text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
   emote player music 40
   text "Mira[happy]: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
-  pose player none
   emote player anger 50
   text "Mira[angry]: 'Don't follow.' You don't get to keep me out of this one, Father."
 done:

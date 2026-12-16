@@ -614,24 +614,35 @@ def extra_sheets():
 
     # the Hermit King asleep under its hoard: a mound of shells, a bottle and
     # a lantern, with two eyestalks peeking out (palette 1)
-    def shell_heap():
+    def shell_heap(stage=0):
+        # stage 0 asleep; 1 the heap lifts on its legs; 2 up on its legs, claws raised (g_boss acts the rise
+        # out with these as facings, playtest p02b: "narrated, I'd like it animated")
         c = Canvas(16, 24)
-        c.ellipse(8, 19, 7, 5, WDD)
-        c.ellipse(8, 18, 6, 4, WD)
+        lift = (0, 3, 6)[stage]
+        if stage:
+            for side in (-1, 1):                    # legs splayed under the mound
+                for k in range(3):
+                    x0 = 8 + side * (2 + 2 * k)
+                    c.line(x0, 20 - lift, x0 + side * 2, 22, BDD)
+        if stage == 2:
+            for side in (-1, 1):                    # claws up either side
+                cx = 8 + side * 7
+                c.line(8 + side * 5, 15 - lift, cx, 9 - lift, BDD)
+                c.ellipse(cx, 8 - lift, 1.8, 1.6, WD); c.set(cx, 7 - lift, WH)
+        c.ellipse(8, 19 - lift, 7, 5, WDD)
+        c.ellipse(8, 18 - lift, 6, 4, WD)
         for (x, y, r) in ((4, 18, 2), (11, 19, 2), (8, 16, 2), (6, 21, 1), (12, 16, 1)):
-            c.ellipse(x, y, r, r, BD)
-            c.set(x - 1, y - 1, WH)
-            c.set(x, y, BDD)
-        c.rect(9, 11, 2, 4, IN)           # bottle neck poking out
-        c.set(9, 11, WH)
-        c.vline(5, 10, 4, BDD)            # eyestalks
-        c.vline(7, 9, 5, BDD)
-        c.set(5, 9, IN); c.set(7, 8, IN)
-        c.set(5, 10, WH); c.set(7, 9, WH)
+            c.ellipse(x, y - lift, r, r, BD)
+            c.set(x - 1, y - 1 - lift, WH)
+            c.set(x, y - lift, BDD)
+        c.rect(9, 11 - lift, 2, 4, IN)           # bottle neck poking out
+        c.set(9, 11 - lift, WH)
+        c.vline(5, max(0, 10 - lift - stage), 4 + stage, BDD)            # eyestalks, up as it wakes
+        c.vline(7, max(0, 9 - lift - stage), 5 + stage, BDD)
+        c.set(5, max(0, 9 - lift - stage), IN); c.set(7, max(0, 8 - lift - stage), IN)
         c.outline(O)
         return c
-    hp_ = shell_heap()
-    sheets.append(('shell_heap', 1, [hp_] * 9))
+    sheets.append(('shell_heap', 1, [shell_heap(0)] * 3 + [shell_heap(1)] * 3 + [shell_heap(2)] * 3))
 
     # Hob's journal lying in the wreck of the hoard: a soaked leather book
     # with a strap and brass clasp, a claw tip beside it (palette 1)

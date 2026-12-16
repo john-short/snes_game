@@ -41,6 +41,9 @@ The generator named in each heading is the source of truth: change it and the 65
   An inlined script may not use a local `call` itself.
 - `revive` (no arguments): knocked-out members come back at 5/16 of max HP with no status; everyone else is left
   as they are (`PartyReviveSome`; Ch8 uses it between the Warden's arms and face, where `heal` would undo phase 1).
+- `checkpoint` (no arguments): "Try Again" after a game over restarts on the player's current cell with the
+  state as it is now (`CheckpointHere`), not at the map's entrance. Use it after a lever or puzzle that changes
+  the map (g_sluice), so a loss doesn't undo it.
 - `relight` (no arguments): re-run `LightRestore`, so a lit map's light set is looked up again (the Veil Lantern
   turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
