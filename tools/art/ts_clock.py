@@ -1960,8 +1960,10 @@ def chair_decal():
 
 
 # each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
-STAND_FEET = [(328, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
-#   its axis, so the hands meeting at twelve don't run into its post; r17: 64 px right, clear of the minute hand's run to I)
+STAND_FEET = [(329, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
+#   its axis, so the hands meeting at twelve don't run into its post; r17: 64 px right, clear of the minute hand's run to I;
+#   art r29: 329, not 328, so the lamp head's outline starts on a tile edge: at 328 its one left column dragged the dial
+#   tile beside it into palette 7 (unify), where the dial's dark mapped onto the lamp outline and stayed black in the bloom)
 CROWN_STANDS = [(5, 12), (17, 12), (8, 19), (14, 19)]                  # art r15: the crown's cold stands
 STAND_CELLS = [(20, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
 
