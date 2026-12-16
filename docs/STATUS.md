@@ -416,6 +416,12 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r17 fixes (review 6.9, milestones/ch8-art-r17/; A/B sheets milestones/ch8-art-fix-r17/): the minute hand is
+  whole in "turns" (the lamp-box skip that cut it short is gone; the XII lamp moved 64 px right, Orla to 21,15), the
+  hour hand is a maroon spade with a wide shaft so two hands read at XII, Tick and Tock share one snap with no
+  overshoot, and each beat at XII sends a spark round the hour bars. A/B: XII 3/3, whole hand 3/3, beats 3/3 (second
+  try, after widening the shaft and darkening the body), turn 2/3. Open: hands from the start of the finale dialogue,
+  entry blacks.
 - Art r16 fixes (review 7.4, milestones/ch8-art-r16/; A/B sheets milestones/ch8-art-fix-r16/): the minute hand is one
   clean line at every lean (each segment has its own slope and meets the next exactly), Tick and Tock are the same
   two-frame snap with an overshoot, the hour hand is broader and darker (maroon with bronze edges, 60% of the minute
