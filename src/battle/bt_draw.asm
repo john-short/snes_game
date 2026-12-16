@@ -641,7 +641,7 @@ BtShowNumberOn:
  sta t0
  lda t3
  pha
- lda #14                  ; overlap step: enemies' numbers move down a row, heroes' up
+ lda #16                  ; overlap step: enemies' numbers move down a row, heroes' up
  sta t3
  lda b_y,x
  sec
@@ -663,7 +663,7 @@ BtShowNumberOn:
  sec
  sbc #32                 ; (+4 below: the number's top at b_y - 28)
  sta t1
- lda #$FFF2               ; the heroes stand in a staggered line: a number that would cover a neighbour's
+ lda #$FFF0               ; the heroes stand in a staggered line: a number that would cover a neighbour's
  sta t3                  ; goes up a row, over the heads (r4's fixed row down for heroes 2 and 4, and r5's
 +                        ; overlap rows down, put MISS and heals on Pell's face: FX review r6 P2-3)
  ; MISS over a hero: a fixed row by slot parity (heroes 2 and 4 a row higher), no overlap search. MISS is
@@ -710,7 +710,7 @@ BtShowNumberOn:
  eor #$FFFF
  inc a
 +
- cmp #14
+ cmp #16                  ; (14 let two heroes' 3-digit heals sit edge to edge, FX review r13 P2-3)
  bcs @onext
  lda t1                   ; overlaps: a row further, and check again
  clc
