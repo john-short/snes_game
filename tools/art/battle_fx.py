@@ -1008,6 +1008,10 @@ FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top b
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
 FX['victory'] = S(('spawn', 'glim_up'), ('wait', 12), ('spawn', 'glim_spk'), ('wait', 12), ('end',))   # (r6 P2-4: 50-80 empty frames before Victory)
+FX['burn'] = S(   # a heal on an undead foe (BtHeal): the green turns to gold sparks and a warm flare on the
+    # target, with a hiss; the gold number and recoil come from BtDealDamage (BT_ELFX weak). Onboarding Ch3 Tend.
+    ('sfx', 'SIZZLE'), ('tint', ADD_STAGE, CW_ALL, 10, 6, 1, 2), ('spawn', 'critspk'), ('spawn', 'glim_spk'),
+    ('wait', 3), ('untint', 8), ('wait', 6), ('end',))
 FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enemy's Cannon criticals on the
     # party washed the screen near-white and strobed per target (Ch7 tower art r4, photosensitivity)
     ('tint', ADD_STAGE, CW_ALL, 12, 7, 1, 1), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8),
@@ -1160,7 +1164,7 @@ def main():
     L.append(' .dw $FFFF')
     L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
     for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
-              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun'):   # FX_* in battle.inc
+              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
     L.append('EnemyGunTable:')
     L.append(' .dw ' + ', '.join(str(EN.ENEMY_IDS[n]) for n in GUN_ENEMIES) + ', $FFFF')

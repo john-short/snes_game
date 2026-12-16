@@ -1641,13 +1641,42 @@ BtHeal:
  and #$7FFF
 ++
  sta bt_dmg
- ; undead take healing as damage
+ ; undead take healing as damage, and it reads as burning (onboarding Ch3 Tend): BtHealBurn
  lda b_flags,y
  and #BF_UNDEAD
  beq +
+ jsr BtHealBurn
  jmp BtDealDamage
 +
  jsr BtAddHp
+ rts
+
+; A heal landing on an undead target bt_temp+2: gold sparks and a warm flare on that target alone, a hiss
+; (FX_BURN), then BtDealDamage shows it as a weakness hit (gold number, long flash, big recoil, SFX_WEAK).
+; The spawn reads bt_targets, so a one-target list stands in for the beat (multi-target heals skip allies).
+BtHealBurn:
+ .ai16
+ lda #1
+ sta.l BT_ELFX
+ lda bt_ntargets
+ pha
+ lda bt_targets
+ pha
+ lda #1
+ sta bt_ntargets
+ lda bt_temp+2
+ sta bt_targets
+ lda #FX_BURN
+ jsl FxHitScript
+ jsl FxStart
+ lda #4                   ; the sparks are out before the list goes back
+ jsr BtWait
+ pla
+ sta bt_targets
+ pla
+ sta bt_ntargets
+ lda #6
+ jsr BtWait
  rts
 
 ; add bt_dmg to target bt_temp+2 HP (cap), show green number
