@@ -586,7 +586,8 @@ HandFrame:
 ; halfway (BLOOM_TOCK), each minute of the run sends a pulse out (BLOOM_PULSE over the level), the last minute
 ; lights it whole (16), and it stays lit through the fade. Colours are saved (BL_SNAP) when the bloom starts.
 BLOOM_TICK = 2                ; art r21: the beats stay dim, pulses fall back, so the last minute's bloom is the
-BLOOM_TOCK = 4                ; first big sustained light (r20's stepping beats lit the dial ~80% before it)
+BLOOM_TOCK = 2                ; art r27 (the dial warmed a lot from Tock, so the bloom wasn't the first light, 3/3): 4 -> 2;
+                              ; first big sustained light (r20's stepping beats lit the dial ~80% before it)
 BLOOM_PULSE = 5               ; r23: dimmer, and the outer ring sits them out (HandBloom)
 BLOOM_HOLD = 13               ; the hold breathes between this and 16 after the last minute's full flash (r22: 11 strobed)
 HOLD_FLASH = 40              ; frames of full light before it settles to BLOOM_HOLD
