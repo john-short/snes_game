@@ -1249,6 +1249,11 @@ What changed and why: docs/ECONOMY.md.
   elbow with three steel talons fanned open, the Hook Arm a crane mast and jib with the hook on a chain, the Blade
   Arm a steel sword standing tallest. The body is a step darker; steel (cool) is only on talons and blade; the red
   veins are down to a rivet every 12 px. Canvas 24 x 104 (`_ARM_H`); pos [(4,8),(7,10),(10,9),(13,6)], same columns.
+- Ch8 art r18 (one small clump at 1x): the arms stand 32 px apart on 4-tile columns (`WARDEN_ARM_TX` 1/5/9/13,
+  x 8-135), limbs and tools ~1.4x, each limb its own material (copper Wheel, rimed steel Claw with pale talons,
+  gunmetal Hook crane, violet glass Blade) over the shared dark mantle (vent at x 72), double ink outline. Canvas
+  32 x 112; pos [(1,7),(5,7),(9,7),(13,4)]. The `anger` emote is a bubble with a four-corner vein (the bare X read
+  as a stray mark).
 
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
