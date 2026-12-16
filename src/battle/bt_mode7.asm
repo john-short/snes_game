@@ -283,14 +283,10 @@ BtM7Wake:
  beq @done
  lda m7_t
  sec
- sbc #16                 ; FX review r8 P1-3: grey for ~100 frames then a slow warm-up read as a palette
- bcc @done               ; not loaded; now it wakes as the fight opens, 8 steps in 32 frames, with a lurch
- cmp #32
- bcs @done
- bit #$0003
- bne @done
- lsr a
- lsr a                   ; step 0-7
+ sbc #2                  ; FX review r8 P1-3: grey for ~100 frames then a slow warm-up read as a palette
+ bcc @done               ; not loaded; now it wakes as the fight opens, a step a frame, with a lurch
+ cmp #8                  ; (Ch8 art r30: 8 steps over frames 16-48 still showed a navy dial warming after the
+ bcs @done               ; fade-in, 2/3 read a palette pop: it warms while the screen fades in now)
  tay
  bne +
  lda #24

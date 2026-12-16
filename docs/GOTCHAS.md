@@ -1306,6 +1306,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - FxMirror negates an OR_CASTER particle's dx/vx when the caster is an enemy: write enemy templates with vx < 0
   to fly at the party (hookswing vx=+160 flew off screen left, sprite review r10). OR_SHOT goes straight to the
   target; its TP_DX/DY offset the start from the caster's centre (unmirrored): the Wheel Arm's cog leaves its wheel.
+- The Warden face wakes (BtM7Wake, dark -> gold palette) during the battle fade-in, a step a frame from m7_t 2:
+  waking at m7_t 16-48 showed a navy dial turning bronze after the fade, read as a palette pop (Ch8 art r30).
 - A heal on undead (BtHealBurn) shows one number: the green heal number turns gold in place (pop_pal, held past its
   bounce) and BtDealDamage runs with BT_NOPOP ($7E8F98): no second number, no white flash (r13 P1-3).
 - Anonymous `+` labels jump to the NEXT `+`, wherever it is: adding a `beq +` / `+` pair inside a block that an
