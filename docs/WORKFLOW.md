@@ -100,7 +100,7 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
 ## Emulator harness (tools/emu/)
 - Cores: libretro snes9x and bsnes, built in `/home/user/ext` (`make` in `ext/snes9x/libretro`; `make target=libretro` in `ext/bsnes`).
   Pick one with `SNES_CORE=snes9x|bsnes`. A fresh container needs them rebuilt:
-  `git clone https://github.com/snes9xgit/snes9x /home/user/ext/snes9x && make -C /home/user/ext/snes9x/libretro` (about 1 min);
+  `git clone https://github.com/snes9xgit/snes9x /home/user/ext/snes9x && git -C /home/user/ext/snes9x checkout e466fef5 && make -C /home/user/ext/snes9x/libretro` (about 1 min; the pinned commit matches the browser playtest bench, PLAYTEST.md);
   bsnes from `https://github.com/bsnes-emu/bsnes` (`make -C bsnes target=libretro`).
 - `emu.py`: `Emulator(rom)`, `.run(frames)`, `.set_buttons(...)`, `.press()`, `.screenshot(path, scale)`, `.wram[...]`, `.read16()`, `.save_wav()`.
   There's also a CLI for quick shots and WAV capture.

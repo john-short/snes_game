@@ -180,4 +180,5 @@ OVERLAP between them counts once a box is up (a talk tile that hides a head: Dur
 member standing still on a solid metatile (desk, bed, fire ring; read from MAP_BUF/MAP_HI and `mt_attr`). It
 prints one line per finding and exits 3. Run it on every scene you restage (staging r6; every frame and TOUCH in
 r7; walks and SOLID in r8).
+Human playtests in the browser (bench page, scenarios, recording analysis/replay): `tools/playtest/`, see PLAYTEST.md.
 See WORKFLOW.md. `emu.py` drives libretro cores (snes9x or bsnes, built in `/home/user/ext`) headless from Python.

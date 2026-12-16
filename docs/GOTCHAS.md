@@ -1142,3 +1142,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Hiding part of a sprite line "behind" a background prop by skipping whole 8x8 OBJ pieces inside a box cuts the
   line visibly short (Ch8 art r17: the minute hand lost 15-20 px near the XII lamp and its tip glint floated alone).
   Move the prop out of the path instead, or mask per pixel.
+- The browser bench's WebAssembly snes9x must keep emscripten's in-memory FILESYSTEM: built with `FILESYSTEM=0`
+  it believes an MSU-1 file exists, its save states gain an `MSU` block, and native/wasm states stop loading in
+  each other (`retro_unserialize` fails). Replays across the two also need the same snes9x commit (PLAYTEST.md).
+- The artifact host serves only web file types (.js, .wasm, .json, images...): a `.sfc`/`.bin` is refused at
+  publish, so the bench ships ROMs and states as gzip+base64 JSON.
