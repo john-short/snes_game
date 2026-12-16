@@ -41,6 +41,8 @@ def art_list():
 
 
 _RENDER = {}
+_LOOKUP = {}     # art -> its own tiles' keys -> index (poses read their base's and earlier poses')
+_NTILES = {}
 
 
 def _render(art):
@@ -92,6 +94,16 @@ def convert(art):
     tiles = []
     lookup = {}
     entries = []
+    base = 0
+    pset = _pose_set(art)
+    if art != pset[0]:
+        # a pose (sprite review r8): it reuses its base picture's tiles and the earlier poses' new ones, and
+        # carries only its own new tiles; map indices count from the base picture's first tile (BtPlacePoses
+        # loads each pose's new tiles right after the ones before it)
+        for prev in pset[:pset.index(art)]:
+            for k, v in _LOOKUP[prev].items():
+                lookup.setdefault(k, v)
+            base += _NTILES[prev]
     for _, _, px in gfx.tiles_of(grid):
         if not any(px):
             entries.append(0xFFFF)
@@ -106,11 +118,13 @@ def convert(art):
                     found = (lookup[tuple(fx)], fl)
                     break
         if found is None:
-            lookup[key] = len(tiles)
+            lookup[key] = base + len(tiles)
             tiles.append(gfx.encode_tile(px, 4))
-            found = (len(tiles) - 1, 0)
+            found = (base + len(tiles) - 1, 0)
         idx, fl = found
         entries.append(idx | (0x4000 if fl & 1 else 0) | (0x8000 if fl & 2 else 0))
+    _LOOKUP[art] = {k: v for k, v in lookup.items() if v >= base}
+    _NTILES[art] = len(tiles)
     pal = palette + [(0, 0, 0)] * (16 - len(palette))
     import painted_ch8
     pend = (0, 0)

@@ -343,6 +343,7 @@ for _k, _t in WIDE_MAX.items():
 # BtEnemyLunge swaps the BG1 map (BtEnemyPose). A pose is drawn at its base picture's scale.
 POSES = {
     'admiral_boss:navy': ['admiral_boss:navy#1', 'admiral_boss:navy#2'],
+    **{f'warden_arm:{k}': [f'warden_arm:{k}#1', f'warden_arm:{k}#2'] for k in ('brass', 'frost', 'iron', 'glass')},
 }
 
 
@@ -365,7 +366,7 @@ def scaled_as(fn, base, target):
 
 for _b, _ps in POSES.items():
     for _q in _ps:
-        PAINTED[_q] = scaled_as(UNSCALED[_q], UNSCALED[_b], HUMAN_HEIGHT[_b])
+        PAINTED[_q] = scaled_as(UNSCALED[_q], UNSCALED[_b], HUMAN_HEIGHT[_b]) if _b in HUMAN_HEIGHT else UNSCALED[_q]
 
 # ---------------------------------------------------------------------------
 # One changed detail per late recolour (sprite review r3 P3-14: the ray, louse and knight families were the

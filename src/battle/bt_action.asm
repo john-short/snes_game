@@ -889,10 +889,11 @@ BtAttackAnim:
  ; r5 P1-1: the mark is 30 px in front of Mira's slot, so she steps in too.
  lda #POSE_READY
  sta b_pose,x
- lda b_id,x              ; sprite review r6 P2: Tamsin (pistol) fires from range, a step out in
- and #$0003              ; front of Mira (BT_SHOOT_X), not point-blank into the enemy
+ lda b_id,x              ; Tamsin (pistol) fires from her own place with a step and the recoil
+ and #$0003              ; (sprite review r8: every dash to a mark, however fast, crossed Mira)
  cmp #3
- beq @gdash
+ bne @dash
+ jmp @dashed
 @dash:
  lda b_x,x
  clc
@@ -913,26 +914,6 @@ BtAttackAnim:
  jsr BtFrame
  ldx bt_cur
  bra @dash
-@gdash:
- lda b_x,x
- clc
- adc b_offx,x
- cmp #BT_SHOOT_X+16+1
- bcc @dashed
- sec
- sbc #BT_SHOOT_X+16
- cmp #16                 ; r7: 16 px a frame, so she passes Mira in a blink, not a merge
- bcc +
- lda #16
-+
- eor #$FFFF
- inc a
- clc
- adc b_offx,x
- sta b_offx,x
- jsr BtFrame
- ldx bt_cur
- bra @gdash
 @dashed:
  ; smear: the swing, 12 px over 3 frames
  lda #POSE_SMEAR
@@ -1119,7 +1100,20 @@ BtEnemyLunge:
  ldx bt_cur
  jsr BtSharesLines       ; sprite review r7 P1-1: a lunge is a BG1 scroll per scanline, so an enemy
  bcc +                   ; sharing its lines with another (the Warden arms side by side) would drag it
- lda #16                 ; along: it blinks twice instead and holds the beat
+ lda.l BT_POSE1,x        ; along: r8 P1-1 it acts in place with its drawn poses (painted.POSES), wind-up
+ beq @blink              ; then strike, held until BtEnemyBack; without poses it blinks twice
+ lda #1
+ jsr BtEnemyPose
+ lda #8
+ jsr BtWait
+ ldx bt_cur
+ lda #2
+ jsr BtEnemyPose
+ lda #4
+ jsr BtWait
+ rts
+@blink:
+ lda #16
  sta b_flash,x
  lda #12
  jsr BtWait
@@ -1222,6 +1216,8 @@ BtSharesLines:
 BtEnemyBack:
  .ai16
  ldx bt_cur
+ lda.l BT_POSE1,x
+ bne @posed
 -
  lda b_offx,x
  sec
@@ -1234,8 +1230,38 @@ BtEnemyBack:
  bra -
 +
  stz b_offx,x
- lda #0                  ; back to the idle picture
+ rts
+; sprite review r8 P2-4 (Corvane snapped from the thrust to idle): a posed enemy holds the strike through the
+; impact, eases back 3 px a frame, and takes its idle picture once within 10 px of home
+@posed:
+ lda #6
+ jsr BtWait
+ ldx bt_cur
+-
+ lda b_offx,x
+ cmp #11
+ bmi +
+ sec
+ sbc #3
+ sta b_offx,x
+ jsr BtFrame
+ ldx bt_cur
+ bra -
++
+ lda #0
  jsr BtEnemyPose
+-
+ lda b_offx,x
+ sec
+ sbc #3
+ bmi +
+ beq +
+ sta b_offx,x
+ jsr BtFrame
+ ldx bt_cur
+ bra -
++
+ stz b_offx,x
  rts
 
 ; Run battle frames until the effect script ends.

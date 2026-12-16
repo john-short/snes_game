@@ -769,16 +769,16 @@ BtPlacePoses:
  pha
  and #$00FF
  jsr @one
- tay                     ; that pose's first tile
  lda 3,s
  tax
- tya
- sta.l BT_POSE1,x
+ lda b_tile,x            ; a pose's map counts from the base picture's first tile (it reuses the base's
+ sta.l BT_POSE1,x        ; tiles and loads only its new ones, right after: enemy_gfx, sprite review r8)
  pla
  xba
  and #$00FF
  jsr @one
  plx
+ lda b_tile,x
  sta.l BT_POSE2,x
  rts
 ; A = picture id: LZR-upload its tiles at bt_temp+2, advance it; A = the first tile

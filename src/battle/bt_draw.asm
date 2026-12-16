@@ -356,17 +356,15 @@ BtDrawMember:
  lda.l BattlePartyMask,x
  plx
  sta t4
- stz t5                  ; shake offset
+ stz t5                  ; knockback offset
  lda b_hit,x
  beq +
  dec b_hit,x
- and #$0002
- beq ++
- lda #2
- sta t5
- bra +
+ lsr a                   ; sprite review r8 P1-2 (a 2 px shake read as no reaction): knocked back 6 px
+ cmp #6                  ; away from the enemies, easing home over the 16-frame hit (b_hit / 2, at most 6)
+ bcc ++
+ lda #6
 ++
- lda #-2
  sta t5
 +
  lda b_x,x
