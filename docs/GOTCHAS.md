@@ -1104,6 +1104,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Boss phase signal (onboarding B4): the first time an enemy picks from its ai2 table (half HP), BtEnemyChoose sets
+  BF_PHASE ($0100) and BtPhaseSignal plays 2 white pulses (b_flash 16), a 36-frame shudder, SFX_RUMBLE + SFX_CLASH
+  and a 40-frame beat, at the start of that round. b_flash blinks every 8 frames: keep it <= 16 (no strobe).
 - Element feedback (onboarding B0): BtElemScale sets BT_ELFX ($7E8F8E, FX RAM: battle RAM is full to $1E00) to 1
   weak / 2 resisted; BtDealDamage gives a weak hit a 14-frame flash, a 22-frame stagger and SFX_WEAK, a resisted one
   a 3-frame flash, no shake and SFX_TINK; the number is gold (OBJ palette 4) or grey (palette 5, battle_obj.py's
