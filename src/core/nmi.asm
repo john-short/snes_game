@@ -45,6 +45,29 @@ Nmi:
  lda #$01
  sta MDMAEN
 @nooam:
+ ; upload budget for the field (bg3_alt 0): colours + BG3 map + text tiles + the queue share NMI_BUDGET bytes
+ ; (OAM's 544 aside). Past it the uploads ran into the picture and its top lines came out black: a new
+ ; speaker's page sent face tiles (1152, queued), the palette, the box map with its face hole and 56 text
+ ; tiles in one NMI, which ended on line 9-14 (cutscene review r11). Left in nmi_ptr.
+ A16
+ lda dmaq_count          ; each queue entry costs ~32 bytes of DMA time on top of its bytes (its setup)
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc dmaq_bytes
+ sta nmi_ptr
+ lda #NMI_BUDGET
+ sec
+ sbc nmi_ptr
+ bcs +
+ lda #0
++
+ sta nmi_ptr
+ A8
 
  ; ---- palette ----
  ; colours only inside vblank: HDMA ch4 (the window gradient) writes CGADD on every picture line, forced blank
@@ -76,6 +99,15 @@ Nmi:
  stx DAS0L
  lda #$01
  sta MDMAEN
+ A16
+ lda nmi_ptr
+ sec
+ sbc #512
+ bcs +
+ lda #0
++
+ sta nmi_ptr
+ A8
 @nopal:
  jsr DmaQueueFlushCg     ; queued colours too, before the big VRAM uploads (below)
 @cglate:
@@ -103,6 +135,29 @@ Nmi:
  A8
  bcs @nobg3
 +
+ lda bg3_alt             ; field: the map waits one NMI when the budget can't take its 2 KB (the queue and
+ bne @mapgo              ; colours go first: a face's tiles and palette, then its hole in the box map). Never
+ lda nmi_mapw            ; two NMIs running, so a busy queue can't starve the box
+ bne @mapgo
+ A16
+ lda nmi_ptr
+ cmp #2048
+ A8
+ bcs @mapgo
+ lda #1
+ sta nmi_mapw
+ bra @nobg3
+@mapgo:
+ stz nmi_mapw
+ A16
+ lda nmi_ptr
+ sec
+ sbc #2048
+ bcs +
+ lda #0
++
+ sta nmi_ptr
+ A8
  ldx #56
  stx nmi_ptr+2
  stz bg3_dirty
@@ -136,8 +191,34 @@ Nmi:
  ldx #200
  stx nmi_ptr+2
 +
+ lda bg3_alt             ; field: text tiles get what the budget left (at least 8 a frame)
+ bne @vcap
+ A16
+ lda nmi_ptr
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ cmp #8
+ bcs +
+ lda #8
++
+ cmp nmi_ptr+2
+ bcs +
+ sta nmi_ptr+2
++
+ A8
+@vcap:
  jsr VwfNmiUpload
+ lda bg3_alt             ; a clear held back by the budget keeps the map waiting until all of it is up
+ bne +                   ; (field), so the box never shows a half-cleared page with the new map
+ ldx vwf_lo
+ cpx vwf_hi
+ beq @clrkeep
+ bcc @clrkeep
++
  stz vwf_clr             ; whatever was waiting of a clear is up now (168 tiles: a whole dialogue canvas)
+@clrkeep:
 
  ; ---- general DMA queue ----
  jsr DmaQueueFlush
@@ -404,6 +485,8 @@ DmaQueueFlushCg:
 
 ; Queue VRAM upload. Args in dmaq_arg_vaddr, dmaq_arg_src (24-bit), dmaq_arg_len.
 ; Blocks (waits a frame) when the queue is full or over the per-frame byte budget.
+NMI_BUDGET = 2688          ; field NMI: colours + BG3 map + text tiles + queue, bytes, OAM aside (snes9x: 2.9 KB
+                           ; + OAM still ran 1-3 lines late on some frames, 3.3 KB to line 3, 4.6 KB to line 14)
 DMA_BUDGET = 4096
 DmaQueueVram:
  php

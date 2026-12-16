@@ -121,6 +121,7 @@ class Emulator:
         self._palcheck = int(os.environ.get('LS_PALCHECK', '0') or 0)
         self._pleaks = 0
         self._bstale = 0
+        self._tbprev = False
         if self._palcheck:
             import json
             self._psym = {k: v & 0x1FFFF for k, v in json.load(open(os.path.splitext(rom)[0] + '.sym')).items()}
@@ -188,6 +189,7 @@ class Emulator:
             self.frames_run += 1
             if self._palcheck:
                 self.boxcheck()
+                self.topbandcheck()
 
     def boxcheck(self):
         """Stale box map (runs with LS_PALCHECK, every frame): while a dialogue box is up in the field, the BG3 map
@@ -200,7 +202,10 @@ class Emulator:
             self._bstale = 0
             return
         b = y['bg3_buf']
-        if bytes(w[b:b + 2048]) == bytes(self.mem('vram')[0x9800:0x9800 + 2048]):
+        A, B = bytes(w[b:b + 2048]), bytes(self.mem('vram')[0x9800:0x9800 + 2048])
+        # a few cells may lag a frame every frame (the continue arrow animates in the map): a stale box is a page
+        # or a face's 6x6 hole
+        if A == B or sum(A[i:i + 2] != B[i:i + 2] for i in range(0, 2048, 2)) <= 4:
             self._bstale = 0
             return
         self._bstale += 1
@@ -212,6 +217,44 @@ class Emulator:
                 open(log, 'a').write(msg + '\n')
             else:
                 sys.stderr.write(msg + '\n')
+
+    def _black_rows(self, rows):
+        """True per row index in rows if that screen row is fully black (raw frame, any pixel format)."""
+        import numpy as np
+        h, p, wd = self.height, self.pitch, self.width
+        if self.pixel_format == 1:
+            arr = np.frombuffer(self.frame, dtype=np.uint32).reshape(h, p // 4)[:, :wd] & 0x00FFFFFF
+        else:
+            arr = np.frombuffer(self.frame, dtype=np.uint16).reshape(h, p // 2)[:, :wd]
+        return [not arr[r].any() for r in rows]
+
+    def topbandcheck(self):
+        """Top black band (runs with LS_PALCHECK, every frame): review r11 found the top 10-24 lines black on the
+        first frame of a new speaker's page (the NMI's uploads ran past vblank, so the PPU drew those lines in
+        forced blank). Field frames, fully lit, with a box up: rows 0-9 black while rows 30-200 are not, and row 0
+        was not black the frame before (dark maps and letterboxes are black every frame). Logged as TOPBAND."""
+        y = self._psym
+        w = self.wram
+        if w is None or self.frame is None or w[y['bt_active']] or w[y['vista_on']] or w[y['inidisp_shadow']] != 0x0F:
+            self._tbprev = False
+            return
+        sc = self.height // 224 if self.height >= 448 else 1
+        r = self._black_rows([0, 4 * sc, 9 * sc] + [x * sc for x in range(30, 200, 10)])
+        top = all(r[:3])
+        if top and not self._tbprev and not all(r[3:]) and w[y['text_open']]:
+            mid = w[y['map_id']] | w[y['map_id'] + 1] << 8
+            msg = f'TOPBAND frame {self.frames_run} map {mid}: top screen lines black (NMI uploads ran past vblank)'
+            log = os.environ.get('LS_PALCHECK_LOG')
+            if log:
+                open(log, 'a').write(msg + '\n')
+            else:
+                sys.stderr.write(msg + '\n')
+            out = os.environ.get('LS_PALCHECK_OUT', '/tmp/palcheck')
+            if self._pleaks < 20:
+                os.makedirs(out, exist_ok=True)
+                self.screenshot(f'{out}/topband_{self.frames_run}.png')
+                self._pleaks += 1
+        self._tbprev = r[0]
 
     def palcheck(self):
         """Palette-leak check (LS_PALCHECK=N: every N frames). CGRAM should equal pal_buf whenever the field is
@@ -225,6 +268,11 @@ class Emulator:
             return
         if (w[y['inidisp_shadow']] != 0x0F or w[y['pal_dirty']] or w[y['bt_active']] or w[y['vista_on']]
                 or not w[y['nmi_ready']]):
+            return
+        # nothing else waiting to go up: the extra 512 bytes would make the field NMI's upload budget (nmi.asm
+        # NMI_BUDGET) hold the box map or text tiles back a frame in the second run only (a timing difference)
+        g = lambda n: w[y[n]] | w[y[n] + 1] << 8
+        if w[y['bg3_dirty']] or g('dmaq_bytes') or g('vwf_lo') <= g('vwf_hi'):
             return
         st = self.save_state()
         frame, fr = self.frame, self.frames_run
