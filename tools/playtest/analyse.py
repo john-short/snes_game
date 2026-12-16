@@ -486,6 +486,9 @@ def main():
         P(f'\n(route pictures skipped: {e})')
 
     # ---- expected outcomes (private: scenarios/<id>/expect.json, never on the test page) ----
+    # goal kinds: flag | map | tile [map,x,y] | talk [map,x,y] (a text box opens while facing that cell) |
+    # battle_map NAME | metric first_a_effect / silent_a (window_s, max). Modifiers: after (time from another goal),
+    # before (counts only if hit before that goal), bad (hitting it is a failure signal), optional, early_s/late_s.
     exp_path = a.expect or os.path.join(sdir, 'expect.json')
     goal_rows = []
     if os.path.exists(exp_path):
@@ -501,36 +504,88 @@ def main():
                 if val >> b & 1 and not fp[byte] >> b & 1:
                     flag_first.setdefault(byte * 8 + b, fr)
             fp[byte] = val
-        t_play = r.t(game_start)
-        for g in exp.get('goals', []):
-            hit = None
+        rows = [dict(zip(['frame'] + r.names, row)) for row in r.state]
+        FACE = {0: (0, 1), 1: (0, -1), 2: (-1, 0), 3: (1, 0)}
+
+        def a_presses(f_from, f_to):
+            out, prev = [], 0
+            for f in range(max(0, f_from), min(r.frames, f_to)):
+                m = masks[f]
+                if m & 0x100 and not prev & 0x100:
+                    st = r.state_at(f)
+                    if st and not busy(st):
+                        later = [r.state_at(min(r.frames - 1, f + k)) for k in (6, 20, 40)]
+                        out.append((f, any(busy(x) for x in later)))
+                prev = m
+            return out
+
+        def hit(g, t0f):
             if 'flag' in g:
-                hit = flag_first.get(sym.get(g['flag'], -1))
-            elif 'map' in g:
+                return flag_first.get(sym.get(g['flag'], -1))
+            if 'map' in g:
                 mid = map_ids.get(g['map'])
-                hit = next((row[0] for row in r.state if ingame(row[0]) and row[1] == mid), None)
-            elif 'tile' in g:
-                mn, x, y = g['tile']
-                mid = map_ids.get(mn)
-                hit = next((row[0] for row in r.state if ingame(row[0]) and row[1] == mid and row[2] == x and row[3] == y), None)
-            t = r.t(hit) - t_play if hit is not None else None
-            if t is None:
-                verdict = 'NOT REACHED'
-            elif 'early_s' in g and t < g['early_s']:
-                verdict = 'too early'
-            elif 'late_s' in g and t > g['late_s']:
-                verdict = 'LATE'
-            else:
-                verdict = 'as expected'
-            goal_rows.append((g, t, verdict))
+                return next((d['frame'] for d in rows if ingame(d['frame']) and d.get('map_id') == mid), None)
+            if 'tile' in g:
+                mn, x, y = g['tile']; mid = map_ids.get(mn)
+                return next((d['frame'] for d in rows if ingame(d['frame']) and d.get('map_id') == mid
+                             and d.get('actor_tx') == x and d.get('actor_ty') == y), None)
+            if 'talk' in g:
+                mn, x, y = g['talk']; mid = map_ids.get(mn)
+                for p0, d in zip(rows, rows[1:]):
+                    if d.get('text_open') and not p0.get('text_open') and p0.get('map_id') == mid:
+                        dx, dy = FACE.get(p0.get('actor_dir'), (9, 9))
+                        if (p0.get('actor_tx') + dx, p0.get('actor_ty') + dy) == (x, y):
+                            return d['frame']
+                return None
+            if 'battle_map' in g:
+                mid = map_ids.get(g['battle_map'])
+                return next((b['start'] for b in battles if b['map'] == mid), None)
+            if g.get('metric') == 'first_a_effect':
+                return next((f for f, ok in a_presses(t0f, r.frames) if ok), None)
+            return None
+
+        t0f = game_start
+        if exp.get('t0'):
+            t0f = hit(exp['t0'], game_start) or game_start
+        t0 = r.t(t0f)
         P('\n## Expected outcomes (internal: never show or hint these to the tester)\n')
         if exp.get('notes'):
             P(exp['notes'] + '\n')
-        P('| goal | window (s of play) | reached at | verdict |')
+        P(f't0 = {fmt_t(t0)} real time ({exp.get("t0") or "first map change"}).\n')
+        P('| goal | window (s) | reached at (s from t0 or ref) | verdict |')
         P('|---|---|---|---|')
-        for g, t, v in goal_rows:
-            P(f'| {g.get("what", g.get("id"))} | {g.get("early_s", 0)} to {g.get("late_s", "any")} | '
-              f'{"-" if t is None else f"{t:.0f} s"} | {v} |')
+        hits = {}
+        for g in exp.get('goals', []):
+            gid = g.get('id')
+            if g.get('metric') == 'silent_a':
+                win = g.get('window_s', 180)
+                silent = [f for f, ok in a_presses(t0f, t0f + int(win * FPS)) if not ok]
+                v = 'as expected' if len(silent) <= g.get('max', 0) else 'MISSED'
+                goal_rows.append((g, len(silent), v))
+                P(f'| {g.get("what", gid)} | first {win} s, max {g.get("max", 0)} | {len(silent)} silent A | {v} |')
+                continue
+            h = hit(g, t0f)
+            if h is not None and g.get('before') and hits.get(g['before']) is not None and h > hits[g['before']]:
+                h = None                                   # only counts before the other goal
+            hits[gid] = h
+            ref = t0
+            if g.get('after'):
+                rf = hits.get(g['after'])
+                ref = r.t(rf) if rf is not None else None
+            t = None if h is None or ref is None else r.t(h) - ref
+            if g.get('bad'):
+                v = 'ok (not seen)' if h is None else 'SIGNAL: seen'
+            elif t is None:
+                v = 'skipped (optional)' if g.get('optional') else 'NOT REACHED'
+            elif 'early_s' in g and t < g['early_s']:
+                v = 'too early'
+            elif 'late_s' in g and t > g['late_s']:
+                v = 'LATE'
+            else:
+                v = 'as expected'
+            goal_rows.append((g, t, v))
+            win = f'{g.get("early_s", 0)} to {g.get("late_s", "any")}' + (f' after {g["after"]}' if g.get('after') else '')
+            P(f'| {g.get("what", gid)} | {win} | {"-" if t is None else f"{t:.0f}"} | {v} |')
 
     # ---- debrief moments (docs/PLAYTEST.md "Debrief") ----
     # notable moments to ask about afterwards, with a neutral open question each; the internal note is for us only
