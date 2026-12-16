@@ -93,4 +93,12 @@ npcs:
   8 5 durrow down still go_durrow
 warps:
   6 11 gallow 20 6 down
+signs:
+  6 5 go_desk
+  3 4 go_ledgers
+  3 5 go_ledgers
+  10 5 go_trunk
+  10 8 go_chart
+  9 9 go_wheel
+  9 4 go_lamp
 init: go_init

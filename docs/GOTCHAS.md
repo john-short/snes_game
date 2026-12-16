@@ -623,6 +623,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   math and the Mire by its fog (milestones/towers-r1/scripts: cap.py fields by warp poke, capbt.py one forced
   fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
 
+- Art names are one namespace: `datac.ART_INDEX` is keyed by name over party and enemy Arts together, so an enemy
+  Art can't share a party Art's name (it would steal the index). The monks' heal is `Tend`, drawn with Mend's FX
+  (`battle_fx.ENEMY_FX`). Enemy Art target `ally` (5) = `BtRandomEnemyTarget` (any living enemy, itself included);
+  a heal on an undead target deals the same amount as damage (BtHeal), whoever casts it.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **`world_on` stays set during a fight from the world map** (scripts and the bots read it as "on the world"),
   so world-only NMI work must check `bt_on` too (set by StartBattle after the transition, cleared before WorldReenter): the NMI wrote `w_bank` into ch1/ch2's source bank, and the
@@ -1104,6 +1109,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Boss phase signal (onboarding B4): the first time an enemy picks from its ai2 table (half HP), BtEnemyChoose sets
+  BF_PHASE ($0100) and BtPhaseSignal plays 2 white pulses (b_flash 16), a 36-frame shudder, SFX_RUMBLE + SFX_CLASH
+  and a 40-frame beat, at the start of that round. b_flash blinks every 8 frames: keep it <= 16 (no strobe).
 - Element feedback (onboarding B0): BtElemScale sets BT_ELFX ($7E8F8E, FX RAM: battle RAM is full to $1E00) to 1
   weak / 2 resisted; BtDealDamage gives a weak hit a 14-frame flash, a 22-frame stagger and SFX_WEAK, a resisted one
   a 3-frame flash, no shake and SFX_TINK; the number is gold (OBJ palette 4) or grey (palette 5, battle_obj.py's
