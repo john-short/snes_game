@@ -1606,6 +1606,9 @@ BtVicPanel:
  jsl VwfSync              ; every row up before the count starts: VpCounts re-dirties
                           ; lines 0-1 each frame, so a trailing upload never got past them
  jsr VpShow
+ jsr BtFrame              ; the panel's map up now, alone: each tick's row redraw is a canvas clear of more
+                          ; than 48 tiles, and the NMI holds the map back behind those, so the panel stayed
+                          ; hidden for the whole count (FX review r10 P1-2)
  ; count up
  jsr VpNextInit
  lda bt_xp_sum
@@ -1622,7 +1625,6 @@ BtVicPanel:
  lsr a
  lsr a
  lsr a
- lsr a
  inc a
  clc
  adc bt_vexp
@@ -1634,7 +1636,6 @@ BtVicPanel:
 ++
  sta bt_vexp
  lda bt_gold_sum
- lsr a
  lsr a
  lsr a
  lsr a
@@ -1658,7 +1659,8 @@ BtVicPanel:
  sta bt_vgold
 +
  ; EXP, gold and all four rows drawn with no frame passing, then sent in one NMI (vwf_big): in pairs on
- ; alternate frames the rows disagreed, one Lv 42 beside Lv 41 (FX review r9 P1-3). It ticks at ~20 fps.
+ ; alternate frames the rows disagreed, one Lv 42 beside Lv 41 (FX review r9 P1-3). A tick takes ~6 frames, so
+ ; the count is 16 ticks (~1.6 s; 32 ticks ran 3.2 s, review r10).
  jsr VpCounts
  lda #0
  jsr VpNexts
@@ -2445,8 +2447,61 @@ VpLevelPage:
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
- lda #180
- jsr BtWaitOrButton
+ lda #120                 ; 2 s, or A/B (held 180 f with nothing to say so: FX review r10 P2-2)
+ jsr VpPromptWait
+ rts
+
+; BtWaitOrButton with a blinking down arrow in the panel's bottom-right cell (col 29, row 8: canvas tile 195,
+; right of any card text), put back to its canvas tile at the end.
+VP_PROMPT_TILE = VWF_TILE0 + 6*28 + 27
+VpPromptWait:
+ .ai16
+ phx
+ jsr BtSpeedScale
+ tax
+-
+ jsr BtFrame
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ bne +
+ lda bt_frame
+ and #$000F
+ bne ++
+ lda bt_frame
+ and #$0010
+ jsr VpPromptCell
+++
+ dex
+ bne -
++
+ lda #0
+ jsr VpPromptCell
+ plx
+ rts
+; A nonzero: the arrow, zero: the canvas tile
+VpPromptCell:
+ .ai16
+ tay
+ lda text_attr
+ pha
+ lda #29
+ sta t0
+ lda #VP_ROWS-1
+ sta t1
+ tya
+ beq +
+ lda #TEXT_ATTR
+ sta text_attr
+ lda #TILE_LIST_DOWN + $20
+ bra ++
++
+ lda #TEXT_ATTR | (VP_PROMPT_TILE & $FF00)
+ sta text_attr
+ lda #(VP_PROMPT_TILE & $FF) + $20
+++
+ jsl PrintChar
+ pla
+ sta text_attr
  rts
 
 ; pen y to line A, keeping vwf_x

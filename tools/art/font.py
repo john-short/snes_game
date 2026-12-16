@@ -298,7 +298,7 @@ VWF_ONLY = {
 # P poison, Z sleep, B blind, S silence; KO keeps its skull and swallow its jaws.
 VWF_BADGE = {
     'ic_poison': ['##.', '#.#', '##.', '#..', '#..'],
-    'ic_sleep': ['###', '..#', '.#.', '#..', '###'],
+    'ic_sleep': ['#####', '...#.', '..#..', '.#...', '#####'],   # 5 wide: at 3 wide the Z read as a 2 (FX review r10)
     'ic_blind': ['##.', '#.#', '##.', '#.#', '##.'],
     'ic_silence': ['.##', '#..', '.#.', '..#', '##.'],
 }
@@ -306,12 +306,13 @@ VWF_BADGE = {
 
 def badge_bits(letter):
     rows = []
+    x0 = (7 - len(letter[0])) // 2                             # centred in the block
     for y in range(7):
         b = 0x80 | 0x40 | 0x20 | 0x10 | 0x08 | 0x04 | 0x02     # 7 px block
         if 1 <= y <= 5:
             for x, c in enumerate(letter[y - 1]):
                 if c == '#':
-                    b &= ~(0x80 >> (x + 2))
+                    b &= ~(0x80 >> (x + x0))
         rows.append(b)
     return rows + [0]
 

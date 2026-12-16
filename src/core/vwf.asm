@@ -620,7 +620,7 @@ VwfNmiUpload:
  sec
  sbc vwf_lo
  inc a                   ; tiles
- cmp nmi_ptr+2           ; the cap: 160 tiles, 48 when the BG3 map went up this NMI (nmi.asm)
+ cmp nmi_ptr+2           ; the cap: 168 tiles, 56 when the BG3 map went up this NMI (nmi.asm)
  bcc +
  lda nmi_ptr+2
 +
