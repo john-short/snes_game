@@ -573,6 +573,10 @@ done:
 
 script k_wraith
   if WRAITH_DEAD -> done
+  # Mira walks down into the lantern's reach of the bell and the Abbess before they're described and she speaks
+  # (cutscene review r17: she spoke from off screen; the vault is dark, so a pan alone shows only black)
+  pose 1 sit
+  move player down4 face_down
   text "The Old Mother, the abbey's first great bell, lies cracked on her side in the vault. An old woman in grey sits against her, singing in a cracked, tiny voice."
   text "Abbess Ilse: ...No. No, don't come closer. Go back, girl. I can't hold them any longer..."
   sfx rumble
@@ -595,10 +599,10 @@ done:
 script k_abbess
   ifnot WRAITH_DEAD -> weak
   music sorrow
-  # Osk kneels in on Mira's other side
-  party osk 10 here left
-  move 10 aside_right
-  face 10 left
+  # Mira a step back off the bell's mouth, Osk a clear tile beyond her (cutscene review r14-r17: the three of
+  # them shoulder to shoulder against the bell)
+  move player down face_left
+  party osk 10 rel 2 0 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
   text "Mira[surprised]: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"

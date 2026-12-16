@@ -16,7 +16,7 @@
 # YARD_SEEN, OSK_TALKED, DRONE_BEATEN, SIG_SEEN, HOIST1, HOIST2, CODE2,
 # SIGNAL_DONE, MERIDIAN_SEEN, KEEP_SEEN, VASH_BEATEN, GRATE_OPEN, HOB_FREED, HOB_W1, HOB_W2,
 # ARGUS_BROKEN, ARGUS_BEATEN, CH5_END. Side and talk (r2): K_NEST, KESTREL_LOG (the
-# Kestrel crew quest: read by later chapters), CAMP2, CAMP3, TALK_WALLS, TALK_TOWER. YM_A/B/C: yard bark cycle.
+# Kestrel crew quest: read by later chapters), CAMP2, CAMP3, TALK_WALLS, TALK_TOWER. YM_A/B/C: yard bark cycle. BEAM_SEEN, BM_A, BEAM_HIT: beam catch once in full.
 #
 # Actor numbers: spawned actors use 10 and up on every Ch5 map (no Ch5 map has
 # more than six NPCs and chests together).
@@ -486,18 +486,35 @@ done:
 
 script f5_beam
   # field/beam.asm runs this when the Argus's beam catches the player out of shadow
+  # the whole beat (bell, marine, Tamsin's advice) the first time only; after that a short bark, in a cycle, and
+  # straight into the fight (cutscene review r17: it replayed in full on all 17 catches of a run)
   if ARGUS_BROKEN -> broken
   flash
   sfx bell
-  text "The beam stops dead on them. Up on the wall a bell starts to clang."
+  if BEAM_SEEN -> again
+  setflag BEAM_SEEN
+  text "The beam stops dead on her. Up on the wall a bell starts to clang."
   text "Marine: There! In the light! Lieutenant, is that you?"
   battle fort3
   text "Tamsin: Into the shadows when it comes round. Behind the crates, under the guns. It can't see through iron."
+  end
+again:
+  if BM_A -> again2
+  setflag BM_A
+  text "Marine: In the light! There!"
+  battle fort3
+  end
+again2:
+  clrflag BM_A
+  text "The bell clangs on the wall."
+  battle fort3
   end
 broken:
   flash
   sfx hit
   shake 10
+  if BEAM_HIT -> hit2
+  setflag BEAM_HIT
   text "The broken beam hits her like a wave over a sea wall, white and roaring, and she goes down on the stones."
   cast tamsin
   emote tamsin excl 40
@@ -505,6 +522,10 @@ broken:
   uncast
   warp fort_yard 2 16 down
   uncast
+  end
+hit2:
+  text "The beam throws her back across the stones."
+  warp fort_yard 2 16 down
   end
 
 script f5_yard_marine
@@ -750,6 +771,10 @@ camp3:
   text "Tamsin[sad]: I know that now. ...I'd like to hear him say it again. Even if it is a threat."
   goto rest
 plain:
+  # after the first rest here: just the rest itself (cutscene review r17: the full description replayed at every
+  # use, five times a run)
+  if BUNK_RESTED -> quick
+  setflag BUNK_RESTED
   # a plain rest: whoever is with Mira sits down round the bunk for the rest line (cutscene review r14: the
   # line says "their feet" while Mira stood alone)
   ifnot TAMSIN_JOINED -> rest
@@ -772,6 +797,11 @@ rest:
   heal
   sfx heal
   text "A few minutes off their feet. Wounds are bound and breath comes back."
+  goto rsave
+quick:
+  heal
+  sfx heal
+rsave:
   ask "Record your journey?"
   choice -> no
   save

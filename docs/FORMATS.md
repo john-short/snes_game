@@ -225,11 +225,13 @@ match gets a closing token 0. lzr.pack caches by content hash in build/lzr_cache
 `painted.POSES` maps a picture to its wind-up and thrust pictures (drawn at the base's scale, `scaled_as`).
 enemy_gfx crops the three to one shared box, appends the poses to the gfx order after every base picture
 (own `EnemyGfxTable` rows, base palette) and writes `EnemyPoseTable` (2 bytes per picture: wind-up id, thrust id;
-0 = no poses) after `EnemyGfxTable`. `BtPlacePoses` LZR-loads the pose tiles right after the base picture's
-(the formation's 384-tile budget counts them) and keeps the first tiles in `BT_POSE1`/`BT_POSE2` (`$7E9800`/
-`$7E9840`, per enemy slot). `BtEnemyPose` (A = 0 idle, 1 wind-up, 2 thrust) rewrites the enemy's BG1 shadow cells
+0 = no poses) after `EnemyGfxTable`. A pose reuses its base picture's tiles (and the earlier pose's): its own
+LZR stream holds only its new tiles, and its map counts from the base picture's first tile. `BtPlacePoses` loads
+the new tiles right after the base picture's (the formation's 384-tile budget counts them) and keeps the base's
+first tile in `BT_POSE1`/`BT_POSE2` (`$7E9800`/`$7E9840`, per enemy slot; 0 = no poses). `BtEnemyPose` (A = 0 idle, 1 wind-up, 2 thrust) rewrites the enemy's BG1 shadow cells
 from that pose's map (empty cells cleared only where this enemy's palette was) and queues the 2 KB map upload.
-`BtEnemyLunge` shows 1 at the coil and 2 at the thrust (bosses), `BtEnemyBack` returns to 0. Only Corvane has poses.
+`BtEnemyLunge` shows 1 at the coil and 2 at the thrust (bosses), `BtEnemyBack` holds the strike 6 frames, eases back 3 px a frame and returns to 0 within 10 px of home. An enemy
+that shares scanlines (the Warden arms) acts in place: wind-up, strike, then idle. Poses: Corvane and the four arms.
 
 ### Key zones (multi-sampled instruments)
 

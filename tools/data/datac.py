@@ -410,6 +410,9 @@ def main():
     L.append('FormationTable:')
     for i, fm in enumerate(EN.FORMATIONS):
         pos = fm.get('pos') or layout(fm, arts_info, arts_masks)
+        if fm.get('bottom'):      # the Warden arms' mantle pieces must meet on one row whatever each picture's height
+            arts_ = [EN.ENEMIES[EN.ENEMY_IDS[n]]['art'] for n in fm['enemies']]
+            pos = [(x, fm['bottom'] - arts_info[a][1]) for (x, _), a in zip(pos, arts_)]
         rec = bytearray(16)
         rec[0] = len(fm['enemies'])
         rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0) | (4 if fm.get('m7') == 'clock' else 0)

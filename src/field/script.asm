@@ -1726,6 +1726,21 @@ TextWaitConfirm:
  A8
  lda #1
  sta bg3_dirty
+ ; the arrow's removal reaches VRAM before anything clears the canvas: with the box map held back a frame by the
+ ; NMI budget, the next page's cleared canvas showed under the old arrow, an empty page waiting for a press
+ ; (cutscene review r17: 14 such frames). At most 3 frames.
+ lda #3
+ pha                     ; frame counter on the stack (ScriptFrame uses the temporaries)
+-
+ jsl ScriptFrame
+ lda bg3_dirty
+ beq +
+ lda 1,s
+ dec a
+ sta 1,s
+ bne -
++
+ pla
  plp
  rtl
 

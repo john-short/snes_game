@@ -1345,6 +1345,22 @@ What changed and why: docs/ECONOMY.md.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
+
+## Sprite review r8 fixes (milestones/sprites-r8 + Ch8 art r25, Dec 16)
+- P1: each Warden arm acts with drawn poses inside its own columns (painted_ch8 `_warden_arm(kind, pose)`): the
+  wheel turns and its piston drives, the claw rears and rakes, the hook swings back and up, the sword tilts back
+  and cuts. Pose tiles reuse the base picture's (enemy_gfx), so the four arms and their eight poses fit in 298
+  tiles. warden_arms `bottom=18` makes datac align every picture's bottom row (the Blade Arm had floated a tile
+  after PR 220).
+- P1: a hit hero is knocked back 6 px and eases home over the 16-frame hurt (`BtDrawMember`, b_hit / 2).
+- P1: the Hoarfrost stays seated until it rises (no turn that stood it on the chair), its seated frame shows the
+  hood, ice hands on the armrests and the lantern, and it steps off the chair while "rises out of the chair" shows
+  (`walk 10 down1`).
+- P2: Corvane holds the thrust 6 frames and eases back 3 px a frame (`BtEnemyBack` for posed enemies). Tamsin fires
+  from her own place (no dash: every dash crossed Mira; `BT_SHOOT_X` removed).
+- P2: the sung Orla's face is painted in colours the verses don't touch (cream, pale gold, a brass edge), with
+  2-pixel lids and a small round mouth; no hair strands over it and no dark seams on the robe (r25: blood drips).
+
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
   the line is drawn first in OAM (`BtDrawSprites`), so runners pass over the heroes instead of merging with them.
@@ -2222,6 +2238,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r17 (review r17 7.2/10 fixes, milestones/cutscene-r17, Dec 16)
+- Play-once guards: the Argus beam catch plays in full the first time only (BEAM_SEEN), then a short bark in a
+  cycle (BM_A) and straight into the fight; the broken beam's knock-back the same (BEAM_HIT). Rest points: Tamsin's
+  bunk (BUNK_RESTED) and the Gale stove (STOVE_USED) give their description once, then just heal and the save
+  prompt.
+- Narrated beats: the Interlude Tidewife's line now matches where she sits; ep_hask's three sit in a row at the
+  water (`flood 24`); Fenwick has a sit pose (emotes.NPC_POSE_SHEETS); Hob steps up to the lamp (arms up) for the
+  wick in his memory; ep_night's tower lines play on black, not over the empty dock the vista hands back to.
+- Bell vault: Mira walks down into the lantern's reach of the bell before the Abbess is described and speaks (dark
+  map: a pan alone shows black); after the fight Mira steps back off the bell's mouth and Osk stands a tile beyond.
+- Empty page under the arrow: TextWaitConfirm now waits (max 3 frames) for the arrow's removal to reach VRAM, so a
+  budget-held box map no longer shows the next page's cleared canvas under the old arrow.
 
 ## Cutscene staging r16 (review r16 7.3/10 fixes, milestones/cutscene-r16, Dec 16)
 - Narrated actions now acted with the existing poses and moves: Osk crouches (kneel) on the Mawline's west bank
