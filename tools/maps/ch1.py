@@ -542,6 +542,19 @@ def cave_dress(m, rnd, props):
         scatter(m, rnd, [t], n, 1, 1, m.w - 2, m.h - 2, on=('floor', 'floor2'))
 
 
+PROP_LINES = {'junk': 'g_junk', 'boulder': 'g_boulder', 'stalagmite': 'g_spire'}
+
+
+def prop_lines(m):
+    """Odd-looking cave props answer A (playtest p02b: a crushed lantern read as a 'flashing triangle', the
+    round stones as 'big water droplets', and neither said anything)."""
+    for y in range(m.h):
+        for x in range(m.w):
+            sc = PROP_LINES.get(m.get(x, y))
+            if sc:
+                m.sign(x, y, sc)
+
+
 def gull_cave():
     rnd = random.Random(5)
     # 1: entrance from the lighthouse crack, tide pools
@@ -604,6 +617,7 @@ def gull_cave():
             m.sign(x, y, 'g_wreck')
     m.set(11, 10, 'oilcan')
     m.sign(11, 10, 'g_oilcan')
+    prop_lines(m)
     floor_blocks(m, 1)
     m.write()
     # 2: the gull roost: a long chamber with a bridge over the pool
@@ -642,6 +656,7 @@ def gull_cave():
     m.set(40, 3, 'sluice')
     m.sign(40, 3, 'g_sluice')
     m.init = 'g2_init'
+    prop_lines(m)
     floor_blocks(m, 2)
     m.write()
     # 3: approach to the Hermit King's den
@@ -666,6 +681,7 @@ def gull_cave():
     m.chest(24, 8, 'tonic', 3)
     m.set(22, 4, 'stones'); m.npc(22, 4, 'lantern', 'down', 'still', 'g_shrine')      # top of the depths
     m.set(22, 27, 'stones'); m.npc(22, 27, 'lantern', 'down', 'still', 'g_shrine')    # last light before the den
+    prop_lines(m)
     floor_blocks(m, 3)
     m.write()
     # boss den and the way out to the dry seabed

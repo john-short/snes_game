@@ -936,6 +936,33 @@ BattleExitToField:
  plp
  rtl
 
+; Script op `checkpoint`: the checkpoint is taken now, at the player's own cell (a lever turned mid-map must
+; survive a game over: playtest p02b lost the drained sluice to "Try Again").
+CheckpointHere:
+ php
+ AI16
+ lda warp_x
+ pha
+ lda warp_y
+ pha
+ lda warp_dir
+ pha
+ lda actor_tx
+ sta warp_x
+ lda actor_ty
+ sta warp_y
+ lda actor_dir
+ sta warp_dir
+ jsr CheckpointSave
+ pla
+ sta warp_dir
+ pla
+ sta warp_y
+ pla
+ sta warp_x
+ plp
+ rtl
+
 ; Remember the game state as the player enters a map, so that "Try Again"
 ; on the game-over screen can restart from this map's entrance.
 CheckpointSave:
