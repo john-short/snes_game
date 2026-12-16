@@ -419,21 +419,26 @@ PlayerControl:
  ldx #0
  lda actor_move
  beq @idle
- ; continuing a step: run with B
- lda #2
- sta actor_speed
- lda pad_held
- and #PAD_B
- beq +
- lda #4
- sta actor_speed
+ ; continuing a step: walk or run (B) at this frame's speed
+ jsr PlayerSpeed
+ ; A pressed in the second half of a step counts when the step ends
+ lda actor_move
+ cmp #A_BUF_PX + 1
+ bcs +
+ lda pad_pressed
+ and #PAD_A
+ tsb a_buf
 +
+ ldx #0
  jsl ActorStep
  bcc @done
  jsl PlayerArrived
  ; keep walking smoothly if a direction is still held
  lda warp_pending
- bne @done
+ beq +
+ stz a_buf               ; a press buffered into a doorway is not for the next room
+ bra @done
++
  bra @idle2
 @idle:
  lda #1
@@ -446,7 +451,10 @@ PlayerControl:
  bcs @done
  lda pad_pressed
  and #PAD_A
+ ora a_buf
  beq @nointeract
+ stz a_buf
+ stz bump_dir
  jsl PlayerInteract
  bra @done
 @nointeract:
@@ -499,19 +507,15 @@ PlayerControl:
  bra @done
 @nodir:
  stz walk_hold
+ stz bump_dir
  bra @done
 @go:
+ sta t6                  ; the direction (ActorTryMove clobbers t0/t1)
  jsl ActorTryMove
  bcs @bump
+ stz bump_dir
  ; first frame of the step
- lda #2
- sta actor_speed
- lda pad_held
- and #PAD_B
- beq +
- lda #4
- sta actor_speed
-+
+ jsr PlayerSpeed
  jsl FollowStep          ; the follower takes the cell just left (sight.asm)
  ldx #0
  jsl ActorStep
@@ -519,8 +523,75 @@ PlayerControl:
  plp
  rtl
 @bump:
+ ; walking into something: one soft knock per bump (not every frame held), and
+ ; Mira walks in place against it, so a press never goes unanswered
+ lda t6
+ inc a
+ cmp bump_dir
+ beq +
+ sta bump_dir
+ lda #SFX_BUMP
+ ldx #0
+ jsl SpcSfx
++
+ ldx #0
+ inc actor_anim
+ lda #1
+ sta actor_move          ; ActorSetFrame shows a walk pose only while moving
+ jsr ActorSetFrame
+ stz actor_move
  plp
  rtl
+
+; This frame's step for the player (and the follower, which keeps pace): walk WalkTab
+; (1,1,2 = 12 frames a cell), run with B RunTab (2,3 = about 6). Constants so a
+; playtest can try another feel: WalkTab .db 1 is 16 frames a cell, .db 2 the old 8.
+WALK_N = 3
+RUN_N = 2
+A_BUF_PX = 8                ; an A press with this many px of the step left (or fewer) is kept
+WalkTab: .db 1, 1, 2
+RunTab:  .db 2, 3
+PlayerSpeed:
+ .ai16
+ lda walk_ph
+ inc a
+ cmp #6                      ; a multiple of WALK_N and RUN_N
+ bcc +
+ lda #0
++
+ sta walk_ph
+ lda pad_held
+ and #PAD_B
+ bne @run
+ lda walk_ph
+-
+ cmp #WALK_N
+ bcc +
+ sbc #WALK_N
+ bra -
++
+ tax
+ lda.l WalkTab,x
+ bra @set
+@run:
+ lda walk_ph
+-
+ cmp #RUN_N
+ bcc +
+ sbc #RUN_N
+ bra -
++
+ tax
+ lda.l RunTab,x
+@set:
+ and #$00FF
+ sta actor_speed
+ ldx follow_slot
+ beq +
+ sta actor_speed,x
++
+ ldx #0
+ rts
 
 ; Sliding ice: if the player stands on an MT_ICE cell and the next cell in
 ; the facing direction is free, start another step that way (fast, input

@@ -13,6 +13,7 @@ TEXT_H = 8
 RunScript:
  php
  AI16
+ stz a_buf               ; a buffered A press (PlayerControl) is spent
  pha
  lda field_mode
  beq +
