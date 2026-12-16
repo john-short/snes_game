@@ -65,7 +65,7 @@ def make_enemy(name):
     s = EN.stats(e)
     return Unit(name=name, hero=False, hp=s['hp'], mhp=s['hp'], atk=s['atk'], df=s['df'], mag=s['mag'],
                 res=s['res'], agi=s['agi'], luck=4, xp=s['xp'], gold=s['gold'], ai=e['ai'], ai2=e['ai2'],
-                weak=e['weak'], resist=e['resist'])
+                weak=e['weak'], resist=e['resist'], undead=e['undead'])
 
 
 def rnd_dmg(r, d):
@@ -157,7 +157,7 @@ def battle(r, party, foes, tonics):
                     t.hp -= phys(r, u, t)
                 else:
                     nm, kind, power, elem, tgt, st = EART_BY_NAME[act]
-                    tg = heroes if tgt == 'all' else ([u] if tgt == 'self' else [t])
+                    tg = heroes if tgt == 'all' else ([u] if tgt in ('self', 'ally') else [t])
                     for x in tg:
                         if kind == 'phys':
                             x.hp -= phys(r, u, x, power, elem)
@@ -167,7 +167,10 @@ def battle(r, party, foes, tonics):
                             x.buffed = True
                             x.atk += x.atk // 2
                         elif kind == 'heal':
-                            x.hp = min(x.mhp, x.hp + power)
+                            if getattr(x, 'undead', False):
+                                x.hp -= power       # undead burn on healing (BtHeal)
+                            else:
+                                x.hp = min(x.mhp, x.hp + power)
                         if st != '-' and kind != 'heal' and r.randrange(3) == 0:
                             x.status.add(st)
             for x in party + foes:
