@@ -361,3 +361,5 @@ FX_SING1 = 11                        ; the Warden's song: verses 1-4 (11-14)
 FX_STOP = 15                         ; RULE_STOP: the first enemy's clock stops
 ART_SPARK = 12                       ; gamedata.ARTS index (a fire bomb item plays Spark's effect)
 BT_BG1MAP = $7E6800                  ; 32x32 BG1 tilemap shadow (2 KB; after mt_tiles, which ends at $7E6200)
+BT_POSE1 = $7E9800                   ; per enemy slot (x = slot*2): first VRAM tile of its wind-up pose (0 = no poses)
+BT_POSE2 = $7E9840                   ; ... and of its thrust pose (BtPlacePoses, BtEnemyPose; sprite review r7)

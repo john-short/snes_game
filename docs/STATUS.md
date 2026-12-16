@@ -1326,8 +1326,10 @@ What changed and why: docs/ECONOMY.md.
   columns, leaving a gap between arms. The sung Orla's dial hands hang behind her body and her two cables run from
   the dial's sides to the wrist clamps (hands and head cables read as spokes through her face); her chest has no
   cold grey chevron.
-- Open: Corvane drawn wind-up/thrust frames (needs a mid-battle enemy tile swap), Pendulum S-curve on the arms and
-  the Warden face pose (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
+- P1: Corvane has drawn attack frames: a wind-up (leaning back, sword raised over his shoulder) and a lunge (arm and
+  blade at full stretch), swapped in during his coil and thrust (painted.POSES, `BtEnemyPose`; FORMATS.md "Enemy
+  attack poses").
+- Open: the Warden face pose and Orla's '+' sparkles (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 

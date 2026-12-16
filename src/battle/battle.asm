@@ -389,6 +389,7 @@ BtLoadEnemies:
  tyx
  jsr BtSetupEnemy
  jsr BtPlaceEnemyGfx
+ jsr BtPlacePoses
  lda bt_temp+4
  inc a
  inc a
@@ -712,6 +713,228 @@ BtPlaceEnemyGfx:
  dec t5
  bne @row
  plx
+ rts
+
+;
+; Attack poses (sprite review r7 P1-2, painted.POSES): a picture with an EnemyPoseTable row also loads its
+; wind-up and thrust pictures' tiles after its own (screen off). They share its box, so a pose is a swap of
+; the enemy's cells in the BG1 map (BtEnemyPose), uploaded in the next vblank.
+;
+; X = slot*2 (after BtPlaceEnemyGfx). Keeps X.
+BtPlacePoses:
+ .ai16
+ lda #0
+ sta.l BT_POSE1,x
+ sta.l BT_POSE2,x
+ lda b_gfx,x
+ asl a
+ tay
+ phx
+ tyx
+ lda.l EnemyPoseTable,x
+ plx
+ and #$00FF
+ bne +
+ rts
++
+ ; a slot earlier in this formation with the same picture already loaded them
+ ldy #SLOT_ENEMY*2
+-
+ sty t0
+ cpx t0
+ beq @load
+ lda b_gfx,y
+ cmp b_gfx,x
+ bne @nx
+ phx
+ tyx
+ lda.l BT_POSE1,x
+ pha
+ lda.l BT_POSE2,x
+ plx
+ sta.l BT_POSE2,x
+ pla
+ sta.l BT_POSE1,x
+ rts
+@nx:
+ iny
+ iny
+ bra -
+@load:
+ phx
+ lda b_gfx,x
+ asl a
+ tax
+ lda.l EnemyPoseTable,x  ; wind id (lo), thrust id (hi)
+ pha
+ and #$00FF
+ jsr @one
+ tay                     ; that pose's first tile
+ lda 3,s
+ tax
+ tya
+ sta.l BT_POSE1,x
+ pla
+ xba
+ and #$00FF
+ jsr @one
+ plx
+ sta.l BT_POSE2,x
+ rts
+; A = picture id: LZR-upload its tiles at bt_temp+2, advance it; A = the first tile
+@one:
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l EnemyGfxTable,x
+ sta ptr0
+ lda.l EnemyGfxTable+2,x
+ and #$00FF
+ sta ptr0+2
+ lda.l EnemyGfxTable+3,x
+ sta t0
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc bt_temp+2
+ pha                     ; next free tile after it
+ lda bt_temp+2
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #VRAM_BG12_TILES
+ jsl LzrUpload
+ lda bt_temp+2
+ tax
+ pla
+ sta bt_temp+2
+ txa
+ rts
+
+; Show pose A (0 idle, 1 wind-up, 2 thrust) of enemy X: rewrite its cells of the BG1 shadow from that
+; picture's map and queue the upload. Does nothing for a picture without poses. Keeps X and Y.
+BtEnemyPose:
+ .ai16
+ phy
+ phx
+ sta t1
+ lda.l BT_POSE1,x
+ bne +
+ plx
+ ply
+ rts
++
+ lda b_gfx,x
+ sta t2                  ; picture id
+ lda b_tile,x
+ sta t3                  ; its first tile
+ lda t1
+ beq @have
+ lda b_gfx,x
+ asl a
+ tay
+ lda t1
+ cmp #1
+ bne @thrust
+ lda.l BT_POSE1,x
+ sta t3
+ tyx
+ lda.l EnemyPoseTable,x
+ bra @id
+@thrust:
+ lda.l BT_POSE2,x
+ sta t3
+ tyx
+ lda.l EnemyPoseTable,x
+ xba
+@id:
+ and #$00FF
+ sta t2
+ lda 1,s
+ tax
+@have:
+ ; palette (slot - SLOT_ENEMY + 1) << 10 | tile | priority
+ txa
+ lsr a
+ sec
+ sbc #SLOT_ENEMY-1
+ xba
+ asl a
+ asl a
+ ora t3
+ ora #$2000
+ sta t7
+ lda t2
+ asl a
+ asl a
+ asl a
+ asl a
+ tay
+ phx
+ tyx
+ lda.l EnemyGfxTable+10,x
+ sta ptr1
+ lda.l EnemyGfxTable+12,x
+ and #$00FF
+ sta ptr1+2
+ plx
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc b_tx,x
+ asl a
+ sta t3                  ; shadow offset of the box's top row
+ lda b_w,x
+ sta t4
+ lda b_h,x
+ sta t5
+ ldy #0
+@row:
+ ldx t3
+ lda t4
+ sta t2
+@col:
+ lda [ptr1],y
+ cmp #$FFFF
+ bne +
+ lda.l BT_BG1MAP,x       ; an empty cell of this pose: clear it if this enemy filled it (palette bits),
+ eor t7                  ; keep a neighbour's
+ and #$1C00
+ bne ++
+ lda #0
+ sta.l BT_BG1MAP,x
+ bra ++
++
+ clc
+ adc t7
+ sta.l BT_BG1MAP,x
+++
+ iny
+ iny
+ inx
+ inx
+ dec t2
+ bne @col
+ lda t3
+ clc
+ adc #64
+ sta t3
+ dec t5
+ bne @row
+ jsr BtQueueBg1
+ plx
+ ply
  rts
 
 ; Upload the BG1 shadow (screen off).

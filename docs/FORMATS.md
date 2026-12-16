@@ -221,6 +221,16 @@ a nibble of 15 adds the following bytes, 255 = another follows), the literals, t
 an offset word (1-65535 back) and the match. A chunk ends right after a sequence's literals; one that ends on a
 match gets a closing token 0. lzr.pack caches by content hash in build/lzr_cache/.
 
+### Enemy attack poses (sprite review r7)
+`painted.POSES` maps a picture to its wind-up and thrust pictures (drawn at the base's scale, `scaled_as`).
+enemy_gfx crops the three to one shared box, appends the poses to the gfx order after every base picture
+(own `EnemyGfxTable` rows, base palette) and writes `EnemyPoseTable` (2 bytes per picture: wind-up id, thrust id;
+0 = no poses) after `EnemyGfxTable`. `BtPlacePoses` LZR-loads the pose tiles right after the base picture's
+(the formation's 384-tile budget counts them) and keeps the first tiles in `BT_POSE1`/`BT_POSE2` (`$7E9800`/
+`$7E9840`, per enemy slot). `BtEnemyPose` (A = 0 idle, 1 wind-up, 2 thrust) rewrites the enemy's BG1 shadow cells
+from that pose's map (empty cells cleared only where this enemy's palette was) and queues the 2 KB map upload.
+`BtEnemyLunge` shows 1 at the coil and 2 at the thrust (bosses), `BtEnemyBack` returns to 0. Only Corvane has poses.
+
 ### Key zones (multi-sampled instruments)
 
 `mml.ZONES` maps an instrument name to recorded zones: `'flute': [('flute_lo', 63), ('flute', 72), ('flute_hi', None)]`
