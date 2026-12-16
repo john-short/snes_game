@@ -166,8 +166,18 @@ python3 tools/playtest/make_scenario.py p01 --commit d2b99615 --stop map:gull_1 
              {"id": "g2", "what": "leaves the house", "map": "brindle", "late_s": 420},
              {"id": "g3", "what": "stands at the stair head", "tile": ["tolle_2f", 12, 5]}]}
   ```
-  Times are real seconds of play (from the first map change on a power-on). The report marks each goal
-  as expected, too early, LATE or NOT REACHED. Both directions matter: too early can mean the game gave it away.
+  Goal kinds: `flag`, `map`, `tile` [map,x,y] (stands there), `talk` [map,x,y] (a text box opens while facing
+  that cell: NPCs, chests, shrines, props), `battle_map` NAME (a fight starts there), and `metric`:
+  `first_a_effect` (first A press in free roam that something answers) or `silent_a` (count of A presses in free
+  roam that nothing answers within 40 frames, over `window_s`, pass if at most `max`).
+  Modifiers: `after: <id>` (time measured from that goal instead of t0), `before: <id>` (only counts if hit
+  before that goal), `bad: true` (hitting it is a failure signal, e.g. a fallback hint fired), `optional: true`
+  (not reaching it is fine), `early_s` / `late_s` (the window). Order matters: `after`/`before` refer to goals
+  listed earlier. Top-level `"t0": {goal}` sets time zero (e.g. `{"flag": "F_WOKE"}` = first control); without
+  it t0 is the first map change.
+  The report marks each goal as expected, too early, LATE, NOT REACHED, skipped (optional), or SIGNAL/ok for
+  `bad` goals. Both directions matter: too early can mean the game gave it away. A real example:
+  `/mnt/project-files/playtest/scenarios/p01/expect.json`.
 
 - With no `--state`/`--prep` the scenario is a power-on (title screen -> new game).
 - A start state is snes9x's own (`Emulator.save_state()`), so anything our bots reach (`tools/emu/play_ch*.py`,
