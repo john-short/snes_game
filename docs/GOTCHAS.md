@@ -1200,3 +1200,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Script `wait N` takes one byte: `wait 330` waits 74 frames. Chain waits for anything over 255 (Ch8 art r19).
 - A mock A/B of a sprite over a still map render can disagree with the game: the copper hour hand won 3/3 on the
   dark map render and lost 0/3 in game over the lit dial. Judge the real capture before shipping.
+
+- Dark amber reads olive/khaki when INIDISP dims it (the Deep Clock's fade): shift the colours toward red as the
+  brightness falls (util.asm FadeEmber) and touch only the colours you mean to: warming whole palettes made the
+  walls' dithered greys show a red checker.

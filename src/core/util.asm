@@ -372,12 +372,13 @@ FadeOut:
 -
  sta inidisp_shadow
  pha
- lda clk_bsv             ; the Deep Clock's lit dial (clockfx HandBloom) fades slowly: 64 frames, not 30
- bne +                   ; (Ch8 art r19/r20); clk_bsv is 0 off the heart and until the hands strike
+ lda clk_bsv             ; the Deep Clock's lit dial (clockfx HandBloom) fades slowly: 96 frames, not 30
+ bne +                   ; (Ch8 art r19-r21); clk_bsv is 0 off the heart and until the hands strike
  lda #2
  bra ++
 +
- lda #4
+ jsr FadeEmber
+ lda #6
 ++
  jsl WaitFrames
  pla
@@ -388,6 +389,56 @@ FadeOut:
  jsl WaitFrame
  plp
  rtl
+
+; Ch8 art r21 (the lit dial's fade passed through olive-khaki: dark amber reads olive): each step of the Deep Clock's
+; slow fade takes one off the green and blue every second step of the dial's bloom colours, so the gold cools to ember brown as it
+; darkens. Called from FadeOut (A8).
+FadeEmber:
+ lda inidisp_shadow       ; every second step (one a step went rust red by half way)
+ lsr a
+ bcs +
+ rts
++
+ php
+ AI16
+ ldy #0                   ; only the bloom's colours (clockfx BloomTab): the walls' dithered greys showed a
+-                         ; red checker when the whole of palettes 6-7 warmed (r21 A/B)
+ tyx
+ lda.l BloomTab,x
+ and #$00FF
+ asl a
+ tax
+ lda pal_buf,x
+ sta t0
+ and #$03E0               ; green
+ beq +
+ sec
+ sbc #$0020
++
+ sta t1
+ lda t0
+ and #$7C00               ; blue
+ beq +
+ sec
+ sbc #$0400
++
+ ora t1
+ sta t1
+ lda t0
+ and #$001F
+ ora t1
+ sta pal_buf,x
+ iny
+ iny
+ iny
+ iny
+ cpy #BLOOM_N * 4
+ bne -
+ A8
+ lda #1
+ sta pal_dirty
+ plp
+ rts
 
 ; Upload `t0` bytes from 24-bit [ptr0] to VRAM word address in A, during forced
 ; blank (immediate DMA, no queue). Caller must ensure the screen is off.

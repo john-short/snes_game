@@ -241,8 +241,8 @@ ClockFrame:
 ; painted without them. The minute hand leans clk_ha degrees left of XII (negative: right; 30 = XI), the hour
 ; hand clk_hh (10 at rest). They move in beats (r15: "one glide, no Tick, no Tock"): a quick ease-out to the new
 ; place with an overshoot and settle (BeatCurve: a two-frame snap, art r16 "Tick eases, Tock snaps"), then a hold. Where they want to be comes from the
-; ending's flags: none XI/10, CK_TICK 15/5, CK_TOCK XII/0, CK_RUN on from XII a minute (6 degrees) every
-; RUN_PERIOD frames, the hour hand two degrees a minute ("And the Deep Clock turns": it keeps going). Each
+; ending's flags (art r21): none 42/15, CK_TICK 27/15, CK_TOCK XII/15, CK_RUN on from XII a minute (6 degrees) every
+; RUN_PERIOD frames, the hour hand three degrees a minute to XII ("And the Deep Clock turns": it keeps going). Each
 ; landing sparks a glint just past the minute hand's tip; Tock and each minute of the run also light the dial gold
 ; from the hub out (HandBloom, art r18). The XII lamp stands far enough right (ts_clock STAND_FEET[0]) that the hand never crosses it.
 ; Drawn from the hub (world HAND_HX, HAND_HY): the minute hand first (in front), up in 8-row segments (HandTab),
@@ -254,6 +254,12 @@ HAND_HX = 264
 HAND_HY = 296
 HOUR_TILE = 177               ; OBJ tiles 177-223: the hour strips (HOUR_NK sets of HOUR_ROWS * 3), 2 glints
 RUN_PERIOD = 40
+; art r21 (two hands at XII read as one shape for six rounds of styling): the hands never share an axis. The minute
+; hand starts at 42 (seven minutes to), Tick takes it to 27, Tock to XII past the hour hand, which rests at 15 and
+; only reaches XII on the last minute of the run, as the dial blooms.
+MIN_REST = 42
+MIN_TICK = 27
+HOUR_REST = 15
 RUN_BEATS = 5                 ; XII -> I (art r16: Orla stands clear of that path, 19,15)
 BEAT_LEN = 4
 BEAT_LAND = 2                 ; the frame the beat reaches its mark (the overshoot follows)
@@ -265,9 +271,9 @@ HandFrame:
  lda map_id
  cmp #MAP_CLOCK_HEART
  beq +
- lda #30
+ lda #MIN_REST
  sta clk_ha
- lda #10
+ lda #HOUR_REST
  sta clk_hh
  stz clk_bt
  stz clk_gl
@@ -316,30 +322,29 @@ HandFrame:
  eor #$FFFF
  inc a
  sta t3
- lda clk_rb                 ; hour: -2 * beats (art r16: the hour hand turns too, visibly)
- asl a
+ lda clk_rb                 ; hour: HOUR_REST - 3 * beats, at XII on the last minute (art r21); past it
+ asl a                      ; the clamp holds it at XII
+ adc clk_rb
  eor #$FFFF
- inc a
+ sec
+ adc #HOUR_REST
  sta t4
  bra @want
 @norun:
- lda #30
+ lda #MIN_REST
  sta t3
- lda #10
+ lda #HOUR_REST             ; the hour hand stays at rest through Tick and Tock (the minute hand passes it)
  sta t4
  lda #F_CK_TICK
  jsl TestFlag
  beq +
- lda #15
+ lda #MIN_TICK
  sta t3
- lda #5
- sta t4
 +
  lda #F_CK_TOCK
  jsl TestFlag
  beq @want
  stz t3
- stz t4
 @want:
  lda clk_bt
  bne @beat
@@ -558,9 +563,9 @@ HandFrame:
 ; further out 4 frames behind it (BL_HIST keeps the hub's level for the last 16 frames, every second one). Tock lights it
 ; halfway (BLOOM_TOCK), each minute of the run sends a pulse out (BLOOM_PULSE over the level), the last minute
 ; lights it whole (16), and it stays lit through the fade. Colours are saved (BL_SNAP) when the bloom starts.
-BLOOM_TICK = 3
-BLOOM_TOCK = 7
-BLOOM_PULSE = 9
+BLOOM_TICK = 2                ; art r21: the beats stay dim, pulses fall back, so the last minute's bloom is the
+BLOOM_TOCK = 4                ; first big sustained light (r20's stepping beats lit the dial ~80% before it)
+BLOOM_PULSE = 6
 BLOOM_HOLD = 11               ; the hold breathes between this and 16 after the last minute's full flash
 HOLD_FLASH = 40              ; frames of full light before it settles to BLOOM_HOLD
 BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
@@ -619,14 +624,9 @@ BloomBeat:
  sta clk_rise
  rts
 +
- inc clk_bl                 ; a minute of the run (art r20: "the turn beats only flicker"): the dial steps up a
- lda clk_bl                 ; little each minute and a big pulse runs out from the hub
+ lda clk_bl                 ; a minute of the run: a pulse runs out from the hub and falls back
  clc
  adc #BLOOM_PULSE
- cmp #17
- bcc +
- lda #16
-+
  sta clk_lv
  rts
 
