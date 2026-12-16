@@ -2219,6 +2219,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r17 (review r17 7.2/10 fixes, milestones/cutscene-r17, Dec 16)
+- Play-once guards: the Argus beam catch plays in full the first time only (BEAM_SEEN), then a short bark in a
+  cycle (BM_A) and straight into the fight; the broken beam's knock-back the same (BEAM_HIT). Rest points: Tamsin's
+  bunk (BUNK_RESTED) and the Gale stove (STOVE_USED) give their description once, then just heal and the save
+  prompt.
+- Narrated beats: the Interlude Tidewife's line now matches where she sits; ep_hask's three sit in a row at the
+  water (`flood 24`); Fenwick has a sit pose (emotes.NPC_POSE_SHEETS); Hob steps up to the lamp (arms up) for the
+  wick in his memory; ep_night's tower lines play on black, not over the empty dock the vista hands back to.
+- Bell vault: Mira walks down into the lantern's reach of the bell before the Abbess is described and speaks (dark
+  map: a pan alone shows black); after the fight Mira steps back off the bell's mouth and Osk stands a tile beyond.
+- Empty page under the arrow: TextWaitConfirm now waits (max 3 frames) for the arrow's removal to reach VRAM, so a
+  budget-held box map no longer shows the next page's cleared canvas under the old arrow.
+
 ## Cutscene staging r16 (review r16 7.3/10 fixes, milestones/cutscene-r16, Dec 16)
 - Narrated actions now acted with the existing poses and moves: Osk crouches (kneel) on the Mawline's west bank
   (he stood in the water), all four on the Argus lever with arms up for the last haul, Tamsin kneels through the

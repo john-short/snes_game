@@ -873,6 +873,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   to the statue's own tile put Mira on the plinth (review r16). Warp to the floor row below.
 - **`pose X kneel` straight before `pose X none` shows nothing.** Poses hold only until the next pose/face/move; put
   the reset after the line that describes the pose (kennels, review r16).
+- **Repeatable scripts need a play-once guard.** Catches, rest points and save lamps run every time the player
+  uses them; the chain uses some 12-17 times, and identical full scenes read as a broken trigger (review r17). Give
+  the full beat once behind a flag, then a short line.
+- **On a dark map a `pan` shows black.** The lantern circle follows the player, not the camera: walk her toward the
+  subject instead (bell vault, review r17).
 - **`move N aside_X` steps the other way when X is blocked.** A blocked aside step silently goes the opposite
   direction, often onto the actor you meant to clear (wreck hold, abbey vault). Use a plain direction you checked.
 - **Dropping a face: close the box hole first.** TextFaceOff hid the face sprites while the map with the face's hole

@@ -32,7 +32,7 @@ POSE_SHEETS = ('mira', 'osk', 'pell', 'tamsin', 'hob', 'corvane', 'abbess', 'sol
 # A pose a sheet lacks is $FF in PoseFrame and `pose` leaves the actor standing.
 NPC_POSE_SHEETS = {
     'vash': ('kneel',), 'orla': ('sit', 'armsup'), 'liss': ('sit', 'armsup'), 'robed': ('bow',),
-    'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'soldier': ('sit',),
+    'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'fenwick': ('sit',), 'soldier': ('sit',),
     'marine': ('sit',), 'elder': ('sit',), 'varrin_dark': ('sit',), 'tidewife': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
     'ash': ('sit',), 'hoarfrost': ('sit', 'kneel', 'armsup', 'hurt'), 'gun_captain': ('sit',), 'imogen': ('sit',), 'gunner': ('sit',),
 }
