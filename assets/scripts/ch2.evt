@@ -499,6 +499,8 @@ again:
 thanks:
   # a step back from the desk, so she isn't standing under his chin (review r8)
   move player aside_down face_up
+  # Osk beside her on the open floor: following her in he stopped on the side table's stool (review r11)
+  setpos osk 9 6
   face osk up
   boxtop on
   text "Durrow: You brought Teo back alive? From the Halvard?"

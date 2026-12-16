@@ -303,6 +303,7 @@ clk_gl:        .res 2      ; glint frames left at the minute tip
 clk_kick:      .res 2      ; start a tick wave now (a beat landed)
 clk_rn:        .res 2      ; CK_RUN: frame in the minute, minutes run
 clk_rb:        .res 2
+clk_sw:        .res 2      ; frame of the spark running round the dial (0 = none; HandRim)
 clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
 stage_ram_end:
 .endv

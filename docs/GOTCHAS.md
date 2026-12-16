@@ -742,8 +742,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the field comes back dark too.
 - **Captions and the results panel are filled unseen** (VwfPrep, VwfSync), then DrawWindow + VwfMap put box and text up
   in one BG3 map upload: drawing the box first showed it empty for 2-4 frames (FX review r4).
-- **The hero hurt flash is half-white for 3 frames** (`(c >> 1) + 15` per channel, FxHurtTint), the same as the
-  enemies' hit flash; the red casts read as a flat red silhouette in two reviews.
+- **The hero hurt flash is 2 frames a quarter of the way to white (`c - c/4 + 7`), then 4 an eighth (`c - c/8 + 3`)**
+  (FxHurtTint). Half-white halved the shading, and any red cast goes magenta-flat on night stages, whose colour math
+  reaches the heroes (pal_buf is warmer than the screen): "Pell is a solid orange silhouette" (sprite review r5).
 - **The boss tear's mosaic is a fine grain (size 0-4)**: blocks up to 16 px read as a crude pixelate (Hoarfrost).
 - **Enemy hit flash**: the first 2 frames go 3/4 of the way to white per channel (`31 - (31-c)/4`, one
   eor/lsr/and/eor per colour: `t5 = 33` in BtWhitenEnemyPal), then the half-white frames; the half flash alone
@@ -1094,6 +1095,13 @@ merge, since an edit to the same line by two threads keeps both versions.
   bounce carry the Warden arms' numbers under the caption (r10 P1-3).
 - Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
 - Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
+- A sleep Art that misses a hero who is already asleep shows no MISS (BtInflict @fail).
+- Heal numbers are the HP actually gained (BtAddHp/BtFullRestore -> BtShowGained; bt_dmg is kept for the next
+  target): full-HP heroes show 0 instead of the nominal amount (r11 P1-3).
+- The status rows' LP right edge is x 140 (canvas), 8 px clear of the ailment tags at 148/157; the "LP" header
+  canvas is drawn 1 px in to stay over it.
+- The Warden's Mode 7 face moves itself: BtM7Punch adds a wind-up (m7_fa -14, m7_fz -10, ease 2) to its attacks and
+  BtM7Hurt (from BtDealDamage) a knock-back (m7_fz -20, m7_fa +-7, ease 1) when hit (sprite review r5).
 - COLDATA writes of zero don't clear channels: a party Art's SUB tint over the Warden face met the ring's green and
   blue and read red. In the face phase, party-side subtract tints are forced to half-strength grey (`$E0`).
 - HDMA ch7's per-line CGADSUB is indirect: it reads `cgadsub_hdma` (copied by the NMI), never `cgadsub_shadow`.
@@ -1131,3 +1139,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`QVRAM` ends with `plp`, but the assembler tracks register widths in line order**: after it, a 16-bit
   immediate (`lda #F_SOME_FLAG` past 255) fails with "value does not fit in 1 byte" unless you write `.ai16`
   after the macro (clockfx HandFrame).
+- Hiding part of a sprite line "behind" a background prop by skipping whole 8x8 OBJ pieces inside a box cuts the
+  line visibly short (Ch8 art r17: the minute hand lost 15-20 px near the XII lamp and its tip glint floated alone).
+  Move the prop out of the path instead, or mask per pixel.

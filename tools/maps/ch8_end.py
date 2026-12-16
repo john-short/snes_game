@@ -56,6 +56,27 @@ EXTRA = {
     'ep_hook': ['npcs:', '  6 9 coathook down still e8_ep_mitten'],   # the coat hook: a peg post left of the stair head (review r6: the mitten was never seen)
 }
 
+# cells a copy changes (x, y, metatile): Hob's chair in the morning lamp room (cutscene review r11: "In the chair,
+# Father opens his eyes" with no chair, and Hob read as standing)
+CELLS = {
+    'ep_morning': [(3, 4, 'fss30+chair_hi'), (3, 5, 'fs31+chair')],   # the high back stands above the seat
+}
+
+
+def set_cells(out, cells):
+    """Give each new metatile a free legend character and put it in the map grid."""
+    li = out.index('legend:')
+    mi = out.index('map:')
+    used = {ln.strip()[0] for ln in out[li + 1:mi] if ln.strip()}
+    used |= {ch for ln in out[mi + 1:] if ln.startswith('  ') for ch in ln.strip()}
+    free = [ch for ch in 'QRSTUVWXYZqrstuvwxyz' if ch not in used]
+    for x, y, mt in cells:
+        ch = free.pop(0)
+        out.insert(mi, f'  {ch} {mt}')
+        mi += 1
+        row = out[mi + 1 + y]
+        out[mi + 1 + y] = row[:2 + x] + ch + row[3 + x:]
+
 
 def copy_map(new, src, music, title, init):
     text = open(os.path.join(MAPS, src + '.map'), encoding='utf-8').read().splitlines()
@@ -88,6 +109,8 @@ def copy_map(new, src, music, title, init):
         out.append(ln)
     if not any(ln.startswith('encounters:') for ln in out):
         out.insert(3, 'encounters: ENC_NONE')
+    if new in CELLS:
+        set_cells(out, CELLS[new])
     out += EXTRA.get(new, [])
     out.append(f'init: {init}')
     open(os.path.join(MAPS, new + '.map'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')

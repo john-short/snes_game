@@ -542,6 +542,34 @@ def extra_sheets():
         return c
     cd = crates_down()
     sheets.append(('crates_lh', 1, [cr] * 3 + [cd] * 3 + [cr] * 3))
+    # one upturned fish crate with a net heaped on it, a cork float on the corner (ep_gallow: Bessa mends her net
+    # at it, cutscene review r11: the net and the crate were only narrated)
+    def netcrate():
+        c = Canvas(16, 24)
+        c.rect(2, 15, 12, 8, WD)
+        c.hline(2, 15, 12, BD)
+        c.hline(2, 22, 12, WDD)
+        c.vline(2, 15, 8, WDD)
+        c.vline(13, 15, 8, WDD)
+        c.hline(3, 18, 10, WDD)
+        # the net: a loose heap over the top, hanging down the front and the right side in a mesh
+        for y in range(11, 21):
+            x0 = 3 if y < 15 else 9
+            x1 = 12 if y < 13 else 14
+            if y in (11, 12):
+                x0, x1 = 5 + (y == 11), 11 - (y == 11)
+            for x in range(x0, x1 + 1):
+                if (x + y) % 2 == 0 and y < 15:
+                    c.set(x, y, WDD)
+                elif (x + y) % 2 == 0 and y >= 15 and (x + y) % 4 == 0:
+                    c.set(x, y, BD)
+            if y < 15:
+                c.set(x0, y, WDD)
+                c.set(x1, y, WDD)
+        c.ellipse(12, 13, 1.6, 1.4, WH)
+        c.outline(O)
+        return c
+    sheets.append(('netcrate', 1, [netcrate()] * 9))
     # a fallen chimney and charred beams across the street (palette 1)
     def rubble():
         c = Canvas(16, 24)

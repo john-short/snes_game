@@ -416,6 +416,12 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r17 fixes (review 6.9, milestones/ch8-art-r17/; A/B sheets milestones/ch8-art-fix-r17/): the minute hand is
+  whole in "turns" (the lamp-box skip that cut it short is gone; the XII lamp moved 64 px right, Orla to 21,15), the
+  hour hand is a maroon spade with a wide shaft so two hands read at XII, Tick and Tock share one snap with no
+  overshoot, and each beat at XII sends a spark round the hour bars. A/B: XII 3/3, whole hand 3/3, beats 3/3 (second
+  try, after widening the shaft and darkening the body), turn 2/3. Open: hands from the start of the finale dialogue,
+  entry blacks.
 - Art r16 fixes (review 7.4, milestones/ch8-art-r16/; A/B sheets milestones/ch8-art-fix-r16/): the minute hand is one
   clean line at every lean (each segment has its own slope and meets the next exactly), Tick and Tock are the same
   two-frame snap with an overshoot, the hour hand is broader and darker (maroon with bronze edges, 60% of the minute
@@ -2133,6 +2139,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   56 text tiles went up in one NMI and ran 9-14 lines past vblank. The field NMI now has a byte budget
   (`NMI_BUDGET`): the map waits a frame when it doesn't fit, text tiles take what is left. New TOPBAND check
   (gate --full). e8_morning test scene: 22 late NMIs before, 0 after.
+- Narrated beats acted: Osk sits on the end of Tamsin's bunk; Mother Sallow gets up and walks off west down the
+  steps (walk during the line, then hidden); Bessa's net heaped on an upturned crate beside her (new `netcrate`
+  prop sprite); Solenne sits on the fountain's rim (was "on the steps" over open paving).
+- ep_morning: Hob's high-backed chair (ch8_end.py `CELLS`: `chair_hi` back above the `chair` seat, new in
+  ts_interior), Hob stays seated (no `face`), Mira walks to his side; the unacted stick line reworded.
+- Furniture: Osk set beside Mira in Durrow's office (he had stopped on the side table's stool), Pell clear of the
+  Veil study's candelabra, no step onto the chair corner for the letter.
+- Box at the bottom while the lens is the subject at the Skerry, Lantern and Rime tops (before and after the fights).
 
 ## Cutscene staging r10 (review r10 7.0/10 fixes, milestones/cutscene-r10, Dec 15)
 - Portrait slot garbage (r9 regression): the NMI holds the map back only for a whole-canvas clear; a page that drops a

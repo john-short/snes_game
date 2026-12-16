@@ -194,46 +194,45 @@ def hour_ks():
 
 def hour_body(u, v):
     """The hour hand in its own space: u px above the hub, v px across (negative: its left). Returns a
-    palette index or 0. Art r16 (at XII the two still read as one bar, fourth round): broad all its length
-    (11-13 px against the minute hand's 5) and dark (maroon body, bronze edges), so it shows on both sides of
-    the gold minute hand at 1x; about 60% of the minute hand's length, a loop and a short point."""
+    palette index or 0. Art r17 (at XII "one striped obelisk", the hour hand "a tombstone", fifth round): a
+    classic spade hand, a slim bronze shaft and a broad spade head (19 px across) near its point, so the head
+    stands well out on both sides of the gold minute hand; no hole. About 60% of the minute hand's length."""
     top = HOUR_R0 + 8 * HOUR_ROWS - 1                     # the point
-    lc = top - 11                                         # the loop's middle
+    hc = top - 13                                         # the spade's widest line
     if u < HOUR_R0 or u > top:
         return 0
-    d = math.hypot(v, (u - lc) * 0.95)
-    if d <= 6.6:                                          # the loop: a ring round an open eye
-        if d < 2.4:
-            return 0
-        return 14 if v < -2.5 else (8 if v > 2.5 else 5)
-    if u > lc:
-        half = max(0.0, 3.2 * (top - u) / (top - lc - 6.0)) if u > lc + 6.0 else 3.2
+    if u <= hc - 9:
+        half = 4.6                                        # the shaft (r17 A/B: wider than the minute hand, so the
+                                                          # hand keeps its silhouette at XII)
+    elif u <= hc:
+        half = 4.6 + (8.8 - 4.6) * ((u - (hc - 9)) / 9.0) ** 0.7     # the spade swelling out
     else:
-        half = 6.4 - 0.9 * (u - HOUR_R0) / (lc - HOUR_R0)  # broad all the way to the loop
+        half = 8.8 * (top - u) / (top - hc)               # to the point
     if abs(v) > half:
         return 0
-    if v < -half + 1.0:
+    if v < -half + 1.2:
         return 14                                         # lit bronze edge
-    if v > half - 1.0:
+    if v > half - 1.2:
         return 8                                          # shadow edge
-    return 5                                              # dark maroon body
+    return 5                                              # maroon body (r17 A/B: an orange body sat too close in
+                                                          # value to the gold minute hand at XII)
 
 
 def hour_strip(i, k):
-    """16x8: hour row i (its top HOUR_R0 + 8 * (i + 1) px above the hub) at slope k: two tiles."""
+    """24x8: hour row i (its top HOUR_R0 + 8 * (i + 1) px above the hub) at slope k: three tiles."""
     def m(x, y):
         u = HOUR_R0 + 8 * i + 7.5 - y
-        v = x - (7.5 + (y - 3.5) * k / 8.0)
+        v = x - (11.5 + (y - 3.5) * k / 8.0)
         return hour_body(u, v)
-    px = [[m(x, y) for x in range(16)] for y in range(8)]
+    px = [[m(x, y) for x in range(24)] for y in range(8)]
     out = [r[:] for r in px]
     for y in range(8):
-        for x in range(16):
+        for x in range(24):
             if px[y][x]:
                 continue
             if any(m(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 out[y][x] = INK
-    return [[r[0:8] for r in out], [r[8:16] for r in out]]
+    return [[r[0:8] for r in out], [r[8:16] for r in out], [r[16:24] for r in out]]
 
 
 def hour_tab():
@@ -247,9 +246,22 @@ def hour_tab():
         row = [ks.index(k)]
         for i in range(HOUR_ROWS):
             yc = HOUR_R0 + 8 * i + 4
-            row.append(int(round(-yc * ta - 7.5)) & 0xFF)
+            row.append(int(round(-yc * ta - 11.5)) & 0xFF)
         out += bytes(row)
     return bytes(out)
+
+
+def rim_tab():
+    """The spark's path round the dial (clockfx.asm HandRim): the 12 hour bars clockwise from XII, (dx, dy)
+    signed bytes from the hub, RIM_R px out (the dial's hour bars, inside the numerals)."""
+    out = bytearray()
+    for k in range(12):
+        t = math.radians(30 * k)
+        out += bytes([int(round(RIM_R * math.sin(t))) & 0xFF, int(round(-RIM_R * math.cos(t))) & 0xFF])
+    return bytes(out)
+
+
+RIM_R = 100
 
 
 def glint_tiles():
@@ -309,9 +321,8 @@ def hands_preview(path, pairs=((30, 10), (23, 7), (15, 5), (0, 0), (-18, -6), (-
             draws.append((hand_tile(r[1 + 2 * i] - KMAX, i == r[0] - 1), hx + off, hy - HAND_R0 - 8 * (i + 1)))
         for i in range(HOUR_ROWS):
             off = row[1 + i] - 256 if row[1 + i] > 127 else row[1 + i]
-            a, b = hour_strip(i, kk)
-            draws.append((a, hx + off, hy - HOUR_R0 - 8 * (i + 1)))
-            draws.append((b, hx + off + 8, hy - HOUR_R0 - 8 * (i + 1)))
+            for j, t in enumerate(hour_strip(i, kk)):
+                draws.append((t, hx + off + 8 * j, hy - HOUR_R0 - 8 * (i + 1)))
         for t, x0, y0 in draws:                         # minute first = in front (lower OAM index)
             for y in range(8):
                 for x in range(8):
@@ -405,7 +416,8 @@ def main():
           f'HAND_AMAX = {HAND_AMAX}', 'HandTab:', db(hand_tab(), 34), 'HandChr:', db(hand_chr()),
           f'HOUR_MIN = {HOUR_MIN}', f'HOUR_MAX = {HOUR_MAX}', f'HOUR_ROWS = {HOUR_ROWS}',
           f'HOUR_R0 = {HOUR_R0}', f'HOUR_NK = {len(hour_ks())}',
-          'HourTab:', db(hour_tab(), HOUR_ROWS + 1), 'HourChr:', db(hour_chr())]
+          'HourTab:', db(hour_tab(), HOUR_ROWS + 1), 'HourChr:', db(hour_chr()),
+          'RimTab:', db(rim_tab(), 24)]
     open(os.path.join(out, 'clockfx.asm'), 'w').write('\n'.join(L_) + '\n')
     preview(os.path.join(out, 'clockfx_bob.png'))
     hands_preview(os.path.join(out, 'clockfx_hands.png'))
