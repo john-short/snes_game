@@ -369,8 +369,10 @@ def the_warden(variant='warden'):
         t = (x - 34 - (y - 56) * 0.2) / 36.0
         return 13 if t < 0.18 else 12 if t < 0.5 else 14 if t < 0.82 else 11
     p.poly([(40, 56), (64, 56), (70, 86), (34, 86)], robe)
-    for (x0, y0, x1, y1, c) in ((44, 60, 41, 85, 14), (50, 62, 49, 85, 14), (57, 61, 60, 85, 11),
-                                (62, 64, 66, 85, 11), (47, 70, 45, 85, 12)):
+    folds = ((44, 60, 41, 85, 14), (50, 62, 49, 85, 14), (57, 61, 60, 85, 11), (62, 64, 66, 85, 11), (47, 70, 45, 85, 12))
+    if variant == 'song':    # Ch8 art r24: the dark iron folds read as bars across the sung dress; two soft ones
+        folds = ((44, 62, 42, 85, 14), (60, 64, 63, 85, 14))
+    for (x0, y0, x1, y1, c) in folds:
         p.line(x0, y0, x1, y1, c)
     p.line(34, 86, 70, 86, 11)
     for y in range(57, 86, 2):                                     # warm rim, both edges (the dial light)
@@ -404,7 +406,8 @@ def the_warden(variant='warden'):
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
     else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
         for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
-            p.set(ex, 31, 8); p.set(ex + 1, 32, 8); p.set(ex + 2, 31, 8)   # not dark brows and lashes (a scream mask)
+            p.set(ex, 31, 9); p.set(ex + 1, 32, 9); p.set(ex + 2, 31, 9)   # not dark brows and lashes (a scream mask)
+        p.set(cx + 4, 38, 14)                                       # r24 (blotchy): one soft chin shade, no more
     p.set(cx + 5, 34, 14)                                           # nose shade
     if variant == 'song':                                           # singing: the mouth open
         p.set(cx + 4, 37, 8); p.set(cx + 3, 37, 9); p.set(cx + 5, 37, 9)   # a small singing mouth
@@ -693,7 +696,7 @@ def _warden_arm(kind):
         gy = nk[1] - 5
         for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
             p.line(sx - 9, round(gy + dy), sx + 9, round(gy + dy), c)
-        base, tip = (sx + 0.5, gy - 1), (sx + 1.5, 5)
+        base, tip = (sx + 0.5, gy - 1), (sx + 1.5, 13)   # r24: the tip clear of the message window
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])
         ux, uy = (tip[0] - base[0]) / L, (tip[1] - base[1]) / L
         w0 = 4.4

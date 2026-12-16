@@ -1333,6 +1333,14 @@ What changed and why: docs/ECONOMY.md.
 - P1: Corvane has drawn attack frames: a wind-up (leaning back, sword raised over his shoulder) and a lunge (arm and
   blade at full stretch), swapped in during his coil and thrust (painted.POSES, `BtEnemyPose`; FORMATS.md "Enemy
   attack poses").
+- P2: the sung Orla stands a tile further from the left edge (warden_song pos (3, 2)); the dark pillar there hid
+  her arms. Field colours follow the portraits: Rhee's rust shawl covers her shoulders and chest (fieldcast
+  'shawl'), Orme's cap is black (palette 40 trousers), Novice Ama's veil is pale grey (palette 32).
+- Ch8 art r24: Orla's verse palettes are four hand-picked steps (ice, pale dawn, straw, lamp gold; the blended
+  middle was a dead grey), the sung dress keeps two soft folds (the dark iron folds read as bars), her closed lids
+  are softer, and the Blade Arm's tip ends 8 px lower, clear of the message window. (r24's arms/hands frames were
+  from a build without PR 214: a fresh build of 961986c2 has the arms at x 8 and no hands over her.)
+- Corvane's scale was measured in game: about 48 px to Mira's 33 (1.45x), inside the 1.5x boss allowance.
 - Open: the Warden face pose and Orla's '+' sparkles (battle FX thread), overlap/edge crops, boss scale, portrait colours, late-enemy reuse.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
