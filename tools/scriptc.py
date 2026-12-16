@@ -467,8 +467,8 @@ class Compiler:
                     b(int(a[0])); b(int(a[1]))
             elif c == 'letterbox':                 # letterbox H | letterbox off
                 b(0 if a[0] == 'off' else int(a[0]))
-            elif c in ('aurora', 'memory'):        # on|off
-                b({'on': 1, 'off': 0}[a[0]])
+            elif c in ('aurora', 'memory'):        # on|off (memory void: the map hidden, hwfx.asm)
+                b({'on': 1, 'off': 0, 'void': 2}[a[0]])
             elif c == 'chart':                     # chart in|towers|chain|dark|out
                 b(CHARTS[a[0]])
             elif c == 'walk':                      # walk ACTOR steps...: like move, but the script goes on

@@ -2139,6 +2139,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r12 (review r12 7.4/10 fixes, milestones/cutscene-review-r12, Dec 16)
+- Name before the portrait (PR 174 regression): when the field NMI's budget makes the box map wait, the text tiles
+  wait too. Skipped pages (A held) draw a frame every 20 characters, so the face and name land first and blank-box
+  runs are shorter (Hask scene: runs of 6+ blank frames 16 -> 6).
+- clock_keepers: `memory void` (hwfx: map layers off, people on sepia) for Tobiah's, Liss's and Hob's memories;
+  Hob moved out from under the top box.
+- Barracks: Osk sits at the bunk's foot (28,10); camp: Osk off the lamp cabinet, slumped on Pell (lie pose).
+
 ## Cutscene staging r11 (review r11 6.8/10 fixes, milestones/cutscene-review-r11, Dec 16)
 - Black band at the top on a new speaker's page (r10 regression): the face's tiles, its palette, the box map and
   56 text tiles went up in one NMI and ran 9-14 lines past vblank. The field NMI now has a byte budget
