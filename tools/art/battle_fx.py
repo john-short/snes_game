@@ -680,7 +680,7 @@ FX['radiance'] = S(   # a shaft of light drops on each foe (Lighthouse has the t
 FX['starfall'] = S(
     ('pose', 4), ('tint', SUB_STAGE, CW_ALL, 10, 10, 6, 12), ('wait', 10), ('sfx', 'SHIMMER'),
     ('spawn', 'starfall'), ('wait', 16), ('spawn', 'starhit'), ('sfx', 'STORM'),
-    ('quake', 2, 20), ('hitflash', 16), ('wait', 18), ('flash', 14, 4), ('wait', 6),
+    ('quake', 2, 20), ('hitflash', 16), ('wait', 18), ('flash', 12, 1), ('wait', 6),
     ('untint', 12), ('wait', 12), ('pose', 0), ('end',))
 FX['keeper'] = S(
     # a round firelit pool on the target while the stage darkens around it, then a warm
@@ -747,7 +747,7 @@ FX['gust'] = S(
 FX['thunder'] = S(
     ('pose', 4), ('tint', SUB_STAGE, CW_ALL, 12, 12, 8, 10), ('wait', 10), ('sfx', 'STORM'),
     ('spawn', 'bolt0'), ('spawn', 'bolt1'), ('spawn', 'bolt2'), ('spawn', 'bolt3'),
-    ('flash', 24, 3), ('wait', 4), ('flash', 16, 3), ('spawn', 'zap'), ('hitflash', 12),
+    ('flash', 12, 1), ('wait', 4), ('flash', 6, 2), ('spawn', 'zap'), ('hitflash', 12),
     ('shake', 16), ('quake', 2, 14), ('wait', 16), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
 FX['tempest'] = S(   # a squall: the stage sways under rain and wind, three bolts one after another, no white
     # flashes (Thunderhead has the two flashes: FX review r4 P2-10)
@@ -801,7 +801,7 @@ FX['prism'] = S(
     ('wait', 14), ('flash', 10, 4), ('hitflash', 10), ('wait', 14), ('untint', 10), ('wait', 8),
     ('winoff',), ('end',))
 FX['flare'] = S(
-    ('sfx', 'SHIMMER'), ('flash', 24, 2), ('wait', 3), ('flash', 12, 3), ('wait', 7), ('spawn', 'glim_spk'),
+    ('sfx', 'SHIMMER'), ('flash', 12, 1), ('wait', 3), ('flash', 6, 2), ('wait', 7), ('spawn', 'glim_spk'),
     ('wait', 16), ('end',))   # 2 white frames then a softer pulse: 10 full-white frames hid the arms (FX review r10)
 FX['flame_e'] = S(
     ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('wait', 14), ('spawn', 'fireburst'),
@@ -814,7 +814,7 @@ FX['icicle'] = S(
     ('wait', 16), ('end',))
 FX['thunderclap'] = S(
     ('sfx', 'STORM'), ('spawn', 'bolt0'), ('spawn', 'bolt1'), ('spawn', 'bolt2'), ('spawn', 'bolt3'),
-    ('flash', 20, 3), ('wait', 4), ('flash', 12, 3), ('spawn', 'zap'), ('hitflash', 10),
+    ('flash', 12, 1), ('wait', 4), ('flash', 6, 2), ('spawn', 'zap'), ('hitflash', 10),
     ('quake', 2, 12), ('wait', 16), ('end',))
 FX['wind_e'] = S(
     ('sfx', 'STORM'), ('spawn', 'wind'), ('spawn', 'leaves'), ('wait', 14), ('hitflash', 8),
@@ -876,7 +876,7 @@ FX['pendulum'] = S(
     ('wait', 18), ('end',))
 FX['lastlight'] = S(
     ('sfx', 'DARK'), ('win', 1, W_CONE, 26, 0, 0), ('tint', SUB_STAGE, 0x20, 20, 20, 16, 20),
-    ('wait', 16), ('spawn', 'wisps'), ('wave', 4, 30), ('wait', 10), ('flash', 20, 4),
+    ('wait', 16), ('spawn', 'wisps'), ('wave', 4, 30), ('wait', 10), ('flash', 12, 1),
     ('hitflash', 14), ('quake', 3, 20), ('wait', 18), ('winoff',), ('untint', 14), ('wait', 12), ('end',))
 
 # ---- Ch7: the Meridian's battery and Admiral Corvane (battle FX r3) ----
@@ -898,9 +898,9 @@ FX['corvane_volley'] = S(   # three quick shots, each finding someone
     ('shake', 10), ('wait', 16), ('end',))
 FX['corvane_broadside'] = S(   # the Admiral's broadside: the deck holds its breath, then every gun
     ('win', 1, W_LETTER, 22, 0, 0), ('tint', SUB_STAGE, CW_ALL, 8, 8, 4, 12), ('sfx', 'CLASH'),
-    ('wait', 16), ('untint', 2), ('flash', 22, 2), ('sfx', 'CANNON'), ('cycle', 1), ('spawn', 'boom'),
+    ('wait', 16), ('untint', 2), ('flash', 12, 1), ('sfx', 'CANNON'), ('cycle', 1), ('spawn', 'boom'),
     ('quake', 5, 30), ('wave', 5, 32), ('hitflash', 14), ('shake', 20), ('wait', 7), ('sfx', 'CANNON'),
-    ('spawn', 'boom'), ('flash', 20, 4), ('wait', 12), ('spawn', 'boomsmoke'), ('winoff',), ('wait', 16),
+    ('spawn', 'boom'), ('flash', 6, 2), ('wait', 12), ('spawn', 'boomsmoke'), ('winoff',), ('wait', 16),
     ('cycle', 0), ('end',))
 FX['corvane_command'] = S(
     ('sfx', 'CLASH'), ('flash', 10, 2), ('tint', ADD_STAGE, CW_ALL, 10, 8, 2, 6), ('spawn', 'buff_up'),
@@ -920,7 +920,7 @@ FX['warden_tick'] = S(   # the Clock ticks: two snaps of the face, a hand's twit
 FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it, then the blow (no 'flash': Mode 7
     # fights have no stage-only colour math, so a flash whitens the windows too)
     # (sprite review r6 P1: no pendulum ever swung; now the bob swings out of the face through the target)
-    ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('spawn', 'pendbob'), ('wave', 6, 34), ('quake', 2, 10), ('wait', 10),
+    ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('spawn', 'pendbob'), ('quake', 2, 10),   # (no wave: as the Hook Arm's it bent all four arms into S-curves, sprite review r7 P1) ('wait', 10),
     ('m7jolt', 0, -20, 3), ('wait', 6), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'),
     ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 18), ('end',))
 FX['warden_gaze'] = S(   # the face leans in on the one it sees while the world goes dark round them
@@ -1028,6 +1028,10 @@ FX['burn'] = S(   # a heal on an undead foe (BtHeal): the green turns to gold sp
     # target, with a hiss; the gold number and recoil come from BtDealDamage (BT_ELFX weak). Onboarding Ch3 Tend.
     ('sfx', 'SIZZLE'), ('tint', ADD_STAGE, CW_ALL, 10, 6, 1, 2), ('spawn', 'critspk'), ('spawn', 'glim_spk'),
     ('wait', 3), ('untint', 8), ('wait', 6), ('end',))
+FX['phase'] = S(   # a boss turns to its half-HP moves (BtPhaseSignal): the stage swells red while it shudders
+    # (r12 P1-4: the white flash read as a hit with a missing number, 3 of 3)
+    ('sfx', 'RUMBLE'), ('tint', ADD_STAGE, CW_ALL, 11, 2, 0, 14), ('wait', 18), ('untint', 18), ('wait', 12),
+    ('end',))
 FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enemy's Cannon criticals on the
     # party washed the screen near-white and strobed per target (Ch7 tower art r4, photosensitivity)
     ('tint', ADD_STAGE, CW_ALL, 12, 7, 1, 1), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8),
@@ -1182,7 +1186,7 @@ def main():
     L.append(' .dw $FFFF')
     L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
     for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
-              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn'):   # FX_* in battle.inc
+              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
     L.append('EnemyGunTable:')
     L.append(' .dw ' + ', '.join(str(EN.ENEMY_IDS[n]) for n in GUN_ENEMIES) + ', $FFFF')
