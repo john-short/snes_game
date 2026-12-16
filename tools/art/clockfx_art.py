@@ -373,7 +373,8 @@ def hour_body(u, v):
         return 14                                         # lit bronze edge
     if v > half - 1.2:
         # art r18: the head is rimmed in bronze on both sides, so it reads as one plate behind the minute hand
-        return 14 if u > hc - 9 else 8
+        # art r27: the shaft's dark edge (colour 8, a slate) read as navy notches on the maroon; the body runs to the ink
+        return 14 if u > hc - 9 else 5
     return 5                                              # maroon body
 
 
