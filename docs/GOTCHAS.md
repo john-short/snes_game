@@ -1124,6 +1124,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   remaining delay on top). W_COLUMN p2 = 1 tapers the column toward the top (Glimmer). Numbers on the Warden's
   Mode 7 face (m7_on + bflags 4) are always white: gold crit/weak digits vanished into the gold face. bd_shatter
   (Claw/Blade Arm, Hoarfrost, Prime Lens) peaks at one mid-tone frame (flash 14), not 2 full-white ones.
+  Results panel holds with VpPromptWait (blinking arrow); level-up cards show all five gains, +0 too, in a fixed
+  3-column grid (VpGainX, "+n" at column + 26). Not fixed: the Art description trails a scrolled list by 2 frames:
+  the rows canvas is 168 tiles = the whole NMI VWF cap, so the description's range 2 can't share that NMI (tried
+  sending range 2 when it fits: it never fits on a scroll). Needs a bigger cap or a smaller rows upload.
 - Heal burns undead (onboarding Ch3 Tend): BtHeal on a BF_UNDEAD target calls BtHealBurn first: BT_ELFX = 1 (so
   BtDealDamage gives the weakness gold number, long flash, big recoil, SFX_WEAK) and FX_BURN (gold sparks, a warm
   2-frame flare, SFX_SIZZLE) after the Art's own green heal. Particles spawn on every entry of bt_targets, so
