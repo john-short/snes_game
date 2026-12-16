@@ -1295,3 +1295,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   formation with $3FFF and sets BFL_NOFLEE ($0100) in bt_bflags, and BtCmdRun/BtActRun refuse it ("There is no
   escape!"). No per-formation flag: every scripted `battle` is covered, random encounters (field.asm, world.asm)
   stay escapable. tests/test_story_fights.py guards the wiring.
+- OR_FEET is the bottom of the enemy's picture: for a figure on a pedestal (sung Orla) that is the floor. Her release
+  uses 'release_up' (OR_TGT, ry 10) so the lights rise out of her body (Ch8 art r27 P1: two stars on the floor).
