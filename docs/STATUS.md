@@ -1306,6 +1306,8 @@ What changed and why: docs/ECONOMY.md.
   Hoarfrost rises), so it stays when the Hoarfrost stands.
 - P2: `lie` is drawn by hand in profile (emotes.HUMAN_LIE: boots left, face up at the right, hair on the floor).
 - Open: late-game palette swaps (knights, wisps, keepers, louses), hound field sheet.
+- Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
+  the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 ## Sprite review r5 fixes (milestones/sprites-review-r5, Dec 16)
 - P1-1: the dash ends 30 px in front of Mira's slot (`BT_STRIKE_X` 116, was 150 inside her slot), and the hero out of
