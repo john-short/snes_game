@@ -350,23 +350,26 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Hour hand (art r17): a spade, a 9 px maroon shaft with bronze lit and shadow edges swelling to a 19 px head 13 px
   below its point (about 60% of the minute hand), 5 rows of 24 px strips (`HourTab`/`HourChr`, three tiles each, one
   strip set per slope, k -1/0/1), lean `clk_hh` -10..10; the shaft is wider than the minute hand so the spade keeps
-  its silhouette when the hands overlap at XII. The upright strips (k 0, the hour hand at XII, i.e. at Tock) are
-  slotted (art r20, `SLOT_HALF`): a dark slot with a peach rim down the middle, so the gold minute hand lies in a gap
-  with light on both sides and the two read as two hands at 1x. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
+  its silhouette. Art r21: the hands never share an axis (six rounds of styling the overlap at XII failed; r20's
+  slotted spade read as a striped pillar): the hour hand leans 0..15 (`HOUR_MIN`/`HOUR_MAX`, strips k 0/1/2) and rests
+  at `HOUR_REST` 15 through Tick and Tock, the minute hand passes it in the Tick-Tock snap, and the run brings the
+  hour hand to XII three degrees a minute, landing on the last minute as the dial blooms. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
   the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
   They move in beats (`BeatCurve` 10,16,16,16: the same snap for Tick and Tock, no overshoot; a glint at the minute
-  tip on landing), then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0,
-  `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 2 degrees each. Each
+  tip on landing), then hold. Marks by flag (ending.evt e8_chair): none 42/15 (`MIN_REST`, `HOUR_REST`), `CK_TICK` 27/15,
+  `CK_TOCK` 0/15, `CK_RUN` a minute (6 degrees) every RUN_PERIOD frames for 5 minutes (to I), the hour hand 3 degrees
+  each (to XII). Each
   beat lights the dial (`HandBloom`, art r18/r19): the face's colours (palette 6 colours 6-11 and their copies in
   palette 7, which the chair and stand cells use; `BloomTab`) are lerped ring by ring toward a gold (`BloomTgt`:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
-  Tock halfway, each minute of the run steps the target up one and sends a pulse out (`BLOOM_PULSE` 9 over it, art
-  r20), the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
+  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that falls back
+  (`BLOOM_PULSE` 6; art r21: r20's stepping beats lit the dial ~80% before the bloom), the last minute lights it whole; after `HOLD_FLASH` (40) frames full, the hold breathes: the hub's level moves
   every fourth frame between `BLOOM_HOLD` (11) and 16, so bands run out ring by ring (`clk_rise` is the hold timer,
-  cleared with `clk_bsv`). The script closes the box and holds ~4 s, and `FadeOut` waits 4 frames a step, not 2,
-  while `clk_bsv` is set. Tick and
+  cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 6 frames a step, not 2,
+  while `clk_bsv` is set, and every second step `FadeEmber` (util.asm) takes one off the green and blue of the
+  bloom's colours (BloomTab), so the gold cools to ember brown instead of passing through olive (art r21). Tick and
   Tock put a glint on the point (none on the run). Within 10 degrees of XII each minute segment is the true line row
   by row, the tip too (`EXACT_TILES` OBJ 106-115/120-127, `EXACT_TIP_TILES` 241-255, one per step pattern);
   HandTab rows are 22 bytes (bank $EB is full). The XII lamp stands at 328,240 (cell 20,14), Orla at 21,15.

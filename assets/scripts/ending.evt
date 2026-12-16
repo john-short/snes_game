@@ -112,9 +112,9 @@ script e8_chair
   # art r16: the hands finish turning, then a held beat before the fade
   # art r18/r19: the last minute lights the whole dial gold (clockfx HandBloom); hold on it 3 s or more after
   # the run ends (the run takes ~160 frames from CK_RUN), then the slow fade
-  # (wait takes a byte: two waits)
+  # (wait takes a byte: two waits; art r21 wants ~3 s of hold, then the fade)
   wait 200
-  wait 130
+  wait 50
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout

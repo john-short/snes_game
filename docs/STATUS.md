@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r21 fixes (review 7.4, milestones/ch8-art-r21/; A/B sheets milestones/ch8-art-fix-r21/, all 3/3): the hands
+  never share an axis (hour hand rests at 15, the minute hand passes it at Tock, the hour reaches XII on the last
+  minute as the dial blooms; r20's slot removed, which also ends the black sheath and the first-lean kink); the beats
+  stay dim and fall back so the bloom is the first big light; ~3 s hold; 96-frame fade that cools the bloom colours
+  to ember brown (no olive). Open: Lens Flare white frames (battle FX), wheel arm edge/hook edge (sprite thread).
 - Art r20 fixes (review 8.0 raw, milestones/ch8-art-r20/; A/B sheets milestones/ch8-art-fix-r20/): the upright
   hour hand is slotted (dark slot, peach rim) so the minute hand lies in it at Tock (A/B 3/3); each run minute steps
   the dial's light up with a bigger pulse (2/3); the end hold breathes, bands of light running out ring by ring (2/3),
