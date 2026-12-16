@@ -416,6 +416,10 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r27 leftovers (A/B milestones/ch8-art-fix-r27b/ab/): the dial holds back from Tock (BLOOM_TOCK 4 -> 2) so
+  the bloom is the first big light (3/3); the Hall (clock_keepers) floor gets the long staggered patchwork plates
+  (3/3). Lost: the same plates in the Wells (0/3). Not changed: pulse steps (1/3), pendulum rods (4 px, ink edge
+  and stop-at-wall all lost or tied before).
 - Art r27 fixes (review 7.9, milestones/ch8-art-r27/; A/B milestones/ch8-art-fix-r27/ab/): the run's first step
   has no thick in-between frame (beat frames near XII round to drawn leans, 3/3); the hour hand loses its navy
   edge notches (3/3); the fade's pale gold lines go amber, not khaki (FadeEmberPale: brightened 3/3, 1x split,
@@ -1358,6 +1362,11 @@ What changed and why: docs/ECONOMY.md.
 - Ch8 art r22: in Orla's sung picture the cables run from the dial rim to her shoulders outside her silhouette and
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
+
+## Kneel pose with legs and feet (John's playtest via staging, Dec 16)
+- emotes `kneel` (every sheet that kneels: the party, Vash, Brannock, Wick, Hannah, Hoarfrost) keeps the belt, one
+  row of coat tails, then the standing frame's knees (turned out a pixel), boots, ink and shadow on the same ground
+  rows, 3 px lower. The old frame kept two leg rows, dropped the boots and floated a pixel, so Mira's feet vanished.
 
 ## Ch8 art r27 sprite fixes (milestones/ch8-art-r27, Dec 16)
 - Sung verses: sing2/sing3 swell the whole stage softly (no `W_COLUMN` window, which drew a hard-edged box through
