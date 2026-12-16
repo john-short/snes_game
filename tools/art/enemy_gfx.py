@@ -135,21 +135,18 @@ def VERSE_PALS(art):
     from pixel import hexcol
     c, pal = painted.PAINTED[art]()
     pal = [tuple(v) for v in pal] + [(0, 0, 0)] * (16 - len(pal))
-    # sprite review r7 (the r6 long-way hue passed through pink: read as a costume change): cold blue ->
-    # pale neutral (moonlight on bone) -> straw -> lamp gold, two straight RGB blends, never magenta
-    warm = {12: hexcol('#ffc870'), 13: hexcol('#fff0c0'), 14: hexcol('#e89048')}
-    mid = {12: hexcol('#d8d6cc'), 13: hexcol('#f0ece2'), 14: hexcol('#a8a296')}
-
-    def dawn(a, i, t):
-        if t <= 0.5:
-            x, y, u = a, mid[i], t * 2
-        else:
-            x, y, u = mid[i], warm[i], t * 2 - 1
-        return tuple(round(x[j] + (y[j] - x[j]) * u) for j in range(3))
+    # sprite review r7 (the r6 long-way hue passed through pink: read as a costume change): never magenta.
+    # Ch8 art r24 (the halfway blend of blue and parchment was a dead grey): one hand-picked colour per verse for
+    # her light (12 lit, 13 highlight, 14 shade): ice, pale dawn, straw, lamp gold. Each step stays saturated.
+    VERSE = [
+        {12: '#cce8f4', 13: '#f4fcff', 14: '#8cb8d4'},    # verse 1: brighter ice, the cold lifting
+        {12: '#ecdcb8', 13: '#fff6e4', 14: '#c4a070'},    # verse 2: pale dawn on parchment
+        {12: '#f8d08c', 13: '#fff2cc', 14: '#d89850'},    # verse 3: straw
+        {12: '#ffc870', 13: '#fff0c0', 14: '#e89048'},    # verse 4: lamp gold
+    ]
     out = b''
-    for k in range(1, 5):
-        t = k / 4
-        q = [dawn(pal[i], i, t) if i in warm else pal[i] for i in range(16)]
+    for v in VERSE:
+        q = [hexcol(v[i]) if i in v else pal[i] for i in range(16)]
         out += gfx.palette_bytes(q)
     return out
 
