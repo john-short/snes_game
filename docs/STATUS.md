@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r29 fixes (review 8.1, milestones/ch8-art-r29/; A/B milestones/ch8-art-fix-r29/ab/): no dark 8x8 notches
+  by the XII lamp in the bloom (3/3): the lamp moved 1 px right off a dial tile, and BloomTab is generated from the
+  tileset palette, so palette 7's copies of the dial colours always bloom; the run's pulse lattice ramps in (2/3, 1
+  tie); the gear pit fights have their own backdrop, `clock_gears` (bridge rail, great wheels, a wheel set in the
+  floor; 3/3), in bank `$FD`. Not changed: room nits (Escapement wedge, pendulum rope, Hall frieze, Crown floor).
 - Art r28 fixes (review 8.0, milestones/ch8-art-r28/; A/B milestones/ch8-art-fix-r28/ab/): the first step after
   XII is one clean tick (in-between frames near XII hold, 3/3); the minute hand's white edge fades amber with the
   dial, not grey-olive (3/3). "Fade steps repeat" was 6-frame sampling of the even 7-frame steps.

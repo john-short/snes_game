@@ -579,7 +579,7 @@ HOLD_FLASH = 40              ; frames of full light before it settles to BLOOM_H
 HOLD_END = 120               ; and the frame the breath stops (all full again before the fade; r24 tried 150 to
                              ; breathe to the fade: lost the A/B 1/3)
 BL_SNAP = clk_tbl              ; 2 bytes per BloomTab row: the colours as loaded (clk_tbl is the tick's table: no tick in the heart)
-BL_HIST = clk_tbl + 22         ; 8 bytes: the hub's level every fourth frame, (frame_count / 4) & 7
+BL_HIST = clk_tbl + 24         ; 8 bytes (after BL_SNAP's 12 rows; art r29: was + 22): the hub's level every fourth frame, (frame_count / 4) & 7
 ; the golds it blooms toward (r19: one yellow (31,26,12) read olive half way): 0 amber for the outer rings, 3 a
 ; near-white gold for the hub's ring
 BloomTgt:
@@ -587,23 +587,11 @@ BloomTgt:
  .db 31, 29, 18
  .db 31, 15, 4                    ; 6: the beats' ember amber (before the bloom)
 ; per colour: CGRAM index, ring (0 = the hub's; each ring further out follows 8 frames later: r19 wants a wave), most of
-; the way it goes (sixteenths; the inner face stays darker than the rim so the gold hands still read on it). The heart's face
-; is palette 6 (ts_clock FACE/GOLD after unify: 6-7 gold, 8-11 the face's ground, chapter ring, sunburst, halo);
-; palette 7 (the chair's and stands' cells) holds copies of some, which must follow or they show as dark boxes.
-; Last: its gold in BloomTgt (0 amber, 3 near-white).
-BloomTab:
- .db 96 + 11, 0, 15, 3            ; the hub halo and minute track
- .db 112 + 14, 0, 15, 3
- .db 96 + 10, 1, 13, 0            ; the sunburst
- .db 112 + 13, 1, 13, 0
- .db 96 + 9, 2, 12, 0             ; the chapter ring band
- .db 96 + 6, 3, 14, 0             ; the bars, numerals, bezel
- .db 112 + 5, 3, 14, 0
- .db 96 + 7, 3, 16, 0
- .db 112 + 7, 3, 16, 0
- .db 96 + 8, 3, 5, 0              ; the face's ground, a little
- .db 112 + 3, 3, 5, 0
-BLOOM_N = 11
+; the way it goes (sixteenths; the inner face stays darker than the rim so the gold hands still read on it), its gold in
+; BloomTgt (0 amber, 3 near-white). The heart's face is palette 6 (ts_clock FACE/GOLD after unify: 6-7 gold, 8-11 the
+; face's ground, chapter ring, sunburst, halo); palette 7 (the tiles that mix the dial with the chair, stands or wall) holds
+; copies of some, which must follow or they show as dark boxes. Art r29: BloomTab and BLOOM_N are generated
+; (clockfx_art.bloom_tab, build/gfx/clockfx.asm) from the tileset's palette, since the copies' slots move.
 
 ; A beat landed. Art r19 ("the bloom is used up early", "glints float", 3rd round): Tick and Tock get the tip glint
 ; and light the dial a little and then halfway; the run's minutes get no glint, only a pulse out; the last minute
@@ -755,6 +743,37 @@ HandBloom:
  lda BL_HIST,x
  and #$00FF
  sta t5
+ lda t3                     ; art r29 (the pulse's tracery snapped on in one step, 3/3): the history keeps one
+ beq @nolerp                ; sample per 4 frames and the level climbs 2 in that time, so a ring further out jumped
+ txa                        ; two levels at once; now each ring lerps toward the next sample by (frame_count & 3) / 4
+ inc a
+ and #7
+ tax
+ lda BL_HIST,x
+ and #$00FF
+ sec
+ sbc t5
+ sta t1                     ; the step to the next sample (signed; t1 is free until the colour is built)
+ lda frame_count
+ and #3
+ tax
+ lda #0
+-
+ cpx #0
+ beq +
+ clc
+ adc t1
+ dex
+ bra -
++
+ cmp #$8000                 ; / 4, keeping the sign
+ ror a
+ cmp #$8000
+ ror a
+ clc
+ adc t5
+ sta t5
+@nolerp:
  lda t3                     ; the outer ring (bars, numerals, bezel, ground):
  cmp #6
  bne @r3done

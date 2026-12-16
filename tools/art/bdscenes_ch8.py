@@ -4,7 +4,7 @@ inside its own field rooms (tools/art/ts_clock.py), same materials, same key
 colours, same light (STYLE_GUIDE 2), and they step down in value as the party
 goes down:
 
-clock          the escapement and the gear pit (brass dressing): a wall of
+clock          the escapement (brass dressing): a wall of
                brass panels in iron frames, a train of great gears turning in
                the dark behind it, conduit pipes, riveted plate underfoot,
                warm light from the upper left.
@@ -13,6 +13,8 @@ clock_conduit  the pendulum shaft, the Hall, the wells (conduit dressing): a
                blue-green light, machinery falling away into the dark, the great
                pendulum's rod and bob crossing the shaft. The Regulator fights
                here.
+clock_gears    the gear pit (art r29): a bridge over the pit, a great wheel
+               standing behind it, one set flat in the floor.
 heart          the heart (ember dressing): the clock face itself as the floor,
                gold numerals and chapter ring in perspective, the hands, two of
                the four lamp stands burning low, the works of the Clock all
@@ -509,7 +511,56 @@ def heart():
     return s
 
 
+# =====================================================================
+# clock_gears: the gear pit (art r29: it shared 'clock' with the escapement, 3/3 noticed)
+# =====================================================================
+def clock_gears():
+    """The gear pit seen from one of its bridges: no wall at all, the pit falling away into the dark on
+    every side with its gear train (the field's pit mass: dim wheels and chains), one great spoked wheel
+    standing up behind the bridge and meshing with a second, and underfoot the bridge itself, iron plate
+    with a rail at its far edge and one of the room's brass wheels set flat into it. Same brass, iron and
+    grey plate as the field; warm light from the upper left."""
+    s = Scene('clock_gears')
+    FL = 108
+    s.sky = [(0, '#08070c'), (60, '#0c0a10'), (FL - 1, '#100c10'), (FL, '#1a1410'), (223, '#100c0c')]
+    # ---- far: the pit's gear train, small and dark, chains hanging down through it
+    for (cx, cy, R, t, sp, dk) in ((22, 20, 26, 18, 6, 0.32), (96, 4, 20, 14, 5, 0.28), (244, 84, 22, 16, 6, 0.3),
+                                   (176, 96, 14, 12, 4, 0.26), (40, 92, 16, 12, 4, 0.26), (140, 100, 10, 10, 4, 0.22)):
+        gear(s, cx, cy, R, t, C_BRASS, spokes=sp, depth=2, dark=dk, hint=0)
+    for x in (8, 62, 120, 196, 232):
+        ch = (np.abs(wrapdx(X, x)) < 1.0) & (Y < FL)
+        s.put(ch & ((Y // 3) % 2 == 0), IRON[3], hint=0)
+        s.put(ch & ((Y // 3) % 2 == 1), IRON[2], hint=0)
+    s.shade(Y < FL, ('#08070c', 0.45 * smooth((Y - 20) / 90)))          # the pit going down into the dark
+    # ---- the great wheel behind the bridge (spokes, its axle on an iron bracket), meshing with a second
+    gear(s, 92, 46, 54, 36, BRASS, spokes=8, depth=5, dark=0.64, hint=1, rim=7, spoke_w=3)
+    gear(s, 180, 26, 32, 22, BRASS, spokes=6, depth=4, dark=0.52, hint=1, rim=5, spoke_w=2.5)
+    br = (np.abs(wrapdx(X, 92)) < 4) & (Y > 46) & (Y < FL)
+    s.put(br, IRON[2], hint=1)
+    s.put(br & (np.abs(wrapdx(X, 92) + 3) < 1), IRON[4], hint=1)
+    s.shade((Y < FL), ('#ffcf88', 0.10 * smooth(1 - ell_d(60, 30, 130, 80))))
+    # ---- the bridge: its far rail (posts and a bar), then iron plate in perspective
+    rail = (Y >= FL - 12) & (Y < FL - 9)
+    s.put(rail, IRON[4], hint=1)
+    s.put(rail & (Y < FL - 11), IRON[6], hint=1)
+    for x in range(10, 256, 32):
+        post = (np.abs(wrapdx(X, x)) < 1.5) & (Y >= FL - 12) & (Y < FL)
+        s.put(post, IRON[3], hint=1)
+        s.put(post & (wrapdx(X, x) < -0.5), IRON[5], hint=1)
+    plate_floor(s, FL, GREY_PLATE, 842)
+    s.put((Y >= FL) & (Y < FL + 3), IRON[4], hint=2)
+    s.put((Y >= FL) & (Y < FL + 1), IRON[6], hint=2)
+    s.shade((Y >= FL + 3) & (Y < FL + 8), 0.6)
+    # one of the room's wheels set flat in the bridge, between the two sides
+    gear(s, 128, 132, 46, 30, BRASS, spokes=8, depth=0, dark=0.62, hint=2, rim=5, spoke_w=2.5, tilt=0.3)
+    s.shade(Y >= FL, ('#ffcf88', 0.07 * smooth(1 - ell_d(60, 130, 140, 40))))
+    s.floor = FL
+    stage_light(s, 0.16, '#f0e4cc')
+    return s
+
+
 SCENES['clock'] = clock
+SCENES['clock_gears'] = clock_gears
 SCENES['clock_conduit'] = clock_conduit
 SCENES['heart'] = heart
 SCENES['clock_well'] = clock_well
