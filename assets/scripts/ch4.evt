@@ -864,13 +864,37 @@ script x_engine
   hide 11
   battle index_engine
   setflag ENGINE_DEAD
+  # after the fight the three stand together facing the heap, and the two Proctors are on the floor in front of them
+  # when they climb out and speak, then walk off down the stair (review r19: Pell and Osk vanished, the Proctors
+  # talked unseen)
+  fadeout
+  setpos player 7 11
+  face player up
+  party pell 10 5 11 up
+  party osk 11 9 11 up
+  fadein
   shake 8
   text "The Engine shudders, spilling index cards like snow, and folds down into a heap of ticking brass. Its lamp eye dims to a coal."
   text "Index Engine: ...CATALOGUE... INCOMPLETE..."
+  # the box at the bottom and the Proctors two rows up, inside her light (a top box hid them in the dark)
+  boxtop off
+  sfx door
+  spawn 12 proctor 6 9 down
+  spawn 13 proctor 8 9 down
   text "Two drawers in the heap slide open. Two Proctors climb out, stiff, inky and furious."
+  emote 12 anger 40
   text "Proctor: Q! It filed me under Q! For QUARRELSOME!"
+  emote 13 sweat 40
   text "Proctor: I was cross-referenced. Do you have any idea what that feels like?"
+  walk 13 right3 down8
+  walk 12 right4 down7
   text "They limp off down the stair, still arguing about the alphabet."
+  walkwait
+  hide 12
+  hide 13
+  boxtop auto
+  hide 10
+  hide 11
   text "Beyond it, chained to a great lectern, lies an open book bound in sea-green leather."
 done:
   end
