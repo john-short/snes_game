@@ -1308,3 +1308,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   the 224 lines, and skips the build when centre and flicker are unchanged (LKEY_* $7E3180, reset by
   LightRestoreCore; fog maps always rebuild, their bands scroll). Both caves are at the lit maps' 3-4% now.
   Measure per-map field lag by wrapping a play script: nmi_ready == 0 after an emulated frame outside battle.
+- A stage-wide ADD tint lifts every shadow by the same amount: an even mix (Orla's release had 7,6,4) turns a dark
+  scene grey-khaki (Ch8 art r28 P1, frame g/r 0.73 -> 0.80, b/r 0.46 -> 0.52). For "gold", add red and some green
+  and no blue (now 6,3,0: g/r 0.68, b/r 0.32).

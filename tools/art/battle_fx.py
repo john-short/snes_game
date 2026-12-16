@@ -1108,9 +1108,11 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16), ('flash', 10, 6), ('wait', 22),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
+    # (Ch8 art r28 P1: an even 7,6,4 add lifted the dark clockwork to grey-khaki; red and some green, no blue,
+    # lifts the shadows toward amber instead)
     # (Ch8 art r26: she washed out to a flat white-yellow shape: a softer stage lift, and the palette lerp runs
     # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
-    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 7, 6, 4, 40), ('rect', 'glim_spk', 12, 4),
+    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 6, 3, 0, 40), ('rect', 'glim_spk', 12, 4),
     ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 26, 16, 160), ('rect', 'release_up', 6, 8),
     # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
     ('wait', 62), ('erase',), ('untint', 30), ('wait', 30), ('end',))
