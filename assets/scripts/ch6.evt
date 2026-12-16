@@ -198,9 +198,9 @@ script b6_teo
   emote pell question 40
   text "Pell[surprised]: You nearly died twice?"
   text "Teo: Only twice. Sit down, I'll show you how she handles."
-  text "Teo: Left and right on the tiller to turn her. Hold B, or push forward, and the sail takes the wind and she runs. Y or back to brake. She's quickest on the salt pans, slowest in the mud, and she won't go on water, not yet, or up a rock, or over the lava past Hask, so don't try."
+  text "Teo: She goes where you point her, and she runs when you let the sail have the wind. She's quickest on the salt pans, slowest in the mud, and she won't go on water, not yet, or up a rock, or over the lava past Hask, so don't try."
   text "Teo: The pale shell lanes are Varrin roads. Nothing bothers you on those. Off them, things come out of the mud at you. Big things. Crabs mostly. Some not crabs."
-  text "Teo: When you come up beside a dock, a gold marker shows over the mast. Press A and she'll put you ashore."
+  text "Teo: Come up alongside anywhere you could tie her off and she'll show you. Then hop down, same as off any boat."
   text "Teo: Hask is east, over the flats and past the first reef. You'll see it: houses on legs. Like the boat!"
   emote osk music 40
   text "Osk[happy]: Teo. ...She's good. You did good."

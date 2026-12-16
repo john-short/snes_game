@@ -365,7 +365,7 @@ script p8_regulator
   shake 12
   text "The spindle begins to turn. The balls lift on their arms, and swing out, and out, faster, until they're a blur of brass round it."
   text "Pell[surprised]: And now it thinks we're what's running too fast!"
-  text "(Tip: the Regulator is a machine of spinning brass. Storm fouls it.)"
+  text "Tamsin: All that brass spinning on a hair. One good gust of grit in it and it would seize."
   battle regulator
   setflag REGULATOR_BEATEN
   music clock

@@ -326,7 +326,7 @@ script r6_hoarfrost
   text "The Hoarfrost rises out of the chair, taller than the lamp, and reaches for her light. Not to put it out. To keep it."
   emote player excl 40
   text "Mira[surprised]: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
-  text "(Tip: light given burns it. Radiance reaches it, and Mend can be cast on a foe: on the ally cursor, press Left.)"
+  text "Mira[angry]: (Then I'll give it. The way I'd give it to a friend who was hurt.)"
   battle hoarfrost
   music sorrow
   setflag HOARFROST_BEATEN

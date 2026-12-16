@@ -17,7 +17,7 @@ legend:
   @ lensx_0_0
   $ lensx_1_0
   ? lensx_2_0
-  / fss30+bucket
+  / fss30
   \ fs21
   | fs31
   - fs01
@@ -57,6 +57,7 @@ warps:
 triggers:
   7 7 l_lamp_scene unless LAMP_SEEN
 signs:
+  3 4 l_lampoil
   6 6 l_lens
   7 6 l_lens
   8 6 l_lens

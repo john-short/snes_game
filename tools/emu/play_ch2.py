@@ -275,6 +275,7 @@ try:
     # ---- the Mawline ----
     warp_to(24, 15, 'flats', 'down')
     go(69, 30); n.finish(); d.wait(30); n.finish()
+    n.talk('right'); n.finish()                # cross: face the water and press A (f_cross)
     open_cells('flats', [(70, 30), (71, 30), (72, 30), (73, 30)])
     snap('the mawline')
     go(76, 30)

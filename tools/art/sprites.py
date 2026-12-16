@@ -642,6 +642,26 @@ def extra_sheets():
         c.line(5, 16, 10, 15, IN); c.line(5, 18, 9, 17, IN)  # Father's square hand
         c.outline(O)
         return c
+    # cave bats roosting by Gull Cave's first oil can (ONBOARDING C8): frame 0 folded, 1/2 wings up/down,
+    # so a moving bat (walk frames 1,0,2,0) flaps; they take flight from Mira's lantern (g_bats)
+    def bat(pose):
+        c = Canvas(16, 24)
+        cx, cy = 8, 12
+        c.ellipse(cx, cy, 2.2, 3, BDD)                     # body
+        c.set(cx - 1, cy - 3, BDD); c.set(cx + 1, cy - 3, BDD)   # ears
+        c.set(cx - 1, cy - 1, WH); c.set(cx + 1, cy - 1, WH)     # eyes catching the light
+        if pose == 0:
+            c.line(cx - 2, cy - 2, cx - 3, cy + 3, BD); c.line(cx + 2, cy - 2, cx + 3, cy + 3, BD)
+        else:
+            dy = -4 if pose == 1 else 3
+            for side in (-1, 1):
+                c.line(cx + side * 2, cy, cx + side * 7, cy + dy, BD)
+                c.line(cx + side * 7, cy + dy, cx + side * 4, cy + 2, BD)
+                c.line(cx + side * 3, cy + 1, cx + side * 6, cy + dy + (1 if dy < 0 else -1), BDD)
+        c.outline(O)
+        return c
+    bf = [bat(0), bat(1), bat(2)]
+    sheets.append(('bat', 1, bf * 3))
     sheets.append(('note', 1, [note(0)] * 3 + [note(1)] * 3 + [note(2)] * 3))
 
     # a mud crab picking over the dry seabed (palette 12: accent red shell);

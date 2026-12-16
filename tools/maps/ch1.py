@@ -122,7 +122,7 @@ def brindle():
     m.sign(*TB.MARKER, 'b_marker')
     m.npc(21, 12, 'villager_f', 'left', 'still', 'b_well_woman')
     m.npc(10, 20, 'child', 'right', 'pace_h', 'b_child')
-    m.npc(14, 8, 'elder', 'down', 'still', 'b_elder')
+    m.npc(11, 7, 'elder', 'left', 'still', 'b_elder')    # a few steps from the Tolle door, turned to it (ONBOARDING A5)
     m.npc(38, 11, 'villager_m', 'down', 'still', 'b_guard_path', 'unless NOTE')
     m.npc(39, 12, 'villager_m', 'left', 'still', 'b_guard_path', 'if NOTE')   # stands aside once Mira has the note
     m.npc(25, 19, 'villager_f2', 'down', 'wander', 'b_gossip')
@@ -244,11 +244,18 @@ def small_interiors():
     m.set(6, 5, 'chair'); m.set(9, 5, 'chair'); m.block(7, 5, [['table_l', 'table_r']])
     for by in (4, 7):                                        # two guest beds along the west wall
         m.set(3, by, 'bed_top'); m.set(3, by + 1, 'bed_bot')
-    m.set(3, 6, 'lamp'); m.set(4, 4, 'trunk')
+    m.set(4, 4, 'trunk')
     m.block(10, 7, [['counter_l', 'counter_taps', 'counter_r']])   # Rhee's bar
     m.set(10, 6, 'keg'); m.set(12, 6, 'jars'); m.set(12, 4, 'barrel'); m.set(12, 5, 'keg')
     m.set(5, 8, 'table_mugs'); m.set(5, 9, 'stool')
-    m.set(12, 9, 'plant'); m.set(3, 9, 'basket')
+    # ONBOARDING: every prop answers, with something worth hearing; the lamp, plant and basket went
+    for xy in ((3, 4), (3, 5), (3, 7), (3, 8)):
+        m.sign(*xy, 'i_beds')
+    for xy in ((7, 5), (8, 5), (5, 8)):
+        m.sign(*xy, 'i_tables')
+    for xy in ((10, 6), (12, 5), (12, 4)):
+        m.sign(*xy, 'i_kegs')
+    m.sign(4, 4, 'i_trunk')
     window_light(m)
     m.npc(11, 6, 'rhee', 'down', 'still', 'i_rhee')
     m.npc(4, 9, 'sailor', 'up', 'still', 'i_sailor')
@@ -261,8 +268,10 @@ def small_interiors():
     m.block(3, 6, [['counter_l', 'counter_goods', 'counter_scale', 'counter_r']])
     m.set(3, 4, 'sacks')
     m.set(9, 4, 'barrel'); m.set(10, 4, 'crate'); m.set(10, 5, 'sacks')
-    m.set(10, 8, 'fishbox'); m.set(9, 9, 'rope'); m.set(3, 9, 'oilcans'); m.set(3, 8, 'lobster_pot')
-    m.set(10, 9, 'bucket')
+    m.set(10, 8, 'fishbox'); m.set(3, 9, 'oilcans'); m.set(3, 8, 'lobster_pot')
+    for xy in ((3, 4), (9, 4), (10, 4), (10, 5), (3, 9)):
+        m.sign(*xy, 's_stock')
+    m.sign(10, 8, 's_pots'); m.sign(3, 8, 's_pots')
     m.npc(5, 5, 'villager_m', 'down', 'still', 's_bram')
     m.write()
     # chapel: cool stone, stained glass, pews either side of the runner
@@ -276,7 +285,10 @@ def small_interiors():
     for py in (7, 9):
         m.block(3, py, [['pew_l', 'pew', 'pew_r']])
         m.block(9, py, [['pew_l', 'pew', 'pew_r']])
-    m.set(3, 11, 'plant'); m.set(11, 11, 'plant')
+    m.sign(5, 4, 'c_candles'); m.sign(9, 4, 'c_candles')
+    for py in (7, 9):
+        for px in (3, 4, 5, 9, 10, 11):
+            m.sign(px, py, 'c_pews')
     m.npc(8, 5, 'wren', 'down', 'still', 'c_keeper', 'unless JOURNAL')    # gone to the abbey after Ch1 (ch1: "I leave today")
     m.npc(4, 10, 'villager_f', 'up', 'still', 'c_mourner')
     m.sign(7, 4, 'c_altar')
@@ -288,8 +300,9 @@ def small_interiors():
     # the table out in the room on a rug, chairs either side (early-art r4: props lined on the walls)
     m.rect(5, 6, 4, 2, 'rug_b')
     m.block(6, 6, [['table_l', 'table_r']]); m.set(5, 6, 'chair'); m.set(8, 6, 'chair')
-    m.set(10, 4, 'bucket'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
-    m.set(10, 9, 'rope')
+    m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
+    m.sign(3, 4, 'a_bed'); m.sign(3, 5, 'a_bed'); m.sign(6, 6, 'a_table'); m.sign(7, 6, 'a_table')
+    m.sign(3, 8, 'a_pots'); m.sign(3, 9, 'a_pots')
     m.npc(9, 7, 'fishwife', 'left', 'still', 'a_fisher_wife')
     m.chest(4, 4, 'lamp_oil', 1)
     m.write()
@@ -301,8 +314,11 @@ def small_interiors():
     m.set(5, 5, 'basket'); m.set(3, 8, 'wheel')
     m.rect(5, 7, 3, 2, 'rug_b')
     m.block(6, 7, [['table_l', 'table_r']])
-    m.set(10, 8, 'plant'); m.set(10, 9, 'basket')
-    m.set(6, 4, 'dresser'); m.set(8, 8, 'stool'); m.set(4, 9, 'basket')   # r5: the room was half empty
+    m.set(6, 4, 'dresser'); m.set(8, 8, 'stool')   # r5: the room was half empty
+    m.sign(5, 5, 'w_yarn'); m.sign(3, 8, 'w_wheel'); m.sign(6, 4, 'w_dresser')
+    for xy in ((9, 4), (9, 5), (10, 4), (10, 5)):
+        m.sign(*xy, 'w_beds')
+    m.sign(6, 7, 'w_table'); m.sign(7, 7, 'w_table')
     m.npc(5, 8, 'villager_f3', 'down', 'wander', 'b_weaver')
     m.npc(8, 9, 'child', 'up', 'still', 'b_weaver_kid')
     m.write()
@@ -315,9 +331,13 @@ def lighthouse_maps():
     m.set(4, 2, 'swin'); m.set(10, 2, 'swin'); m.set(7, 3, 'jars')
     m.set(11, 4, 'stairs_up')
     m.set(3, 5, 'barrel'); m.set(4, 4, 'barrel'); m.set(3, 6, 'crate')
-    m.set(9, 4, 'sacks'); m.set(10, 4, 'oilcans'); m.set(11, 9, 'lamp'); m.set(4, 10, 'rope')
-    # r5: the keeper's corner out in the room (desk, stool, sea chest, oil bucket) instead of an empty floor
-    m.set(6, 6, 'desk'); m.set(6, 7, 'stool'); m.set(8, 6, 'trunk'); m.set(5, 10, 'bucket')
+    m.set(9, 4, 'sacks'); m.set(10, 4, 'oilcans')
+    # r5: the keeper's corner out in the room (desk, stool) instead of an empty floor. ONBOARDING: every
+    # prop here answers (the stores tell the story of the missing oil; the desk, the night before)
+    m.set(6, 6, 'desk'); m.set(6, 7, 'stool')
+    for xy in ((3, 5), (4, 4), (3, 6), (9, 4), (10, 4)):
+        m.sign(*xy, 'l_stores')
+    m.sign(6, 6, 'l_desk')
     m.set(3, 8, 'stairs_down')                # hidden until the floor gives way
     m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
@@ -333,7 +353,7 @@ def lighthouse_maps():
     m.set(4, 2, 'swin'); m.set(8, 2, 'chart'); m.set(10, 2, 'swin')
     m.set(3, 4, 'bedr_top'); m.set(3, 5, 'bedr_bot'); m.set(4, 4, 'trunk')
     m.set(10, 6, 'desk'); m.set(9, 6, 'stool'); m.set(11, 6, 'candles')
-    m.set(4, 9, 'crate'); m.set(3, 9, 'bucket')
+    m.sign(3, 4, 'l_bunk'); m.sign(3, 5, 'l_bunk'); m.sign(4, 4, 'l_chest'); m.sign(11, 6, 'l_candles')
     m.warp(7, 9, 'lh_base', 11, 5, 'down')
     m.warp(11, 4, 'lh_lamp', 7, 8, 'up')
     m.chest(11, 8, 'remedy', 1)
@@ -348,7 +368,7 @@ def lighthouse_maps():
     m.vline(5, 4, 3, 'rail_v'); m.vline(9, 4, 3, 'rail_v')
     m.set(5, 7, 'rail_bl'); m.set(6, 7, 'rail_h'); m.set(8, 7, 'rail_h'); m.set(9, 7, 'rail_br')
     m.set(7, 9, 'stairs_down')
-    m.set(3, 4, 'oilcans'); m.set(11, 4, 'bucket')
+    m.set(3, 4, 'oilcans'); m.sign(3, 4, 'l_lampoil')
     m.warp(7, 9, 'lh_stair', 11, 5, 'down')
     m.trigger(7, 7, 'l_lamp_scene', 'unless LAMP_SEEN')
     for x in (6, 7, 8):
@@ -537,8 +557,13 @@ def gull_cave():
     # the first fight down here is always one Cave Bat, met leaving the ladder's chamber (ONBOARDING
     # C10: a safe first try at Fight and Glimmer before the mixed groups)
     for x in range(2, 11):
-        if str(m.get(x, 6)).split('+')[0] in ('floor', 'floor2', 'floor3', 'pebbles', 'shells', 'kelp'):
-            m.trigger(x, 6, 'g_first_bat', 'unless G1_BAT')
+        m.trigger(x, 6, 'g_first_bat', 'unless G1_BAT')
+    # bats roosting by the oil can take flight from Mira's lantern (ONBOARDING C8: light hurts dark
+    # things, shown before Glimmer is needed; no words)
+    for (bx, by) in ((12, 9), (13, 10), (14, 9)):
+        m.npc(bx, by, 'bat', 'down', 'still', 'g_bat_roost', 'unless G1_BATS')
+    for y in (9, 10, 11, 12):
+        m.trigger(9, y, 'g_bats', 'unless G1_BATS')
     # floor 1's identity: daylight through cracks in the roof, gulls nesting,
     # a wrecked rowboat, and a sign that Father came this way
     for (x, y) in ((5, 5), (17, 10), (30, 12), (32, 23)):

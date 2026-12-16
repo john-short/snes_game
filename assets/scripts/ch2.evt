@@ -61,14 +61,18 @@ script f_hollow
   end
 
 script f_mawline
+  # ONBOARDING C5 (show, then do): Osk shows the current letting go once; the stones rise
+  # and sink again. Crossing is the player's: face the water at the edge and press A
+  # (f_cross), the same verb as everything else, used on the sea itself.
   if MAWLINE -> done
+  if MAW_SHOWN -> done
+  setflag MAW_SHOWN
   spawn 12 osk 69 29 down
   text "The Mawline: a crack in the seabed, wide as a river and black as ink. The last of the Lantern Sea moves at the bottom of it."
   text "Mira: It's too deep to wade, and too wide to jump. How do we get over?"
   text "Osk: The way my grandmother did, when the Mawline was a reef and the Varrin dived it for pearls."
   move 12 down right
   text "Osk crouches at the edge and counts under his breath, watching the dark water."
-  text "Osk: There. Every eleventh breath the current lets go. Look."
   sfx rumble
   shake 20
   copytile 70 30 71 52
@@ -77,10 +81,15 @@ script f_mawline
   sfx rumble
   copytile 72 30 72 47
   copytile 73 30 72 47
+  wait 60
+  sfx water
+  copytile 70 30 71 51
+  copytile 71 30 71 51
+  copytile 72 30 71 51
+  copytile 73 30 71 51
   wait 20
-  text "As the water draws back, flat stones rise out of the dark: a path, laid by hand, worn smooth by a thousand bare feet."
-  text "Mira[surprised]: Stepping stones! They were there the whole time?"
-  text "Osk: Varrin laid them three hundred years ago. Nobody else ever looked down long enough to see them."
+  text "Mira[surprised]: Stones! Under the water, the whole time?"
+  text "Osk: Varrin laid them three hundred years ago. The current hides them, and lets go of them. You have to wait for it."
   text "Mira[surprised]: Osk, look. On the cairn."
   text "On the top stone, fresh in white chalk: a little lantern, and an arrow pointing east."
   emote player excl 40
@@ -88,9 +97,30 @@ script f_mawline
   text "Osk's ears go flat against his skull."
   text "Osk[angry]: A keeper on the Varrin road, with a Varrin chart. Charts like that don't get lost at cards. Who sold a keeper our road?"
   text "Osk: The abbey's a day's walk east, on its rock. I'll take you that far. After that... I want a look at that abbey myself."
-  setflag MAWLINE
   hide 12
 done:
+  end
+
+# the water's edge at the crossing: Mira waits for the current herself
+script f_cross
+  if MAWLINE -> up
+  ifnot MAW_SHOWN -> deep
+  text "Mira watches the black water and counts, the way Osk did..."
+  wait 30
+  sfx rumble
+  shake 16
+  copytile 70 30 71 52
+  copytile 71 30 71 52
+  copytile 72 30 72 47
+  copytile 73 30 72 47
+  setflag MAWLINE
+  text "...and the current lets go. The stones break the surface and stay, steady under her boots."
+  end
+deep:
+  text "Black water, moving at the bottom of the crack. Too deep to wade."
+  end
+up:
+  text "The Varrin stones, wet and steady."
   end
 
 script f_bank

@@ -39,19 +39,15 @@ legend:
   4 fs10
   5 fs20+desk
   6 fs30
-  7 fs00+trunk
-  8 fs21+stool
-  9 stairs_down
-  a fs31+lamp
-  b fs00+rope
-  c fs10+bucket
-  d sdg_bl
-  e fs31+mat
-  f sdg_br
-  g swall_bot_l
-  h swall_bot
-  i sdoorway
-  j swall_bot_r
+  7 fs21+stool
+  8 stairs_down
+  9 sdg_bl
+  a fs31+mat
+  b sdg_br
+  c swall_bot_l
+  d swall_bot
+  e sdoorway
+  f swall_bot_r
 map:
   ...............
   .,:;;;;;;;;;!=.
@@ -59,13 +55,13 @@ map:
   .,@$$$$?$$$$/=.
   .,\|-_~|^<>()=.
   .,[]{}[0{}[0{=.
-  .,12345674163=.
-  .,[0{}80{}[0{=.
-  .,19341634163=.
-  .,[0{}[0{}[a{=.
-  .,16bc1634163=.
-  .,d0{}[e{}[0f=.
-  .ghhhhhihhhhhj.
+  .,12345634163=.
+  .,[0{}70{}[0{=.
+  .,18341634163=.
+  .,[0{}[0{}[0{=.
+  .,16341634163=.
+  .,90{}[a{}[0b=.
+  .cdddddedddddf.
 npcs:
   3 8 crates_lh down still l_crates unless TRAPDOOR
   9 9 lantern down still l_shrine
@@ -73,4 +69,11 @@ warps:
   7 12 brindle 41 8 down
   11 4 lh_stair 7 8 up
   3 8 gull_1 4 4 down
+signs:
+  3 5 l_stores
+  4 4 l_stores
+  3 6 l_stores
+  9 4 l_stores
+  10 4 l_stores
+  6 6 l_desk
 init: l_base_init
