@@ -484,8 +484,21 @@ FadeEmberPale:
  iny
  cpy #BLOOM_N * 4
  bne -
- ldx #128 * 2             ; art r28 (the minute hand's white edge dimmed neutral, grey-olive, 2/3): the bright
--                         ; sprite colours too (red 16 and up: the hand's white and gold, not the party's blues)
+ ldx #2                   ; art r28 (the minute hand's white edge dimmed neutral, grey-olive, 2/3): the bright
+-                         ; sprite colours too (red 16 and up: the hand's white and gold, not the party's blues);
+                          ; art r31 (the lamp heads' brass went khaki at the end, 1/3): and the background's, all
+                          ; but the dial's own (BloomSkip: those are BloomTab's, done above)
+ cpx #128 * 2
+ bcs +
+ phx
+ txa
+ lsr a
+ tax
+ lda.l BloomSkip,x
+ plx
+ and #$00FF
+ bne @onext
++
  lda pal_buf,x
  and #$001F
  cmp #16
@@ -494,6 +507,36 @@ FadeEmberPale:
  asl a
  adc t2
  sta t2                   ; 3 red
+ lda pal_buf,x            ; art r31 (the hand's pale edge dimmed rose-taupe, hue 13, while the dial lines stayed
+ and #$7C00               ; amber, 2/3): blue drops 2 a step while it is over half the green, so pale colours
+ xba                      ; end amber like the dial
+ lsr a
+ lsr a
+ asl a
+ sta t3                   ; 2 blue
+ lda pal_buf,x
+ and #$03E0
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a                    ; green
+ cmp t3
+ bcs @ogreen
+ lda pal_buf,x
+ and #$7C00
+ cmp #$0800
+ bcc +
+ lda pal_buf,x
+ sec
+ sbc #$0800               ; blue - 2
+ sta pal_buf,x
+ bra @ogreen
++
+ lda pal_buf,x
+ and #$83FF               ; blue 0
+ sta pal_buf,x
+@ogreen:
  lda pal_buf,x
  and #$03E0
  lsr a
@@ -504,13 +547,7 @@ FadeEmberPale:
  beq @onext
  lda pal_buf,x
  sec
- sbc #$0020
- sta pal_buf,x
- and #$7C00
- beq @onext
- lda pal_buf,x
- sec
- sbc #$0400
+ sbc #$0020               ; green - 1
  sta pal_buf,x
 @onext:
  inx

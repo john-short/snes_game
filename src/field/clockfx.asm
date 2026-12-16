@@ -692,12 +692,20 @@ HandBloom:
 -
  phx
  tyx
+ lda.l BloomTab+1,x         ; art r31 (a one-step seam by the XII lamp in the ramp, 3/3): a palette 7 copy (ring
+ and #$0080                 ; bit 7) starts from its dial colour's saved value, not its own near copy, so both
+ beq @own                   ; tiles ramp through the same colours
+ plx
+ lda BL_SNAP - 2,x
+ bra @put
+@own:
  lda.l BloomTab,x
  and #$00FF
  asl a
  tax
  lda pal_buf,x
  plx
+@put:
  sta BL_SNAP,x
  inx
  inx
@@ -730,7 +738,7 @@ HandBloom:
 @col:
  tyx
  lda.l BloomTab+1,x         ; ring -> the hub's level 2 * ring samples ago
- and #$00FF
+ and #$007F                 ; (bit 7: a palette 7 copy)
  asl a
  sta t3
  lda frame_count
