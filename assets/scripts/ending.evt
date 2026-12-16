@@ -23,7 +23,8 @@ script e8_after
   text "Mira[sad]: You don't have to keep it any more."
   text "Mira[sad]: That's the whole rite. Somebody comes down every long winter and sits one night in the chair, so you can rest. Nobody's come for a hundred years."
   text "Mira[sad]: Tonight it's me."
-  emote osk anger 40
+  # art r18: the anger mark read as a stray white X over Osk; a protest mark reads
+  emote osk excl 40
   text "Osk[angry]: No."
   text "Osk[angry]: Not alone. You said that at the Rime, and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
   pose player none
@@ -108,8 +109,11 @@ script e8_chair
   wait 60
   setflag CK_RUN
   text "And the Deep Clock turns."
+  # art r18: close the box so the held end state shows the whole lit dial
+  close
   # art r16: the hands finish turning, then a held beat before the fade
-  wait 120
+  # art r18: the last minute lights the whole dial gold (clockfx HandBloom); hold on it about 3 s
+  wait 210
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout

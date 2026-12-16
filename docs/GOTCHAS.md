@@ -1152,5 +1152,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   each other (`retro_unserialize` fails). Replays across the two also need the same snes9x commit (PLAYTEST.md).
 - The artifact host serves only web file types (.js, .wasm, .json, images...): a `.sfc`/`.bin` is refused at
   publish, so the bench ships ROMs and states as gzip+base64 JSON.
+- Field tilesets are palette-unified (Tileset.unify): ts_clock's P(6, n) names are not the runtime CGRAM slots, and
+  one colour can sit in two palettes (the heart's face colours also live in palette 7 for the chair/stand cells).
+  Before changing colours at runtime, dump pal_buf and the BG maps from a live state and count which (palette,
+  colour) pairs each screen area uses (Ch8 art r18: blooming only palette 6 left a dark box round the chair).
 - A snes9x save state is only valid on the ROM build that made it: on another build it loads without error and
   runs garbage (RAM layout moved). Playtest scenarios must make their start state on the scenario's own ROM.
