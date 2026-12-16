@@ -372,7 +372,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   near-white for the hub's ring, amber outside), the hub's first and each ring out 8 frames later (`BL_HIST`, the
   hub's level every fourth frame; colours saved in `BL_SNAP`, both in `clk_tbl`, free in the heart because it has
   no tick). The dial stays dark until Tick (no `tint warm` steps while the lamps light): Tick lights it a little,
-  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 4), each minute of the run sends a pulse out that eases up a step
+  Tock a little more (`BLOOM_TICK` 2, `BLOOM_TOCK` 2; art r27: 4 warmed the dial too much before the bloom), each minute of the run sends a pulse out that eases up a step
   every second frame to `BLOOM_TOCK + BLOOM_PULSE` and falls back the same way (art r24: a step a frame reached the
   rings as a one-sample jump) (art r22: `@pulse` in HandBloom); any colour under half way (f < 9), the hub's disc
   too (art r25: its pulse toward the near-white read khaki),
