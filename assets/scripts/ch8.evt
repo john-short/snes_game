@@ -912,7 +912,7 @@ script w8_fight_w
   ifnot W8_GO_MIRA -> no
   if WF_W -> no
   setflag WF_W
-  text "An empty coat stands up out of the dark of the west passage, and holds out its sleeves to her lantern."
+  text "In the dark of the west passage, cloth stirs: something empty and coat-shaped, reaching for her lantern."
   battle clock_solo3
   text "The coat falls. A small light goes up out of it, and is gone."
 no:
