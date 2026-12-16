@@ -339,9 +339,11 @@ def the_warden(variant='warden'):
             sx = cx + side * 10
             ex = cx + side * (40 + j * 4)
             ey = y0 + ang * 14
-            p.tube([(sx, y0), ((sx + ex) / 2 + side * 6, y0 - 10 + j * 6), (ex, ey)], 3.2, 2.2, IR)
-            p.tube([(ex, ey), (ex - side * 6, ey + 14)], 2.2, 1.4, IR)
-            p.line(ex - side * 6, ey + 14, ex - side * 9, ey + 18, 11)
+            # Ch8 art r26 (sung: the navy legs read as cage bars across her shoulders): dark brass when sung
+            LR = IR if variant != 'song' else [2, 3, 4, 5]
+            p.tube([(sx, y0), ((sx + ex) / 2 + side * 6, y0 - 10 + j * 6), (ex, ey)], 3.2, 2.2, LR)
+            p.tube([(ex, ey), (ex - side * 6, ey + 14)], 2.2, 1.4, LR)
+            p.line(ex - side * 6, ey + 14, ex - side * 9, ey + 18, 11 if variant != 'song' else 5)
     # the chair back: a great dial behind her
     p.blob(cx, 40, 34, 34, BR, rim=3)
     p.blob(cx, 40, 30, 30, [15, 15])
@@ -384,15 +386,15 @@ def the_warden(variant='warden'):
     p.line(cx - 6, 43, cx + 6, 43, 5); p.set(cx, 44, 6)
     if variant != 'song':        # (Ch8 art r25: on the sung robe the dark seams read as blood drips)
         p.line(cx - 4, 60, cx - 1, 78, 5); p.line(cx + 5, 60, cx + 7, 80, 4)
-    # kept lights glimmering inside her (gold motes)
-    for (x, y) in ((cx - 3, 52), (cx + 4, 56), (cx - 6, 66), (cx + 2, 70), (cx + 8, 74), (cx - 2, 80)):
+    # kept lights glimmering inside her (gold motes; r26: not when sung, the specks read as noise on the dress)
+    for (x, y) in () if variant == 'song' else ((cx - 3, 52), (cx + 4, 56), (cx - 6, 66), (cx + 2, 70), (cx + 8, 74), (cx - 2, 80)):
         p.set(x, y, 6); p.set(x + 1, y, 7)
     # her arms resting on the chair arms
     p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
     p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
     if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
-        p.blob(cx + 1, 32, 7.2, 8.7, [5, 5])                       # r6: a soft edge, not a dark mask ring (r8: warm
+        p.blob(cx + 1, 32, 7.2, 8.7, [3, 3])                       # r6: a soft edge, not a dark mask ring (r8: warm
         # brass, fixed like the face, so she stands off the cream dial at every verse)
         for y in range(57, 86):
             xl = 40 - (y - 56) * 6 / 30.0
@@ -400,7 +402,9 @@ def the_warden(variant='warden'):
             p.set(xl - 1, y, 8); p.set(xr + 1, y, 8)
     # sprite review r8 P2-5 (the verse tint turned her face blue, then beige): the sung face is painted in the
     # colours the verses leave alone, warm cream lit pale gold, so only the robe changes; r25: no strands over it
-    p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13] if variant != 'song' else [6, 15, 15, 7], rim=6)
+    # Ch8 art r26 (the face had little contrast on the cream dial): a dark brass edge, a pale gold face shaded
+    # warm on the far side, dark lids, brows and mouth
+    p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13] if variant != 'song' else [5, 6, 6, 7], rim=6)
     p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
     for k in range(4 if variant != 'song' else 3):                  # brass-wire hair falling behind, lit strands
         x0 = cx - 5 + k * 2 if variant != 'song' else cx - 7 + k
@@ -411,11 +415,12 @@ def the_warden(variant='warden'):
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
     else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
         for ex in (cx + 1, cx + 5):                                 # sprite review r6: peaceful closed lids,
-            p.set(ex, 32, 4); p.set(ex + 1, 32, 4)                  # (r25: three-pixel arcs read as spectacles)
-        p.set(cx + 4, 38, 6)                                        # r24 (blotchy): one soft chin shade, no more
+            p.set(ex, 32, 2); p.set(ex + 1, 32, 2)                  # (r25: three-pixel arcs read as spectacles)
+            p.set(ex, 30, 4); p.set(ex + 1, 30, 4)                  # r26: soft brows, dark lids for contrast
+        p.set(cx + 4, 38, 5)                                        # r24 (blotchy): one soft chin shade, no more
     p.set(cx + 5, 34, 14 if variant != 'song' else 6)               # nose shade
     if variant == 'song':                                           # singing: the mouth open, a soft round O
-        p.set(cx + 4, 36, 5); p.set(cx + 4, 37, 4)
+        p.set(cx + 4, 36, 3); p.set(cx + 4, 37, 2)
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
@@ -431,10 +436,7 @@ def the_warden(variant='warden'):
         # from the dial rim to her shoulders and the chair arms, outside her silhouette
         # (Ch8 art r23: cables to her head and shoulders still read as dial spokes through her) two short cables
         # from the dial's sides to the wrist clamps, nowhere near her head
-        for (x0, y0, x1, y1) in ((cx - 30, 46, cx - 23, 60), (cx + 30, 46, cx + 23, 60)):
-            p.line(x0, y0, x1, y1, 9); p.line(x0 + 1, y0, x1 + 1, y1, 10)
-        for (x, y) in ((cx - 8, 58), (cx + 6, 62), (cx - 2, 68), (cx + 9, 70), (cx - 9, 76), (cx + 3, 82)):
-            p.set(x, y, 7); p.set(x + 1, y, 6); p.set(x, y + 1, 6)
+        # (r26: the cables read as cage bars and the kept-light specks as noise on the dress: clamps only)
     return p.finish(), pal
 
 
@@ -654,15 +656,17 @@ def _warden_arm(kind, pose=0):
         p.tube([top, (sx + 3, yb - 50 + lift)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
         cx, cy, R = 16, yb - 63 + lift, 11.0   # r23: inside its own 4 columns, clear of the Claw
         turn = (0.0, math.pi / 8, math.pi / 4)[pose]              # r8: the wheel turns a step per frame
+        # Ch8 art r26 (the gold wheel sank into the gold gears behind it): copper teeth, a dark iron rim and
+        # bright brass spokes, so its value stands apart from the room's brass
         for k in range(14):
             a_ = 0.1 + turn + k * 2 * math.pi / 14
-            p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, BR)
-        p.blob(cx, cy, R, R, [2, 13, 13, 14])
+            p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, [6, 7, 8])
+        p.blob(cx, cy, R, R, [1, 2, 3, 4])
         p.blob(cx, cy, R - 3.2, R - 3.2, [1, 1])
         for k in range(6):
             a_ = 0.3 + turn + k * math.pi / 3
             for w_ in (-0.06, 0.06):
-                p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 13)
+                p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 14)
         p.blob(cx, cy, 3.4, 3.4, [10, 11]); p.set(cx, cy, 12)
     elif kind == 'frost':                                           # Claw Arm: low, a wide open steel hand
         el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 4, yb - 28), (sx - 2, yb - 46)),

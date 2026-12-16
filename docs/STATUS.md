@@ -1350,6 +1350,16 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r26 sprite fixes (milestones/ch8-art-r26, Dec 16)
+- Sung Orla: a dark brass edge round her head, a pale gold face, dark lids, brows and mouth (it had little contrast
+  on the cream dial); no kept-light specks on the dress and no cables (they read as noise and cage bars); the four
+  folded legs are dark brass when sung, not navy.
+- The verse glow is softer (sing3 peak 11,9,4, sing4 8,6,2 then 11,8,3) and Orla's release (`bd_release`) lifts the
+  stage 7,6,4 and lerps her palette over 160 frames, so she is ~40% gold when erased and keeps her face and dress
+  (it was a flat white-yellow shape).
+- Wheel Arm: copper teeth, a dark iron rim and bright brass spokes, so it stands off the gold gears behind it.
+- Open: the arms are still within x 8-135 (PARTY_ZONE limits spreading them).
+
 ## Sprite review r9 fixes (milestones/sprites-r9, Dec 16)
 - P1: an arm's hit flash whitens only its own limb colours (`EnemyFlashFrom`, enemy_gfx `FLASH_FROM`: the arms
   start at palette index 5, so the shared dark mantle and vent no longer grey into a see-through box).
