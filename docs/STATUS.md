@@ -416,6 +416,11 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r26 fixes (review 7.8, milestones/ch8-art-r26/; A/B sheets milestones/ch8-art-fix-r26/ab/): the minute hand
+  is one material at every lean (gold, one white lit edge; 3/3 at 3x and 2x, a toss-up at 1x) with a straight
+  -22 tip; the heart's boss-entry burn closes through red to maroon, no olive ring (3/3). Lost: a grey-wall ember
+  in the fade tail (0/3, the greys went olive). Open: 26 black frames at that entry are BtInit's load (backdrop
+  unpack 9 f, enemies 3, status 5, music 3); the unlit wall plate by the II lamp (its CGRAM colour not found).
 - Art r25 fixes (review 7.8, milestones/ch8-art-r25/; A/B sheets milestones/ch8-art-fix-r25/): the centre disc's
   turn pulse warms toward ember amber, not khaki (3/3); the fade runs 112 frames and blue drops two a time, so the
   tail stays amber-brown with no plum or grey step (3/3 at 1x and brightened). A 2 px first lean lost 0/3 (dashes).

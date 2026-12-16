@@ -584,12 +584,30 @@ FxTear:
  lda map_id               ; Ch8 art r22: on the Deep Clock's heart the gold burn flooded the dial three times
  cmp #MAP_CLOCK_HEART     ; before the finale's bloom ("not the first big light", 3/3): there it burns crimson
  bne @gold                ; (the Warden's core), green v/4, no blue
+ lda 1,s                  ; Ch8 art r26 (the hub ring went olive as the burn dimmed out, 3/3: a gold ring + red,
+ cmp #18                  ; dimmed, is dim yellow): over the closing ramp take green and blue away instead, so
+ bcs @crim                ; the gold goes red-orange and dims through maroon
  lda fx_s+18
  ora #$40
  A8
  sta coldata2_shadow
  lda #$80
  sta coldata3_shadow
+ A16
+ bra @burnt
+@crim:
+ lda fx_s+16
+ ora #$40
+ A8
+ sta coldata2_shadow
+ lda #$E0                 ; red 0 (coldata_shadow above set it: clear)
+ sta coldata_shadow
+ lda fx_s+16
+ lsr a
+ ora #$80
+ sta coldata3_shadow
+ lda #$B3                 ; subtract
+ sta cgadsub_shadow
  A16
  bra @burnt
 @gold:
@@ -1225,6 +1243,32 @@ FxOpWave:
  sta fx_wvn
  rts
 
+; Carry set if target X (slot*2) was pre-rolled a miss (BT_MISSM, bt_action BtPreRollMiss). Keeps X and Y.
+FxIsMiss:
+ .ai16
+ phx
+ lda.l BT_MISSM
+ bpl @no
+ pha
+ txa
+ lsr a
+ tax
+ pla
+-
+ cpx #0
+ beq +
+ lsr a
+ dex
+ bra -
++
+ plx
+ lsr a
+ rts
+@no:
+ plx
+ clc
+ rts
+
 FxOpHitFlash:
  .ai16
  jsr FxArgB
@@ -1240,6 +1284,8 @@ FxOpHitFlash:
  tax
  cpx #SLOT_ENEMY*2
  bcc @p
+ jsr FxIsMiss            ; a target that will show MISS doesn't flash (sprite review r9)
+ bcs @p
  lda s_n
  sta b_flash,x
 @p:
@@ -1401,8 +1447,11 @@ FxOpShake:
  tax
  lda bt_targets,x
  tax
+ jsr FxIsMiss            ; nor shake
+ bcs ++
  lda s_n
  sta b_shk,x
+++
  iny
  bra -
 +
