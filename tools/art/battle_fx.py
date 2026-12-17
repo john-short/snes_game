@@ -687,6 +687,7 @@ OPS = {   # name: (code, argument kinds: b = byte, w = word, t = template label)
 }
 # shapes for 'win'
 W_COLUMN, W_BEAM, W_RAYS, W_LETTER, W_IRIS, W_CONE = 1, 2, 3, 4, 5, 6
+W_OVAL = 5           # p1 half-width, p2 half-height, p3 centre line; centred on the first target, grows over 24 f
 # CGADSUB values
 ADD_STAGE = 0x23     # add: BG1 BG2 backdrop
 ADD_ALL = 0x37       # add: BG1 BG2 BG3 OBJ backdrop
@@ -1209,7 +1210,11 @@ def _release():
         a = A + (AW - A) * b
         X = tuple(min(31, round((G[i] * A + (W[i] * AW - G[i] * A) * b) / a)) for i in range(3))
         ops += [('palset',) + X + (round(32 * a),), ('wait', 2)]
-    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1_ONLY, CW_SUB, 0, 0, 0, 1),
+    # r38b (the switch still read as one frame, r38 3/3; a line dither of the blend read as a scanline glitch,
+    # 0/3): the blend opens out of her heart instead, an oval of the colour window growing over 24 frames, so the
+    # housing comes up through her light from the middle out; once the oval covers her the blend goes whole-screen
+    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('win', 1, W_OVAL, 80, 104, 80),
+            ('tint', ADD_BG1_ONLY, CW_SUB | CW_IN, 0, 0, 0, 1),
             ('rect', 'release_spk', 6, 4), ('rect', 'release_up', 6, 5)]
     for k in range(1, 17):                       # fade: (orig*(1-AW) + W'*AW) * f, W' warming as f falls
         f = 1 - k / 16
@@ -1217,6 +1222,8 @@ def _release():
         Wf = (W[0], W[1] * f ** 0.6, W[2] * f ** 1.6)   # ember path: green and blue go first
         C = tuple(min(31, round(AW * Wf[i] * f / a2)) for i in range(3))
         ops += [('palset',) + C + (round(32 * a2),), ('wait', 4)]
+        if k == 7:                               # 28 frames: the oval is whole
+            ops += [('tint', ADD_BG1_ONLY, CW_SUB, 0, 0, 0, 1), ('winoff',)]
     ops += [('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',)]
     return S(*ops)
 

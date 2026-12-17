@@ -88,6 +88,8 @@ FX_HURTT = $7E8F88                     ; FxHurtTint scratch (3 words)
 BT_ELFX = $7E8F8E                      ; the hit's element match (bt_action BtElemScale): 1 weak, 2 resisted
 FX_WAVEHB = FX_WAVEH & $FFFF                 ; (DB = $7E)
 W_RAYS = 3                            ; FxShapes index of FxShRays (battle_fx.py W_RAYS)
+W_OVAL = 5                            ; FxShOval (battle_fx.py W_OVAL)
+FX_WP3 = $7E9A02                      ; the window's third parameter (the oval's centre line)
 P4 = pal_buf + (128 + 4 * 16) * 2     ; OBJ palette 4 in the palette shadow           ; windows never reach the status box
 
 ; scratch names
@@ -1255,6 +1257,7 @@ FxOpWin:
  jsr FxArgB
  sta fx_wp2
  jsr FxArgB
+ sta.l FX_WP3
  stz fx_wt
  rts
 
@@ -3023,6 +3026,14 @@ FxWindows:
 @every:
  lda fx_wk                ; the other shapes only grow over their first 8 frames (FxGrow,
  beq +                    ; the column's drop): after that each frame's table would be
+ lda fx_wk                ; (the oval grows for OVAL_N frames)
+ cmp #W_OVAL
+ bne @notoval
+ lda fx_wt
+ cmp #OVAL_N + 2
+ bcs @hold
+ bra @build
+@notoval:
  lda fx_wt                ; the same, so the last one stays up (columns over four
  cmp #10                  ; targets cost ~4 frames' worth of FxSpan a frame)
  bcs @hold
@@ -3097,7 +3108,141 @@ FxWindows:
  rts
 
 FxShapes:
- .dw 0, FxShColumn, FxShBeam, FxShRays, FxShLetter, 0, FxShCone
+ .dw 0, FxShColumn, FxShBeam, FxShRays, FxShLetter, FxShOval, FxShCone
+
+; oval: half-width p1, half-height p2, centred on the first target's x and screen line p3, growing from a
+; point to full size over OVAL_N frames (Orla's release, Ch8 art r38b: the blend opens out from her heart
+; over 24 frames instead of switching on in one)
+OVAL_N = 24
+FxShOval:                ; (s_x/s_y are fx_s+4/+6: its own values live at fx_s+16..22)
+ .ai16
+ lda fx_wt                ; growth 0-255
+ cmp #OVAL_N
+ bcc @g
+ lda #255
+ bra @gs
+@g:
+ sta $4202
+ A8
+ lda #255 / OVAL_N
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+@gs:
+ sta fx_s+16               ; g
+ A8                       ; current half-height = p2 * g / 256
+ sta $4202
+ lda fx_wp2
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ bne +
+ rts                      ; nothing yet
++
+ sta fx_s+18               ; ry
+ A8
+ lda fx_s+16
+ sta $4202
+ lda fx_wp1
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ sta fx_s+20               ; rx
+ lda bt_targets
+ tax
+ lda b_x,x
+ sta fx_s+22               ; cx
+ lda fx_s+18
+ eor #$FFFF
+ inc a
+ sta fx_s+12              ; dy = -ry .. ry
+@line:
+ lda.l FX_WP3
+ and #$00FF
+ clc
+ adc fx_s+12
+ bmi @next                ; above the screen
+ cmp #FX_STAGE_BOT
+ bcs @done
+ sta fx_s+14              ; line
+ lda fx_s+12              ; idx = |dy| * 32 / ry
+ bpl +
+ eor #$FFFF
+ inc a
++
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ sta $4204
+ A8
+ lda fx_s+18
+ sta $4206
+ A16
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ lda $4214
+ cmp #33
+ bcc +
+ lda #32
++
+ tax
+ A8
+ lda.l OvalSq,x           ; half-width = rx * sqrt(1 - (dy/ry)^2)
+ sta $4202
+ lda fx_s+20
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ sta fx_s+8
+ lda fx_s+22
+ sec
+ sbc fx_s+8
+ jsr FxClamp
+ sta s_x
+ lda fx_s+22
+ clc
+ adc fx_s+8
+ jsr FxClamp
+ sta s_y
+ lda fx_s+14
+ jsr FxSpan
+@next:
+ inc fx_s+12
+ lda fx_s+12
+ sec
+ sbc fx_s+18
+ beq @line
+ bmi @line
+@done:
+ rts
+
+OvalSq: .db 255,255,255,254,253,252,250,249,247,245,242,239,236,233,229,225,221,216,211,205,199,192,185,177,169,159,149,137,123,108,89,63,0
 
 ; growth 0-255 over the first 8 frames (a multiplier operand: never 256)
 FxGrow:
