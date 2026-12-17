@@ -257,17 +257,22 @@ script e8_morning
   text "Tamsin[sad]: And the twelve o'clock lamp was set back on its stand. Trimmed. Still warm."
   text "Mira[sad]: She gave it back."
   text "Tamsin[sad]: She gave it back."
-  move player face_down
+  # she steps out from Hob's chair onto open floor (the wall is behind her there), so Osk can come up behind her
+  move player down2 face_down
   emote 11 heart 50
   # he crosses to her and lifts her (cutscene review r14: the line played with Osk standing by the stair)
+  # r28: ending under her (below) he covered her and read as two stacked sprites (3/3): he comes round behind her
+  # (the row above, drawn behind), arms up round her, and she throws her arms up, held for the lines
   speed 11 4
-  move 11 left2 up2 face_up
-  pose player surprise
+  move 11 left3 up2 right face_down
+  pose 11 armsup
+  pose player armsup
   text "Osk crosses the lamp room in two strides and picks Mira up off her feet, and holds on, and doesn't say anything at all for a while, very loudly."
   text "Osk[sad]: ...You promised. Upstairs. And you kept it."
   text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
   pose player none
-  move 11 down face_up
+  pose 11 none
+  move 11 left face_right
   music fade
   wait 30
   fadeout
@@ -341,7 +346,7 @@ script e8_ep_hask
   text "Elder Maro: And the tide? What does it do now? Does it stay?"
   text "Osk[sad]: Don't know."
   wait 20
-  text "He looks down at the green water for a while."
+  text "He's quiet a while, watching the green water."
   text "Osk[happy]: Don't mind not knowing."
   text "On the tallest stilt in Hask, where there used to be nothing, the elders have hung a lamp. Hask's own light. It's small. It's lit."
   text "Elder Maro: The keeper's girl says somebody has to go down, some winter. Sit the night in the chair."

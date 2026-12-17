@@ -149,8 +149,12 @@ script s5_k_log
   walkwait
   face player right
   # the copying shown: Pell kneels with the notebook on his knee (review r9)
+  # held before and after the line (review r28: 2/3 still missed it)
   pose pell kneel
+  emote pell dots 90
+  wait 40
   text "Pell copies the list into the back of his notebook in his smallest hand."
+  wait 40
   pose pell none
   setflag KESTREL_LOG
   uncast
@@ -794,15 +798,16 @@ plain:
   # line says "their feet" while Mira stood alone)
   ifnot TAMSIN_JOINED -> rest
   fadeout
-  setpos player 27 10
+  # the camp-2 spread on two rows, mid-room (cutscene review r28: all four in one row against the locker, 3/3)
+  setpos player 23 11
   face player right
-  party tamsin 0 29 10 left
+  party tamsin 0 26 10 left
   pose tamsin sit
   ifnot OSK_FREED -> pfade
-  party osk 0 25 10 right
+  party osk 0 22 9 right
   pose osk sit
   ifnot PELL_FREED -> pfade
-  party pell 0 26 10 right
+  party pell 0 24 9 down
   pose pell sit
 pfade:
   fadein
