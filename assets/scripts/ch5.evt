@@ -718,17 +718,18 @@ camp2:
   # the wall; review r14: piled in the bunk corner)
   # one close row along the floor under the bunk, Mira off its red foot (28,9-10 reads as standing on it: review
   # r17-r19), Tamsin on the far side of her own bunk's foot (r18-r19: 2-4 tiles apart read as not huddled)
+  # two rows round the bunk's foot, not one line (review r23: five in a row)
   setpos player 27 10
   face player right
   party tamsin 0 29 10 left
-  party osk 0 25 10 right
-  party pell 0 26 10 right
+  party osk 0 26 11 up
+  party pell 0 28 11 up
   pose player sit
   pose osk sit
   pose pell sit
   pose tamsin sit
   fadein
-  text "They end up shoulder to shoulder on the floor below the bunk, knees drawn up, like children hiding from a storm under the stairs."
+  text "They end up close round the foot of the bunk, knees drawn up, like children hiding from a storm under the stairs."
   text "Pell: Three days Vash had me copying the same page. He kept saying I had the letters wrong."
   text "Tamsin: He can't read them, and it makes him angry that a boy can."
   text "Pell: It was a lamp table. Five lights, five towers, the hour each one is wound. And a sixth line that nobody has filled in."
@@ -1079,14 +1080,22 @@ script f5_oubliette
   walk osk down4 face_right
   move tamsin down4 face_left
   walkwait
+  # they kneel at the grating and haul; the climb itself happens under a fade (review r23: the rope climb was
+  # narrated while Hob walked across open floor)
+  pose osk kneel
+  pose tamsin kneel
   sfx chain
-  text "Osk lifts the grating and Tamsin lowers a rope. Hob comes up it slowly, a candle in a tin cup held in his teeth."
+  shake 6
+  text "Osk heaves the grating up off its seat and Tamsin pays a rope down into the dark."
+  text "Hob comes up it slowly, hand over hand, a candle in a tin cup held in his teeth."
+  fadeout
   hide 1
-  spawn 10 hob 17 16 up
-  # up to her side and into her arms, the two facing each other (review r19: a tile apart through the line;
-  # r21: straight below her he read as a stacked sprite)
-  move 10 up2 right up face_left
+  pose osk none
+  pose tamsin none
+  # at her side, the two facing each other (review r21: straight below her he read as a stacked sprite)
+  spawn 10 hob 18 13 left
   face player right
+  fadein
   pose 10 armsup
   sfx chain
   wait 30
