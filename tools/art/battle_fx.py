@@ -588,6 +588,7 @@ TEMPLATES = [
     T('cogshot', OR_SHOT, 'COG', 1, 2, 12, dy=-30),   # dy: from the wheel at the arm's top, not its post (sprite review r10)
     T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
     T('eyeshot', OR_SHOT, 'GSHARD', 2, 2, 12, count=3, stagger=2, ry=6),
+    T('thrustshot', OR_SHOT, 'WIND', 1, 2, 8, count=2, stagger=1, ry=2, dx=38, dy=-4),   # Corvane's sabre: from the tip
     T('hookswing', OR_SHOT, 'BOB', 1, 2, 14, dy=-10),   # straight at its target (sprite review r10: an
     # OR_CASTER throw with vx=+160 was mirrored for an enemy caster and flew off screen left; -160 fell short)
     # fire
@@ -968,7 +969,7 @@ FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it
     # (sprite review r6 P1: no pendulum ever swung; now the bob swings out of the face through the target)
     ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('spawn', 'pendbob'), ('quake', 2, 10),   # (no wave: as the Hook Arm's it bent all four arms into S-curves, sprite review r7 P1) ('wait', 10),
     ('m7jolt', 0, -20, 3), ('wait', 12), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'),
-    ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 18), ('end',))
+    ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 6), ('end',))   # (the number came 24 f after the spark, r11 check)
 FX['warden_gaze'] = S(   # the face leans in on the one it sees while the world goes dark round them
     ('sfx', 'DARK'), ('win', 1, W_CONE, 16, 0, 0), ('tint', SUB_STAGE, 0x20, 18, 18, 14, 14),
     ('mosaic', 2, 14), ('m7jolt', 8, 0, 5), ('wait', 3), ('m7jolt', 8, 0, 5), ('wait', 3),
@@ -1075,8 +1076,12 @@ FX['hit_claw'] = S(('spawn', 'rakeshot'), ('wait', 12), ('spawn', 'hit2'), ('end
 # nothing travelling): brass shards fly from the face to the one it strikes
 FX['hit_warden'] = S(('spawn', 'eyeshot'), ('wait', 12), ('spawn', 'hit2'), ('quake', 2, 8), ('end',))
 FX['hit_hook'] = S(('spawn', 'hookswing'), ('wait', 14), ('spawn', 'hit2'), ('quake', 2, 8), ('end',))
-ARM_HITS = {'Wheel Arm': 'hit_wheel', 'Claw Arm': 'hit_claw', 'Hook Arm': 'hit_hook', 'The Warden': 'hit_warden'}   # FX_HIT_WHEEL..
-ARM_ARRIVE = {'hit_wheel': 12, 'hit_claw': 12, 'hit_hook': 14, 'hit_warden': 12}   # each script's first wait: the shot's flight time (keep in step)
+# Corvane's thrust (sprite review r10/r11: the sabre points at the front hero while the spark lands on the one he
+# strikes): the thrust's cut flies from the blade's tip to that hero
+FX['hit_corvane'] = S(('spawn', 'thrustshot'), ('wait', 8), ('spawn', 'hit2'), ('end',))
+ARM_HITS = {'Wheel Arm': 'hit_wheel', 'Claw Arm': 'hit_claw', 'Hook Arm': 'hit_hook', 'The Warden': 'hit_warden',
+            'Admiral Corvane': 'hit_corvane'}   # FX_HIT_WHEEL..
+ARM_ARRIVE = {'hit_wheel': 12, 'hit_claw': 12, 'hit_hook': 14, 'hit_warden': 12, 'hit_corvane': 8}   # each script's first wait: the shot's flight time (keep in step)
 FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
 FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top bar read as a missing
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
@@ -1242,6 +1247,15 @@ def main():
     sv = [int(round(127 * math.sin(i / 256 * 2 * math.pi))) & 255 for i in range(256)]
     for i in range(0, 256, 16):
         L.append(' .db ' + ', '.join(str(x) for x in sv[i:i + 16]))
+    L.append('FxTearSin:')   # FxTear: sin * amp / 128 (as FxScaleS: magnitude floored), a 256-byte row per amp/2
+    for amp in range(0, 22, 2):
+        row = []
+        for x in sv:
+            v = x - 256 if x >= 128 else x
+            m = (abs(v) * amp * 2) >> 8
+            row.append((-m if v < 0 else m) & 255)
+        for i in range(0, 256, 32):
+            L.append(' .db ' + ', '.join(str(x) for x in row[i:i + 32]))
     L.append('FxChrA:\n .incbin "gfx/battle_fx_a.chr"\nFxChrAEnd:')
     L.append('FxChrB:\n .incbin "gfx/battle_fx_b.chr"\nFxChrBEnd:')
     rnd = random.Random(3)
@@ -1267,7 +1281,7 @@ def main():
     L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
     for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
               'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase',
-              'hit_wheel', 'hit_claw', 'hit_hook', 'hit_warden'):   # FX_* in battle.inc
+              'hit_wheel', 'hit_claw', 'hit_hook', 'hit_warden', 'hit_corvane'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
     # enemy id, FX_* of its plain attack, frames until it reaches the target (BtAttackAnim resolves the hit
     # then: the number lands with the cog, not as it leaves); $FFFF ends it
