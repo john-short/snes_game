@@ -844,8 +844,8 @@ FxHurtTint:
  bcs +
  jmp @off
 +
- ldy #1                  ; frames 1-2: half way to white (the impact)
- cmp #15
+ ldy #1                  ; frames 1-3: 3/8 of the way to white (the impact; FX review r20 P1-3: 1/4 for 2
+ cmp #14                  ; frames still read as a light hit)
  bcs +
  ldy #2                  ; frames 3-6: a warm red cast on the hero's own shading
 +
@@ -894,11 +894,19 @@ FxHurtTint:
  lsr a                   ; and Pell/Tamsin read as flat pink silhouettes (sprite review r5 P1-3); the red
  and #$1CE7              ; casts were flat red before that (FX reviews r3, r4)
  sta.l FX_HURTT+2
+ lda.l FX_HURTT           ; ... less c/8 too, + 11: 3/8 of the way (r20)
+ lsr a
+ lsr a
+ lsr a
+ and #$0C63
+ clc
+ adc.l FX_HURTT+2
+ sta.l FX_HURTT+2
  lda.l FX_HURTT
  sec
  sbc.l FX_HURTT+2
  clc
- adc #$1CE7
+ adc #$2D6B
  bra @put
 @red:
  lda.l FX_HURTT          ; frames 3-6: an eighth of the way to white (c - c/8 + 3), easing off the impact. The
