@@ -307,9 +307,11 @@ MnFileScreen:
  MWIN 1, FS_DROW, 30, 17
  jsr MnFrame
  jsr MnFrame
+ lda #1                  ; built with the map held (r25: 8 frames of new map over half-sent tiles were left)
+ sta bg3_hold
  jsr MnDrawDetail
- lda #1
- sta vwf_clr
+ jsl VwfSync
+ stz bg3_hold
  lda #2
  sta t0
  lda #2

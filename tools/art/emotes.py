@@ -341,9 +341,11 @@ BUILDERS = [kneel, sit, lie, armsup, lookup, hurt, bow, surprise]
 # the snout, the coat's line and the legs all show.
 def wolf_kneel(down, side, up):
     out = _blank()
-    for y in range(19):                                 # head and coat, 3 px lower
-        if y + 3 < H:
-            out[y + 3] = side[y][:]
+    # head and coat KNEEL_DROP px lower, the coat tails on the ground row (cutscene review r25: 3 px lower read
+    # as standing, 3/3)
+    d = KNEEL_DROP
+    for y in range(H - 1 - d):
+        out[y + d] = side[y][:]
     boot, trouser = 11, 8
     for x in range(1, 6):                               # the front foot planted ahead of him
         out[22][x] = boot

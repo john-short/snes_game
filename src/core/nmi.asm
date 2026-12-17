@@ -117,6 +117,8 @@ Nmi:
  stx nmi_ptr+2           ; 896 bytes when the 2 KB map goes up too (never more than map + 56 tiles)
  lda bg3_dirty
  beq @nobg3
+ lda bg3_hold            ; a panel being built unseen (menu_save.asm): its tiles first, the map once it's done
+ bne @nobg3
  ; a canvas clear of more than 48 tiles waiting: it goes up first, whole, and the map waits a frame. A box
  ; opening or a page clear went up 48 tiles a frame beside the map, so for a frame the box showed the old text
  ; with its first 48 tiles blank ("the half-line at the box top", cutscene review r9). Only a clear: deferring

@@ -81,7 +81,7 @@ try:
     print(f'arrival: lv {[lv(m) for m in party()]}')
     # ---- the Tidewife camp ----
     go(20, 33); n.finish()
-    go(20, 26); p.talk_through('up')
+    go(21, 26); p.talk_through('right')
     snap('mother sallow')
     go(14, 32); p.talk_through('up')                     # Sister Wren
     p.buy('Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Scale Jerkin', 'Strong Tonic', 'Strong Tonic', 'Clean Locket')   # the abbey trader

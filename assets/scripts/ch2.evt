@@ -629,6 +629,8 @@ script go_durrow
   # tile shows between them from any side (review r23: from the side she stood pressed to him and the lamp)
   standoff
   move player down face_up
+  # he turns to her (review r25: he faced the camera while she spoke from his right; his desk is on his left)
+  face self right
   # Durrow's desk sits right under the top box edge: talk in a bottom box (review r21)
   boxtop off
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
@@ -656,6 +658,7 @@ thanks:
   # Osk beside her on the open floor: following her in he stopped on the side table's stool (review r11)
   setpos osk 10 7
   face osk up
+  face self right
   boxtop off
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
@@ -1036,10 +1039,15 @@ free:
   pose 10 none
   face 10 left
   sfx thud
+  # the two start for the ladder while the line is up, so the hop is seen, not only read (review r25, 3/3)
+  walk 1 up face_up
+  walk 10 up face_up
   text "Osk hauls him up off the boards and gets a shoulder under his arm. Teo hops beside him on his good leg."
+  walkwait
+  face 10 left
   text "Osk: Then lean on me. Mira, the ladder. We're going back to Gallow."
-  walk 10 up2 face_up
-  walk 1 up2 face_up
+  walk 10 up face_up
+  walk 1 up face_up
   walkwait
   setflag TEO_SAVED
   setflag TEO_INN

@@ -198,6 +198,8 @@ a_buf:         .res 2      ; PlayerControl: an A press buffered at the end of a 
 text_skip:     .res 2      ; TextShow: A/B pressed on this page (finish it at once)
 stair_lock:    .res 2      ; PlayerControl: frames after a warp arrival when the way back is ignored
 hw_void:       .res 2      ; `memory void`: TM (lo) and TMW (bits 8-12) it saved, bit 15 = in use, while the map is hidden
+bg3_hold:      .res 2      ; nonzero: the NMI leaves the BG3 map alone (text tiles still go): a panel redrawn in place
+                           ; is built unseen, then shown whole (menu_save.asm after an overwrite: cutscene review r25)
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"

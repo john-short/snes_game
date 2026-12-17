@@ -476,7 +476,7 @@ script k8_tobiah
   ifnot K8_ORLA -> notyet
   if K8_TOBIAH -> again
   setflag K8_TOBIAH
-  text "Far down the row, an old keeper sits on his plinth instead of standing on it. TOBIAH WAKE. THE RIME LIGHT. The flame leans to Mira's hand."
+  text "Far down the row, an old keeper's statue, worn smooth at the shoulders where hands have rested. TOBIAH WAKE. THE RIME LIGHT. The flame leans to Mira's hand."
   # the memory plays in the room it happened in (mem_* copies, ch8_end.py; review r13: the void read as a
   # missing map), and comes back to this statue (k8_init back_*)
   memory on
@@ -487,11 +487,11 @@ script k8_tobiah
   warp mem_tobiah 17 20 up
   end
 again:
-  text "TOBIAH WAKE. THE RIME LIGHT. An old man sitting on his own plinth, as if he's only stopped to rest."
+  text "TOBIAH WAKE. THE RIME LIGHT. An old man in stone, worn smooth at the shoulders where hands have rested."
   uncast
   end
 notyet:
-  text "An old keeper sitting on his plinth with his elbows on his knees. The little flame in front of him is very low. It doesn't lean to Mira's hand yet."
+  text "An old keeper in stone, worn smooth at the shoulders. The little flame in front of him is very low. It doesn't lean to Mira's hand yet."
   uncast
   end
 

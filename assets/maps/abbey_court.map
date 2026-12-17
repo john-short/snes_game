@@ -214,7 +214,7 @@ map:
   \\\\\\\\\\\\\\\\\\F122\\\\\\ΜΝΞΟΠΡΣΤ\\\\
   \\\\\\\\\\\\\\\\\\1b21\\\\\\\\\\\\\\\\\\
 npcs:
-  20 25 sallow down still c_sallow unless IA_STARTED
+  22 26 sallow left still c_sallow unless IA_STARTED
   14 31 wren down still c_wren unless IA_STARTED
   26 33 tidewife down still c_rest unless IA_STARTED
   29 27 tidewife left still c_trader unless IA_STARTED
