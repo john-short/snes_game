@@ -1147,10 +1147,14 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # leave her (t=30) she turns to light: the subscreen is the backdrop (subscr 2) and BG1 is added onto it
     # (CW_SUB), so the housing shows through her; her palette then fades to black over 64 frames, which leaves
     # exactly the backdrop, and the erase at the end changes nothing on screen.
+    # (Ch8 art r34, 3/3: at the switch her robe added onto the housing's bright brass rail and clamped into a
+    # bright band across her chest: she now dims from t=0 as the lights leave her, so she is ~40% bright when
+    # she turns to light at t=64 and the rail barely lifts; one linear fade, black at t=104)
     ('sfx', 'REVIVE'), ('tint', ADD_BG1, CW_ALL, 4, 2, 0, 30), ('rect', 'release_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
-    ('rect', 'release_spk', 8, 4), ('paltint', 0, 0, 0, 64), ('rect', 'release_up', 6, 6),
-    ('wait', 72), ('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',))
+    ('paltint', 0, 0, 0, 104),
+    ('wait', 64), ('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
+    ('rect', 'release_spk', 8, 4), ('rect', 'release_up', 6, 6),
+    ('wait', 44), ('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))
