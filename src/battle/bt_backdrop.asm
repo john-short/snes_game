@@ -31,7 +31,11 @@ BtLoadBackdrop:
  adc t0                  ; *20
  tax
  ; tiles 1.. (tile 0 stays transparent for empty BG1 cells); tiles and map are
- ; LZR chunks (tools/lzr.py), decoded through $7FC000 by LzrUpload
+ ; LZR chunks (tools/lzr.py): unpacked under the entry wipe (BdPreStep), else decoded through $7FC000 here
+ phx
+ jsr BdPreUpload
+ plx
+ bcc @pal
  lda.l BackdropTable,x
  sta ptr0
  lda.l BackdropTable+2,x
@@ -51,6 +55,7 @@ BtLoadBackdrop:
  lda #VRAM_BG2_MAP
  jsl LzrUpload
  plx
+@pal:
  ; palettes 5-7
  lda.l BackdropTable+8,x
  sta ptr0
@@ -524,3 +529,322 @@ LzrUpload:
  plb
  plp
  rtl
+
+; ---------------------------------------------------------------------------
+; Backdrop preload under the entry wipe. The backdrop's LZR unpack was 7-9 of the ~20 black frames before each
+; fight (FX review r16, Ch8 art r35). BdPreStart (BtTransition, before the wipe) points a resumable decoder at
+; the backdrop's tiles and map; BdPreStep runs it between tokens while the wipe's frames have time (V counter
+; below BDP_VMAX), or to the end (A = 1). Output: tile chunk 0 at $7FC000 (LZR_BUF, idle while no map loads),
+; chunk 1 at BDP_C1, the map at BDP_MAP; BtLoadBackdrop then only DMAs them (screen off).
+; ---------------------------------------------------------------------------
+BDP      = $7EA7C0              ; state, in free bank $7E RAM after LOOK_BUF ($A700 + LOOK_LEN; ARCHITECTURE RAM map)
+.assert LOOK_BUF + LOOK_LEN <= BDP, "LOOK_BUF runs into the backdrop preload state"
+BDP_ST   = BDP+0                ; 0 none, 1 tiles, 2 map, 3 done
+BDP_X    = BDP+2                ; stream address
+BDP_BK   = BDP+4                ; stream bank | bank << 8
+BDP_Y    = BDP+6                ; output address
+BDP_END  = BDP+8                ; this chunk's output end (0 = read the next chunk's header)
+BDP_K    = BDP+10               ; tile chunks started
+BDP_BG   = BDP+12               ; battle_bg + 1 being preloaded (0 = none)
+BDP_L0   = BDP+14               ; tile chunk 0 bytes
+BDP_L1   = BDP+16               ; tile chunk 1 bytes
+BDP_LM   = BDP+18               ; map bytes
+BDP_MX   = BDP+20               ; map stream address
+BDP_MB   = BDP+22               ; map stream bank
+BDP_V0   = BDP+24               ; V counter when this step began
+BDP_NB   = BDP+26               ; 1 = no time budget
+BDP_LIT  = BDP+28               ; literal stub: mvn dst,src ; rtl
+BDP_MAT  = BDP+32               ; match stub: mvn dst,dst ; rtl
+BDP_C1   = $7EC800              ; tile chunk 1 (backdrops are <= 20448 bytes: <= 4080 here)
+BDP_MAP  = $7ED800              ; map (1792 bytes)
+BDP_VMAX = 205                  ; stop before this line (vblank at 225; one token is ~10 lines at most)
+
+BdPreStart:
+ php
+ AI16
+ lda battle_bg
+ asl a
+ asl a
+ sta t0
+ asl a
+ asl a
+ clc
+ adc t0                         ; *20
+ tax
+ lda.l BackdropTable,x
+ sta.l BDP_X
+ lda.l BackdropTable+2,x
+ and #$00FF
+ sta t0
+ xba
+ ora t0
+ sta.l BDP_BK
+ lda.l BackdropTable+5,x
+ sta.l BDP_MX
+ lda.l BackdropTable+7,x
+ and #$00FF
+ sta.l BDP_MB
+ lda #0
+ sta.l BDP_END
+ sta.l BDP_K
+ sta.l BDP_L1
+ lda #1
+ sta.l BDP_ST
+ lda battle_bg
+ inc a
+ sta.l BDP_BG
+ plp
+ rtl
+
+; A = current V counter (0-261). Long addresses: DBR may be a ROM bank here.
+BdPreLine:
+ A8
+ lda.l $002137                  ; latch
+ lda.l $00213F                  ; reset the OPVCT byte flip-flop
+ lda.l $00213D
+ xba
+ lda.l $00213D
+ and #$01
+ xba
+ A16
+ rts
+
+BdPreStep:
+ php
+ AI16
+ phb
+ sta.l BDP_NB
+ jsr BdPreLine
+ sta.l BDP_V0
+@top:
+ lda.l BDP_ST
+ dec a
+ cmp #2                         ; stage 1 (tiles) or 2 (map)
+ bcc +
+ jmp @out
++
+ lda.l BDP_BK
+ sta t7
+ lda.l BDP_X
+ tax
+ lda.l BDP_END
+ beq +
+ jmp @resume
++
+ pei (t7)                       ; a new chunk: its header is its output length, 0 = the stream's end
+ plb
+ plb
+ lda.w $0000,x
+ inx
+ inx
+ cmp #$0000
+ bne @hdr
+ lda.l BDP_ST
+ inc a
+ sta.l BDP_ST
+ cmp #2
+ bne @top                       ; 3: done
+ lda.l BDP_MX
+ sta.l BDP_X
+ lda.l BDP_MB
+ sta t0
+ xba
+ ora t0
+ sta.l BDP_BK
+ bra @top
+@hdr:
+ sta t0                         ; output bytes
+ lda.l BDP_ST
+ cmp #2
+ beq @dmap
+ lda.l BDP_K
+ inc a
+ sta.l BDP_K
+ cmp #1
+ bne @dc1
+ lda t0
+ sta.l BDP_L0
+ ldy #LZR_BUF
+ lda #$007F
+ bra @dset
+@dc1:
+ lda t0
+ sta.l BDP_L1
+ ldy #BDP_C1 & $FFFF
+ lda #$007E
+ bra @dset
+@dmap:
+ lda t0
+ sta.l BDP_LM
+ ldy #BDP_MAP & $FFFF
+ lda #$007E
+@dset:
+ sta t1                         ; output bank
+ xba
+ ora #$0054                     ; mvn, destination bank
+ sta.l BDP_LIT
+ sta.l BDP_MAT
+ lda t7
+ and #$00FF
+ ora #$6B00                     ; source bank (the stream's), rtl
+ sta.l BDP_LIT+2
+ lda t1
+ ora #$6B00                     ; source bank (the output's), rtl
+ sta.l BDP_MAT+2
+ tya
+ clc
+ adc t0
+ sta.l BDP_END
+ bra @seq0
+@resume:
+ lda.l BDP_Y
+ tay
+@seq0:
+ lda.l BDP_END
+ sta t2
+ pei (t7)
+ plb
+ plb
+@seq:
+ lda.l BDP_NB                   ; out of time: stop between tokens
+ bne +
+ jsr BdPreLine
+ cmp.l BDP_V0
+ bcc @save                      ; past the frame's end
+ cmp #BDP_VMAX
+ bcs @save
++
+ lda.w $0000,x                  ; token (as LzrUpload)
+ inx
+ and #$00FF
+ sta t4
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ beq @nolit
+ cmp #15
+ bne @lit
+ sta t0
+-
+ lda.w $0000,x
+ inx
+ and #$00FF
+ sta t1
+ clc
+ adc t0
+ sta t0
+ lda t1
+ cmp #255
+ beq -
+ lda t0
+@lit:
+ dec a
+ jsl BDP_LIT
+ pei (t7)
+ plb
+ plb
+@nolit:
+ cpy t2
+ bcs @chunkend
+ lda.w $0000,x                  ; offset
+ inx
+ inx
+ sta t1
+ lda t4
+ and #$000F
+ cmp #15
+ bne @mlen
+ sta t0
+-
+ lda.w $0000,x
+ inx
+ and #$00FF
+ sta t6
+ clc
+ adc t0
+ sta t0
+ lda t6
+ cmp #255
+ beq -
+ lda t0
+@mlen:
+ clc
+ adc #LZR_MINM - 1
+ sta t0
+ stx t5
+ tya
+ sec
+ sbc t1
+ tax
+ lda t0
+ jsl BDP_MAT
+ ldx t5
+ pei (t7)
+ plb
+ plb
+ bra @seq
+@chunkend:
+ lda #0
+ sta.l BDP_END
+ txa
+ sta.l BDP_X
+ jmp @top
+@save:
+ txa
+ sta.l BDP_X
+ tya
+ sta.l BDP_Y
+@out:
+ plb
+ plp
+ rtl
+
+; BtLoadBackdrop's fast path: finish the preload, DMA the tiles and map (screen off). Carry clear = done,
+; set = no preload for this backdrop (decode as before).
+BdPreUpload:
+ .ai16
+ lda.l BDP_BG
+ dec a
+ cmp battle_bg
+ beq +
+ sec
+ rts
++
+ lda #1
+ jsl BdPreStep
+ lda #0
+ sta.l BDP_BG                   ; spent
+ lda #LZR_BUF
+ sta ptr0
+ lda #$007F
+ sta ptr0+2
+ lda.l BDP_L0
+ sta t0
+ lda #VRAM_BG12_TILES + 16
+ jsl VramUploadNow
+ lda.l BDP_K
+ cmp #2
+ bcc +
+ lda #BDP_C1 & $FFFF
+ sta ptr0
+ lda #$007E
+ sta ptr0+2
+ lda.l BDP_L1
+ sta t0
+ lda.l BDP_L0
+ lsr a
+ clc
+ adc #VRAM_BG12_TILES + 16
+ jsl VramUploadNow
++
+ lda #BDP_MAP & $FFFF
+ sta ptr0
+ lda #$007E
+ sta ptr0+2
+ lda.l BDP_LM
+ sta t0
+ lda #VRAM_BG2_MAP
+ jsl VramUploadNow
+ clc
+ rts

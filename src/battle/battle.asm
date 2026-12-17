@@ -98,6 +98,7 @@ BtTransition:
  ldx #1
  jsl SpcSfx
  plx
+ jsl BdPreStart          ; the backdrop unpacks under the wipe (BdPreStep, bt_backdrop.asm)
  ; a lantern iris (random fights) or a tearing burn-out (bosses): bt_fx.asm
  lda bt_form
  asl a
@@ -144,6 +145,10 @@ BtTransition:
  sta inidisp_shadow
  A16
 +
+ phx
+ lda #0
+ jsl BdPreStep
+ plx
  jsl WaitFrame
  inx
  cpx #24

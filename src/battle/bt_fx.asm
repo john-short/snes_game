@@ -448,6 +448,8 @@ FxIris:
  ora #$40
  sta hdmaen_shadow
  A16
+ lda #0
+ jsl BdPreStep            ; the backdrop unpacks in the frame's spare time (bt_backdrop.asm)
  jsl WaitFrame
  plx
  inx
@@ -545,32 +547,34 @@ FxTear:
  lda #20
 +
  sta fx_s+12
+ ; one slow bend down the screen (a 256-line period), not a 64-line ripple: with BG1 and BG2 sheared apart in
+ ; short waves the frames read as stripes of corrupt tiles (cutscene reviews r25/r26, the Kestrel entry, 3/3 both
+ ; rounds). FxTearSin holds sin * amp / 128 for each amplitude (amp / 2 = row): the per-line multiply took
+ ; ~190 lines a frame, leaving the backdrop preload (BdPreStep) no time under the tear.
+ lsr a
+ xba
+ sta fx_s+14              ; row * 256
+ lda 1,s
+ asl a
+ asl a
+ asl a
+ sta fx_s+10              ; phase 8f
  ldy #0
 @l:
- tya                     ; one slow bend down the screen (a 256-line period), not a 64-line ripple: with BG1 and
- sta fx_s+10             ; BG2 sheared apart in short waves the frames read as stripes of corrupt tiles
- lda 1,s                 ; (cutscene reviews r25/r26, the Kestrel entry, 3/3 both rounds)
- asl a
- asl a
- asl a
+ tya
  clc
  adc fx_s+10
  and #$00FF
+ ora fx_s+14
  tax
- lda.l FxSin,x
+ lda.l FxTearSin,x
  and #$00FF
  cmp #$80
  bcc +
  ora #$FF00
 +
- sta fx_s+14             ; signed sine
- ; sin * amp / 128 (amp <= 64): shift instead of multiply
- lda fx_s+14
- ldx fx_s+12
- jsr FxScaleS
- sta fx_s+14
- ; line offset in a 2-byte-entry table
- tya
+ sta fx_s+28
+ tya                      ; line offset in a 2-byte-entry table
  asl a
  cpy #112
  bcc +
@@ -580,11 +584,11 @@ FxTear:
  tax
  lda bg1_hofs
  clc
- adc fx_s+14
+ adc fx_s+28
  sta.l FX_WTBL + $400,x
  lda bg2_hofs
  clc
- adc fx_s+14              ; BG2 the same way: the whole picture bends (apart, the layers tore into stripes)
+ adc fx_s+28              ; BG2 the same way: the whole picture bends (apart, the layers tore into stripes)
  sta.l FX_WTBL,x
  iny
  cpy #224
@@ -744,6 +748,8 @@ FxTear:
  sta inidisp_shadow
  A16
 +
+ lda #0
+ jsl BdPreStep            ; the backdrop unpacks in the frame's spare time (bt_backdrop.asm)
  jsl WaitFrame
  plx
  inx
