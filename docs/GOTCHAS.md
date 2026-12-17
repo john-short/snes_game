@@ -1319,6 +1319,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - FxEntry must test map_flags for dark (4) and night (8), not only TMW: a `dim` dark map (wreck_flood) has no TMW
   mask, so it took the iris path, the iris took the lantern's windows and the whole deck lit up as it closed
   (John's playtest p04 note 25). Dark and night maps keep the mosaic fade with the lantern circle on.
+- A paltint run all the way to one colour flattens a picture into a silhouette (Ch8 art r34: the arm shatter's
+  30-frame lerp to pale blue). Give the lerp more frames than the effect lasts so it stops part way and keeps 2-3
+  tones. Particles from OR_TGT sit around FxCentre (Orla's chest): keep dy >= 12 and short rises off her face.
 - bd_shatter's closing 'flash' (every layer, OBJ and windows too) milked the whole screen pale (Ch8 art r33): use a
   short ADD_STAGE tint that untints over ~10 f for a cold burst instead.
 - A hit's HP rows go up a frame after its impact (BT_STDEF $7E8F98, drawn in BtFrame after WaitFrame): the status
