@@ -1085,6 +1085,10 @@ script q6_sentry
   text "Sentry: Halt. This station is closed by order of the Admiral. Turn your boat round and sail on."
   # the whole party stands at the door (review r22: Osk and Pell vanished between the causeway and the gate)
   cast tamsin osk pell
+  # r31: Tamsin argued with him for the whole exchange with Mira between them (58, 2/3): she steps up beside him
+  move tamsin up right2 face_right
+  face 2 left
+  move player down right face_up
   text "Tamsin[happy]: Corporal Dunne. You've grown a moustache. It isn't working."
   text "Sentry: ...Cadet Hale? Ma'am. Lieutenant, I mean. They said you'd gone over. They said at the fort you'd shot a man and run off with prisoners."
   text "Tamsin[sad]: I didn't shoot anyone. The rest is true."

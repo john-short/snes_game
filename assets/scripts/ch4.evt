@@ -425,6 +425,7 @@ script vi_init
   setpos 2 9 9
   pose 2 kneel
   sfx thud
+  wait 40
   # r30: hidden before the line, readers took the innkeep for the boy standing in view (3/3): he stays crouched in
   # the barrel through the line, then ducks under
   text "The boy folds himself into an empty cider barrel by the beds."

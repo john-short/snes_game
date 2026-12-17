@@ -72,7 +72,7 @@ map:
   ...............
   ...............
 npcs:
-  4 7 villager_m2 down still vi_keeper
+  5 7 villager_m2 down still vi_keeper
   9 8 pell down still vi_pell unless PELL_JOINED
 warps:
   7 10 veil 4 15 down

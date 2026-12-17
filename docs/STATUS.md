@@ -2421,6 +2421,15 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r31 (review r31 8.0/10 fixes, milestones/cutscene-r31, Dec 17)
+- Narrated body actions acted on their line: Tamsin goes round to Osk's side and kneels at his shackles (kennels);
+  Osk's sprite sits on the end of Tamsin's bunk (`nudge osk -6`, was a tile below it, read as at a locker); Hob's
+  hug closes the gap (`nudgex`, sprites touching) and holds through two lines; Osk's Mawline crouch sits 4 px lower.
+- Veil inn: Corran stands at the right end of his counter (5,7), clear of the kegs (readers took him for the hiding
+  boy); the bots rest from 5,9. The boy holds his crouch in the barrel 40 frames longer.
+- Gale isle: Tamsin steps up beside the sentry for their exchange, Mira back from between them.
+- Epilogue lift: Osk half a tile to Mira's side (`nudgex 11 6`), not straight behind her.
+
 ## Cutscene staging r30 (review r30 8.0/10 fixes, milestones/cutscene-r30, Dec 17)
 - Veil inn: the boy stays crouched in the barrel through "folds himself into an empty cider barrel", then ducks
   under; the Proctor steps in toward the beds and looks around while Osk talks (readers took the innkeep for him).

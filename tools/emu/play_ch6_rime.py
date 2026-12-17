@@ -74,7 +74,7 @@ def play_rime(p):
     if not d.r16('world_on'):
         if FIGHT:                                             # rest first, as a player about to fight would
             warp_to(4, 14, 'veil_inn', 'up')
-            go(4, 9); p.talk_through('up')                    # Corran, across his desk
+            go(5, 9); p.talk_through('up')                    # Corran, across his desk
             print(f'  rested: hp {[p.hp(m) for m in party()]}')
             warp_to(7, 10, 'veil', 'down')
         leave_veil(p)                                         # ch6_lantern.state: the Lantern Square

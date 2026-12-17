@@ -396,6 +396,8 @@ script f5_osk
   hide 2
   hide 3
   hide 4
+  # r31: she knelt two tiles off with Mira between them (3/3): she goes round to his side (18,5), facing him
+  move tamsin up2 right2 face_right
   pose tamsin kneel
   text "Tamsin kneels to open Osk's shackles. He watches her hands the whole time."
   pose tamsin none
@@ -708,11 +710,15 @@ script f5_tamsin_bunk
   # across the floor to the bunk's foot (28,10): one row up he sat in the middle of the blanket (review r12)
   move osk right5 face_down
   pose osk sit
+  # r31: sitting a tile below the bunk's foot he read as sat by a locker (3/3): 6 px up, on its end
+  nudge osk -6
+  sfx thud
   text "He sits down on the end of her bunk, which creaks."
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."
   emote tamsin question 40
   text "Tamsin[surprised]: How did you know I keep a flask?"
   text "Osk[happy]: You're Admiralty."
+  nudge osk 6
   goto rest
 camp2:
   if CAMP2 -> camp3
@@ -1128,19 +1134,25 @@ script f5_oubliette
   wait 10
   move player right face_right
   pose 10 armsup
+  # r31: a tile apart the hug read as two sprites side by side (3/3): they close the gap, sprites touching, and
+  # hold it through the next two lines
+  nudgex 10 -6
+  nudgex player 2
   sfx chain
   # held for seconds (r27: a 70-frame hug fell between the review's samples)
   emote player heart 60
   wait 90
   text "He puts his arms round her, irons scraping, and holds on."
   wait 60
+  text "Hob: The marines talk. You climbed the Archive, Solenne gave you my letter, and you came over the Shoals into the brightest light there is."
+  text "Mira[happy]: You said take a friend. I took three."
   pose 10 none
+  nudgex 10 6
+  nudgex player -2
   # then a row apart on a diagonal, so the facing reads at 1x (r27: a profile turn two tiles apart on one row
   # still read as side by side)
   move player left face_right
   move 10 down face_left
-  text "Hob: The marines talk. You climbed the Archive, Solenne gave you my letter, and you came over the Shoals into the brightest light there is."
-  text "Mira[happy]: You said take a friend. I took three."
   text "Hob: So you did."
   emote player dots 40
   text "Mira: Father. Abbess Ilse died holding the ringers back so we could get out. She gave them her key, and she didn't look. She said to tell you she's sorry."
