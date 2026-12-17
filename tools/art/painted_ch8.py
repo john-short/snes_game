@@ -398,8 +398,12 @@ def the_warden(variant='warden'):
     for (x, y) in () if variant == 'song' else ((cx - 3, 52), (cx + 4, 56), (cx - 6, 66), (cx + 2, 70), (cx + 8, 74), (cx - 2, 80)):
         p.set(x, y, 6); p.set(x + 1, y, 7)
     # her arms resting on the chair arms
-    p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
-    p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
+    if variant == 'song':       # sprite review r13 (T-pose arms, 3/3): upper arms hang at her sides, the
+        p.tube([(cx - 10, 46), (cx - 15, 55), (cx - 16, 61), (31, 66)], 2.8, 2.4, L)  # forearms rest along the
+        p.tube([(cx + 10, 46), (cx + 15, 55), (cx + 16, 61), (73, 66)], 2.8, 2.4, L)  # chair arms
+    else:
+        p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
+        p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
     if variant == 'song':
         for y in range(57, 86):
@@ -443,10 +447,10 @@ def the_warden(variant='warden'):
     if variant == 'song':
         # Orla held in the machine (phase 3): iron clamps shut over her wrists, cables from the dial into her
         # back and collar, the kept lights crowding to the surface of her
-        for (x, y) in ((30, 64), (74, 64)):
-            p.blob(x, y, 4.4, 3.2, IR, rim=10 if variant != 'song' else 8)
-            p.line(x - 4, y, x + 4, y, 8)
-            p.set(x - 2, y - 2, 11); p.set(x + 2, y - 2, 11)
+        # (sprite review r13: the navy clamp blobs read as black lumps) narrow brass cuffs round her wrists
+        for (x, y) in ((32, 66), (72, 66)):
+            p.poly([(x - 1.5, y - 3.5), (x + 1.5, y - 3.5), (x + 1.5, y + 3), (x - 1.5, y + 3)], 4)
+            p.line(x - 1, y - 3, x - 1, y + 2, 6); p.line(x + 1.5, y - 3, x + 1.5, y + 2, 3)
         # (Ch8 art r22: the two inner cables crossed her face and body like cracked glass) all four now run
         # from the dial rim to her shoulders and the chair arms, outside her silhouette
         # (Ch8 art r23: cables to her head and shoulders still read as dial spokes through her) two short cables
@@ -484,56 +488,60 @@ PENDULUM = {}
 # swept right, the braid down her right side, dark brass edge (3) against the pewter dial, skin 9/10 (the verses
 # warm them), dark irises with a catch-light, brows, a nose shadow and the open singing mouth.
 # o 3 edge, d 4, h 5, H 6 hair, S 9 / s 10 skin, k 1 iris, w 13 catch-light, m 2 mouth; ' ' = the dial (15).
-SUNG_HEAD_AT = (45, 19)
+SUNG_HEAD_AT = (44, 19)
+# sprite review r13 (3/3: dot eyes, flat skin oval, stalk neck): a taller face (chin at y 40, so the neck is 3 rows),
+# shaped brows, 4 px eyes (lash line, white, iris, lower lid), a nose bridge and tip shadow, a soft jaw
 SUNG_HEAD = [
-    "        oooooooo        ",
-    "      oohhHHHHhhoo      ",
-    "     ohhHHHHHHHHhho     ",
-    "    ohhHHHhhhhHHHhho    ",
-    "   ohhHHhhhhhhhhHHhho   ",
-    "   ohHhhhddddddhhhHhho  ",
-    "   ohhhhdsssssshhhhhho  ",
-    "  ohhhhdssssssssddhhho  ",
-    "  ohhhdSsssssssssssddo  ",
-    "  ohhhdSsddssssdddsso   ",
-    "  ohhdSsSSssssssSSssso  ",
-    "  ohhdSskwsssssskwssso  ",
-    " ohhhdSskksssssskksssso ",
-    " ohdhdSsssssssSsssssso  ",
-    " ohhhdSSssssssSSsssso   ",
-    " odhhodSsssssssssssso   ",
-    " ohddodSsssmmmmsssso    ",
-    " odhhoodSsssmmssssSo    ",
-    " ohddo odSssssssSSo     ",
-    " odhho  oSSsssSSoo      ",
-    " ohddo   ooSSSoo        ",
-    " odhho   oSssSo         ",
-    " ohddo   oSssSo         ",
-    " odhho   oSsssSo        ",
-    "  ohdo  oSssssSo        ",
+    "         oooooooo         ",
+    "       oohhHHHHHhhoo      ",
+    "      ohhHHHHHHHHHhho     ",
+    "     ohhHHHHhhhhHHHhho    ",
+    "    ohhHHhhhhhhhhhHHhho   ",
+    "    ohHhhhhddddddhhhHhho  ",
+    "   ohhhhhddsssssddhhhhho  ",
+    "   ohhhhdSsssssssssddhhho ",
+    "   ohhhdSsssssssssssssdho ",
+    "   ohhdSssssssssssssssdho ",
+    "   ohhdSsdddsssssdddssso  ",
+    "   ohhdSsssssssssssssssso ",
+    "   ohhdSkkkksssssskkkksso ",
+    "   ohhdSwmwmSsssssmwmwsso ",
+    "   ohhdSsmmSsssssssSmmsso ",
+    "   ohhhdSsssssssssssssso  ",
+    "   ohhhdSssssssSssssssso  ",
+    "   ohhhdSsssssSSssssssso  ",
+    "   ohhhodSsssssssssssso   ",
+    "   ohhho dSssssssssSSo    ",
+    "   ohhho  oSssssssSSo     ",
+    "   ohhho   ooSSSSSoo      ",
+    "   ohhho    oSsssSo       ",
+    "   ohhho    oSsssSo       ",
+    "    ohho   oSssssSSo      ",
 ]
 # the braid's continuation over her right shoulder, below the map: (x, y, colour)
 SUNG_BRAID = [(x + (y - 44) // 4, y, c) for y in range(44, 53)
-              for x, c in zip(range(46, 50), (3,) + ((6, 5), (4, 6), (4, 4))[(y - 44) % 3] + (3,))]
+              for x, c in zip(range(48, 52), (3,) + ((6, 5), (4, 6), (4, 4))[(y - 44) % 3] + (3,))]
 SUNG_PLAIT = ('oHhdo', 'ohdHo', 'odhdo')
 SUNG_CODES = {'o': 3, 'd': 4, 'h': 5, 'H': 6, 'S': 9, 's': 10, 'k': 1, 'w': 13, 'm': 2, ' ': 15}
+# the expressions, as (row, column, text) patches on the map. r13: 2-3 expressions that build across the verses:
+# 0 at rest (lips closed), 1 sorrowful (a held note, brows tilted in; verses 1-2), 2 joyful (open, cheeks lifting
+# the lower lids; verses 3-4). The eyes keep their place (r36/r38: moved or closed eyes read as winks and turns).
+SUNG_FACES = {
+    0: [(18, 12, 'smms')],
+    1: [(18, 12, 'mmm'), (19, 12, 'mmm'), (20, 12, 'SSS'), (9, 11, 'd'), (10, 8, 'ddds'), (9, 16, 'd'), (10, 16, 'sddd')],
+    2: [(17, 11, 'm'), (17, 15, 'm'), (18, 11, 'smmms'), (19, 12, 'SSS')],
+}
 
 
 def _sung_head_rows(pose):
-    """The map for a singing pose: 0 at rest, 1 a held note (the mouth open wider), 2 a small round mouth
-    (BtActSing alternates 1 and 2 while she sings). Ch8 art r36 (3/3: lifting and shifting the head read as
-    glitchy swaps, a profile turn, a glance, a wink): the head stays put, only the mouth and eyes change."""
+    """The map for an expression (SUNG_FACES). BtActSing shows 1 or 2 (by verse) on alternate pages, 0 between."""
     rows = [r for r in SUNG_HEAD]
     # sprite review r12 (the braid read as flat stripes): lobes of plait, each lit at its top, shaded below
-    for j in range(15, 24):
-        rows[j] = rows[j][:1] + SUNG_PLAIT[(j - 15) % 3] + rows[j][6:]
-    if pose == 1:
-        rows = [r.replace('sssmmmmsss', 'ssmmmmmmss') if 'mmmm' in r else r.replace('sssmmssss', 'ssmmmmsss') for r in rows]
-    elif pose == 2:
-        # Ch8 art r38 (3/3: the closed-lid frames read as winks and the head as turning): the eyes never change,
-        # only the mouth, a small round note
-        rows = [r.replace('mmmm', 'smms') if 'mmmm' in r else r.replace('mm', 'ss') if 'Ssss' in r and 'mm' in r else r
-                for r in rows]
+    for j in range(18, 25):
+        k = rows[j].index('o')
+        rows[j] = rows[j][:k] + SUNG_PLAIT[(j - 18) % 3] + rows[j][k + 5:]
+    for j, i, t in SUNG_FACES[pose]:
+        rows[j] = rows[j][:i] + t + rows[j][i + len(t):]
     return rows
 
 
