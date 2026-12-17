@@ -1983,9 +1983,11 @@ def lampstand_decal(lit=False):
     c.rect(7, 26, 7, 2, LBR[2]); c.rect(7, 26, 3, 1, LBR[3])                    # brass collar
     c.rect(8, 14, 5, 2, LBR[1])
     c.rect(3, 3, 15, 12, LBR[1])                                                # the lantern: brass cage
-    c.rect(5, 5, 11, 8, LFL[1] if lit else LIRON[0])                            # glass
+    # art r34 ("the lamp glass flashes white in the hold", 3/3): the glass is fixed colours (deep orange
+    # rim, warm gold); only the 3x3 flame core runs the cycle (the whole glass took the cycle's white one step in three)
+    c.rect(5, 5, 11, 8, P(5, 14) if lit else LIRON[0])                         # glass
     if lit:
-        c.rect(7, 6, 7, 6, LFL[2]); c.rect(9, 8, 3, 3, LFL[0])
+        c.rect(7, 6, 7, 6, LBR[3]); c.rect(9, 8, 3, 3, LFL[0])     # (r34: a fixed warm gold, the core flickers)
     else:
         c.rect(6, 6, 2, 3, LIRON[1])                                            # a cold glint on the glass
     for x in (5, 10, 15):

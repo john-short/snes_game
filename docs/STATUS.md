@@ -15,8 +15,8 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Command memory per member for the fight: command row (not Run), Art / item, foe (`BTM_*` at `$7EA648`, battle.inc).
   Bots move list cursors with `Play.list_to(row)` (absolute rows; GOTCHAS "Testing traps").
 - Target bar: foe name, level, HP and "X: Look"; Look (X/Y/Select) shows `EnemyLook` (enemy_look.py) via BtSay.
-- Arts/items: Glimmer 26; Ship Rats gnaw a Firecracker under half HP; Queen weak fire+light, HP 4.13; Barnacle
-  Lurker weak light+storm; Hermit King HP 2.3 (Glimmer 26 made him easier); Beacon/Brace: magic x3/4 on heroes;
+- Arts/items: Glimmer 30 (with the p04 room fixes); Ship Rats gnaw a Firecracker under half HP; Queen weak fire+light, HP 4.13; Barnacle
+  Lurker weak light+storm; Hermit King HP 2.3 (the stronger Glimmer made him easier); Beacon/Brace: magic x3/4 on heroes;
   enemy Tidal Rush FX `tidal_e`. boss_balance --human -n 40: Queen 92% (dev 90%), Hermit King 100% 41/34.
 - Round 2: found weaknesses on the Look bar (`KNOWN` $7EA680, SRAM slot +$6FC "KN" + 128 bytes, outside the
   checksum; NewGameState clears it); armour (`resist='phys'`, bit 6: plain physical hits halved); hold L = auto
@@ -447,6 +447,12 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r34 (review r33 7.6, milestones/ch8-art-r33/; A/B milestones/ch8-art-fix-r34/ab/): lit lamp glass is fixed
+  colours (deep orange rim P(5,14), warm gold LBR[3]); only the 3x3 flame core runs the LFL cycle, so the glass no
+  longer flashes the cycle's white in the hold (3/3); the slow heart fade's three darkest steps take 3 frames, not 7
+  (FadeOut), so it spends less time in muddy brown (2/3; one judge read it as a slightly quick end). The finale dark
+  tile by the XII lamp is intermittent (2 of 5 played-in runs, at the bloom), next to tw_clock_heart_lit4's cells;
+  staging added a settle + repeat call (their PR); not reproduced by the reviewer.
 - Art r30 room nits (A/B milestones/ch8-art-fix-r30b/ab/): the Hall gets three light pools along the runner's south
   edge and a staggered pit below (3/3; plate mottle off to fit 1024 tiles, pools cost ~25 tiles each); the Crown gets
   the staggered patchwork plates and a light pool on the medallion (3/3). Not changed: pendulum rope (sprite rods,
@@ -2386,6 +2392,16 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r24 (review r24 7.6/10 fixes, milestones/cutscene-r24, Dec 17)
+- Dialogue: a speaker's face waits (up to 16 frames) for the box's BG3 map to go up before `FaceShow`: the face's
+  OBJ showed the next frame while a fresh window's map waited on the NMI budget (a portrait with no box, up to 12
+  frames).
+- Save menu: after an overwrite the detail panel is cleared and sent first, then redrawn with `vwf_clr` set so the
+  new text tiles go up before its map (the pool reuses the freed tiles: new map over old glyphs read "Tams in Lv").
+- Meridian top: bottom box from Corvane's kneel line, and he kneels facing the party.
+- Oubliette: the pit Hob goes when Osk and Tamsin start hauling. Tidewives 2-3: Mira steps back (down), not
+  sideways onto Osk. Interlude A tide call: Mira steps up the shore before the others gather (camera clamped).
 
 ## Cutscene staging r23 (review r23 7.6/10 fixes, milestones/cutscene-r23, Dec 17)
 - Finale: `wait 4` before Orla's XII lamp swap and the swap called again under her next box (Ch8 art r33:

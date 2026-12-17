@@ -1084,12 +1084,13 @@ script f5_oubliette
   # narrated while Hob walked across open floor)
   pose osk kneel
   pose tamsin kneel
+  # the pit Hob goes as they haul: he read as a man standing on the floor during the rope lines (review r24)
+  hide 1
   sfx chain
   shake 6
   text "Osk heaves the grating up off its seat and Tamsin pays a rope down into the dark."
   text "Hob comes up it slowly, hand over hand, a candle in a tin cup held in his teeth."
   fadeout
-  hide 1
   pose osk none
   pose tamsin none
   # at her side, the two facing each other (review r21: straight below her he read as a stacked sprite)

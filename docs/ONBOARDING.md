@@ -152,12 +152,19 @@ p03 (Dec 16, Flats to Gallow): no-answer spots fixed: the stranded lantern buoy 
 Gristle's hull, the capsized smack, the brig and the launch's rope team (`g_launch`: why they stride and it barely
 moves; its rope animation slowed to a heave). Solo L6 Mira lost too much HP on the Flats (29% after two
 Mudskippers): Mudskipper ATK 0.8, Stranded Eel HP 1.15 / ATK 0.95. A door that looks like a door must open or say why not.
+p04 (Dec 17, Osk to the Bilge Queen): the capstan was found by accident, so its cable now runs across the deck to the
+gap (`cable` prop) and Osk sizes up the gap once (`w_gap`): the problem first, the tool in the eye line. The Queen
+wakes at the mast stump or Teo (a trigger ring), not two steps off the ladder, and the hold has a chest for the one
+who looks. Glimmer power 22 -> 30: at 22 it was Fight +10% for 3 LP, so Fight won 475 to 10. The harbour's way
+out is a plank walk from the stair to the south edge; the Flats strip by the trench ends in a reef shelf, not an
+invisible wall. Halvard cargo (`halvard_lines`), Flats boulders/coral/anchors/crates/posts, and harbour gear answer A.
+Osk's lucky-lantern line plays once; Durrow knows Osk joined.
 p04 (Dec 17, Gallow to the Bilge Queen): 475 Fights to 10 Arts in 63 fights; at the Queen "none of the arts made any
 difference compared to just spamming fight", and two Firecrackers rode along unregistered as an attack ("my loss
 aversion prevents me from using items like that for experimentation, and nothing suggested she was weak to fire").
 Now: a Ship Rat under half HP gnaws a **Firecracker** (enemy Art, `self` target, its ai2's first entry: the Brine
 Slime's Tonic pattern) and it goes off in its own face as a fire weak hit, so the item's name is seen as a bang;
-the Queen and the Barnacle Lurker are weak to light too (Glimmer, now power 26, does ~2x Fight on them and shows
+the Queen and the Barnacle Lurker are weak to light too (Glimmer, now power 30, does ~2x Fight on them and shows
 the weak flash), the Queen has 15% more HP (Fight-and-Tonic is the slow way); Beacon/Brace cut magic hits on a
 hero by 1/4 (defence buffs barely touched her Tidal Rush); her Tidal Rush has its own heavier FX (`tidal_e`).
 Battle menus: each member's last command, Art/item and foe are remembered for the rest of the fight

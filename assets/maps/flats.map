@@ -532,8 +532,8 @@ map:
   ..=三上下_~^<_~^efgh<_~.......~^<_~^<_~^<_~^<3ÇÇ445^<_....?.._~^[P]{<_~^ΩÙÙÙÙΔ~^<_~
   ..丘丙业丛!,:;!,:zABC;!,.....=.,:;!,:;!,:;!,:;!,:;!,:;!.......!,:¬®¯°;!,:θÙ仹ÙÙÙ,:;!,
   ..三上下&@*%&@*%&@*%Q@*.......*%&@*%&@*%&@*%&@*%&@*Q&@.......@*%3Ç45&@*%ÙÙÙÙÙÙ*%a@*
-  ...业丛|-/\|-/\|-/\|-/......./\|-/\|-/\|-/\|-/\|-/\|-.......-/\|-/\|-/\ÙÙÙÙÙα/\|-/
-  ...下^<_~^<_~^<_~^<_~.......~^<_~^<_~^<_~^<_~^<_~^<_~......_~^<_~^<_~^ÙÙÙÙÙι~^<_~
+  ...业丛|-/\|-/\|-/\|-/......./\|-/\|-/\|-/\|-/\|-/.....................ÙÙÙÙÙα/\|-/
+  ...下^<_~^<_~^<_~^<_~.......~^<_~^<_~^<_~^<_~^<_~.....................ÙÙÙÙÙι~^<_~
 npcs:
   34 18 sailor left still f_scav
   46 12 crab down wander f_crab
@@ -589,8 +589,6 @@ triggers:
   69 51 f_bank if TEO_SAVED
   69 52 f_bank if TEO_SAVED
   68 53 f_bank if TEO_SAVED
-  68 54 f_bank if TEO_SAVED
-  68 55 f_bank if TEO_SAVED
   79 12 f_east
   79 13 f_east
   79 14 f_east
@@ -638,6 +636,62 @@ triggers:
 signs:
   30 16 f_buoy
   70 30 f_cross
+  21 4 f_coral
+  29 4 f_coral
+  50 4 f_spire
+  18 6 f_coral
+  49 7 f_coral
+  55 9 f_spire
+  17 10 f_coral
+  53 10 f_coral
+  13 11 f_rock
+  53 12 f_coral
+  61 12 f_post
+  63 12 f_post
+  18 13 f_spire
+  37 13 f_rock
+  12 15 f_coral
+  58 18 f_coral
+  60 18 f_coral
+  62 18 f_coral
+  55 20 f_spire
+  77 20 f_spire
+  29 21 f_coral
+  41 21 f_crate
+  55 22 f_rock
+  16 24 f_coral
+  42 24 f_anchor
+  52 26 f_coral
+  57 26 f_spire
+  75 26 f_rock
+  40 27 f_spire
+  54 28 f_coral
+  56 28 f_anchor
+  58 28 f_coral
+  8 29 f_rock
+  20 32 f_rock
+  43 32 f_coral
+  47 32 f_coral
+  40 33 f_coral
+  59 33 f_rock
+  63 33 f_anchor
+  75 33 f_coral
+  61 34 f_rock
+  17 35 f_coral
+  50 35 f_crate
+  52 36 f_rock
+  77 37 f_coral
+  35 41 f_coral
+  32 42 f_coral
+  37 42 f_coral
+  40 42 f_coral
+  43 43 f_coral
+  46 43 f_coral
+  39 44 f_coral
+  43 45 f_coral
+  46 45 f_coral
+  78 46 f_rock
+  77 53 f_coral
 chests:
   25 26 lamp_oil 2
   60 39 strong_tonic 1

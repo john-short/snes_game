@@ -96,7 +96,11 @@ OSK_EXPR = {
               (33, 24, 'kkPPPPPkk'), (34, 25, 'kkkkkkk')],
     'sad': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 18, 'aabc'), (18, 21, 'aaa'), (17, 23, 'aa'), (21, 20, 'kkkk'), (22, 20, 'kYYc'), (23, 20, 'bbb'), (22, 31, 'kY'),
             (32, 22, 'kk'), (33, 21, 'kk'), (31, 33, 'kc'), (32, 33, 'c')],
-    'angry': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 20, 'bbcc'), (20, 19, 'bkkkkkk'), (21, 24, 'k'), (24, 23, 'dd'), (25, 25, 'dd'), (26, 27, 'd'),
+    'angry': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (24, 23, 'dd'), (25, 25, 'dd'), (26, 27, 'd'),
+              # heavy brows in a steep V, inner ends driven down onto the eyes, a furrow between them (John,
+              # Dec 17: the flat brow read too mild to be angry)
+              (17, 18, 'kk'), (18, 18, 'akkk'), (19, 20, 'akkkk'), (20, 20, 'kkkkkk'), (21, 23, 'kkk'), (22, 23, 'k'),
+              (21, 29, 'kkk'), (20, 30, 'kkk'), (19, 32, 'kk'), (18, 26, 'bb'), (19, 26, 'b'),
               # stern closed mouth, lip lifted over one fang (p04: the black box with two teeth read as a
               # broken mouth, and a full snarl was too much for his dry lines)
               (22, 30, 'kkY'), (31, 28, 'kk'), (32, 30, 'k'), (33, 29, 'kwwk'), (33, 24, 'k')],

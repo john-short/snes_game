@@ -12,87 +12,87 @@ legend:
   ! hv8
   = hv9
   + hv2
-  * hv253
-  % hv254
-  & hv180
-  @ hv255
-  $ hv256
-  ? hv176
-  / hv177
+  * hv254
+  % hv255
+  & hv181
+  @ hv256
+  $ hv257
+  ? hv177
+  / hv178
   \ hv6
-  | hv178
-  - hv179
+  | hv179
+  - hv180
   _ hv18
-  ~ hv257
-  ^ hv258
-  < hv259
-  > hv260
-  ( hv261
+  ~ hv258
+  ^ hv259
+  < hv260
+  > hv261
+  ( hv262
   ) hv24
   [ hv25
   ] hv26
   { hv27
   } hv28
   0 hv29
-  1 hv262
+  1 hv263
   2 hv39
-  3 hv263
-  4 hv264
-  5 hv265
+  3 hv264
+  4 hv265
+  5 hv266
   6 hv66
-  7 hv266
-  8 hv267
-  9 hv268
-  a hv269
+  7 hv267
+  8 hv268
+  9 hv269
+  a hv270
   b hv50
   c hv73
   d hv75
-  e hv208
-  f hv270
-  g hv271
-  h hv214
+  e hv209
+  f hv271
+  g hv272
+  h hv215
   i hv80
   j hv42
-  k hv272
+  k hv273
   l hv86
-  m hv273
-  n hv274
-  o hv195
+  m hv274
+  n hv275
+  o hv196
   p hv51
   q hv52
-  r hv92
-  s hv275
+  r hv93
+  s hv276
   t hv54
   u hv55
-  v hv121
-  w hv276
+  v hv122
+  w hv277
   x hv63
-  y hv277
+  y hv278
   z hv65
   A hv67
-  B hv278
+  B hv279
   C hv74
-  D hv279
-  E hv280
-  F hv281
-  G hv282
-  H hv283
-  I hv284
-  J hv206
-  K hv285
-  L hv286
-  M hv287
-  N hv288
-  O hv289
-  P hv290
-  Q hv291
-  R hv292
-  S hv293
-  T hv294
-  U hv295
-  V hv296
-  W hv297
-  X hv175
+  D hv280
+  E hv281
+  F hv282
+  G hv283
+  H hv284
+  I hv285
+  J hv207
+  K hv286
+  L hv287
+  M hv288
+  N hv289
+  O hv290
+  P hv291
+  Q hv292
+  R hv293
+  S hv294
+  T hv295
+  U hv296
+  V hv297
+  W hv298
+  X hv176
 map:
   ......................
   .........,:;..........
@@ -117,20 +117,31 @@ npcs:
 warps:
   10 3 wreck_2 25 16 down
 triggers:
-  3 7 w_queen unless QUEEN_DEAD
-  4 7 w_queen unless QUEEN_DEAD
-  5 7 w_queen unless QUEEN_DEAD
-  6 7 w_queen unless QUEEN_DEAD
-  7 7 w_queen unless QUEEN_DEAD
-  8 7 w_queen unless QUEEN_DEAD
-  9 7 w_queen unless QUEEN_DEAD
-  10 7 w_queen unless QUEEN_DEAD
-  11 7 w_queen unless QUEEN_DEAD
-  12 7 w_queen unless QUEEN_DEAD
-  13 7 w_queen unless QUEEN_DEAD
-  14 7 w_queen unless QUEEN_DEAD
-  15 7 w_queen unless QUEEN_DEAD
-  16 7 w_queen unless QUEEN_DEAD
-  17 7 w_queen unless QUEEN_DEAD
-  18 7 w_queen unless QUEEN_DEAD
+  8 8 w_queen unless QUEEN_DEAD
+  8 9 w_queen unless QUEEN_DEAD
+  8 10 w_queen unless QUEEN_DEAD
+  8 11 w_queen unless QUEEN_DEAD
+  9 8 w_queen unless QUEEN_DEAD
+  9 11 w_queen unless QUEEN_DEAD
+  10 8 w_queen unless QUEEN_DEAD
+  10 11 w_queen unless QUEEN_DEAD
+  11 8 w_queen unless QUEEN_DEAD
+  11 9 w_queen unless QUEEN_DEAD
+  11 10 w_queen unless QUEEN_DEAD
+  11 11 w_queen unless QUEEN_DEAD
+  13 12 w_queen unless QUEEN_DEAD
+  13 13 w_queen unless QUEEN_DEAD
+  14 12 w_queen unless QUEEN_DEAD
+  15 12 w_queen unless QUEEN_DEAD
+  15 13 w_queen unless QUEEN_DEAD
+signs:
+  4 6 w_barrel
+  15 7 w_crate
+  16 7 w_crate
+  16 8 w_crate
+  18 11 w_sacks
+  13 14 w_crate
+  14 14 w_crate
+chests:
+  3 8 tonic 2
 init: w_hold_init
