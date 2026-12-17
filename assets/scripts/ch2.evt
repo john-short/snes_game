@@ -631,7 +631,8 @@ script go_durrow
   # two rows back, across the floor from him (review r26: at his shoulder by the desk corner, 3/3, and the turn
   # was too small to read)
   move player down2 face_up
-  face self down
+  # r29: that left them 3-4 tiles apart (3/3): Durrow comes out in front of his desk to meet her
+  move self down face_down
   # Durrow's desk sits right under the top box edge: talk in a bottom box (review r21)
   boxtop off
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
@@ -660,7 +661,8 @@ thanks:
   # shoulder)
   setpos osk 7 7
   face osk up
-  face self down
+  # r29: 3-4 tiles apart (3/3): he comes out in front of his desk
+  move self down face_down
   boxtop off
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."

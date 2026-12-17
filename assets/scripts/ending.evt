@@ -20,7 +20,8 @@ script e8_after
   # right up to the chair and down on one knee facing her (the kneel now has a back view: sprite review r10;
   # review r20: knelt a tile short of the chair)
   # beside the chair, not under it (review r22: kneeling right below, the two sprites merged into one stack)
-  move player up4 left up face_right
+  # r29: beside it she still merged with Orla and the chair (3/3): a row lower, on the diagonal
+  move player up4 left face_right
   pose player kneel
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."

@@ -496,7 +496,7 @@ SUNG_HEAD = [
     "  ohhhhdssssssssddhhho  ",
     "  ohhhdSsssssssssssddo  ",
     "  ohhhdSsddssssdddsso   ",
-    "  ohhdSsssssssssssssso  ",
+    "  ohhdSsSSssssssSSssso  ",
     "  ohhdSskwsssssskwssso  ",
     " ohhhdSskksssssskksssso ",
     " ohdhdSsssssssSsssssso  ",
@@ -507,29 +507,121 @@ SUNG_HEAD = [
     " ohddo odSssssssSSo     ",
     " odhho  oSSsssSSoo      ",
     " ohddo   ooSSSoo        ",
-    " odhho    oSSo          ",
-    " ohddo    oSSo          ",
-    " odhho    oSso          ",
-    "  ohdo   oSsSo          ",
+    " odhho   oSssSo         ",
+    " ohddo   oSssSo         ",
+    " odhho   oSsssSo        ",
+    "  ohdo  oSssssSo        ",
 ]
 # the braid's continuation over her right shoulder, below the map: (x, y, colour)
-SUNG_BRAID = [(x, y, c) for y in range(44, 53) for x, c in (((46 + (y - 44) // 4, 3), (47 + (y - 44) // 4, 4 if y % 2 else 5),
-              (48 + (y - 44) // 4, 5 if y % 2 else 6), (49 + (y - 44) // 4, 3)))]
+SUNG_BRAID = [(x + (y - 44) // 4, y, c) for y in range(44, 53)
+              for x, c in zip(range(46, 50), (3,) + ((6, 5), (4, 6), (4, 4))[(y - 44) % 3] + (3,))]
+SUNG_PLAIT = ('oHhdo', 'ohdHo', 'odhdo')
 SUNG_CODES = {'o': 3, 'd': 4, 'h': 5, 'H': 6, 'S': 9, 's': 10, 'k': 1, 'w': 13, 'm': 2, ' ': 15}
 
 
 def _sung_head_rows(pose):
-    """The map for a singing pose: 0 at rest, 1 a held note (the mouth open wider), 2 eyes closed on the line
+    """The map for a singing pose: 0 at rest, 1 a held note (the mouth open wider), 2 a small round mouth
     (BtActSing alternates 1 and 2 while she sings). Ch8 art r36 (3/3: lifting and shifting the head read as
     glitchy swaps, a profile turn, a glance, a wink): the head stays put, only the mouth and eyes change."""
     rows = [r for r in SUNG_HEAD]
+    # sprite review r12 (the braid read as flat stripes): lobes of plait, each lit at its top, shaded below
+    for j in range(15, 24):
+        rows[j] = rows[j][:1] + SUNG_PLAIT[(j - 15) % 3] + rows[j][6:]
     if pose == 1:
         rows = [r.replace('sssmmmmsss', 'ssmmmmmmss') if 'mmmm' in r else r.replace('sssmmssss', 'ssmmmmsss') for r in rows]
     elif pose == 2:
-        rows = [r.replace('kw', 'ss') for r in rows]                 # the lids down: the lower lash row stays
+        # Ch8 art r38 (3/3: the closed-lid frames read as winks and the head as turning): the eyes never change,
+        # only the mouth, a small round note
         rows = [r.replace('mmmm', 'smms') if 'mmmm' in r else r.replace('mm', 'ss') if 'Ssss' in r and 'mm' in r else r
                 for r in rows]
     return rows
+
+
+SUNG_ROBE = (11, 14, 12, 13)               # her robe ramp, dark to light (the verses warm all four)
+SUNG_HANDS_AT = ((29, 73), (80, 73))       # left, right: just under the wrist clamps, over the chair arms' fronts
+SUNG_HAND = [                              # her left hand (screen left), fingers curled over the arm; mirrored
+    " oooo  ",
+    "osssSo ",
+    "osssSSo",
+    "oSsSsSo",
+    " oSoSo ",
+]
+
+
+def _paint_sung_body(c):
+    """Sprite review r12 P1 (sung Orla the crudest boss painting: slab robe with a white blob, no hands): her
+    robe re-shaded inside its painted silhouette, lit from the upper left. Shoulders, a brass girdle at the
+    waist, the lap catching light, the dip between her knees and folds fanning down the skirt, each fold in
+    every step of the ramp; the sleeves shaded as tubes; her hands (skin 9/10, warmed with the face) resting
+    over the chair arms' fronts below the wrist clamps."""
+    import math
+    cx = 57
+    ROBE = set(SUNG_ROBE)
+    def q(v):
+        return SUNG_ROBE[max(0, min(3, int(v * 4)))]
+    for y in range(44, 96):
+        row = c.px[y]
+        # the body run: the robe pixels joined to the centre column
+        if row[cx] not in ROBE and row[cx] not in (5, 6, 7):
+            continue
+        xl = cx
+        while xl > 0 and (row[xl - 1] in ROBE or row[xl - 1] in (5, 6) and y < 48):
+            xl -= 1
+        xr = cx
+        while xr < c.w - 1 and (row[xr + 1] in ROBE or row[xr + 1] in (5, 6) and y < 48):
+            xr += 1
+        if y >= 48:
+            # (shoulders: the arms join the body here; keep the body to the bodice width)
+            hw = min(cx - xl, xr - cx, 9 + (y - 48) * 1.2 if y < 56 else 99)
+            xl, xr = max(xl, int(cx - hw)), min(xr, int(cx + hw))
+        for x in range(xl, xr + 1):
+            if row[x] not in ROBE:
+                continue
+            t = (x - xl) / max(1.0, xr - xl)
+            v = 0.95 - 0.8 * t if y < 63 else 0.9 - 0.72 * t
+            if y < 52:                                          # shoulders take the light
+                v += 0.12
+            if 63 <= y <= 69:                                   # the lap, the thighs coming forward
+                v += 0.08 - 0.02 * (y - 63)
+                if y == 69:
+                    v -= 0.15                                   # under the knees
+            dl = 0
+            if 64 <= y <= 78 and x == cx + (1 if y > 71 else 0):   # the dip between her knees
+                dl = -1
+            if y >= 70:                                         # skirt folds fanning from the knees: each a
+                for d, y0 in ((-12, 74), (-7, 71), (4, 72), (9, 71), (13, 76)):   # shadow line one step down
+                    if y >= y0:                                 # with a lit edge one step up on its left
+                        fx = round(cx + d * (1.0 + (y - 70) / 34.0))
+                        dl = -1 if x == fx else 1 if x == fx - 1 else dl
+            if 52 <= y <= 60:                                   # bodice: one soft crease each side of the chest
+                v -= 0.22 * math.exp(-((abs(x - cx) - 6) / 1.2) ** 2) * (1 if y > 54 else 0.5)
+            row[x] = SUNG_ROBE[max(0, min(3, int(v * 4) + dl))] if y > 62 else q(v)
+        if y in (61, 62):                                       # the keeper's brass girdle
+            for x in range(xl + 1, xr):
+                if row[x] in ROBE:
+                    row[x] = (6 if x < cx - 6 else 5 if x < cx + 6 else 4) if y == 61 else 3
+        # the sleeves: the robe pixels left and right of the body run, shaded as tubes lit from above-left
+        for side, rng in ((-1, range(xl - 1, 20, -1)), (1, range(xr + 1, c.w - 20))):
+            run = [x for x in rng if row[x] in ROBE]
+            if not run:
+                continue
+            a, b = min(run), max(run)
+            for x in run:
+                t = (x - a) / max(1.0, b - a)
+                v = (0.9 - 0.7 * t) if side < 0 else (0.75 - 0.65 * t)
+                if y < 58:
+                    v += 0.1
+                if 62 <= y <= 64:                               # the elbow crease
+                    v -= 0.3
+                row[x] = q(v)
+    codes = {'o': 1, 's': 10, 'S': 9}
+    for k, (hx, hy) in enumerate(SUNG_HANDS_AT):
+        for j, r in enumerate(SUNG_HAND):
+            if k:
+                r = r[::-1]                             # her right hand: the same hand mirrored
+            for i, ch in enumerate(r):
+                if ch != ' ':
+                    c.px[hy + j][hx + i] = codes[ch]
 
 
 def _paste_sung_head(c, pose=0):
@@ -554,6 +646,7 @@ def _warden_picture(variant, pose=0):
     finally:
         painted_ch1.PAINT_SCALE[0] = 1.0
     if variant == 'song':
+        _paint_sung_body(top)
         _paste_sung_head(top, pose)
     ys = [y for y in range(top.h) if any(top.px[y])]
     y1 = ys[-1] + 1

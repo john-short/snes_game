@@ -2429,6 +2429,10 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Memory scenes (Ch8 hall + ending): `wait 2` before the first `fadein`, so the OAM is rebuilt without the hidden
   Mira (she flashed in the first dim frame).
 - Battle-entry bar timing went to the battle effects thread.
+- P2 pass: Abbess Ilse: Mira on her row, turned to her (a row below, her side view read as facing the camera).
+  Durrow comes out in front of his desk to meet her (both office talks). Hob's bed: Mira kneels at the bedside, then
+  stands a tile off. Orla's chair: Mira kneels a row lower on the diagonal. Liss walks right up to the lens. Skerry
+  top: bottom box while Mira sits against the lens cage.
 
 ## Cutscene staging r28 (review r28 8.0/10 fixes, milestones/cutscene-r28, Dec 17)
 - Barracks plain rest: the camp-2 two-row spread (all four stood in one row against the locker).

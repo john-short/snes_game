@@ -1464,6 +1464,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
   the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
   Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.
+  Her body is re-shaded after the paint too (`_paint_sung_body`, final pixels, inside the painted silhouette):
+  robe folds as integer ramp steps (a float gradient quantised to 4 colours lost the folds), girdle, sleeves,
+  hands under the wrist clamps. Move the clamps or chair arms and SUNG_HANDS_AT must move with them.
 - Battle entry on the world map, dark and night maps is BtShutter (battle.asm), not the mosaic swell: HDMA ch7
   (freed by HwPause) writes INIDISP per line; two black bars start together, close evenly to the screen's middle
   (ShutE smoothstep, 16 frames by frame_count so a lag frame skips a step instead of stretching the close), each
@@ -1495,3 +1498,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   fills them with $FF (what VwfClear writes), not 0 (0 is transparent and showed the stage through the window).
 - An ordered line dither of colour math (1 line in 8 per level) does NOT read as a cross-fade at 1x: judges saw
   scanline tearing (Ch8 art r38, 0/3). Use palette lerps instead.
+- Sprite review r12 enemy turns (blind A/B 12/15): BtEnemyTileLunge opens with a hop (BtEnemyCells -1 tile, BT_TLDYN
+  -1 row, one frame) before BtWarmTell; @reach also tries rows UP (-2/-3: a foe behind a neighbour leaps over it, its
+  shadow stays on the ground) and BtStepRow0 (ty-3) .. h+7 rows are cleared and uploaded. BtTileCap caps the step 20 px
+  short of the front hero's centre (the 6-tile step put a Frost Hare on Mira). Bright colours in BtWarmEnemyPal lift
+  toward white by k/8 (blue k/16), red +k: the r18 gold lean turned pale foes lime. Boss thrusts (BtReachX) stop 20 px
+  short of the front hero too: a blade through Mira to the real target lost 0/3; FxCentre adds b_offx for enemies,
+  so thrustshot leaves from the blade and travels on. warden_tick spawns 'tickshot' (gold STAR OR_SHOT; GLOW is green
+  and read as a heal) at the first snap, hit2 at the second.

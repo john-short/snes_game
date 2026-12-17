@@ -629,7 +629,8 @@ script k_abbess
   # mouth, turned to her, Osk behind her, nobody turned to the speaker; she steps in and kneels on "bends close" and
   # stays down until the end
   autoface off
-  move player down right face_left
+  # r29: a row below her, Mira's side view read as facing the camera (3/3): same row as Ilse, a clear tile between
+  move player right face_left
   party osk 10 rel 1 1 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
@@ -642,7 +643,7 @@ script k_abbess
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
   text "Abbess Ilse: Then the first verse is his to give. This one is mine. Listen. This is the verse that holds them."
-  move player left up face_left
+  move player left face_left
   pose player kneel
   wait 30
   text "Her voice is almost nothing. Mira bends close and learns it, line by line: \"Hold fast the light, and let it go; the sea comes home to those who know.\""
