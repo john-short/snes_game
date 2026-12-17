@@ -20,6 +20,9 @@ BF_PHASE   = $0100      ; its second AI table (ai2, half HP) is in use: the chan
 M7_EYET    = $7E8F90    ; the Warden's eye flare: frames left (FX RAM; BtM7Eye in bt_mode7.asm)
 BT_MISSM   = $7E8F94    ; plain/physical hits: misses rolled before the animation (bit per slot, $8000 = valid; BtPreRollMiss)
 BT_TLDT    = $7E8F96    ; a minor enemy's step-out lunge: its column offset in tiles, 0 = home (BtEnemyTileLunge)
+BT_TLDY    = $7E8F9C    ; the step-out's row offset drawn now (BtEnemyCells), 0 = home
+BT_TLDYN   = $7E8F9E    ; ... and the one the next BtEnemyCells call draws
+BT_CAPHIDE = $7E8F9A    ; frames until the caption closes (BtActionEnd defers MsgHide; MsgShow keeps the box up)
 BT_STDEF   = $7E8F98    ; a hit's HP rows go up next frame (BtResolve -> BtFrame; FX review r15 P2-3)
 BT_HITNOW  = $7E8F92    ; plain attack: resolve at BtAttackAnim's impact frame (BtImpact; FX RAM)
 M7_EYEN    = 28
@@ -367,6 +370,7 @@ FX_PHASE = 18                        ; a boss's half-HP turn (BtPhaseSignal)
 FX_HIT_WHEEL = 19                    ; the Wheel Arm's plain blow: a cog thrown at the target (EnemyHitTable)
 FX_HIT_CLAW = 20                     ; the Claw Arm's: frost talons fly and rake
 FX_HIT_HOOK = 21                     ; the Hook Arm's: the hook swings out on its chain
+FX_HIT_WARDEN = 22                   ; the Warden face's: brass shards fly to the target
 FX_CRIT = 6
 FX_ITEM = 7
 FX_BOSS_IN = 8
