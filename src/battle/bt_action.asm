@@ -905,8 +905,12 @@ BtWinRest:
  plx
  lda b_flags,x
  and #BF_GONE
- bne @n
+ bne +
  jsr BtEraseEnemy
++
+ lda b_flags,x            ; down now: its floor shadow (drawn for the living) goes too (Ch8 art r39 P1)
+ and #~BF_ALIVE
+ sta b_flags,x
 @n:
  inx
  inx

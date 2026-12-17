@@ -841,9 +841,14 @@ BtShowNumberOn:
  lda pop_t,y
  cmp #POP_FRAMES - 4
  bcc +
- lda t2
+ lda bt_dmg               ; a MISS waits 9 (FX review r20 P1-2: four MISS at once made a 2x2 block over the
+ cmp #$FFFF               ; heads; they ripple along the party now, each older one leaving as the next comes;
+ lda #5                   ; 14 apart lost a blind A/B 0/3 as slow)
+ bcc ++
+ lda #9
+++
  clc
- adc #5
+ adc t2
  sta t2
 +
  iny
@@ -899,6 +904,36 @@ BtDrawPopups:
  bcc +
  jmp @next
 +
+ pha                      ; a MISS 22+ frames old leaves once a newer MISS is up (the ripple, FX review r20)
+ lda pop_val,x
+ cmp #$FFFF
+ bne @keep
+ lda 1,s
+ cmp #POP_FRAMES - 16
+ bcs @keep
+ phy
+ ldy #0
+-
+ lda pop_val,y
+ cmp #$FFFF
+ bne +
+ lda pop_t,y
+ cmp 3,s
+ bcc +                    ; older (or this one)
+ beq +
+ cmp #POP_FRAMES + 1
+ bcs +                    ; not up yet
+ ply
+ pla
+ jmp @next
++
+ iny
+ iny
+ cpy #16
+ bne -
+ ply
+@keep:
+ pla
  ; bounce: offset from a table for the first 16 frames
  eor #$FFFF
  sec
