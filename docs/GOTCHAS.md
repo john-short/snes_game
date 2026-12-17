@@ -1524,3 +1524,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   fx_s+0..6 has them overwritten by its first span (W_OVAL keeps its own at fx_s+16..22).
 - Inserting code with a `+` label before existing code can steal an earlier `beq +` (asar `+` = the nearest forward
   one): the FxWindows oval check briefly sent every dissolve down the shapes' hold path. Name new labels.
+- FX quake amplitude bit 6 (battle_fx.py QB1 = $40) = BG1 only: every backdrop's sky gradient is a per-line colour 0
+  HDMA (ch2, run-length table from ROM) that can't follow a BG2 VOFS shake, so a 3 px BG2 quake tore aurora/sky
+  edges from it. The every-turn hit quakes (hit_enemy, hit_beast, volley) use QB1; big quakes still move BG2.
+  FX_SLACK dims with palset (<= 12/32) while it sinks and shreds: a full paltint to near-black read as a flat
+  silhouette. The brown oval on the beach at the back crab's feet is painted in the beach backdrop (seen in any
+  beach fight with that spot empty), not a leap artefact.
