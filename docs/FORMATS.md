@@ -161,7 +161,8 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`, `m7jolt zoom angle ease` (Mode 7
   fights only: signed zoom-in and turn added to the face, easing back by 1/2^(ease+1) a frame; ease 8+ holds; bt_mode7.asm
   BtM7Tick `m7_fz`/`m7_fa`), `subscr layers` (TS: with `subscr 2` and a `tint ADD_BG1, CW_SUB` the enemy is added onto the
-  backdrop, so a `paltint 0 0 0` dissolves it into the backdrop; `subscr 0` after; FxInit clears it). Negative byte arguments are written as their low byte.
+  backdrop, so a `paltint 0 0 0` dissolves it into the backdrop; `subscr 0` after; FxInit clears it). `palset r g b amount` (0-32: the slot's palette lerped that far toward the colour at once; battle_fx.py emits a
+  series of them for a fade on any path, e.g. bd_release). Negative byte arguments are written as their low byte.
 - Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
   velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
 - `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/
