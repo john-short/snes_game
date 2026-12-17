@@ -205,7 +205,8 @@ again:
 script l6_mirror_turn
   # a step back from the stand first: from the cell below it her head covered the stand's post, which read as a
   # layering error (cutscene review r26, 3/3). From above, the stand blocks the step and she stays.
-  move player down face_up
+  # r30: a step straight down left her in the beam under the post (2/3): down and aside, turned to the stand
+  move player down left face_right
   sfx chain
   text "The mirror turns on its pivot with a long brass groan."
   ret
@@ -417,7 +418,8 @@ script l6_frigate
   party tamsin 10 22 10 down
   party pell 11 24 10 down
   move 12 up
-  move 13 up
+  # r30: straight up he stood over the fountain post (read as on it, 1/3 P1; the post straddles 23-24): up and two steps east
+  move 13 up right2
   move 14 up
   text "The Lantern Square. The Proctors have pulled back to the Academy steps. Coming up from Canal Street, in good order: a dozen marines, and a bombard on a sledge, and a captain in a blue coat with a speaking trumpet."
   text "Captain Orme: Lieutenant Hale. They said you'd gone over. I didn't believe it."
