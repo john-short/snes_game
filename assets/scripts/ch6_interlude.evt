@@ -135,6 +135,9 @@ script a6_wren
 # The three sisters still in the camp: each one roused goes up ahead (IA_R1-3);
 # the cloister arch (a6_arch) won't let Mira through until all three have gone.
 script a6_sister
+  # let the follower finish its step before the box opens (review r22-r23: Osk overlapped Mira on the first frame)
+  wait 10
+  standoff
   text "Tidewife: I came out here because the sea went. I never thought I'd have to run from it coming back."
   text "Mira[angry]: Then run. Up the rock, the cloister gate, now. Leave the pots."
   setflag IA_R1
@@ -143,6 +146,7 @@ script a6_sister
 
 script a6_sister2
   # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  wait 10
   standoff
   text "Tidewife: My nets! Two seasons' mending in those nets..."
   text "Mira[angry]: The sea's bringing you new ones. Go!"
@@ -153,6 +157,7 @@ script a6_sister2
 
 script a6_sister3
   # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
+  wait 10
   standoff
   text "An old Tidewife stands barefoot on the stones with her shoes in her hand, as if she has all the time in the world."
   text "Tidewife: I was born on a boat, child. I'll not run from a little water."

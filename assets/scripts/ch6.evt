@@ -45,18 +45,21 @@ script s6_tolle_init
   text "Rhee: I have been feeding you broth for three weeks with a spoon, like a baby bird. A big ungrateful bird with a beard."
   emote player heart 50
   text "Hob: Mira. Come where I can see you. I'm told I've been asleep for most of a month and you've been eating my aunt's pies the whole time."
+  move player up face_up
   text "Mira[happy]: Your sister's pies, Father. Rhee's your sister."
   text "Hob: Is she? Explains a great deal."
   move 11 face_up
   text "Rhee: He's himself again. Lady help us all."
   text "Mira[angry]: Nineteen days. Tamsin, you said a fortnight. At the fort, you said he'd reach the Gate in a fortnight."
   text "Tamsin: If the channel held. It didn't. Durrow's men have seen the Meridian's stern lights every night since, in the same place, out in the deep channel. She's aground on a mud bar, waiting for a tide that isn't coming."
+  move 13 up face_right
   emote 13 anger 40
   text "Pell[angry]: So the only thing slowing him down is the thing he did. There's a word for that. Several. None of them are polite."
   text "Tamsin: He'll dig her off. A ship that size, with that crew, a week. Maybe two. Not more."
   text "Hob: Right. Before she takes the pillows back. You said five towers, on the mud, coming home. I heard that much before I went under. Do you know what you're asking?"
   text "Mira: The Admiral capped every lamp on the sea. You told me the great towers wind the Clock. If they're dark, nothing winds it. So we light them again."
   text "Hob: You light them again. Just like that."
+  move player up face_up
   emote player anger 40
   text "Mira[angry]: Not just like that. That's why I'm asking you."
   wait 30
@@ -77,6 +80,7 @@ script s6_tolle_init
   text "Hob: I think he couldn't bring himself to break them."
   text "Rhee: Or he thought nobody would be fool enough to climb five towers in a dry sea to put them back."
   text "Hob: Or that."
+  move 12 right face_up
   emote 12 excl 40
   text "Osk[surprised]: So we climb the tower, open the case, put the glass back. That's it?"
   text "Hob: The shard has to be set by a keeper's hand, and lit by one. That's the rite. Old, older than the Admiralty, older than Veil. The tower knows the hand."
@@ -91,10 +95,12 @@ script s6_tolle_init
   text "Hob: That was the Rime Light. That's the farthest tower, and the coldest, and the hardest. The others are kinder."
   text "Rhee: You don't know that."
   text "Hob: No. I don't know that."
+  face player down
   text "Silence. Outside, someone's dog is barking at the mud where the sea used to be."
   text "Hob: I can't climb a ladder, Mira. I can't climb out of this bed without Rhee's arm. I'd have to ask you to do this, and I swore I'd never ask you to do anything I wouldn't do."
   emote player anger 40
   text "Mira[angry]: Then don't ask me. I'm not waiting to be asked. I'm telling you what I'm doing, and I'm asking you how."
+  face player up
   text "Hob: ...You sound like her. I hate that you sound like her."
   text "Rhee: No, you don't."
   text "Hob: No. I don't."
@@ -113,10 +119,11 @@ script s6_tolle_init
   text "Osk[angry]: My elders took the Admiral's coin for the reef road. I want to know what else they took. ...Fine. Hask first. I've been putting off going home for eleven years. What's one more day."
   text "Pell[surprised]: How do we get anywhere? It's leagues of mud between here and the reefs. We'll be a month walking."
   text "Rhee: Have none of you looked out of the window this morning?"
-  move 11 face_right
+  walk 11 down2 right face_right
   text "Rhee: Teo brought your boat round from Gallow in the night. He's been sitting on it on the beach since dawn, waiting for somebody to come and say how clever he is."
   text "Osk[surprised]: My boat? The Gristle? She's a diving boat. She's got no keel to speak of, and she's sat in the mud at Gallow for a month."
   text "Rhee: Go and look."
+  walkwait
   text "Hob: Mira. One more thing."
   text "Hob: Come back from each one. Sleep, eat something hot, and come back here so I can see you. That's all I ask. That's the only thing I'm going to ask."
   emote player music 40
@@ -262,18 +269,20 @@ script h6_elder_a
   hide 2
   hide 3
   hide 4
-  # seated on their bench against the round house (19-21,22; ch6.py), Maro in the middle (cutscene review r13)
-  setpos 8 19 22
+  # seated on their bench against the round house (18-22,22; ch6.py), Maro in the middle, a tile between each
+  # (cutscene review r13; r23: the three overlapped). Osk stands forward to face them, the others a row behind
+  # him, Tamsin's coat at the back (r23: two flat rows)
+  setpos 8 18 22
   setpos 6 20 22
-  setpos 7 21 22
+  setpos 7 22 22
   pose 6 sit
   pose 7 sit
   pose 8 sit
-  setpos player 20 24
+  setpos player 18 25
   face player up
-  party osk 0 18 24 up
-  party pell 0 22 24 up
-  party tamsin 0 24 24 up
+  party osk 0 20 24 up
+  party pell 0 22 25 up
+  party tamsin 0 24 26 up
   # box at the bottom: the elders' bench is near the top of the screen (cutscene review r14-r15: hidden under
   # the top box, which boxtop auto chose because the party stands low)
   boxtop off
@@ -286,6 +295,7 @@ script h6_elder_a
   text "Elder Senn: He remembers our names. He forgot the way home, but he remembers our names."
   text "Osk[angry]: I didn't come home. I came to ask you something, and you're going to answer it in front of my friends."
   text "Elder Ash: Friends. Is that the Admiralty coat we see behind you, Oskar?"
+  move tamsin up face_up
   emote tamsin dots 40
   text "Tamsin[sad]: Lieutenant Tamsin Hale. Late of the Admiralty. I'm the reason the lamps went out in Brindle, if you're keeping count."
   text "Elder Maro: ...Then we have something in common, lieutenant. Sit, all of you. You'll ask your question, Oskar, and we'll answer it. That's owed."

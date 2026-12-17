@@ -158,7 +158,8 @@ def hask():
                             (36, 34, 'baskets'),
                             # the elders' bench against the round house (cutscene review r13: "three elders sit on a
                             # bench" with no bench; h6_elder_a seats them on it)
-                            (19, 22, 'bench'), (20, 22, 'bench'), (21, 22, 'bench')))
+                            (18, 22, 'bench'), (19, 22, 'bench'), (20, 22, 'bench'), (21, 22, 'bench'),
+                            (22, 22, 'bench')))   # 5 wide: a tile between the elders (review r23)
     m.init = 'h6_init'
     m.write()
 

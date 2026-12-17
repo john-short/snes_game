@@ -1003,6 +1003,7 @@ BtEnemyCells:
  dec t0
  bne -
  ; the others at home
+ stz ptr2                 ; @draw mode 0: write every cell
  ldx #SLOT_ENEMY*2
 -
  txa
@@ -1021,9 +1022,12 @@ BtEnemyCells:
  inx
  cpx #NB*2
  bne -
- ; X at its offset
+ ; X at its offset, behind the neighbours: a cell already holding another enemy stays theirs (FX review r15
+ ; P1-2: the 3-tile step wrote the back marine's cells over the Marine Captain's head and torso)
  plx
  phx
+ lda #1
+ sta ptr2
  lda.l BT_TLDT
  jsr @draw
  ; only X's rows go up (the others changed nowhere else): the whole 2 KB map on top of the frame's other
@@ -1061,7 +1065,8 @@ BtEnemyCells:
  plx
  ply
  rts
-; X's idle cells at A tiles right of home (columns off the map are skipped). Keeps X.
+; X's idle cells at A tiles right of home (columns off the map are skipped). Keeps X. ptr2 = mode: 0 writes
+; every cell, 1 skips cells holding another enemy, 2 only counts those into ptr2+2 (BtEnemyFits).
 @draw:
  phx
  sta t6                  ; column offset
@@ -1122,6 +1127,21 @@ BtEnemyCells:
  lda [ptr1],y
  cmp #$FFFF
  beq +
+ lda ptr2
+ beq @put
+ lda.l BT_BG1MAP,x
+ beq @free
+ eor t7
+ and #$1C00
+ beq @free               ; its own cell
+ inc ptr2+2              ; another enemy's
+ bra +
+@free:
+ lda ptr2
+ cmp #2
+ beq +
+@put:
+ lda [ptr1],y
  clc
  adc t7
  sta.l BT_BG1MAP,x
@@ -1138,6 +1158,19 @@ BtEnemyCells:
  dec t5
  bne @row
  plx
+ rts
+
+; How many of enemy X's picture cells, drawn A tiles right of home, would land on another enemy's cells (A).
+; BtEnemyTileLunge takes the longest step that covers no neighbour. Keeps X; changes nothing.
+BtEnemyFits:
+ .ai16
+ phy
+ ldy #2
+ sty ptr2
+ stz ptr2+2
+ jsr BtEnemyCells@draw
+ lda ptr2+2
+ ply
  rts
 
 ; Upload the BG1 shadow (screen off).

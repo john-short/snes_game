@@ -549,6 +549,7 @@ TEMPLATES = [
     T('hit', OR_TGT, 'IMPACT', 3, 2, 8, ry=4, rx=4, flags=F_ONCE),
     T('hit2', OR_TGT, 'IMPACT', 3, 2, 8, count=2, stagger=3, rx=10, ry=8, flags=F_ONCE),
     T('crit', OR_TGT, 'CRIT', 2, 3, 12, flags=F_ONCE),
+    T('hitchip', OR_TGT, 'STARS', 2, 2, 12, count=4, vy=-20, ay=4, rvx=26, rvy=12, flags=F_SMALL),
     T('critspk', OR_TGT, 'STARS', 2, 2, 20, count=6, vy=-24, ay=3, rvx=28, rvy=10, flags=F_SMALL),
     T('claw', OR_TGT, 'CLAW', 2, 3, 12, flags=F_ONCE),
     T('dust', OR_FEET, 'SMOKE', 2, 4, 16, count=3, stagger=2, rx=12, vy=-6, rvx=8, flags=F_ONCE),
@@ -1044,8 +1045,8 @@ FX['hit_mira'] = S(('spawn', 'hit'), ('end',))
 FX['hit_osk'] = S(('spawn', 'hit2'), ('quake', 1, 6), ('end',))
 FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
 FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
-FX['hit_enemy'] = S(('spawn', 'hit'), ('end',))
-FX['hit_beast'] = S(('spawn', 'claw'), ('end',))
+FX['hit_enemy'] = S(('spawn', 'hit'), ('spawn', 'hitchip'), ('end',))   # (FX review r15 P1-3b: chips fly off)
+FX['hit_beast'] = S(('spawn', 'claw'), ('spawn', 'hitchip'), ('end',))
 FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
     ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 8, 4, 0, 1), ('spawn', 'esmoke'), ('spawn', 'hit'),
     ('wait', 2), ('untint', 4), ('end',))
@@ -1125,7 +1126,9 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 12),
     # (r7 P2-2: gone in ~18 frames read as underplayed: a slower drop to a knee, dust held, a longer fade)
     ('sfx', 'THUD'), ('sink', 10, 26), ('rect', 'dust', 3, 6), ('quake', 1, 10), ('wait', 30),
-    ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16), ('flash', 10, 6), ('wait', 22),
+    ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16),
+    # (FX review r15 P2-4: a 10-frame cream flash snapped off at its end: now a stage lift that eases out)
+    ('tint', ADD_STAGE, CW_ALL, 6, 6, 5, 2), ('wait', 2), ('untint', 10), ('wait', 20),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
     # (Ch8 art r28 P1: an even 7,6,4 add lifted the dark clockwork to grey-khaki; red and some green, no blue,
