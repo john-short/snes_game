@@ -378,14 +378,24 @@ def the_warden(variant='warden'):
     def robe(x, y):
         t = (x - 34 - (y - 56) * 0.2) / 36.0
         return 13 if t < 0.18 else 12 if t < 0.5 else 14 if t < 0.82 else 11
-    p.poly([(40, 56), (64, 56), (70, 86), (34, 86)], robe)
+    if variant == 'song':
+        # Ch8 art r40 (the sung robe read as a stiff trapezoid with a hard hem): the lap swells over her knees,
+        # the skirt falls and flares, and the hem dips at each fold's foot and pools at the sides
+        import math as _m
+        hem = [(x, 87.0 + 1.0 * _m.cos((x - cx) * 2 * _m.pi / 11.0 + 0.4) + 1.8 * (abs(x - cx) / 20.0) ** 2)
+               for x in [33 + i * 0.5 for i in range(int((71 - 33) / 0.5) + 1)]]
+        left, right = SUNG_SKIRT_L, SUNG_SKIRT_R
+        p.poly(left + hem + right, robe)
+    else:
+        p.poly([(40, 56), (64, 56), (70, 86), (34, 86)], robe)
     folds = ((44, 60, 41, 85, 14), (50, 62, 49, 85, 14), (57, 61, 60, 85, 11), (62, 64, 66, 85, 11), (47, 70, 45, 85, 12))
     if variant == 'song':    # Ch8 art r24: the dark iron folds read as bars across the sung dress; two soft ones
         folds = ((44, 62, 42, 85, 14), (60, 64, 63, 85, 14))
     for (x0, y0, x1, y1, c) in folds:
         p.line(x0, y0, x1, y1, c)
-    p.line(34, 86, 70, 86, 11)
-    for y in range(57, 86, 2):                                     # warm rim, both edges (the dial light)
+    if variant != 'song':
+        p.line(34, 86, 70, 86, 11)
+    for y in range(57, 86, 2) if variant != 'song' else ():        # warm rim, both edges (the dial light)
         xl = 40 - (y - 56) * 6 / 30.0
         xr = 64 + (y - 56) * 6 / 30.0
         p.set(xr, y, 6); p.set(xl, y + 1, 5)
@@ -405,7 +415,7 @@ def the_warden(variant='warden'):
         p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
         p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
-    if variant == 'song':
+    if variant == 'song' and False:     # (r40: the curved sung robe gets its edge in _paint_sung_body)
         for y in range(57, 86):
             xl = 40 - (y - 56) * 6 / 30.0
             xr = 64 + (y - 56) * 6 / 30.0
@@ -545,6 +555,24 @@ def _sung_head_rows(pose):
     return rows
 
 
+# the sung robe's sides in paint coordinates (x1.1 = picture pixels): the lap over her knees, the skirt flaring
+SUNG_SKIRT_L = [(40, 56), (39, 60), (37.8, 64), (37, 67.5), (37.2, 71), (35.8, 77), (34.2, 82), (33, 86)]
+SUNG_SKIRT_R = [(71, 86), (69.8, 82), (68.4, 77), (67.2, 71), (67.4, 67.5), (66.6, 64), (65.2, 60), (64, 56)]
+
+
+def _skirt_edges(y):
+    """The robe's left and right edge on picture row y (from SUNG_SKIRT_L/R), or None above or below them."""
+    def at(pts, Y):
+        pts = sorted(pts, key=lambda q: q[1])
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if y0 <= Y <= y1:
+                return x0 + (x1 - x0) * (Y - y0) / max(1e-6, y1 - y0)
+        return None
+    Y = (y + 0.5) / WARDEN_SCALE
+    l, r = at(SUNG_SKIRT_L, Y), at(SUNG_SKIRT_R, Y)
+    return None if l is None or r is None else (l * WARDEN_SCALE, r * WARDEN_SCALE)
+
+
 SUNG_ROBE = (11, 14, 12, 13)               # her robe ramp, dark to light (the verses warm all four)
 SUNG_HANDS_AT = ((29, 73), (80, 73))       # left, right: just under the wrist clamps, over the chair arms' fronts
 SUNG_HAND = [                              # her left hand (screen left), fingers curled over the arm; mirrored
@@ -582,6 +610,9 @@ def _paint_sung_body(c):
             # (shoulders: the arms join the body here; keep the body to the bodice width)
             hw = min(cx - xl, xr - cx, 9 + (y - 48) * 1.2 if y < 56 else 99)
             xl, xr = max(xl, int(cx - hw)), min(xr, int(cx + hw))
+            e = _skirt_edges(y)
+            if e:                                               # (r40: and the forearms off the lap)
+                xl, xr = max(xl, int(round(e[0]))), min(xr, int(round(e[1])) - 1)
         for x in range(xl, xr + 1):
             if row[x] not in ROBE:
                 continue
@@ -594,8 +625,14 @@ def _paint_sung_body(c):
                 if y == 69:
                     v -= 0.15                                   # under the knees
             dl = 0
-            if 64 <= y <= 78 and x == cx + (1 if y > 71 else 0):   # the dip between her knees
+            if 64 <= y <= 72 and x == cx:   # the dip between her knees
                 dl = -1
+            if 68 <= y <= 73 and abs(abs(x - cx) - 6) <= 2:     # r40: her knees catch the light
+                dl = 1
+            for y0, sag, hw in ((73, 4.0, 7.5), (77, 6.0, 9.5)):  # r40: the cloth sags in U folds between them
+                if abs(x - cx) < hw:
+                    yu = round(y0 + sag * (1 - ((x - cx) / hw) ** 2))
+                    dl = -1 if y == yu else 1 if y == yu - 1 else dl
             if y >= 70:                                         # skirt folds fanning from the knees: each a
                 for d, y0 in ((-12, 74), (-7, 71), (4, 72), (9, 71), (13, 76)):   # shadow line one step down
                     if y >= y0:                                 # with a lit edge one step up on its left
@@ -622,6 +659,27 @@ def _paint_sung_body(c):
                 if 62 <= y <= 64:                               # the elbow crease
                     v -= 0.3
                 row[x] = q(v)
+    # r40: the curved skirt's edges and hem (the paint draws none for the sung robe): a dark line outside the
+    # left edge, the dial's warm light on the right edge, and the hem's underside in shadow
+    for y in range(63, 98):
+        row = c.px[y]
+        if row[cx] not in ROBE:
+            continue
+        xl = cx
+        while row[xl - 1] in ROBE:
+            xl -= 1
+        xr = cx
+        while row[xr + 1] in ROBE:
+            xr += 1
+        e = _skirt_edges(y)
+        if e:
+            xl, xr = max(xl, int(round(e[0]))), min(xr, int(round(e[1])) - 1)
+        row[xl - 1] = 8
+        row[xr] = 6 if y % 2 else 5
+    for x in range(30, 86):
+        ys = [y for y in range(80, 99) if c.px[y][x] in ROBE]
+        if ys:
+            c.px[ys[-1]][x] = 11
     codes = {'o': 1, 's': 10, 'S': 9}
     for k, (hx, hy) in enumerate(SUNG_HANDS_AT):
         for j, r in enumerate(SUNG_HAND):

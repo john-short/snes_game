@@ -1468,6 +1468,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   Her body is re-shaded after the paint too (`_paint_sung_body`, final pixels, inside the painted silhouette):
   robe folds as integer ramp steps (a float gradient quantised to 4 colours lost the folds), girdle, sleeves,
   hands under the wrist clamps. Move the clamps or chair arms and SUNG_HANDS_AT must move with them.
+  The sung skirt's sides are SUNG_SKIRT_L/R (paint coords): the_warden fills them and _paint_sung_body caps the body
+  run to them (so the forearms keep their own shading and outline); change one and both follow.
 - Battle entry on the world map, dark and night maps is BtShutter (battle.asm), not the mosaic swell: HDMA ch7
   (freed by HwPause) writes INIDISP per line; two black bars start together, close evenly to the screen's middle
   (ShutE smoothstep, 16 frames by frame_count so a lag frame skips a step instead of stretching the close), each
