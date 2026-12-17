@@ -1395,6 +1395,13 @@ What changed and why: docs/ECONOMY.md.
   the stopped hands rise behind her head (two cables and the minute hand crossed her face like cracked glass).
 
 
+## Ch8 art r32 sprite fixes (milestones/ch8-art-r32, Dec 17)
+- Sung face: the r31 open eyes lost the blind A/B 1-2, so the r30 features are back (closed lids with lashes, dark
+  brows, far cheek and jaw shade, chin and nose shade, the open mouth) in r31's skin colours that warm per verse; the
+  sung dial is darker pewter (`#788294`), so her pale skin no longer sits on a pale dial.
+- Wheel Arm limb is ivory enamel (the copper sank into the bronze gears). The release is the battle FX thread's
+  (mosaic down after the erase).
+
 ## Ch8 art r31 sprite fixes (milestones/ch8-art-r31, Dec 16)
 - Sung Orla's face redrawn (third round of "flat mask"): her skin has its own colours (palette 9 shade, 10 mid; the
   clamps and pendulum keep to iron 8 and 11 when sung) that enemy_gfx VERSE_PALS warm with the gown, cool and pale

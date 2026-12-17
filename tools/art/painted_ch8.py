@@ -328,7 +328,7 @@ def the_warden(variant='warden'):
                 # (sung, Ch8 art r31: 9-10 are her skin, shade and mid; enemy_gfx VERSE_PALS warms them per verse)
                 '#d0e8f0', '#f8f8f0',                                             # 12-13 her light
                 '#80b8e0',                                                        # 14 light shade (cool)
-                '#e8e0c0' if variant != 'song' else '#9ca6b8'])                  # 15 dial face
+                '#e8e0c0' if variant != 'song' else '#788294'])                  # 15 dial face
     # (Ch8 art r30: the sung gold face read as a mask in the halo's own hue: the sung dial face is cool pewter, so
     # her face and the warming robe stand off it at every verse; r31: a mid pewter, darker than her skin)
     BR = [2, 3, 4, 5, 6, 7]
@@ -432,7 +432,7 @@ def the_warden(variant='warden'):
     # Ch8 art r26 (the face had little contrast on the cream dial): a dark brass edge, a pale gold face shaded
     # warm on the far side, dark lids, brows and mouth
     X, Y = T(cx + 1, 32)
-    p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [9, 10, 10, 10], rim=6 if variant != 'song' else 10)
+    p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [9, 10, 10, 10], rim=6 if variant != "song" else 10)
     # sprite review r10 (sung: face and hair the same gold): her hair is dark bronze when sung, the face stays gold
     HA, HB, HL = (5, 4, 6) if variant != 'song' else (3, 2, 4)
     p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], HA)
@@ -446,24 +446,23 @@ def the_warden(variant='warden'):
     if variant != 'song':
         S(cx + 5, 34, 14)                                           # nose shade
     if variant == 'song':
-        # Ch8 art r31 (third round of "a flat mask"): a face with planes and open eyes. Skin in its own colours
-        # (9 shade, 10 mid, 7 the lit cheek) that warm with the verses, apart from the bronze hair and the pewter
-        # dial; the far cheek and jaw turned into shade, the nose bridge and near cheek lit; eyes open and raised
-        # as she sings, whites (15) with dark irises under a lid line; brows; an open mouth with a shaded lip
+        # Ch8 art r31 gave her skin its own colours (9 shade, 10 mid) that warm with the verses; r32 (the r31 open
+        # eyes lost the blind A/B 1-2): the r30 face's features come back in those colours. Closed singing lids with
+        # lashes, dark brows, the far cheek and jaw in shade, a soft chin and nose shade, the open round mouth
         for y in range(29, 39):
             S(cx - 4 + (1 if y > 36 else 0), y, 9)                  # far cheek plane
         for x in range(cx - 2, cx + 4):
             S(x, 39, 9)                                             # under the jaw
-        S(cx - 3, 30, 9); S(cx - 3, 37, 9)
-        S(cx + 5, 35, 9)                                            # under the nose
+        S(cx + 4, 38, 9)                                            # chin shade
+        S(cx + 5, 34, 9)                                            # nose shade
         p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 3)
         L(cx - 6, 28, cx - 6, 39, 3); L(cx - 5, 30, cx - 5, 37, 2)
         for ex in (cx + 1, cx + 5):
-            S(ex, 32, 13, 2)                                        # the white of the eye
-            S(ex + 1, 32, 2); S(ex + 1, 31, 2)                      # the iris, raised (she looks up as she sings)
-            S(ex, 31, 2, 2)                                         # the upper lid
-            S(ex, 30, 3, 2)                                         # the brow
-        S(cx + 4, 37, 2, 1.6); S(cx + 4, 38, 9, 1.6)                # the open mouth, the lip below in shade
+            S(ex, 32, 2, 2)                                         # closed lids
+            S(ex + 1, 33, 3)                                        # a lash under each lid's outer end
+            S(ex, 30, 3, 2)                                         # brows
+        S(cx + 4, 36, 3, 1.6); S(cx + 4, 37, 2, 1.6)               # the open mouth
+        S(cx + 3, 35, 13)                                           # a lit lip line above it
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     X, Y = T(cx + 1, 18)
@@ -625,7 +624,8 @@ _ARM_BOTTOM = 136                       # screen y below the mantle (picture bot
 _ARM_H = 112
 _ARM_OFS = _ARM_BOTTOM - _ARM_H          # screen y = canvas y + _ARM_OFS (canvas _ARM_W x _ARM_H)
 _ARM_LIMB = {   # each limb's own material, dark -> light (r18: "one material/colour per arm")
-    'brass': ['#2c120c', '#5a2414', '#8c3c20', '#c06438', '#eaa474'],   # copper
+    'brass': ['#36302c', '#625a52', '#9a9084', '#cec4b4', '#f4eee2'],   # ivory enamel (Ch8 art r32: the copper sank
+    # into the bronze gears behind it; a pale enamel stands off them by value)
     'frost': ['#16243c', '#2c4a72', '#4a78a8', '#80acd4', '#c8e6f8'],   # rimed steel
     'iron':  ['#10302a', '#1e5446', '#2e8068', '#58b490', '#b0e8cc'],   # verdigris bronze (r29: grey gunmetal blended
     # into the grey pillar behind it; r20: a dark one sank into the backdrop)
