@@ -692,7 +692,8 @@ script f5_tamsin_bunk
   setpos player 27 11
   face player up
   party tamsin 0 25 9 right
-  party pell 0 25 12 up
+  # Pell on clear floor west of the cots (r29: at 25,12 he stood on the lower bunk, 3/3)
+  party pell 0 22 12 up
   party osk 0 23 10 right
   text "Tamsin: Mine. Sit, if you like. It's the only safe bed in the fort. The watch won't search an officer's bunk."
   text "Osk[angry]: You were the inspector. On the Brindle boat. You put the iron on Hob's lamp."

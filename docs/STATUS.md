@@ -2407,6 +2407,15 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r29 (review r29 7.7/10 fixes, milestones/cutscene-r29, Dec 17)
+- Gale top: Corvane walks up two rows into frame before "Seven stars... Count them" (he spoke from under the box).
+- Barracks bunk line: Pell stands on clear floor west of the cots (at 25,12 he stood on the lower bunk).
+- Epilogue lamp room: new stage op 23 `nudge ACTOR DY` moves an actor's sprite by pixels; Mira is lifted 6 px in
+  front of Osk while both have their arms up, then set back down. Osk then steps left and down (not under Hob).
+- Memory scenes (Ch8 hall + ending): `wait 2` before the first `fadein`, so the OAM is rebuilt without the hidden
+  Mira (she flashed in the first dim frame).
+- Battle-entry bar timing went to the battle effects thread.
+
 ## Cutscene staging r28 (review r28 8.0/10 fixes, milestones/cutscene-r28, Dec 17)
 - Barracks plain rest: the camp-2 two-row spread (all four stood in one row against the locker).
 - Epilogue lamp room: Mira steps out from Hob's chair onto open floor; Osk comes up behind her (the row above, drawn

@@ -63,6 +63,7 @@ StageOps:
  .dw StWalk, StWalkWait                                     ; 19-20: parallel walks
  .dw StAutoFace                                             ; 21
  .dw StStandoff                                             ; 22
+ .dw StNudge                                                ; 23
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -1060,6 +1061,24 @@ StAutoFace:
  .ai16
  jsl ScrFetchL
  sta sp_off
+ rts
+
+; nudge ACTOR DY: moves the actor's sprite DY pixels (signed byte) up or down without changing its tile, for a
+; held beat (Mira lifted off her feet in the epilogue: cutscene review r29). Nudge it back (-DY) before it moves.
+StNudge:
+ .ai16
+ jsl ScrActorL
+ sta st_t0
+ jsl ScrFetchL
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00              ; sign-extend
++
+ ldx st_t0
+ clc
+ adc actor_y,x
+ sta actor_y,x
  rts
 
 ; standoff: a talk scene opened from a tile straight above or below the speaker (the 3/4 view draws that as one

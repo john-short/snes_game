@@ -1462,7 +1462,8 @@ script q6_corvane
   text "Osk[angry]: You've come alone."
   text "Corvane: I left the Meridian digging herself off a mud bar, and came across the Banks on a launch, because this is one thing I will not take on report."
   text "Corvane: And I've come alone because I've run out of men I can spare, Master Varr, and because nobody else would believe what I've come to show you. Keeper. The telescope. If you'd be so good."
-  move 12 right3 face_up
+  # up into frame before his "Count them" lines (r29: he spoke them from below the screen, under the box)
+  move 12 right3 up2 face_up
   # the camera holds the lens and the telescope together, the box at the bottom (cutscene review r27: pan 14 17
   # lost the lens while the text talked about it, and Osk and Tamsin sat under the top box)
   pan 13 15 2
@@ -1485,7 +1486,7 @@ script q6_corvane
   sky off
   emote player excl 40
   # he comes across the gallery to her for the argument (cutscene review r24-r26: he said it all from ~6 tiles)
-  walk 12 up3 face_up
+  walk 12 up face_up
   text "Corvane: Five."
   walkwait
   face player down

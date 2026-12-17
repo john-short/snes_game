@@ -46,7 +46,7 @@ MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
 STAGE = {'party': 0, 'emote': 1, 'pose': 2, 'pan': 3, 'fadewhite': 4, 'whitein': 5,
          'lightbeam': 6, 'vista': 7, 'tint': 8, 'boxtop': 9, 'ring': 10, 'sky': 11, 'calm': 12,
          'glow': 13, 'swell': 14, 'letterbox': 15, 'aurora': 16, 'memory': 17, 'chart': 18,
-         'walk': 19, 'walkwait': 20, 'autoface': 21, 'standoff': 22}   # 13+: hwfx.asm
+         'walk': 19, 'walkwait': 20, 'autoface': 21, 'standoff': 22, 'nudge': 23}   # 13+: hwfx.asm
 BEAM_DIRS = {'east': 0, 'south': 1, 'west': 2, 'north': 3}   # lightbeam X Y DIR: still, pointing that way
 GLOWS = {'off': 0, 'warm': 1, 'cold': 2, 'die': 3}
 CHARTS = {'out': 0, 'in': 1, 'towers': 2, 'chain': 3, 'dark': 4}
@@ -456,6 +456,8 @@ class Compiler:
                     b(int(a[0])); b({'steady': 0, 'fade': 1, 'flicker': 2}[a[1] if len(a) > 1 else 'steady'])
             elif c == 'boxtop':                    # boxtop on|off|auto (auto: top when Mira is low on screen)
                 b({'on': 1, 'off': 2, 'auto': 0}[a[0]])
+            elif c == 'nudge':                     # nudge ACTOR DY: the sprite DY px up (-) or down (+), tile kept
+                b(self.actor(a[0], where)); b(int(a[1]) & 0xFF)
             elif c == 'autoface':                  # autoface on|off: listeners turn to each new speaker (default on)
                 b({'on': 0, 'off': 1}[a[0]])
             elif c == 'glow':                      # glow X Y R KIND (X, Y map px / 4) | glow off | glow die
