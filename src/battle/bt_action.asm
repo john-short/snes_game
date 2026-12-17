@@ -170,6 +170,8 @@ BtPhaseSignal:
  lda #36                  ; it shudders while the stage swells red (FX_PHASE: no white flash, which read as a
  sta b_shk,x              ; hit with a missing number, FX review r12 P1-4)
 +
+ lda 1,s
+ sta fx_slot              ; FX_PHASE tints the boss itself (FX review r17 P2-4: the red stage read as a glitch)
  lda #SFX_CLASH
  ldx #0
  jsl SpcSfx
@@ -795,6 +797,10 @@ BtActionEnd:
  .ai16
  phx
  phy
+ lda.l BT_TLDT            ; a stepped-out caster goes home now, under its numbers (BtCastAnim)
+ beq +
+ jsr BtEnemyBack
++
  ldy #16                  ; (36 left 30-40 still frames after every plain hit: FX review r14 P1-2; 24 still
                           ; left 32-40 once the attacker was home, r15 P1-3a)
  ldx #SLOT_ENEMY*2        ; a boss about to die: 18 frames on the number, not 36 (he stood idle ~35 frames
@@ -1128,10 +1134,10 @@ BtCastAnim:
  jsr BtEnemyBack
  rts
 +
- lda.l BT_TLDT            ; a foe that stepped out of its cells holds at full reach while its Art starts (FX
- beq +                    ; review r16 P1-1: back after 3 frames, the step was hard to see)
- lda #8
- jsr BtWait
+ lda.l BT_TLDT            ; a foe that stepped out of its cells holds at full reach until its Art has landed
+ beq +                    ; (FX review r17 P1-1: it was home before the claw marks and the number, so the hit
+ jsr BtFxWait             ; read apart from the strike; r16: back after 3 frames, the step was hard to see):
+ rts                      ; it steps home in BtActionEnd, after its numbers are up
 +
  jsr BtEnemyBack
  jsr BtFxWait
