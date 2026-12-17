@@ -1463,7 +1463,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").
 - Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
   the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
-  Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.
+  Her faces (warden_boss:song#1 sorrowful, #2 joyful; painted_ch8.SUNG_FACES patches) are picked per page from
+  bt_action SingFaces, a word table laid out like SingV1-SingV4: add or remove a verse page and SingFaces must match.
   Her body is re-shaded after the paint too (`_paint_sung_body`, final pixels, inside the painted silhouette):
   robe folds as integer ramp steps (a float gradient quantised to 4 colours lost the folds), girdle, sleeves,
   hands under the wrist clamps. Move the clamps or chair arms and SUNG_HANDS_AT must move with them.

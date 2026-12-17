@@ -672,12 +672,14 @@ BtActSing:
  lda [ptr0]
  beq @pages_done
  sta ptr0
- ; sprite review r11 P1-2 (her head never moved while she sang): Orla's singing heads (painted.POSES
- ; warden_boss:song#1/#2) alternate page by page, the head lifting on a held note, then leaning back
+ ; Orla's faces (painted.POSES warden_boss:song#1/#2), per page from SingFaces: sprite review r13 wanted
+ ; expressions that build across the verses (1 sorrowful in verses 1-2, 2 moved/joyful in 3-4) and her
+ ; resting face (0) on the narration pages, so the face still changes page to page
  lda bt_temp+4
- and #$0002
- lsr a
- inc a
+ sec
+ sbc #SingV1 & $FFFF
+ tax
+ lda.l SingFaces,x
  ldx #SLOT_ENEMY*2
  jsr BtEnemyPose
  jsr BtSay
@@ -721,6 +723,11 @@ BtActSing:
 ; characters a line; tools/emu checks: play_ch8.py presses A through them).
 SingVerses:
  .dw SingV1 & $FFFF, SingV2 & $FFFF, SingV3 & $FFFF, SingV4 & $FFFF
+SingFaces:                  ; Orla's face per page, laid out like SingV1-SingV4 (terminators included)
+ .dw 1, 1, 0, 1, 0
+ .dw 1, 0, 1, 0
+ .dw 2, 2, 0, 2, 0
+ .dw 2, 2, 2, 2, 2, 0
 SingV1:
  .dw Sing1a & $FFFF, Sing1b & $FFFF, Sing1h & $FFFF, Sing1o & $FFFF, 0
 SingV2:
