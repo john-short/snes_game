@@ -1395,3 +1395,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   TS to 0, so there is no blend by default: `subscr 2` + `tint ADD_BG1, CW_SUB` adds BG1 onto the BG2 backdrop,
   and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
   the figure once; time it with a sparkle burst.
+
+- **Playtest start states: merged flags can undo scenes past the tester's stop.** `capture.py --merge-from` copies
+  every flag from the end of his recording; flags the bot set after his stop point (cutscene results) get cleared.
+  Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").

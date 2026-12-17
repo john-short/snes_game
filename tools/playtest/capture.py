@@ -35,6 +35,8 @@ def main():
     ap.add_argument('--merge-from', help='a tester recording (analyse.py input) whose end progress to copy in')
     ap.add_argument('--merge-sym', help="the .sym of the ROM the recording was made on: flags are then copied BY NAME "
                     "(flag numbers move between builds); required with --merge-from unless the builds match")
+    ap.add_argument('--since', help="flag:F_NAME | map:NAME where the tester's recording stopped: flags the bot sets "
+                    "after that point (scenes past his stop) are kept on top of his merged flags")
     a = ap.parse_args()
 
     sym = {k: v & 0x1FFFF for k, v in json.load(open('build/lantern.sym')).items()}
@@ -63,12 +65,20 @@ def main():
         merge['flag_names'] = {k: bool(fb[v >> 3] >> (v & 7) & 1) for k, v in old.items()
                                if k.startswith('F_') and k in sym and (v >> 3) < len(fb)}
         del merge['flags']
+    since = None
+    if a.since:
+        kind, val = a.since.split(':', 1)
+        since = {'kind': kind, 'val': maps[val] if kind == 'map' else sym[val], 'snap': None}
     orig_wait = drive.Driver.wait
 
     def wait(self, n):
         orig_wait(self, n)
         w = self.e.wram
         r16 = lambda name: w[sym[name]] | w[sym[name] + 1] << 8
+        if since and since['snap'] is None:
+            v = since['val']
+            if (r16('map_id') == v) if since['kind'] == 'map' else (w[sym['flags'] + (v >> 3)] >> (v & 7) & 1):
+                since['snap'] = bytes(w[sym['flags'] + i] for i in range(128))
         if r16('field_mode') or r16('text_open') or r16('bt_on'):
             return
         for p in points:
@@ -80,7 +90,12 @@ def main():
                 hit = w[sym['flags'] + p['byte']] & p['bit']
             if hit and settle(self.e, sym, r16):
                 if merge:
-                    apply_merge(self.e, sym, merge)
+                    newer = None
+                    if since:
+                        if since['snap'] is None:
+                            sys.exit('capture: --since point was never reached before ' + p['name'])
+                        newer = bytes(w[sym['flags'] + i] & ~since['snap'][i] & 0xFF for i in range(128))
+                    apply_merge(self.e, sym, merge, newer)
                 open(p['out'], 'wb').write(self.e.save_state())
                 p['saved'] = True
                 print(f'capture: {p["name"]} -> {p["out"]} (map {r16("map_id")} at {r16("actor_tx")},{r16("actor_ty")})',
@@ -139,13 +154,16 @@ def load_merge(path):
     return out
 
 
-def apply_merge(e, sym, m):
+def apply_merge(e, sym, m, newer=None):
     for fname, on in m.get('flag_names', {}).items():        # by name: numbering differs between builds
         n = sym[fname]
         if on:
             e.wram[sym['flags'] + (n >> 3)] |= 1 << (n & 7)
         else:
             e.wram[sym['flags'] + (n >> 3)] &= ~(1 << (n & 7)) & 0xFF
+    if newer:   # flags the bot set after the tester's stop point (the scenes he has not played past)
+        for i, b in enumerate(newer):
+            e.wram[sym['flags'] + i] |= b
     for key, name in (('inv', 'inventory'), ('chr', 'chars')):
         if key in m:
             base = sym[name]
