@@ -384,11 +384,14 @@ script c7_m_lt
   fadeout
   setpos player 26 13
   face player right
-  face 7 left
+  face 7 down
   party tamsin 0 28 15 up
   # Osk and Pell stay on the deck with them (cutscene review r13: they vanished from the deck with no exit)
   party osk 0 24 15 up
   party pell 0 24 13 right
+  # everyone holds the facing set here: turn-to-speaker swung Mira round to Tamsin, so she showed Brask her back
+  # (cutscene review r25-r26)
+  autoface off
   fadein
   emote tamsin question 40
   text "Brask: Hale. You came down the stair. I told the Admiral you'd come down the stair, and he said, 'Then she'll come up the gangway, and you will let her.'"

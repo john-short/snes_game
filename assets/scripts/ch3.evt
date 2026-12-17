@@ -215,28 +215,30 @@ script cl_plaque
 script cl_journal
   if READ_JOURNAL -> again
   setflag READ_JOURNAL
-  # Osk comes to read over her shoulder, and the two react as it turns (review r25: 8 boxes of one still figure)
+  # Osk comes up from the door side to read at her shoulder, recoils at the snuffers, and the two turn to each
+  # other at the end: a beat every 2-3 boxes (review r25: 8 boxes of one still figure; r26: he stood on the
+  # desk's edge at 15,8 and the beats were too small)
   cast osk
-  setpos osk 15 8
+  setpos osk 12 11
   face osk up
+  walk osk right3 face_up
   text "The Abbess's daybook lies open on her lectern, pages fat with damp. The last entries are in a small, sharp hand."
+  walkwait
   text "\"A month gone, Admiralty boats came with a writ: famine stores, to be kept dry in our crypt against a hard winter. They paid the abbey well. I gave them the key.\""
   sfx confirm
+  emote player dots 30
   text "\"In the week of the blue flame their inspectors came back for half the crates.\pOne fitted a guard to our altar lamp, 'against the weather'. I thanked him.\""
   text "\"On the night every lamp on the sea went dark at once, I went down to the nave. The guard had shut over our altar lamp like a jaw.\""
   text "\"That lamp was the last light that kept the ringers quiet. Then I looked in the crates: iron snuffers. A thousand left. Lady forgive me.\""
-  emote osk excl 30
-  face osk left
+  emote osk anger 30
+  move osk down face_left
   text "\"By morning there were marines on the rock, and they chained my doors.\""
   sfx confirm
-  face osk up
   text "\"The keeper of Brindle has come. He says the bells were never for prayer: they keep time with the Clock below the sea. I believe him. I will take him down.\""
   text "\"Ilse, Abbess.\""
-  move player down
-  face player up
+  move player down2 face_right
+  face osk left
   emote player dots 40
-  face player right
-  face osk down
   text "Mira[sad]: She signed for them... and then she tried to undo it."
   uncast
   end
