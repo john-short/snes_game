@@ -940,6 +940,32 @@ FxHurtTint:
  plx
  rtl
 
+; A MISS goes up over a hero: the small particles still floating (a lullaby's notes, chips) end now, so the label
+; reads on its own (FX review r19 P1-3: four MISS stacked with the notes and Zs). Keeps A, X, Y.
+FxQuietSmallL:
+ php
+ AI16
+ pha
+ phx
+ ldx #0
+-
+ lda.l P_T,x
+ beq +
+ lda.l P_FL,x
+ and #$00FF
+ bne +
+ lda #0
+ sta.l P_T,x
++
+ inx
+ inx
+ cpx #FXN*2
+ bne -
+ plx
+ pla
+ plp
+ rtl
+
 FxOff:
  php
  AI16
@@ -1098,7 +1124,7 @@ FxOps:
  .dw FxOpEnd, FxOpWait, FxOpSfx, FxOpPose, FxOpTint, FxOpUntint, FxOpSpawn, FxOpWin
  .dw FxOpWinOff, FxOpQuake, FxOpMosaic, FxOpWave, FxOpHitFlash, FxOpCycle, FxOpFlash, FxOpSub
  .dw FxOpBlend, FxOpPalTint, FxOpShred, FxOpErase, FxOpRect, FxOpFlashSlot, FxOpSink, FxOpShake
- .dw FxOpM7Jolt, FxOpSubscr, FxOpPalSet
+ .dw FxOpM7Jolt, FxOpSubscr, FxOpPalSet, FxOpImpact, FxOpM7Fall
 
 FxOpEnd:
  .ai16
@@ -1275,6 +1301,27 @@ FxOpSubscr:
 ; palset r, g, b, amount (0-32): fx_slot's palette = its colours lerped that far toward the colour, now
 ; (both halves in one frame). Stops a running paltint. battle_fx.py writes a series of these for a fade on
 ; any path (Orla's release, Ch8 art r36: gild her, then fade the gilded colours to black under the blend).
+; impact: the Art's numbers land now, not when the script and its particles are done (FX review r19 P2-1: Tick's
+; and the Pendulum's ~10 frames late). BtFxWait resolves at the flag.
+FxOpImpact:
+ .ai16
+ lda #1
+ sta.l BT_FXIMP
+ rts
+
+; m7fall: Mode 7 only: the plane topples (spins, shrinks and drops out under the windows, as the Prime Lens's
+; death). The Warden's stop ends with it (FX review r19 P1-2: the face stayed whole until the fade).
+FxOpM7Fall:
+ .ai16
+ lda m7_on
+ beq +
+ lda m7_fall
+ bne +
+ lda #1
+ sta m7_fall
++
+ rts
+
 FxOpPalSet:
  .ai16
  stz fx_pn
@@ -1675,11 +1722,12 @@ FxSpawnN:
 FxCentre:
  .ai16
  lda b_x,x
- clc                     ; FX follow a step out of the line (sprite review r4 P1-2: Tamsin's muzzle flash stayed at
- adc b_offx,x            ; her slot; r12 P1-2: Corvane's streak left from his home, not the blade at full reach)
  sta s_x
  cpx #SLOT_ENEMY*2
  bcs +
+ clc                     ; a hero's FX follow its step out of the line (sprite review r4 P1-2: Tamsin's muzzle flash
+ adc b_offx,x            ; stayed at her slot). Not an enemy's: Corvane's streak from his blade at reach ran short
+ sta s_x                 ; and lost to r12's full-length streak from his body, 0/3 (sprite review r13)
  lda b_y,x
  clc
  adc #12

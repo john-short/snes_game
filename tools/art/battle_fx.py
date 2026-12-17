@@ -552,6 +552,8 @@ TEMPLATES = [
     T('hitchip', OR_TGT, 'STARS', 2, 2, 12, count=4, vy=-20, ay=4, rvx=26, rvy=12, flags=F_SMALL),
     T('critspk', OR_TGT, 'STARS', 2, 2, 20, count=6, vy=-24, ay=3, rvx=28, rvy=10, flags=F_SMALL),
     T('claw', OR_TGT, 'CLAW', 2, 3, 12, flags=F_ONCE),
+    T('volleyshot', OR_SHOT, 'WIND', 1, 2, 8, count=3, stagger=2, ry=4, dy=-8),   # musket balls' streaks (r19)
+    T('pounceshot', OR_SHOT, 'WIND', 1, 2, 8, count=2, stagger=1, ry=3, dy=-4),   # a beast's blow travels (sprite r13)
     T('dust', OR_FEET, 'SMOKE', 2, 4, 16, count=3, stagger=2, rx=12, vy=-6, rvx=8, flags=F_ONCE),
     T('dustbig', OR_RECT, 'SMOKE', 3, 4, 20, count=6, stagger=4, vy=-8, rvx=6, flags=F_ONCE),
     # light
@@ -588,8 +590,8 @@ TEMPLATES = [
     T('cogshot', OR_SHOT, 'COG', 1, 2, 12, dy=-30),   # dy: from the wheel at the arm's top, not its post (sprite review r10)
     T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
     T('eyeshot', OR_SHOT, 'GSHARD', 2, 2, 12, count=3, stagger=2, ry=6),
-    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=3, stagger=3, ry=3),   # Tick: pulses from the face to the target (sprite r12 P1-1)
-    T('thrustshot', OR_SHOT, 'WIND', 1, 2, 8, count=2, stagger=1, ry=2, dx=38, dy=-4),   # Corvane's sabre: from the tip
+    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=5, stagger=2, ry=3),   # Tick: pulses from the face to the target (sprite r12 P1-1)
+    T('thrustshot', OR_SHOT, 'WIND', 1, 2, 8, count=3, stagger=1, ry=3, dx=38, dy=-4),   # Corvane's sabre: from the tip
     T('hookswing', OR_SHOT, 'BOB', 1, 2, 14, dy=-10),   # straight at its target (sprite review r10: an
     # OR_CASTER throw with vx=+160 was mirrored for an enemy caster and flew off screen left; -160 fell short)
     # fire
@@ -683,7 +685,9 @@ OPS = {   # name: (code, argument kinds: b = byte, w = word, t = template label)
     'shake': (23, 'b'),           # b_shk on every target (frames)
     'm7jolt': (24, 'bbb'),        # Mode 7 only: zoom (+in), angle (signed), ease shift 0-7 (each frame loses 1/2^(n+1)); 8+ holds
     'subscr': (25, 'b'),          # TS layers (2 = BG2 backdrop) for a CW_SUB tint: BG1 adds onto the backdrop; 0 after
-    'palset': (26, 'bbbb'),       # r, g, b, amount 0-32: the slot's palette lerped that far toward the colour, now
+    'palset': (26, 'bbbb'),
+    'impact': (27, ''),
+    'm7fall': (28, ''),           # Mode 7: the plane topples out (spin, shrink, drop: the lens's death)           # the Art's numbers land now (BT_FXIMP; else after the script), r19       # r, g, b, amount 0-32: the slot's palette lerped that far toward the colour, now
 }
 # shapes for 'win'
 W_COLUMN, W_BEAM, W_RAYS, W_LETTER, W_IRIS, W_CONE = 1, 2, 3, 4, 5, 6
@@ -901,8 +905,9 @@ FX['broadside'] = S(
     ('pose', 3), ('sfx', 'CANNON'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'muzzle'), ('wait', 6),
     ('cycle', 1), ('spawn', 'boom'), ('sfx', 'FIRE'), ('quake', 3, 20), ('hitflash', 12), ('shake', 16),
     ('wait', 10), ('spawn', 'boomsmoke'), ('wait', 14), ('cycle', 0), ('pose', 0), ('end',))
-FX['volley'] = S(
-    ('sfx', 'THUD'), ('spawn', 'hit2'), ('hitflash', 8), ('quake', 1, 10), ('wait', 16), ('end',))
+FX['volley'] = S(   # (FX review r19 P1-1: the marines' shots had no projectile: a muzzle flash, then shots fly)
+    ('sfx', 'MUSKET'), ('spawn', 'emuzzle'), ('spawn', 'volleyshot'), ('wait', 8), ('sfx', 'THUD'), ('spawn', 'hit2'),
+    ('hitflash', 8), ('quake', 3, 12), ('wait', 16), ('end',))
 # a gun fires (the Meridian's Long Guns, the fort's guns; towers r1 showcase #10): the muzzle flash as a warm
 # cone window from the gun, the shock running down the screen as a per-line BG1 ripple (enemy-motion hook),
 # a quake, a short white flash, smoke. ~40 frames
@@ -968,13 +973,13 @@ FX['warden_tick'] = S(   # the Clock ticks: two snaps of the face, a hand's twit
     # the second, which lands with a spark)
     ('sfx', 'SWING'), ('m7jolt', 30, 4, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2),
     ('quake', 2, 4), ('spawn', 'tickshot'), ('wait', 4), ('mosaic', 0, 4), ('untint', 4), ('wait', 10), ('sfx', 'SWING'),
-    ('m7jolt', 40, -5, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('spawn', 'hit2'), ('hitflash', 10),
+    ('m7jolt', 40, -5, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('spawn', 'hit2'), ('impact',), ('hitflash', 10),
     ('shake', 10), ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
 FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it, then the blow (no 'flash': Mode 7
     # fights have no stage-only colour math, so a flash whitens the windows too)
     # (sprite review r6 P1: no pendulum ever swung; now the bob swings out of the face through the target)
     ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('spawn', 'pendbob'), ('quake', 2, 10),   # (no wave: as the Hook Arm's it bent all four arms into S-curves, sprite review r7 P1) ('wait', 10),
-    ('m7jolt', 0, -20, 3), ('wait', 12), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'),
+    ('m7jolt', 0, -20, 3), ('wait', 12), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'), ('impact',),
     ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 6), ('end',))   # (the number came 24 f after the spark, r11 check)
 FX['warden_gaze'] = S(   # the face leans in on the one it sees while the world goes dark round them
     ('sfx', 'DARK'), ('win', 1, W_CONE, 16, 0, 0), ('tint', SUB_STAGE, 0x20, 18, 18, 14, 14),
@@ -1000,13 +1005,15 @@ FX['arm_crush'] = S(   # a Clock arm comes down like a hammer (sprite review r9:
 # the stop (RULE_STOP, FX_STOP): the Warden at 25%: the hands jar, tick slower, and stand still
 FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, stillness, then the face cracks
     # and falls away into the dark (the face phase ended on a plain fade: FX review r4 P2-9). No mosaic (r3).
+    # (FX review r19 P1-2: ~70 f of still dim before the shards, and the whole clock stayed until the fade: the
+    # ticks are shorter and bigger, and after the shards the face falls away into black)
     ('sfx', 'CLASH'), ('flashslot', 10), ('m7jolt', 30, 6, 1), ('quake', 4, 12), ('wait', 10),
-    ('tint', SUB_STAGE, CW_ALL, 7, 9, 10, 30), ('sfx', 'SWING'), ('m7jolt', 14, -4, 2), ('quake', 2, 3), ('wait', 12),
-    ('sfx', 'SWING'), ('m7jolt', 9, 3, 2), ('quake', 2, 3), ('wait', 20), ('sfx', 'SWING'), ('m7jolt', 5, -2, 2),
-    ('quake', 1, 3), ('wait', 40), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 3, 10),
-    ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7jolt', -60, 0, 8), ('wait', 20),
+    ('tint', SUB_STAGE, CW_ALL, 7, 9, 10, 24), ('sfx', 'SWING'), ('m7jolt', 20, -6, 2), ('quake', 3, 10), ('wait', 10),
+    ('sfx', 'SWING'), ('m7jolt', 14, 5, 2), ('quake', 3, 10), ('wait', 12), ('sfx', 'SWING'), ('m7jolt', 8, -3, 2),
+    ('quake', 2, 10), ('wait', 16), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 4, 12),
+    ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7fall',), ('rect', 'gshard', 8, 3),
     # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
-    ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 20), ('wait', 16), ('end',))   # (r8: ~70 f near-black stall cut)   # warm dark (r6)
+    ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 30), ('wait', 50), ('end',))   # (r8: ~70 f near-black stall cut)
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 # FX review r6 P2-1: a whole-stage 'flash' in a verse lifted everything to flat grey for a frame; the verses swell
 # their own (window) tint instead
@@ -1066,8 +1073,8 @@ FX['hit_mira'] = S(('spawn', 'hit'), ('end',))
 FX['hit_osk'] = S(('spawn', 'hit2'), ('quake', 1, 6), ('end',))
 FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
 FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
-FX['hit_enemy'] = S(('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', 3, 8), ('end',))   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
-FX['hit_beast'] = S(('spawn', 'claw'), ('spawn', 'hitchip'), ('end',))
+FX['hit_enemy'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'hit'), ('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', 3, 12), ('end',))   # (r19 P1-1: quake 3,8 was 1 px all through: FxQuake halves under 8 frames left)   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
+FX['hit_beast'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'claw'), ('spawn', 'hit'), ('spawn', 'hitchip'), ('quake', 3, 12), ('end',))   # (wait = BtAttackAnim's 8 for BF_BEAST)
 FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
     ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 7, 4, 0, 2), ('spawn', 'esmoke'), ('spawn', 'hit'),
     ('wait', 2), ('untint', 5), ('end',))
@@ -1128,6 +1135,10 @@ def boss_common_end():
             ('mosaic', 0, 1), ('end',)]
 
 
+FX['slack'] = S(   # a win-rule fight's foes still standing (the fourth Warden arm) go slack and sink into the dark
+    # when the rest are down (FX review r19 P2-4: the Hook Arm stood through Orla's line and the fade)
+    ('sfx', 'DISSOLVE'), ('paltint', 2, 1, 3, 24), ('wait', 16), ('sink', 24, 24), ('shred', 20, 1), ('wait', 22),
+    ('erase',), ('end',))
 FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the top, white-out
     # (no mosaic or big wave: they act on all of BG1, so living enemies beside it broke into blocks
     # on the gun deck; the white-out leaves BG3 alone so the windows don't wash: review r4 P1)
@@ -1326,7 +1337,7 @@ def main():
     L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
     for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
               'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun', 'burn', 'phase',
-              'hit_wheel', 'hit_claw', 'hit_hook', 'hit_warden', 'hit_corvane'):   # FX_* in battle.inc
+              'hit_wheel', 'hit_claw', 'hit_hook', 'hit_warden', 'hit_corvane', 'slack'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
     # enemy id, FX_* of its plain attack, frames until it reaches the target (BtAttackAnim resolves the hit
     # then: the number lands with the cog, not as it leaves); $FFFF ends it
