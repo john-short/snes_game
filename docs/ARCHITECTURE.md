@@ -74,6 +74,8 @@ that overflows is reported by the assembler.
 | `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
 | `$7E9800-$987F` | battle: enemy attack-pose first tiles (`BT_POSE1` `$9800`, `BT_POSE2` `$9840`, per slot) |
 | `$7E9A00-$9A01` | battle: `BT_SONG`, the formation's song, started by StartBattle after the fade-in |
+| `$7E9A02-$9A03` | battle: `FX_WP3`, a window shape's third parameter (the `W_OVAL` centre line) |
+| `$7E9A04` | battle: `BT_AFADE`, nonzero while the NMI steps StartBattle's fade-in (every vblank, lag frames too; the NMI checks `bt_on` first) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |

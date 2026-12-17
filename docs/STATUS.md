@@ -450,6 +450,15 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r38b/r39 (reviews r38 7.8 + r39 7.9; A/B milestones/ch8-art-fix-r39/ab/): Orla's release opens out of her
+  heart: an oval colour window (`win` shape W_OVAL, battle_fx.py) grows over 24 frames and the BG1-onto-housing
+  blend is only on inside it, so the housing comes up from the middle out instead of switching in one frame (3/3 at
+  2x and 1x; the oval's frames run at about 30 fps, so the dissolve ends ~18 frames later; its first rows show the
+  seat rail as a bright bar, noted by all 3). Battle entry: the NMI steps the fade-in (BT_AFADE) while the status rows
+  render, so the text comes up with its window partway through the fade, black about 10 frames (3/3). The Keepers'
+  Hall statues are warm limestone (own dressing `conduit_h`), not blue-grey (3/3 at 1x and 2x). Not done: crowded
+  arms (each arm is a 4-tile column of one joined mantle; wider spacing needs 5-tile columns, about 170 more BG
+  tiles, or a mantle redesign).
 - Art r38 (review r38 7.8, milestones/ch8-art-r38/; A/B milestones/ch8-art-fix-r38/ab/): boss battle entry
   holds black about 8 frames, not 16 (3/3): the song starts and the status rows draw after the fade-in (BtInit
   draws only the empty window; its canvas tiles are pre-filled with the $FF blank), the fade-in starts at
