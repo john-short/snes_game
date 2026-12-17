@@ -458,13 +458,25 @@ def the_warden(variant='warden'):
         for y in (34, 35, 36):
             S(cx + 7, y, 9)                                         # r33: the near cheek shadow
         S(cx + 6, 36, 9)
+        for x in range(cx + 5, cx + 8):                             # r34 (3/3 "flat"): the jaw line runs up
+            S(x, 38, 9)                                             # the near side
+        for y in (36, 37):
+            S(cx - 3, y, 9)                                         # and the far cheek plane is wider low down
         p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 3)
         L(cx - 6, 28, cx - 6, 39, 3); L(cx - 5, 30, cx - 5, 37, 2)
         for ex in (cx + 1, cx + 5):
-            S(ex, 32, 13, 2)                                        # the white of the eye
-            S(ex + 1, 32, 2); S(ex + 1, 31, 2)                      # the iris, raised (she looks up as she sings)
-            S(ex, 31, 2, 2)                                         # the upper lid
-            S(ex, 30, 3, 2)                                         # the brow
+            # r34 (3/3 "dot eyes"): drawn in screen pixels, 4 wide: brow, a skin row, the lid with a 2 px iris
+            # under it that carries a catch-light, then white | iris iris | white
+            X, Y = T(ex + 0.5, 32)
+            X, Y = int(round(X)) - 1, int(round(Y))
+            far = ex == cx + 1                                      # the far eye is foreshortened: no inner white
+            for i in range(1 if far else 0, 4):
+                p.set(X + i, Y - 3, 3)                              # the brow
+            if not far:
+                p.set(X, Y - 1, 2); p.set(X, Y, 13)                 # the lid's inner end, the inner white
+            p.set(X + 3, Y - 1, 2)                                  # the lid's outer end
+            p.set(X + 1, Y - 1, 1); p.set(X + 2, Y - 1, 13)         # iris top, the catch-light
+            p.set(X + 1, Y, 1); p.set(X + 2, Y, 1); p.set(X + 3, Y, 13)
         S(cx + 4, 37, 2, 1.6); S(cx + 4, 38, 9, 1.6)                # the open mouth, the lip below in shade
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)

@@ -764,6 +764,16 @@ def glow_post(f):
     if f.name == 'pell':
         a = math.radians(f.J.angle('weapon'))
         x, y = f.J['f_fore'][0] + math.cos(a) * 11.5 + 2.0, f.J['f_fore'][1] + math.sin(a) * 11.5 + 1.0
+    def small(fr, x=x - 2.0, y=y - 1.0):
+        # Ch8 art r34 (3/3: Mira's held cast light read as a stray white star at the screen's edge): a small warm
+        # glow, a cream core in a brass cross, no white and no long rays
+        for dx, dy, c in ((0, 0, SK[2]), (-1, 0, AC[1]), (1, 0, AC[1]), (0, -1, AC[1]), (0, 1, AC[1]),
+                          (-2, 0, AC[1]), (2, 0, AC[1]), (0, -2, AC[1]), (0, 2, AC[1])):
+            cleanup.put(fr, x + dx, y + dy, c)
+    if f.name == 'mira':
+        f.post.append(small)
+        return
+
     def go(fr, x=x - 2.0, y=y - 1.0):
         # r12 (blind r11: a 3-4 px spark): a 3x3 white core, a ring, and long rays
         pts = [(dx, dy, LT) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]

@@ -1394,6 +1394,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   dark blocks read as a flat slab, Ch8 art r33) or a shred after it (the rows read as a raster tear). Battle sets
   TS to 0, so there is no blend by default: `subscr 2` + `tint ADD_BG1, CW_SUB` adds BG1 onto the BG2 backdrop,
   and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
+  the figure once; time it with a sparkle burst. Dim the figure first (start the paltint before the switch, r34):
+  at full brightness its mid tones add onto any bright backdrop line and clamp into a bright band.
   the figure once; time it with a sparkle burst.
 
 - **Playtest start states: merged flags can undo scenes past the tester's stop.** `capture.py --merge-from` copies
