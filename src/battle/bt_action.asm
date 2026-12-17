@@ -820,8 +820,9 @@ BtActionEnd:
  plx
  jsr BtWait
  jsr BtClearPopups
- jsr MsgHide
- jsr BtFrame               ; the numbers leave OAM with the caption (no frame ran
+ lda #8                    ; the caption closes in 8 frames unless the next action's caption comes first: it
+ sta.l BT_CAPHIDE          ; closed for 1-3 frames between enemy actions, and the backdrop band under it (fort
+ jsr BtFrame               ; beam, beach clouds) blinked in and out every turn (FX review r15 P2-2, r16 P1-3)               ; the numbers leave OAM with the caption (no frame ran
                           ; until the next caption: FX review r4 lingering numbers)
  jsr BtBossDeaths          ; after the caption: it stayed up through a boss's whole exit (review r5)
  jsr BtDrawStatus
@@ -837,6 +838,7 @@ BtBossDeaths:
  and #FM_PEND
  beq @next
  stz b_fmode,x
+ jsr BtCapFlush            ; the caption is gone before a boss's exit (review r5)
  stx fx_slot
  phx
  jsl FxDeathScript
@@ -1116,6 +1118,11 @@ BtCastAnim:
  jsr BtEnemyBack
  rts
 +
+ lda.l BT_TLDT            ; a foe that stepped out of its cells holds at full reach while its Art starts (FX
+ beq +                    ; review r16 P1-1: back after 3 frames, the step was hard to see)
+ lda #8
+ jsr BtWait
++
  jsr BtEnemyBack
  jsr BtFxWait
  rts
@@ -1222,20 +1229,31 @@ BtEnemyTileLunge:
  lda #$FFFF
  jsr BtEnemyCells
  jsr BtWarmTell           ; FX review r15 P1-1: a warm pulse on its own palette while it draws back (7 f)
- ldx bt_cur               ; r15 P1-2: the longest step (3 tiles at most) that covers no neighbour's cells
- lda #3
--
- cmp #2
- bcc +
- pha
+ ldx bt_cur               ; r15 P1-2: the longest step that covers no neighbour's cells; r16 P1-1 (a 1-tile
+ ldy #0                   ; step read as no lunge, 3/3): when the rows ahead are taken it steps forward AND
+-                         ; down (toward the party, out of the neighbour's rows) before settling for 1 tile
+ tyx
+ lda.l @reach+2,x
+ sta.l BT_TLDYN
+ lda.l @reach,x
+ cmp #1
+ beq +                    ; the last choice: 1 tile, no row change
+ phy
+ ldx bt_cur
  jsr BtEnemyFits
- tay
- pla
- cpy #0
- beq +
- dec a
+ ply
+ cmp #0
+ beq ++
+ iny
+ iny
+ iny
+ iny
  bra -
+++
+ tyx
+ lda.l @reach,x
 +
+ ldx bt_cur
  pha                      ; reach (1-3)
  lda #0                   ; FX review r14 P1-2a (16 px read small on back-row foes): out a tile a frame, the
 @step:                    ; one before the last held two (an ease into the strike)
@@ -1257,6 +1275,8 @@ BtEnemyTileLunge:
  pla
  ldx bt_cur
  rts
+@reach:                   ; (tiles right, rows down) in order of preference; (1, 0) always ends the list
+ .dw 3, 0, 2, 0, 3, 1, 2, 1, 3, 2, 2, 2, 1, 0
 
 ; ... and home again, a tile every 2 frames.
 BtEnemyTileBack:
@@ -1268,8 +1288,17 @@ BtEnemyTileBack:
  lda.l BT_TLDT
  beq +
  dec a
+ bne ++
+ sta.l BT_TLDYN           ; up into its rows with the last tile (A = 0)
+++
  jsr BtEnemyCells
  bra -
++
+ lda.l BT_TLDY            ; (a stepped-down foe whose last column move was skipped)
+ beq +
+ lda #0
+ sta.l BT_TLDYN
+ jsr BtEnemyCells
 +
  rts
 

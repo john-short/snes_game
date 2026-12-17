@@ -185,6 +185,9 @@ FxInit:
  lda #0
  sta.l BT_TLDT            ; no enemy stepped out of its cells (BtEnemyTileLunge)
  sta.l BT_STDEF           ; no HP row redraw pending (BtFrame)
+ sta.l BT_CAPHIDE         ; no caption waiting to close
+ sta.l BT_TLDY
+ sta.l BT_TLDYN
  sta.l FX_HURTF
  sta.l FX_HURTF+2
  sta.l FX_HURTF+4
@@ -544,11 +547,9 @@ FxTear:
  sta fx_s+12
  ldy #0
 @l:
- tya
- asl a
- asl a
- sta fx_s+10
- lda 1,s
+ tya                     ; one slow bend down the screen (a 256-line period), not a 64-line ripple: with BG1 and
+ sta fx_s+10             ; BG2 sheared apart in short waves the frames read as stripes of corrupt tiles
+ lda 1,s                 ; (cutscene reviews r25/r26, the Kestrel entry, 3/3 both rounds)
  asl a
  asl a
  asl a
@@ -582,8 +583,8 @@ FxTear:
  adc fx_s+14
  sta.l FX_WTBL + $400,x
  lda bg2_hofs
- sec
- sbc fx_s+14              ; BG2 the other way: the picture shears apart
+ clc
+ adc fx_s+14              ; BG2 the same way: the whole picture bends (apart, the layers tore into stripes)
  sta.l FX_WTBL,x
  iny
  cpy #224
