@@ -1132,14 +1132,8 @@ FxOpPose:
  cpx #SLOT_ENEMY*2
  bcs +
  sta b_pose,x
- rts
-+
- cmp #0
- beq +
- lda #12
- sta b_flash,x
-+
- rts
++                        ; an enemy caster: nothing (its 12-frame white flash turned Drain's caster into a white,
+ rts                     ; then lilac silhouette under the dim, FX review r17 P2-5; white is for hits, r13)
 
 ; tint cgadsub, cgwsel, r, g, b, frames
 FxOpTint:
@@ -1393,6 +1387,8 @@ FxOpHitFlash:
  tax
  cpx #SLOT_ENEMY*2
  bcc @p
+ cpx bt_cur              ; never the caster itself (FX review r17 P2-5: Drain's caster went white, then lilac)
+ beq @p
  jsr FxIsMiss            ; a target that will show MISS doesn't flash (sprite review r9)
  bcs @p
  lda s_n

@@ -573,7 +573,7 @@ BDP_RB   = $B000                ; region B: the VWF canvas $7EB000-$7EC7FF (idle
 BDP_RBE  = $C800
 BDP_C1   = $7EC800              ; tile chunk 1 (backdrops are <= 20448 bytes: <= 4080 here)
 BDP_MAP  = $7ED800              ; map (1792 bytes)
-BDP_VMAX = 205                  ; stop before this line (vblank at 225; one token is ~10 lines at most)
+BDP_VMAX = 205+37               ; stop before line 205 (BdPreLine counts from vblank at 225; a token is ~10 lines at most)
 
 BdPreStart:
  php
@@ -788,9 +788,9 @@ BdPreHit:
  rts
 
 ; A = current V counter (0-261). Long addresses: DBR may be a ROM bank here.
-BdPreLine:
- A8
- lda.l $002137                  ; latch
+BdPreLine:                      ; the V counter counted from vblank's start: 225-261 -> 0-36, 0-224 -> 37-261
+ A8                             ; (a step that starts right after NMI, in vblank, keeps the whole frame: on dark
+ lda.l $002137                  ; maps the wipe's steps all began at line 232 and decoded nothing, review r17)
  lda.l $00213F                  ; reset the OPVCT byte flip-flop
  lda.l $00213D
  xba
@@ -798,6 +798,12 @@ BdPreLine:
  and #$01
  xba
  A16
+ cmp #225
+ bcc +
+ sbc #225
+ rts
++
+ adc #37
  rts
 
 BdPreStep:

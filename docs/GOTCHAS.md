@@ -1338,8 +1338,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Tile steps go forward AND down (BtEnemyTileLunge @reach, tiles right/rows down; BT_TLDYN $7E8F9E): a flat 2-3
   tile slide read as nothing (r16). BtEnemyCells moves b_y with the rows, clears and uploads h+2 rows. A stepping
   caster holds 8 frames before stepping back (BtCastAnim) so the Art is seen coming from the stepped spot.
-- Group numbers (bt_ntargets >= 2) use fixed rows (NumRowY 96,98,116,118) and skip the overlap search: the search
-  shoved Toll's four numbers into a ragged pile. The sleep Z hides while a popup is within 20 px of its hero.
+- Group numbers go through the same staggered overlap search as single ones (FX review r17 P1): the fixed rows
+  (NumRowY) put Toll's numbers flat at body height on the sprites. The search lifts some a row up; they stay apart. The sleep Z hides while a popup is within 20 px of its hero.
 - BtLerpEnemyPalL leaves near-black colours (r,g,b all < 8: `and #$6318` zero) when the target is brighter: a
   frost lerp on the Claw Arm lifted the empty black around its picture into a pale blue box (Ch8 art r35).
 - FxTear phase steps 1 per line (was 4) and BG2 bends with BG1: 4/line folded the picture into torn strips and
@@ -1357,6 +1357,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   LzrUpload serves a finished job with one DMA (BdPreHit). StartBattle zeroes BDP_ED after BtInit: field tilesets
   go through LzrUpload too. Black now 13 f random, 16 Corvane, 17 Warden arms. Left: status panel glyphs ~4-5 f,
   song upload 1-5 f, 2 settle frames.
+- BdPreLine counts lines from vblank's start (225-261 -> 0-36, 0-224 -> 37-261; BDP_VMAX = 205+37). With the raw V
+  counter a step that began right after NMI (line 232, every wipe frame on dark maps where WaitFrame's LightBuild
+  ends early) failed `V < 205` at once and decoded nothing: wreck_flood had 24 forced-blank frames (r17), now 16.
+- Ordinary enemy turns (FX review r17 P1): BtWarmTell is a 1,2,3,3,2,1 swell; BtWarmEnemyPal scales a dark colour's
+  lift with the step (g +3k, r +5k, blue down a quarter per step; near-blacks kept) so dark bodies (Inklings) glow,
+  bright colours get red x1.5+3, blue x3/4. A stepped enemy stays forward through its hit (BtCastAnim just waits;
+  BtActionEnd steps it back). FX['hit_enemy'] = hit2 + hitchip + quake 1,6 (hero recoil from the quake + hurt pose).
+- FxOpPose on an enemy caster does nothing: its 12-frame b_flash blink turned Drain's caster into a white/lilac
+  silhouette under the dark wash (r17). FxOpHitFlash skips the caster (bt_cur). BtPhaseSignal sets fx_slot to the
+  boss so FX['phase'] tints the boss red (paltint 31,8,2) instead of flashing the stage (read as a glitch).
 - An enemy hit flash with 2+ targets (bt_ntargets) lifts 10/32 then 6/32 toward white through BtLighten (hue and
   shading kept): Blaze/Hailfall turned all four Warden arms 3/4 white, flat cream silhouettes (Ch8 art r36).
 - Admiral Corvane's plain thrust is FX_HIT_CORVANE (23, EnemyHitTable, arrival 8): his pose points at the front

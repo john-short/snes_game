@@ -708,15 +708,6 @@ BtShowNumberOn:
  sta t1                   ; Tamsin's labels 14 px apart, and they stacked while rising): Mira and Osk on the
  bra @ovskip              ; upper row, Pell and Tamsin (between them, in front) 20 px lower
 +
- cpx #SLOT_ENEMY*2        ; a hit on several heroes: fixed staggered rows too (FX review r15 P2-5 / r16 P2-2:
- bcs +                    ; Toll's "1" beside "17" read as "1 17"); neighbours in x are 18-20 px apart in y
- lda bt_ntargets
- cmp #2
- bcc +
- lda.l NumRowY,x
- sta t1
- bra @ovskip
-+
  ; past any live number it would cover: multi-target hits on enemies standing
  ; close printed "763763" (FX review r5); up to 3 rows
  phy
@@ -974,8 +965,6 @@ BtDrawPopups:
  sta t0
  rts
 
-NumRowY:                  ; numbers on several heroes, slot order Mira, Osk, Pell, Tamsin (x order M P O T)
- .dw 96, 98, 116, 118
 MissRowY:                 ; hero slot order Mira, Osk, Pell, Tamsin (PartyPosX 160, 212, 186, 238)
  .dw 60, 100, 80, 60      ; (r15 P2-1: 72,72,92,92 had Pell's and Tamsin's labels abut): neighbours in x
                           ; (Mira, Pell, Osk, Tamsin, 26 px apart) 20 px apart in y
@@ -1303,38 +1292,115 @@ BtFadeEnemyPal:
 BtWarmEnemyPal:
  .ai16
  phx
+ lda t5
+ sta t2                  ; the tell's step k (1-3)
  jsr BtEnemyPalPtr
  sty t6
  ldy #2
--
+@col:
  lda [ptr0],y
  sta t7
  and #$001F
+ sta t4                  ; red
+ lda t7
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ and #$001F
+ sta t5                  ; green
+ lda t7
+ xba
+ lsr a
+ lsr a
+ and #$001F
+ sta t3                  ; blue
+ lda t4
+ ora t5
+ ora t3
+ and #$001C
+ bne +
+ lda t7                  ; near-black (outlines): kept
+ bra @put
++
+ lda t4
+ ora t5
+ ora t3
+ and #$0010
+ bne @bright
+ ; a dark colour (every channel < 16): a warm gold lift; red x1.5 on a dark blue body showed nothing (FX review
+ ; r17 P1-1: the Inkling's tell, 3/3)
+ lda t5                  ; green + 3k, red + 5k, blue - k/4 of itself (k = the tell's step, 1-3: a glow that
+ clc                      ; swells and fades; a flat +14 turned the Drowned Marine into a gold cut-out)
+ adc t2
+ adc t2
+ adc t2
+ sta t5
+ lda t2
+ asl a
+ asl a
+ adc t2
+ adc t4
  sta t4
+ lda t3                   ; blue * (4 - k) / 4
+ sta t1
+ ldx t2
+-
+ lda t1
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc t3
+ sta t3
+ dex
+ bne -
+ bra @pack
+@bright:
+ lda t4                  ; red x1.5 + 3, blue x3/4
  lsr a
  clc
  adc t4
  adc #3
+ sta t4
+ lda t3
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc t3
+ sta t3
+@pack:
+ lda t4
+ cmp #32
+ bcc +
+ lda #31
+ sta t4
++
+ lda t5
  cmp #32
  bcc +
  lda #31
 +
- sta t4                  ; red
- lda t7
- and #$7C00
- pha
- lsr a
- lsr a
- and #$7C00
- eor #$FFFF
- sec
- adc 1,s                 ; blue - blue/4
- sta 1,s
- lda t7
- and #$03E0
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
  ora t4
- ora 1,s
- sta 1,s
+ sta t4
+ lda t3
+ cmp #32
+ bcc +
+ lda #31
++
+ xba
+ asl a
+ asl a
+ ora t4
+@put:
+ pha
  tya
  clc
  adc t6
@@ -1344,7 +1410,9 @@ BtWarmEnemyPal:
  iny
  iny
  cpy #32
- bne -
+ beq +
+ jmp @col
++
  A8
  lda #1
  sta pal_dirty
@@ -1382,7 +1450,7 @@ BtWarmTell:
  ply
  rts
 @ramp:
- .db 1, 1, 1, 1, 1, 1, 0      ; (half way read as an orange ghost of it)
+ .db 1, 2, 3, 3, 2, 1, 0      ; a swell (dark foes: BtWarmEnemyPal's lift by step; half way to orange read as a ghost)
 
 ; Enemy X palette all colours brightened toward white by t5 (32+: plain white).
 BtWhitenEnemyPal:
