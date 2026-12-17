@@ -2407,6 +2407,15 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r28 (review r28 8.0/10 fixes, milestones/cutscene-r28, Dec 17)
+- Barracks plain rest: the camp-2 two-row spread (all four stood in one row against the locker).
+- Epilogue lamp room: Mira steps out from Hob's chair onto open floor; Osk comes up behind her (the row above, drawn
+  behind), both arms up, held through the lines (ending under her he covered her: two stacked sprites).
+- Daybook: a held beat every two boxes (Osk turns with a thought cloud, Mira's "!" at her father's name, 90-frame
+  emotes). Pell's copying (Kestrel) and Mira with the lantern (Ch8 hall) are held poses around their lines; Orla's
+  line says "lifts her hands" (her pose), ep_hask's line no longer says Osk looks down (a `face` would end his sit).
+- Gale top: Corvane walks off while "He goes down the stair" is up.
+
 ## Cutscene staging r27 (review r27 7.6/10 fixes, milestones/cutscene-r27, Dec 17)
 - Gale top: `pan 13 15` + `boxtop off` for the Corvane scene, so the lens and the telescope stay in frame and Osk
   and Tamsin aren't under a top box (PR 293's cross had the camera low and the lens out of frame).

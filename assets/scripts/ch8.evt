@@ -416,7 +416,12 @@ back_l:
   cast tamsin
   text "Tamsin[sad]: 'Keeper L. Tolle, lost on the ice in weather, presumed drowned.' In somebody's careful hand."
   text "Tamsin doesn't say whose hand. She doesn't have to."
+  # her head bowed over it, held (review r28: narrated, not shown)
+  pose player bow
+  wait 40
   text "Mira unpins the tin lantern from her collar, and holds it for a moment, and pins it back."
+  wait 30
+  pose player none
   uncast
   end
 back_h:
@@ -566,7 +571,7 @@ script m8_tobiah
   text "Tobiah: ...I don't know, Orla."
   pose 11 none
   pose 12 armsup
-  text "She lifts her chin, the way she did before the Clockwrights."
+  text "She lifts her hands, the way she did before the Clockwrights."
   text "Orla: Then I'll keep it alone. I always said I could."
   wait 20
   # (no `tint off` here: it relights the screen for a few frames; the warp clears the tint)

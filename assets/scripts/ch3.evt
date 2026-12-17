@@ -226,14 +226,19 @@ script cl_journal
   text "The Abbess's daybook lies open on her lectern, pages fat with damp. The last entries are in a small, sharp hand."
   text "\"A month gone, Admiralty boats came with a writ: famine stores, to be kept dry in our crypt against a hard winter. They paid the abbey well. I gave them the key.\""
   sfx confirm
-  emote player dots 30
+  emote player dots 90
   text "\"In the week of the blue flame their inspectors came back for half the crates.\pOne fitted a guard to our altar lamp, 'against the weather'. I thanked him.\""
+  # r28: still a long static hold (3/3): a beat every two boxes
+  face osk left
+  emote osk dots 90
   text "\"On the night every lamp on the sea went dark at once, I went down to the nave. The guard had shut over our altar lamp like a jaw.\""
   text "\"That lamp was the last light that kept the ringers quiet. Then I looked in the crates: iron snuffers. A thousand left. Lady forgive me.\""
-  emote osk anger 30
+  emote osk anger 90
   move osk down face_left
   text "\"By morning there were marines on the rock, and they chained my doors.\""
   sfx confirm
+  face osk up
+  emote player excl 90
   text "\"The keeper of Brindle has come. He says the bells were never for prayer: they keep time with the Clock below the sea. I believe him. I will take him down.\""
   text "\"Ilse, Abbess.\""
   move player down2 face_right

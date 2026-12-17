@@ -1503,10 +1503,12 @@ script q6_corvane
   text "He puts his hat on."
   text "Corvane: I'm not going to stop you. I can't, and I find I don't want the men I have left to try. I'm going to ask you to count. That's all. Every time you strike the flint, count."
   text "Corvane: How many stars is a tide worth, keeper?"
+  # he is walking off while the line says so (review r28: he stood in view under it)
+  walk 12 left3 down7
   text "He goes down the stair without looking back. Somewhere below, a marine calls the gallery to attention, out of a habit older than any of them."
-  pan player 2
-  move 12 left3 down7
+  walkwait
   hide 12
+  pan player 2
   music keeper
   text "Tamsin[sad]: ...He meant it. All of it. He always means it. That's the worst of him."
   text "Osk[angry]: He's lying."
