@@ -1624,6 +1624,23 @@ TextPageStart:
  lda narr_mode           ; over black (BG3 only): no face
  and #$00FF
  bne @noface
+ ; the box's map goes up before the face: the face's OBJ shows the next frame, while a fresh window's map can
+ ; wait several NMIs on the budget (cutscene review r24: a portrait floated with no box for up to 12 frames)
+ phx
+ lda #16
+ pha
+@boxup:
+ lda bg3_dirty
+ and #$00FF
+ beq @boxsent
+ jsl ScriptFrame
+ pla
+ dec a
+ pha
+ bne @boxup
+@boxsent:
+ pla
+ plx
  txa
  jsl FaceShow
  jsl FaceHole

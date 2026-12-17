@@ -59,6 +59,9 @@ script a6_tide_call
   text "Mira has slept since Gale Rock and still feels the lamp in her: slow hands on the rope, each step down to the shore an effort."
   text "Osk stops with one foot on the Gristle's runner and doesn't move. He's looking at the sand under the hull."
   text "It's dark. Wet. As they watch, a thread of water comes along a rut in the mud, bright as wire, and fills the print of Mira's boot."
+  # a step back up the shore from the water before the others gather round her, off the bottom edge of the
+  # screen (review r24: the camera is clamped at the landing, and the party stood on the last row)
+  move player up2 face_down
   cast osk pell tamsin
   text "Osk[surprised]: That's not rain."
   text "Pell: Two towers lit. Two basins. Hob said the tide would come back a step for every tower..."
@@ -147,6 +150,8 @@ script a6_sister
 script a6_sister2
   # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
   wait 10
+  # back a step, not sideways: Osk stands at her side and a side step put her on him (review r24)
+  move player down face_up
   standoff
   text "Tidewife: My nets! Two seasons' mending in those nets..."
   text "Mira[angry]: The sea's bringing you new ones. Go!"
@@ -158,6 +163,8 @@ script a6_sister2
 script a6_sister3
   # step aside if she talked from straight above/below the speaker (cutscene review r15: read as a stack)
   wait 10
+  # back a step, not sideways: Osk stands at her side and a side step put her on him (review r24)
+  move player down face_up
   standoff
   text "An old Tidewife stands barefoot on the stones with her shoes in her hand, as if she has all the time in the world."
   text "Tidewife: I was born on a boat, child. I'll not run from a little water."

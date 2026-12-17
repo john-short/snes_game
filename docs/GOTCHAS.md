@@ -1373,6 +1373,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   tile without one never uses a pinned slot. Check with a render that paints palette 7 colours 1-3 magenta.
 - Colour math that includes OBJ (CGADSUB bit 4) whitens every sprite inside the window: a warm beam add of
   `$33` made people standing in the light read as white ghosts. Leave OBJ out (`$23`) unless the sprites should glow.
+- A face (OBJ) shows the frame after `FaceShow`, but a fresh window's BG3 map can wait several NMIs on the field
+  budget: wait for `bg3_dirty` to clear before showing a face in a new box (TextPageStart does).
+- Menu text pool (`MvPrintStr`) reuses freed tiles at once: redrawing a panel in place showed the new map over
+  the old glyphs while the tiles trickled up 56 a frame. Clear the panel and send it first, then set `vwf_clr` so
+  the new tiles go up before the map.
 
 - **Painted maps near 1024 tiles** (gallow_harbour is): new painted ground must sit on whole 8x8 tiles on the 8-px
   grid and repeat (a plank walk drawn with a sine wobble and ragged ends cost 50+ unique tiles and broke the build).

@@ -259,7 +259,16 @@ MnFileScreen:
  lda #SFX_SAVE
  jsr MnSfx
  jsr MnDrawFileLine
+ ; the old file's detail leaves the screen before its pool tiles are reused, and the new detail's tiles go up
+ ; before its map (cutscene review r24: "Tams in Lv", "2:055052", new text drawn over the old for 12-24 frames)
+ stz m_faces
+ jsl OamClear
+ MWIN 1, FS_DROW, 30, 17
+ jsr MnFrame
+ jsr MnFrame
  jsr MnDrawDetail
+ lda #1
+ sta vwf_clr
  lda #2
  sta t0
  lda #2
