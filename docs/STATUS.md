@@ -429,6 +429,12 @@ What changed and why: docs/ECONOMY.md.
   light's source; the gear pit stands on iron grating over the pit's glow (grate_floor, a plate deck down the middle);
   the shaft/Hall/wells ledge is worn stone flags with damp teal glints (stone_floor). Not changed: the pendulum rod over
   the wall (three earlier tries lost: 4 px rod, ink edge, stop at the wall), Hall statue variety (Hall at 1024 tiles).
+- Art r33 (review r32 7.9, milestones/ch8-art-r32/; A/B milestones/ch8-art-fix-r33/ab/): the closing fade keeps the
+  minute hand's pale edge amber (FadeEmberPale pass 2 drops blue 2 a step while 4 blue > green, so pale colours end
+  near the gold's blue/green; edge sat 0.17 -> 0.67 at the same step; 3x sheet 3/3, 1x 0/3, subtle at 1x); the minute
+  tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
+  below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
+  mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
 - Art r30 room nits (A/B milestones/ch8-art-fix-r30b/ab/): the Hall gets three light pools along the runner's south
   edge and a staggered pit below (3/3; plate mottle off to fit 1024 tiles, pools cost ~25 tiles each); the Crown gets
   the staggered patchwork plates and a light pool on the medallion (3/3). Not changed: pendulum rope (sprite rods,
