@@ -346,7 +346,10 @@ KNOWN = $7EA680                   ; what the party has found out about each enem
                                   ; Look shows the weaknesses / resistances found (playtest p04). Saved outside the
                                   ; checksum (menu_save.asm FS_KNOWN), cleared by NewGameState.
 KNOWN_N = 128
-LOOK_BUF = $7EA700                ; the Look page's text, built in battle (128 bytes)
+LOOK_BUF = $7EA700                ; the Look page's text, built in battle (LOOK_LEN bytes)
+LOOK_LEN = 192
+SAY_TALL = $7EA668                ; nonzero: BtSay draws a 4-line page (the Look page)
+AUTO_TAG = $7EA66A                ; nonzero: BtCmdText gives "Auto" (BtAutoTag)
 CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
 .assert save_end - save_start <= $800, "checkpoint buffer too small"
 
