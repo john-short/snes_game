@@ -1283,6 +1283,11 @@ script q6_m2
   choice -> mira
   text "Tamsin: Private Pike. Ground your rifle. That's an order."
   text "Pike: You're not my officer, ma'am. You're, they said you're a traitor, ma'am."
+  # r30: "He fires" played over still sprites straight into the fight (3/3): the shot is heard and felt first
+  emote self sweat 40
+  sfx cannon
+  shake 10
+  emote tamsin excl 30
   text "He's crying. He fires. The shot goes into the ceiling, and the stove door bangs open, and he comes at them with the bayonet like a boy swinging a stick."
   uncast
   battle gale_m2

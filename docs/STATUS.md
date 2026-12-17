@@ -2414,6 +2414,15 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r30 (review r30 8.0/10 fixes, milestones/cutscene-r30, Dec 17)
+- Veil inn: the boy stays crouched in the barrel through "folds himself into an empty cider barrel", then ducks
+  under; the Proctor steps in toward the beds and looks around while Osk talks (readers took the innkeep for him).
+- Oubliette: Hob stays in the pit, steps under the grating and rises on the rope lines (`nudge`) before the fade;
+  `wait 2` before the fade-in so the pit Hob isn't drawn next to the hugging one.
+- Gale 2 Pike: a shot (cannon sfx + shake) and emotes before "He fires". Flats: the snore exchange in view before
+  the fade. Lantern mirrors: Mira steps down and aside, out of the beam. Lantern Square: Orme off the fountain post.
+  Mire relight: bottom box while the lens throws the light. Meridian hold: Tamsin kneels for the coats.
+
 ## Cutscene staging r29 (review r29 7.7/10 fixes, milestones/cutscene-r29, Dec 17)
 - Gale top: Corvane walks up two rows into frame before "Seven stars... Count them" (he spoke from under the box).
 - Barracks bunk line: Pell stands on clear floor west of the cots (at 25,12 he stood on the lower bunk).
