@@ -140,7 +140,7 @@ BTM_CMD = $7EA648            ; command row picked last (Run is not kept)
 BTM_ART = $7EA650            ; Art id + 1 picked last (0 none)
 BTM_ITEM = $7EA658           ; item id + 1 picked last (0 none); must follow BTM_ART by 8 (BtListMemX)
 BTM_FOE = $7EA660            ; foe slot * 2 aimed at last (0 none): the cursor starts there, or on the next
-BTM_END = $7EA668            ; living foe after it (BtNextFoe0)
+BTM_END = $7EA66C            ; living foe after it (BtNextFoe0); the clear covers SAY_TALL/AUTO_TAG ($A668/$A66A, game.inc) too
 
 PAL_FX = 6                           ; sprite palette for green digits / effects
 
