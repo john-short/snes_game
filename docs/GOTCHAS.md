@@ -1347,6 +1347,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   blank: BtInit loads (backdrop/enemy LZR ~13 f, status/M7 ~5, sprites/song ~5) + FxInit; not hideable without
   moving the unpack into the tear's frames.
 - The Warden face's plain hit is FX_HIT_WARDEN (22: brass 'eyeshot' shards fly to the target, then hit2 + quake).
+- The backdrop unpacks under the entry wipe (BdPreStart in BtTransition, BdPreStep each wipe frame between LZR
+  tokens while the V counter is below 205, BdPreUpload DMAs it in BtLoadBackdrop): black before a fight went
+  19 -> 14 frames (random), 25 -> 17 (Corvane), 26 -> 19 (Warden arms). Read the V counter with long addresses
+  ($002137/$00213F/$00213D): DBR is the stream's ROM bank mid-decode. Anything that must run in the wipe's frames
+  needs time left: FxTear's per-line multiply took ~190 lines a frame (no time at all for the preload), so it
+  reads FxTearSin (sin * amp / 128 per amplitude row) and ends at line ~85. Left in the black: status panel
+  glyphs ~4-5 f, song upload 1-5 f, enemy picture unpacks 1.5-4 f, 2 settle frames.
+- Admiral Corvane's plain thrust is FX_HIT_CORVANE (23, EnemyHitTable, arrival 8): his pose points at the front
+  hero, so a cut flies from the sabre tip (thrustshot dx 38, dy -4) to whoever he strikes.
 - A physical enemy Art goes through BtCastAnim only. It used to run BtAttackAnim first, which since PR 226/236 is a
   whole plain attack (thrown shot, spark, no number): the Hook Arm's Pendulum threw a bob before swinging (r13).
 - FxMirror negates an OR_CASTER particle's dx/vx when the caster is an enemy: write enemy templates with vx < 0

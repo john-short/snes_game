@@ -82,6 +82,8 @@ that overflows is reported by the assembler.
 | `$7EA580-$A5DF` | menus: face slots (`MF_X/Y/CT/CH/ID`, 4 words each from `$A580`), `MV_XOFF` `$A5A8`, `MV_CAPN` `$A5AA`, `MV_CAP` `$A5AC`, `MV_CAPBUF` `$A5B0` (16 bytes), `MW_BUF` `$A5C0` (32 bytes, `MnPrintWrapPx`) |
 | `$7EA600-$A66B` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646`; command memory `BTM_CMD/ART/ITEM/FOE` `$A648-$A667`, `SAY_TALL` `$A668` (4-line Look page), `AUTO_TAG` `$A66A` (battle.inc/game.inc, all cleared by BtInit) |
 | `$7EA680-$A7BF` | `KNOWN` (128 bytes, what the party found out about each enemy: element bits, bit 6 Fight; saved at slot +`$6FC`) and `LOOK_BUF` `$A700` (`LOOK_LEN` 192 bytes, game.inc) |
+| `$7EA7C0-$A7E3` | battle entry: backdrop preload state `BDP` and its two MVN stubs (bt_backdrop.asm BdPreStep) |
+| `$7EC800-$7EDEFF` | battle entry: backdrop preload output (tile chunk 1 `BDP_C1` `$C800`, map `BDP_MAP` `$D800`); chunk 0 goes to `$7FC000` |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 | `$7FC000-$7FFFFF` | LzrUpload's buffer: one 16 KB chunk of a tileset's tiles while a map loads, and of battle art (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |

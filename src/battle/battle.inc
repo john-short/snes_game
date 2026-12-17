@@ -371,6 +371,7 @@ FX_HIT_WHEEL = 19                    ; the Wheel Arm's plain blow: a cog thrown 
 FX_HIT_CLAW = 20                     ; the Claw Arm's: frost talons fly and rake
 FX_HIT_HOOK = 21                     ; the Hook Arm's: the hook swings out on its chain
 FX_HIT_WARDEN = 22                   ; the Warden face's: brass shards fly to the target
+FX_HIT_CORVANE = 23                  ; Admiral Corvane's thrust: the cut flies from the sabre tip
 FX_CRIT = 6
 FX_ITEM = 7
 FX_BOSS_IN = 8
