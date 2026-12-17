@@ -2248,9 +2248,16 @@ def _post(spec, r):
     # an 88x44 pool, one step lighter (LIGHT) dithered out to its edge, two steps in its middle, drawn on the
     # finished plate floor so the seams and rivets show through
     bay = _bay(H_, W_)
+    # Ch8 art r40 (the Hall's pools showed as hard pale rectangles beside the statues at 2x): a pool's light in an
+    # 8x8 cell that also holds a statue went into the stone palette with the statue, as a flat block; 'pool_r' sizes
+    # the pools to fit between them and no pool pixel lands in a cell under a decal box listed in 'pool_avoid'
+    prx, pry = spec.get('pool_r', (44.0, 22.0))
+    avoid = np.zeros_like(F)
+    for (ax0, ay0, ax1, ay1) in spec.get('pool_avoid', ()):
+        avoid[(ay0 // 8) * 8:((ay1 + 7) // 8) * 8, (ax0 // 8) * 8:((ax1 + 7) // 8) * 8] = True
     for (cx, cy) in spec.get('pools', ()):
-        e = np.hypot((xs - cx) / 44.0, (ys - cy) / 22.0)
-        fl = F & ((col // 16) == 1)
+        e = np.hypot((xs - cx) / prx, (ys - cy) / pry)
+        fl = F & ((col // 16) == 1) & ~avoid
         m = fl & (e <= 1) & (bay < np.clip((1 - e) * 3.0, 0, 1))
         col[m] = LT[col[m]]
         m = fl & (e <= 0.6) & (bay < np.clip((0.6 - e) * 4.0, 0, 1))
@@ -2568,7 +2575,9 @@ def rooms():
         w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep', pit_lift=True,
         # art r30 (Hall 7.8, "no floor light", 2/3): the wall lamps' light on the floor, three pools along the
         # runner's south edge (each pool costs ~25 tiles)
-        pools=[(C(x) + 18, C(17) + 6) for x in (10, 18, 26)],
+        # (Ch8 art r40: between the front-row statues, clear of their cells)
+        pools=[(C(x) + 8, C(17) + 6) for x in (10, 18, 26)], pool_r=(22.0, 16.0),
+        pool_avoid=[(sx, sy, sx + cv.w, sy + cv.h) for (sx, sy, cv) in statues],
         pit_stagger=True,
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],

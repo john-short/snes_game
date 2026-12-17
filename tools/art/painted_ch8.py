@@ -353,6 +353,17 @@ def the_warden(variant='warden'):
     # the chair back: a great dial behind her
     p.blob(cx, 40, 34, 34, BR, rim=3)
     p.blob(cx, 40, 30, 30, [15, 15])
+    if variant == 'song':       # Ch8 art r40 (the sung dial read as a flat grey disc): an engraved chapter ring, the
+        for yy in range(10, 71):  # rim shaded off in a dither, and her light catching the upper left of the face
+            for xx in range(cx - 30, cx + 31):
+                r = math.hypot(xx - cx, yy - 40)
+                if r > 27.5:
+                    continue
+                ang = math.degrees(math.atan2(yy - 40, xx - cx))
+                if 21.0 <= r < 22.0 or (r >= 25.5 and (xx + yy) % 2 == 0):
+                    p.set(xx, yy, 11)
+                elif 23.0 <= r < 25.0 and -165 <= ang <= -105 and (xx + yy) % 2 == 0:
+                    p.set(xx, yy, 12)
     for k in range(12):                                             # hour marks
         if variant == 'song' and k in (0, 1, 5, 6):                 # r28: the 3/4/8/9 ticks ran into her head
             continue                                                # and sleeves

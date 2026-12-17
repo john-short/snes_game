@@ -1023,19 +1023,19 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
 # Ch8 art r38 (3/3, full-window brightness pops at each verse): the swells are about half as strong, warmer
 # (no blue), and ramp in and out over 20-24 frames instead of 4-14, so a verse warms the room instead of popping
 FX['sing1'] = S(
-    ('spawn', 'sing_up'), ('tint', ADD_STAGE, CW_ALL, 3, 2, 0, 20), ('wait', 24),
+    ('spawn', 'sing_up'), ('tint', ADD_STAGE, CW_ALL, 2, 1, 0, 20), ('wait', 24),
     ('spawn', 'sing_up'), ('wait', 16), ('untint', 20), ('wait', 8), ('end',))
 FX['sing2'] = S(
     # (Ch8 art r27: the W_COLUMN window was a hard-edged box through her face: a soft whole-stage swell)
-    ('tint', ADD_STAGE, CW_ALL, 3, 2, 0, 20), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_ALL, 2, 1, 0, 20), ('spawn', 'sing_up'),
     ('wait', 26), ('spawn', 'sing_up'), ('wait', 16), ('untint', 20), ('wait', 8), ('end',))
 FX['sing3'] = S(
-    ('tint', ADD_STAGE, CW_ALL, 4, 3, 0, 20), ('spawn', 'sing_up'),
-    ('tint', ADD_STAGE, CW_ALL, 5, 3, 1, 28), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_ALL, 3, 2, 0, 20), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_ALL, 3, 2, 1, 28), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
     ('wait', 20), ('untint', 24), ('wait', 8), ('end',))
 FX['sing4'] = S(
-    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 6, 4, 1, 20),   # (Ch8 art r26: the 17,14,7 peak
-    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 8, 6, 2, 12),   # washed her out to flat white)
+    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 4, 3, 1, 20),   # (Ch8 art r26: the 17,14,7 peak
+    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 5, 4, 1, 12),   # washed her out to flat white)
     ('spawn', 'sing_up'), ('wait', 26), ('untint', 20), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
@@ -1228,13 +1228,18 @@ def _release():
     # r38b (the switch still read as one frame, r38 3/3; a line dither of the blend read as a scanline glitch,
     # 0/3): the blend opens out of her heart instead, an oval of the colour window growing over 24 frames, so the
     # housing comes up through her light from the middle out; once the oval covers her the blend goes whole-screen
-    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('win', 1, W_OVAL, 80, 104, 80),
+    # (r40: a bright bar at her chest as the oval opened = the housing's seat rail, the only bright thing behind
+    # her at the oval's first centre line, y 80: it opens at her heart, y 60, so it is not the first thing seen;
+    # the tint waits a frame so it never meets the last shape's stale window table)
+    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('win', 1, W_OVAL, 80, 124, 60), ('wait', 1),
             ('tint', ADD_BG1_ONLY, CW_SUB | CW_IN, 0, 0, 0, 1),
             ('rect', 'release_spk', 6, 4), ('rect', 'release_up', 6, 5)]
     for k in range(1, 17):                       # fade: (orig*(1-AW) + W'*AW) * f, W' warming as f falls
         f = 1 - k / 16
         a2 = 1 - (1 - AW) * f
-        Wf = (W[0], W[1] * f ** 0.6, W[2] * f ** 1.6)   # ember path: green and blue go first
+        # ember path: blue goes first, green holds at ~0.4 of red (r40: green at f^0.6 left a flat maroon-brown
+        # ghost at the end; amber to dark instead)
+        Wf = (W[0], W[1] * (0.45 + 0.55 * f), W[2] * f ** 1.6)   # (0.66 floor read olive)
         C = tuple(min(31, round(AW * Wf[i] * f / a2)) for i in range(3))
         ops += [('palset',) + C + (round(32 * a2),), ('wait', 4)]
         if k == 7:                               # 28 frames: the oval is whole
