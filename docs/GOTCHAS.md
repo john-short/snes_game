@@ -1401,3 +1401,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Direct page $0000-$01FF is full (the `.assert ... <= $0200` chain in ram.inc): put new NMI flags in the hw block at
   $1700 (game.inc), as `bg3_hold` is. `bg3_hold` nonzero = the NMI holds the BG3 map back but still sends VWF tiles.
 - `face` clears a pose: in a scene where an actor sits, turn them before `pose ... sit`, never after.
+
+- **Playtest start states: merged flags can undo scenes past the tester's stop.** `capture.py --merge-from` copies
+  every flag from the end of his recording; flags the bot set after his stop point (cutscene results) get cleared.
+  Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").

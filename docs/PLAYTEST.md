@@ -224,6 +224,10 @@ The merged save block is also copied into `CHECKPOINT` (`$7E3800`, game over "Tr
 restored the bot's progress (p02, Dec 16: he came back at the bot's level 6).
 Checked Dec 16 on dev 2cf8627: gull_1 (4,4), flats (9,14 at the cave mouth), gallow_harbour after Osk joins (9,9).
 
+`--since flag:F_X | map:NAME` (with `--merge-from`): the point where his recording stopped. Flags the bot sets
+after that point (the scenes past his stop, e.g. Teo carried back after the Queen) are kept on top of his merged
+flags; without it his end flags clear them (p05 first capture had TEO_INN cleared and replayed the rescue).
+
 ## Read and analyse a recording
 
 1. List sessions: `db_list` slug `42be2a99-ec70-4abe-aebc-3351fbf2e96c`, collection `sessions`, `as_file: true`.
