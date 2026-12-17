@@ -41,8 +41,8 @@ StartBattle:
  A8
  lda #1
  sta pal_dirty
- ; quick fade in (8 frames, every frame a step: the shared FadeIn takes 32 at
- ; 30 fps, which read as a long black gap after the entry wipe, FX review r3)
+ ; quick fade in (15 frames, a brightness step every frame: the shared FadeIn takes 32 at 30 fps, which read
+ ; as a long black gap after the entry wipe, FX review r3; 8 frames of 2 steps read abrupt, Ch8 art r32 2/3)
  lda #1
 -
  sta inidisp_shadow
@@ -50,8 +50,7 @@ StartBattle:
  jsl WaitFrame
  pla
  inc a
- inc a
- cmp #17
+ cmp #16
  bcc -
  lda #$0F
  sta inidisp_shadow

@@ -734,7 +734,7 @@ merge, since an edit to the same line by two threads keeps both versions.
     fight by `spc_song` and seed it there.
   - The boss tear dims its full white to black (inidisp 15 - 2 a frame) instead of holding white and cutting.
   - The boss tear's opening burn must rise, not cut (Ch8 art r29: navy to full red-orange in one frame, 3/3): it
-    peaks at 15 (FxTearBurn), frames 0-3 ease from the map's own colour math (saved at FxTear start), and a
+    peaks at 15 (FxTearBurn), frames 0-7 ease from the map's own colour math (saved at FxTear start), and a
     half-add tint (night) keeps the half bit for the whole tear so the scene doesn't double in brightness.
   - The results panel's count-up rewrites lines 0-1 every frame, and the VWF upload is a single lo..hi range from
     the lowest dirty tile, capped at 48 tiles when the BG3 map goes up too: lines below never got their turn until

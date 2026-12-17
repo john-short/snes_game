@@ -513,7 +513,8 @@ FadeEmberPale:
  lsr a
  lsr a
  asl a
- sta t3                   ; 2 blue
+ asl a                    ; art r33 (the edge still dimmed grey-khaki next to the gold, hue 33 sat 0.71 vs 36/0.89,
+ sta t3                   ; 3/3): 4 blue, so pale colours keep losing blue down to a quarter of the green, as gold
  lda pal_buf,x
  and #$03E0
  lsr a
