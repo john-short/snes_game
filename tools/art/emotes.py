@@ -34,7 +34,7 @@ NPC_POSE_SHEETS = {
     'vash': ('kneel',), 'orla': ('sit', 'armsup'), 'liss': ('sit', 'armsup'), 'robed': ('bow',),
     'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'fenwick': ('sit',), 'soldier': ('sit',),
     'marine': ('sit',), 'elder': ('sit',), 'varrin_dark': ('sit',), 'tidewife': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
-    'ash': ('sit',), 'hoarfrost': ('sit', 'kneel', 'armsup', 'hurt'), 'gun_captain': ('sit',), 'imogen': ('sit',), 'gunner': ('sit',),
+    'ash': ('sit',), 'hoarfrost': ('sit', 'kneel', 'armsup', 'hurt', 'lookup'), 'gun_captain': ('sit',), 'imogen': ('sit',), 'gunner': ('sit',),
 }
 
 
@@ -413,7 +413,8 @@ def pose_frames(name, frames):
         builders = [WOLF_BUILDERS.get(b.__name__, b) for b in builders]
     if name == 'hoarfrost':                       # seated in the keeper's chair, seen from behind (hoarfrost_field)
         import hoarfrost_field
-        builders = [hoarfrost_field.sit if b.__name__ == 'sit' else b for b in builders]
+        builders = [hoarfrost_field.sit if b.__name__ == 'sit' else hoarfrost_field.sit_turn if b.__name__ == 'lookup'
+                    else b for b in builders]
     return [_canvas(b(down, side, up)) for b in builders]
 
 
