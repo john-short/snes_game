@@ -891,7 +891,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A walk-up talk from below is a stack too.** The player talks to an NPC from the adjacent tile, so a long talk
   scene plays with her a tile straight under the speaker (review r15: Sallow, the Gale sentry, Brannock, Fenwick).
   Start talk scenes of more than two boxes with `standoff`. chain_lint's "NPC talk" lines are real for those.
-- **`nudge` changes actor_y directly (stage op 23).** Undo it (`nudge A -N`) before any `move`/`walk` of that actor,
+- **`nudge`/`nudgex` change actor_y/actor_x directly (stage ops 23/24).** Undo it (`nudge A -N`) before any `move`/`walk` of that actor,
   or the move ends off the tile grid. `hide player` only clears the sprite at the next DrawActors: put `wait 2`
   before a `fadein` that follows it, or the hidden actor shows in the first dim frame.
 - **Letterbox with the camera clamped at a map edge.** The bands came out uneven (28/16 px at the Rime isle) and read

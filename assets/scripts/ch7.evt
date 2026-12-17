@@ -701,7 +701,12 @@ script c7_drowned
   hide 2
   fadein
   text "When it's done there is nothing in the bilge but two coats, floating, and the water closing over the place where they stood."
+  # r30: narrated over a still Tamsin (2/3): she kneels at the water for the coats and stands for her line
+  move tamsin face_up
+  pose tamsin kneel
   text "Tamsin fishes out the coats and wrings them, and folds them, and puts them on a barrel above the waterline."
+  pose tamsin none
+  face tamsin left
   text "Tamsin[sad]: Somebody should take these up. Ibbs, if he's still up there. If he isn't, they can stay with the ship. She's theirs as much as anyone's."
   text "Pell[sad]: That's what the drowned ones on the stair were, then. Not monsters. Men who went down to the water because somebody told them it was safe to stand in."
   uncast

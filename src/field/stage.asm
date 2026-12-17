@@ -64,6 +64,7 @@ StageOps:
  .dw StAutoFace                                             ; 21
  .dw StStandoff                                             ; 22
  .dw StNudge                                                ; 23
+ .dw StNudgeX                                               ; 24
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -1079,6 +1080,23 @@ StNudge:
  clc
  adc actor_y,x
  sta actor_y,x
+ rts
+
+; nudgex ACTOR DX: the same sideways (Mira kneeling at Orla's chair, a few px clear of it: sprite review r13).
+StNudgeX:
+ .ai16
+ jsl ScrActorL
+ sta st_t0
+ jsl ScrFetchL
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00              ; sign-extend
++
+ ldx st_t0
+ clc
+ adc actor_x,x
+ sta actor_x,x
  rts
 
 ; standoff: a talk scene opened from a tile straight above or below the speaker (the 3/4 view draws that as one

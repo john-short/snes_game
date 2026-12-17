@@ -415,11 +415,14 @@ script m6_relight
   fadewhite 14
   music relit
   vista mire
+  # r30: the lens sits at the top edge, under a top box (1/3 P1, also r29): bottom box for the relight lines
+  boxtop off
   text "The wick catches. The shard takes the light and throws it into the lens, and the lens throws it out over the Sump, and the Mire Light burns."
   setflag MIRE_LIT
   lightbeam 9 9 140
   wait 40
   text "Out in the fog the beam swings round, and the fog parts in front of it like a curtain, and all down the tower the marker lamps answer it, one after another, floor by floor."
+  boxtop auto
   emote 1 music 60
   text "Mother Sallow: There. Now it can come back. The sea. Let it come."
   pose player kneel
