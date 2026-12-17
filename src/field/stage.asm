@@ -2076,6 +2076,10 @@ StSkyOff:
  lda st_sky_lb
  sta st_lb_on
  jsl LightRestore
+ ; the actors back into this frame's OAM now: DrawActors skipped them under the sky, and the box that usually
+ ; opens next waits frames without a ScriptFrame, so the scene showed with nobody in it (cutscene review r26:
+ ; ep_roof's pair vanished for 2 frames on `sky off`)
+ jsl DrawActors
  rts
 
 StSkyDraw:

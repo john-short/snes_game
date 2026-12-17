@@ -2407,6 +2407,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r26 (review r26 7.7/10 fixes, milestones/cutscene-r26, Dec 17)
+- Veil Lantern mirrors: `l6_mirror_turn` steps Mira back a tile before the turn (from the cell below, her head
+  covered the stand's post and read as a layering error; from above the stand blocks the step).
+- `sky off` (StSkyOff) now calls DrawActors at once: the box that opens next waits frames without a ScriptFrame, so
+  the scene showed with no actors for 2 frames (ep_roof).
+- Daybook: Osk walks up beside the desk (not on its edge), recoils at the snuffers, the two turn at the end.
+- Oubliette: Mira steps into Hob's hug, then they talk two tiles apart, turned to each other, on the row above the
+  barrel; Osk starts a tile west so he kneels clear of the barrel.
+- Durrow: Mira stands two rows back across the floor (Osk on her other side in the second visit), he faces her.
+- Gale top: Corvane crosses the gallery to Mira after the count; Pell comes up for his line; Corvane leaves down 7.
+- Meridian (c7_m_lt): `autoface off`, Brask faces Tamsin, Mira faces Brask (turn-to-speaker showed him her back).
+- Barracks camp 2: the huddle three tiles west, mid-room (the bunk corner is against the clamped camera edge).
+
 ## Cutscene staging r25 (review r25 7.6/10 fixes, milestones/cutscene-r25, Dec 17)
 - Double fade on map changes (12 of 27 Ch8 cuts, 8 earlier): a map's init script that ends in `fadeout` + `warp`
   (every epilogue scene) was lit by FieldEnterMap's FadeIn, shown at full brightness for ~50 frames, then faded

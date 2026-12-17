@@ -203,6 +203,9 @@ again:
 
 # The mirrors, receivers and gates (called from the generated scripts)
 script l6_mirror_turn
+  # a step back from the stand first: from the cell below it her head covered the stand's post, which read as a
+  # layering error (cutscene review r26, 3/3). From above, the stand blocks the step and she stays.
+  move player down face_up
   sfx chain
   text "The mirror turns on its pivot with a long brass groan."
   ret
