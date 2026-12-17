@@ -519,14 +519,15 @@ SUNG_CODES = {'o': 3, 'd': 4, 'h': 5, 'H': 6, 'S': 9, 's': 10, 'k': 1, 'w': 13, 
 
 
 def _sung_head_rows(pose):
-    """The map for a singing pose: 0 at rest, 1 a held note (the mouth open wider), 2 eyes closed on the line
+    """The map for a singing pose: 0 at rest, 1 a held note (the mouth open wider), 2 a small round mouth
     (BtActSing alternates 1 and 2 while she sings). Ch8 art r36 (3/3: lifting and shifting the head read as
     glitchy swaps, a profile turn, a glance, a wink): the head stays put, only the mouth and eyes change."""
     rows = [r for r in SUNG_HEAD]
     if pose == 1:
         rows = [r.replace('sssmmmmsss', 'ssmmmmmmss') if 'mmmm' in r else r.replace('sssmmssss', 'ssmmmmsss') for r in rows]
     elif pose == 2:
-        rows = [r.replace('kw', 'ss') for r in rows]                 # the lids down: the lower lash row stays
+        # Ch8 art r38 (3/3: the closed-lid frames read as winks and the head as turning): the eyes never change,
+        # only the mouth, a small round note
         rows = [r.replace('mmmm', 'smms') if 'mmmm' in r else r.replace('mm', 'ss') if 'Ssss' in r and 'mm' in r else r
                 for r in rows]
     return rows
