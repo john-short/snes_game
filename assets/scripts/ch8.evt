@@ -925,7 +925,7 @@ script w8_osk
   text "The north well is full of black water to the brim. Down there somewhere, a long way, a counterweight hangs on its chain."
   emote player anger 40
   text "Osk[angry]: Flooded. Of course it is."
-  text "He pulls the oilskin sleeve on over his tail, the way he did on the Halvard, a lifetime ago."
+  text "He pulls the tarred sleeve on over his tail, the way he did on the Halvard, a lifetime ago."
   text "Osk[sad]: My father went down with the Skerry burning over him. I used to think that meant the light didn't help."
   text "Osk[sad]: ...It didn't have to help. He wasn't diving for the light. He was diving for us."
   text "Osk breathes in till his ribs creak, and goes down into the black water without a splash."

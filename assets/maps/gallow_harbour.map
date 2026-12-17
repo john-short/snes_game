@@ -65,13 +65,13 @@ legend:
   t gh57
   u gh58
   v gh59
-  w gh_a15_5
-  x gh60
-  y gh_a17_5
-  z gh61
-  A gh_a19_5
-  B gh_a20_5
-  C gh62
+  w gh60
+  x gh_a15_5
+  y gh61
+  z gh_a17_5
+  A gh62
+  B gh_a19_5
+  C gh_a20_5
   D gh63
   E gh64
   F gh65
@@ -98,9 +98,9 @@ legend:
   ¡ gh86
   ¢ gh87
   £ gh88
-  ¤ gh_a19_6
-  ¥ gh_a20_6
-  ¦ gh89
+  ¤ gh89
+  ¥ gh_a19_6
+  ¦ gh_a20_6
   § gh90
   ¨ gh91
   © gh92
@@ -131,9 +131,9 @@ legend:
   Ã gh117
   Ä gh118
   Å gh119
-  Æ gh_a19_7
-  Ç gh_a20_7
-  È gh120
+  Æ gh120
+  Ç gh_a19_7
+  È gh_a20_7
   É gh121
   Ê gh122
   Ë gh123
@@ -328,26 +328,23 @@ legend:
   乹 gh312
   乺 gh313
   乻 gh314
-  乼 gh315
-  乽 gh316
-  乾 gh317
 map:
   .,:;,:.,!.,=.,+.,:;,:.,:!,:.,=.,:.,:;,:.,:.*:.,:
   %&@%$@%&?%&@%&/%&@%$@%&@?&@%&\%&@%&@%&@%&@%&\%&@
   |-_~^<|->~(<|-)~(<|[_~(<>-_~(]|-_~(<|-_~(<|-{~(<
   }01234}05264}07264}81264501269}01264}01264}0a264
-  bcdefcdgbhdgbcdgbcdijcdgbcdgkldgmcngbcdgbcdgopdg
-  qrstqrstquvtqrswxyzABrstqrstqrsCDEFGHIstJKLtqMNt
-  OPQRSPTUOVWXOPYZ¡¢£¤¥PYXOPYXOP¦§¨©ª«¬®YX¯°±²OPYX
-  ³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇ¼ÈÉ³¼ÈÉ³¼ÊËÌÍÎÏÐÑÒÉ³¼ÈÓÔ¼ÈÉ
-  ÕÖ×ØÙÚÛÜÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜÕΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤÜ
-  ΥΦΧΨΩαβγqrstqrstqrstqrstqrδεζηθικλμνξοπρςστυφχψω
-  一丁丂七丄丅丆XOPYXOPYXOPYXOPYXOP万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东
-  丝丞ÈÉ³¼ÈÉ³¼È丟丠両ÈÉ³¼ÈÉ³¼È丢丣两严並³¼ÈÉ³¼丧丨丩个丫丬中丮丯丰丱串丳临
-  ÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜ丵丶丷丸ÕÝΑ丹为主丼ÜÕ丽举丿乀乁乂乃乄久乆乇么义ΑÜ
-  qrstqrstq乊之乌乍乎stqrstqrstqrs乏乐乑乒乓q乔乕乖乗乘乙乚乛乜九乞也rst
-  OPY习乡乢YXO乣乤乥书乧乨乩OPYXOPYXOPYXOP乪乫乬乭乮乯买乱乲乳乴乵乶XOPYX
-  ³¼乷乸乹¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ乺乻乼乽乾¼ÈÉ³¼ÈÉ³¼ÈÉ
+  bcdefcdgbhdgbcdgbcdijcdkkkdglmdgncogbcdgbcdgpqdg
+  rstursturvwurstxyzABCstkkkturstDEFGHIJtuKLMurNOu
+  PQRSTQUVPWXYPQZ¡¢£¤¥¦QZkkkZYPQ§¨©ª«¬®¯ZY°±²³PQZY
+  ´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈ½ÉkkkÉÊ´½ËÌÍÎÏÐÑÒÓÊ´½ÉÔÕ½ÉÊ
+  Ö×ØÙÚÛÜÝÖΑΒÝÖΑΒÝÖΑΒÝÖΑΒkkkΒÝÖΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥÝ
+  ΦΧΨΩαβγδrsturstursturstkkkεζηθικλμνξοπρςστυφχψω一
+  丁丂七丄丅丆万YPQZYPQZYPQZYPQZkkk丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝
+  丞丟ÉÊ´½ÉÊ´½É丠両丢ÉÊ´½ÉÊ´½Ékkk丣两´½ÉÊ´½严並丧丨丩个丫丬中丮丯丰丱串
+  ÖΑΒÝÖΑΒÝÖΑΒÝÖΑΒÝÖΑΒÝ丳临丵kkkΒ丶丷丸丹ÝÖ为主丼丽举丿乀乁乂乃乄久乆ΒÝ
+  rsturstur乇么义乊之tursturstkkkt乌乍乎乏乐r乑乒乓乔乕乖乗乘乙乚乛乜stu
+  PQZ九乞也ZYP习乡乢乣乤乥书PQZYPQZkkkZYPQ乧乨乩乪乫乬乭乮乯买乱乲乳YPQZY
+  ´½乴乵乶½ÉÊ´½ÉÊ´½ÉÊ´½ÉÊ´½ÉkkkÉÊ´½ÉÊ乷乸乹乺乻½ÉÊ´½ÉÊ´½ÉÊ
 npcs:
   8 9 osk left still g_osk unless OSK_JOINED
   6 11 varrin right still g6_shipwright if S6_TOLD
@@ -396,6 +393,18 @@ signs:
   34 8 g_brig
   35 8 g_brig
   36 8 g_brig
+  5 7 g_gristle
+  6 7 g_gristle
+  7 6 g_mooring
+  0 10 g_oskgear
+  1 10 g_oskgear
+  2 10 g_oskgear
+  3 10 g_oskgear
+  45 5 g_anchor
+  46 5 g_anchor
+  40 6 g_keel
+  41 6 g_keel
+  42 6 g_keel
 chests:
   46 13 kelp_wrap 1
 init: g_init

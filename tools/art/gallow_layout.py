@@ -825,7 +825,8 @@ def layout(v):
     v.rect(P(37), P(13) + 6, 1, 28, col('gran', 6)); v.rect(P(38) - 1, P(13) + 6, 1, 28, col('gran', 2))
     v.cells_attr(37, 14, 1, 1, 0)
     planks(v, 44, 11, w=3)
-    pots_stack(v, P(38), P(11), 3)                          # creels stacked for the winter
+    pots_stack(v, P(38), P(11) + 8, 3)                      # creels stacked for the winter (p04: 8 px lower, the
+                                                            # top creel stood in row 10 under Mira's feet)
     v.attr[11:13, 38:41] = SOLID
 
     # ===================== the quay (rows 18-23) =====================

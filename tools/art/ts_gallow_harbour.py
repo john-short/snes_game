@@ -686,6 +686,19 @@ def layout(v):
                 v.base[jy + 1, jx] = shade(col('hmud', 2), 1)
                 v.base[jy - 1, jx] = col('hmud', 3)
 
+    # ---- duckboards: a plank walk laid over the mud from the stair foot out the south edge to the Flats
+    # (playtest p04: the whole bottom edge looked the same, the way out did not read). Whole tiles on the
+    # 8-px grid, so every board tile is the same tile (the harbour's 1024 tiles are nearly all used) ----
+    for y0 in range(P(4), v.h, 8):
+        for y in range(y0, y0 + 8):
+            for x in range(P(23), P(26)):
+                c = col('wood', 2) if y == y0 else col('hmud', 0) if y == y0 + 7 else \
+                    col('wood', 0) if y == y0 + 6 else col('wood', 1)       # weathered, not new timber
+                if x % 8 == 3 and y in (y0 + 2, y0 + 4):
+                    c = col('gran', 1)                       # nail heads
+                if x % 16 == 0 and y0 <= y < y0 + 7:
+                    c = col('wood', 0)                       # the joint between boards
+                v.base[y, x] = c
     # ---- small puddles left in the mud, each its own shape ----
     for (px_, py_, rx, ry, sd) in ((P(12) + 4, P(11) + 8, 10, 4, 1), (P(21) + 2, P(12) + 9, 7, 3, 2),
                                    (P(4) + 8, P(14) + 6, 12, 4, 3), (P(44) + 2, P(7) + 9, 8, 3, 4),

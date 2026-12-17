@@ -253,7 +253,7 @@ try:
     # ---- the Bilge Queen ----
     print(f'before boss: lv {[lv(m) for m in party()]} hp {[hp(m) for m in party()]} '
           f'tonics {d.r8("inventory", S["ITEM_TONIC"])}')
-    go(10, 6)
+    go(10, 7)                                # the Queen wakes at the mast stump's ring (p04)
     d.step('down'); d.wait(60)
     for _ in range(40):
         if d.r8('spc_song') in FIGHT_SONGS:
