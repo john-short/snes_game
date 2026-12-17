@@ -454,6 +454,14 @@ def build_wreck(outdir=None, name='wreck'):
         cv.hline(4, 8, 8, BRASS)
     prop('capstan', capstan)
 
+    def cable(cv):                                # the capstan's cable, taut across the deck to the boom
+        for x in range(16):                       # (playtest p04: the capstan didn't look worth a look)
+            y = 9 + (1 if 4 <= x <= 11 else 0)
+            cv.set(x, y, ROPE[1]); cv.set(x, y + 1, ROPE[0])
+            if x % 4 == 1:
+                cv.set(x, y, ROPE[0])             # the lay of the strands
+    prop('cable', cable, attr=0, shadow=False)
+
     def cannon(cv):
         cv.rect(2, 6, 11, 5, IRON[1]); cv.hline(2, 6, 11, IRON[0] + 0); cv.ellipse(13, 8, 2, 2.5, I_OUT)
         cv.ellipse(4, 11, 2.5, 2.5, RUST[0]); cv.ellipse(10, 11, 2.5, 2.5, RUST[0])

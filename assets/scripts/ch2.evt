@@ -107,6 +107,34 @@ done:
   end
 
 # the water's edge at the crossing: Mira waits for the current herself
+script f_rock
+  text "A boulder the sea rolled smooth. Barnacles crust the side that was under the water."
+  end
+
+script f_coral
+  text "Coral, bleached and brittle. A few days ago this was under the sea."
+  end
+
+script f_spire
+  text "A spire of rock, ringed with dry weed at the height the tide used to reach."
+  end
+
+script f_anchor
+  text "A ship's anchor, half buried. Its chain runs off into the mud and never comes back up."
+  end
+
+script f_crate
+  text "Washed-up cargo. The stencil has faded past reading, and whatever was inside has rotted away."
+  end
+
+script f_post
+  text "A mooring post, its rope worn through. Nothing left to tie up."
+  end
+
+script f_cairn
+  text "A little cairn of stones, stacked with care. Someone was marking the way."
+  end
+
 script f_buoy
   text "A lantern buoy, washed up on its side. Its lamp cage hangs open and empty: someone has taken the light."
   end
@@ -332,6 +360,22 @@ script g_brig
   text "A two-masted brig, beached and heeled over, waiting on a tide that isn't coming."
   end
 
+script g_mooring
+  text "A mooring post. The Gristle's line hangs slack from it, waiting on the tide."
+  end
+
+script g_oskgear
+  text "Creels stacked three high, a coil of air hose, a bucket of brass fittings. All of it stowed just so."
+  end
+
+script g_anchor
+  text "A spare anchor, red with rust, waiting for a ship that floats."
+  end
+
+script g_keel
+  text "A boat turned keel up for tarring. The tar pot beside it has gone hard."
+  end
+
 script g_notice
   text "A fresh bill, nailed over the old ones, with a red wax seal:"
   text "\"By order of the Admiralty: all lanterns, lamps and lights of the Lantern Sea are taken into Admiralty care until the tide returns.\""
@@ -489,7 +533,7 @@ np0:
 
 script g_osk
   if HEARD_OSK -> asked
-  text "A big figure is hunched over a coil of air hose by the keeled-over boat: grey fur, a notched ear, a tail wrapped in an oilskin sleeve. A Varrin."
+  text "A big figure is hunched over a coil of air hose by the keeled-over boat: grey fur, a notched ear, a tail wrapped in a tarred canvas sleeve. A Varrin."
   emote self anger 40
   text "Varrin: Not selling, not buying, not talking. Go away."
   end
@@ -579,6 +623,7 @@ script go_durrow
   if S6_TOLD -> np0
   if DURROW_THANKS -> after
   if TEO_SAVED -> thanks
+  if OSK_JOINED -> joined
   if HEARD_OSK -> again
   # from straight below him his tall sprite hid her head (review r9): step aside, then one step down, so a clear
   # tile shows between them from any side (review r23: from the side she stood pressed to him and the lamp)
@@ -600,6 +645,9 @@ script go_durrow
   end
 again:
   text "Durrow: Osk Varr, at the moorings past the west stair. Tell him I sent you. Then duck."
+  end
+joined:
+  text "Durrow: You got Osk Varr off his boat? Then Teo's got a chance. Wreck Hollow's south, past the harbour mouth."
   end
 thanks:
   # not under his chin (review r8): step aside when she talked from below (review r22: t0 stack)
@@ -782,7 +830,11 @@ done:
 script w_shrine
   text "A ship's lantern hangs from a beam, and against all reason its wick is still alight."
   cast osk
+  # Osk explains the lanterns once (playtest p04: the same line at every lantern)
+  if LUCK_TOLD -> told
+  setflag LUCK_TOLD
   text "Osk: Varrin hang one in every hold they salvage. For luck. Teo's been here."
+told:
   if HUMMED -> rest
   setflag HUMMED
   emote player music 70
@@ -799,6 +851,44 @@ rest:
   choice -> no
   save
 no:
+  end
+
+script w_crate
+  text "Admiralty cargo, stencilled with a fouled anchor. Every lid has been prised up and nailed back down."
+  end
+
+script w_barrel
+  text "A cask, stove in. It smells of old rum and older bilge."
+  end
+
+script w_sacks
+  text "Sacks of ship's biscuit, swollen with seawater and gone to paste."
+  end
+
+script w_cannon
+  text "A long gun, broken loose from its tackle. It's a wonder it didn't go straight through the hull."
+  end
+
+script w_coldlamp
+  text "A ship's lantern, cold. The glass is cracked and the wick has rotted to nothing."
+  end
+
+script w_hammock
+  text "A crewman's hammock, still slung. Whoever slept here left in a hurry."
+  end
+
+script w_cot
+  text "The captain's cot. The blanket has been gnawed through in a dozen places."
+  end
+
+script w_gap
+  if BOOM_SET -> done
+  setflag GAP_SEEN
+  cast osk
+  emote osk dots 30
+  text "Osk: Too far to jump. Even for me."
+  uncast
+done:
   end
 
 script w_capstan
@@ -892,7 +982,7 @@ script w_queen
   emote player excl 40
   # heard in the dark, then seen in the fight (cutscene review r18: "unrolls from the mast stump" with no creature
   # on the map)
-  text "Out in the dark past the mast stump, something big starts to move: a dry clicking, like dozens of legs on old planks."
+  text "Out in the dark of the hold, something big starts to move: a dry clicking, like dozens of legs on old planks."
   text "Osk: Bilge Queen. A sea louse that never stopped growing. They live in wrecks and eat whatever falls in."
   text "Mira[angry]: Then she's eaten her last."
   hide 10
