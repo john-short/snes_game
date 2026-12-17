@@ -1464,6 +1464,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
   the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
   Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.
+  Her body is re-shaded after the paint too (`_paint_sung_body`, final pixels, inside the painted silhouette):
+  robe folds as integer ramp steps (a float gradient quantised to 4 colours lost the folds), girdle, sleeves,
+  hands under the wrist clamps. Move the clamps or chair arms and SUNG_HANDS_AT must move with them.
 - Battle entry on the world map, dark and night maps is BtShutter (battle.asm), not the mosaic swell: HDMA ch7
   (freed by HwPause) writes INIDISP per line; two black bars start together, close evenly to the screen's middle
   (ShutE smoothstep, 16 frames by frame_count so a lag frame skips a step instead of stretching the close), each
