@@ -1378,3 +1378,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Menu text pool (`MvPrintStr`) reuses freed tiles at once: redrawing a panel in place showed the new map over
   the old glyphs while the tiles trickled up 56 a frame. Clear the panel and send it first, then set `vwf_clr` so
   the new tiles go up before the map.
+- An enemy that should melt into the backdrop can't do it with mosaic + a dark palette lerp (at full mosaic the
+  dark blocks read as a flat slab, Ch8 art r33) or a shred after it (the rows read as a raster tear). Battle sets
+  TS to 0, so there is no blend by default: `subscr 2` + `tint ADD_BG1, CW_SUB` adds BG1 onto the BG2 backdrop,
+  and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
+  the figure once; time it with a sparkle burst.
