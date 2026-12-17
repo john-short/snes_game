@@ -378,6 +378,13 @@ FadeOut:
  bra ++
 +
  jsr FadeEmber
+ lda inidisp_shadow       ; art r34 (the last steps read muddy brown, 3/3): the three darkest steps go by in 3
+ and #$0F                 ; frames, not 7, so the fade doesn't sit in the mud (the steps above keep 7)
+ cmp #3
+ bcs @slow
+ lda #3
+ bra ++
+@slow:
  lda #7                   ; (art r25: 96 f read short after the hold: 112)
 ++
  jsl WaitFrames

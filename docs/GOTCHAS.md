@@ -1376,3 +1376,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 - **Painted maps near 1024 tiles** (gallow_harbour is): new painted ground must sit on whole 8x8 tiles on the 8-px
   grid and repeat (a plank walk drawn with a sine wobble and ragged ends cost 50+ unique tiles and broke the build).
+- An enemy that should melt into the backdrop can't do it with mosaic + a dark palette lerp (at full mosaic the
+  dark blocks read as a flat slab, Ch8 art r33) or a shred after it (the rows read as a raster tear). Battle sets
+  TS to 0, so there is no blend by default: `subscr 2` + `tint ADD_BG1, CW_SUB` adds BG1 onto the BG2 backdrop,
+  and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
+  the figure once; time it with a sparkle burst.
