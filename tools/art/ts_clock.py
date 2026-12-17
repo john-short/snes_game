@@ -164,6 +164,12 @@ for _d in ('brass', 'ember', 'ember_low'):
 DRESS['conduit_q'] = [list(p) for p in DRESS['conduit']]
 DRESS['conduit_q'][1][12:16] = [(10, 44, 50), (18, 82, 88), (44, 150, 146), (18, 82, 88)]
 DRESS['conduit_q'] = [tuple(p) if isinstance(DRESS['conduit'][i], tuple) else p for i, p in enumerate(DRESS['conduit_q'])]
+# Ch8 art r38b (Hall statues flat grey, 3/3): the Keepers' Hall gets its own stone, a warm lamp-lit limestone
+# (the cool blue-grey of art r11 read as flat grey at 1x); value steps kept so they still stand off the floor,
+# and the conduit's teal rim and verdigris now play against warm stone instead of grey
+DRESS['conduit_h'] = [list(p) for p in DRESS['conduit']]
+DRESS['conduit_h'][3][2:8] = [(40, 32, 34), (64, 52, 48), (96, 80, 66), (134, 114, 90), (176, 152, 118), (218, 200, 162)]
+DRESS['conduit_h'] = [tuple(p) if isinstance(DRESS['conduit'][i], tuple) else p for i, p in enumerate(DRESS['conduit_h'])]
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
 PL = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # plate, dark -> light (quiet)
@@ -2733,7 +2739,7 @@ ROOM_SETS = {
     'clock_top': ('clock_crown',),
     'clock_face': ('clock_heart',),
 }
-DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit_q', 'clock_hall': 'conduit',
+DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit_q', 'clock_hall': 'conduit_h',
             'clock_well': 'conduit', 'clock_top': 'ember_low', 'clock_face': 'ember'}
 PROPS = {k: set() for k in ROOM_SETS}
 
