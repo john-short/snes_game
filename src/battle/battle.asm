@@ -46,7 +46,9 @@ StartBattle:
  sta pal_dirty
  ; quick fade in (15 frames, a brightness step every frame: the shared FadeIn takes 32 at 30 fps, which read
  ; as a long black gap after the entry wipe, FX review r3; 8 frames of 2 steps read abrupt, Ch8 art r32 2/3)
- lda #1
+ ; Ch8 art r38 (~16 black frames after the boss tear, 3/3, 6th round): from brightness 4 (1-3 read as black),
+ ; and the song's upload waits until the picture is up
+ lda #4
 -
  sta inidisp_shadow
  pha
@@ -58,6 +60,10 @@ StartBattle:
  lda #$0F
  sta inidisp_shadow
  A16
+ jsr BtStatusReset       ; the status canvas starts blank: draw every row
+ jsr BtDrawStatus
+ lda.l BT_SONG
+ jsl SpcPlaySong
  jsr BtLoop
  lda spc_song            ; the fanfare fades with the picture, not over 16 more black frames after it
  beq +                   ; (BattleExitToField; FX review r11 P1-4: ~48 f of black to the field)
@@ -427,8 +433,8 @@ BtInit:
  jsl Bg3Clear
  lda #$FFFF
  sta bt_active
- jsr BtStatusReset       ; the status canvas starts blank: draw every row
- jsr BtDrawStatus
+ jsr BtStatusShell       ; the empty status window; its rows are drawn after the fade-in (Ch8 art r38: 5 black
+                         ; frames of VWF text before the picture came up)
  jsr BtHideCommandBox    ; the empty command window from the start (no hole beside the status)
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr EmOn                ; enemy motion (not in Mode 7)
@@ -472,7 +478,7 @@ BtInit:
 +
  lda #SONG_BATTLE
 ++
- jsl SpcPlaySong
+ sta.l BT_SONG           ; started after the fade-in (StartBattle): the upload took 3 black frames (Ch8 art r38)
  rts
 
 ; Carry set for a random fight the party clearly outlevels: average party level >= average foe level + EASY_LV,
@@ -546,6 +552,29 @@ BtEasyFight:
  rts
 
 ; Clear X bytes of VRAM at word address A (screen off), using a fixed-source DMA.
+; BtVramFillFF: same, but fills with $FF (the VWF canvas's blank: window colour 3).
+BtVramFillFF:
+ .ai16
+ sta VMADDL
+ stx DAS0L
+ A8
+ lda #$80
+ sta VMAIN
+ lda #$09
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ A16
+ lda #VwfFillFF & $FFFF
+ sta A1T0L
+ A8
+ lda #^VwfFillFF
+ sta A1B0
+ lda #$01
+ sta MDMAEN
+ A16
+ rts
+
 BtVramClear:
  .ai16
  sta VMADDL
