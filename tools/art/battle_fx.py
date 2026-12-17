@@ -803,6 +803,11 @@ FX['tidal'] = S(
     ('tint', ADD_STAGE, CW_ALL, 0, 3, 6, 8), ('wait', 16), ('spawn', 'splash'), ('spawn', 'drops'),
     ('hitflash', 10), ('shake', 12), ('wait', 18), ('untint', 10), ('wait', 8),
     ('pose', 0), ('end',))
+FX['tidal_e'] = S(   # an enemy's Tidal Rush (the Bilge Queen's ~85 to everyone): it sounded like a splash (p04)
+    ('pose', 4), ('sfx', 'RUMBLE'), ('spawn', 'crest'), ('wave', 5, 36),
+    ('tint', ADD_STAGE, CW_ALL, 0, 4, 8, 8), ('wait', 14), ('sfx', 'WATER'), ('spawn', 'splash'), ('spawn', 'drops'),
+    ('sfx', 'THUD'), ('hitflash', 12), ('shake', 14), ('quake', 1, 14), ('wait', 18), ('untint', 10), ('wait', 8),
+    ('pose', 0), ('end',))
 FX['maelstrom'] = S(
     ('pose', 3), ('sfx', 'WATER'), ('tint', ADD_STAGE, CW_ALL, 0, 5, 12, 10),
     ('spawn', 'whirl'), ('spawn', 'bubbles'), ('wave', 6, 50), ('wait', 20), ('sfx', 'WATER'),
@@ -1021,14 +1026,14 @@ ART_FX = {   # party arts
 }
 ENEMY_FX = {
     'Pinch': 'bite', 'Peck': 'bite', 'Bubble Jet': 'bubble', 'Sting': 'sting', 'Screech': 'sleep_e',
-    'Ink Spray': 'status_e', 'Toll': 'toll', 'Dirge': 'song_e', 'Drain': 'drain', 'Tidal Rush': 'tidal',
+    'Ink Spray': 'status_e', 'Toll': 'toll', 'Dirge': 'song_e', 'Drain': 'drain', 'Tidal Rush': 'tidal_e',
     'Volley': 'volley', 'Ember Spit': 'flame_e', 'Flame Wave': 'flamewave', 'Frost Breath': 'breath',
     'Icicle': 'icicle', 'Thunderclap': 'thunderclap', 'Gale': 'wind_e', 'Bog Spit': 'sting',
     'Glare': 'glare', 'Prism Ray': 'prism', 'Crush': 'crush', 'Cannon': 'cannon', 'Regrow': 'heal_e', 'Tend': 'mend', 'Tonic': 'heal_e',
     'Rally Cry': 'buff_e', 'Gnaw': 'bite', 'Lure': 'sleep_e', 'Abyss Gaze': 'gaze', 'Tick': 'dark',
     'Rewind': 'rewind', 'Starve Light': 'drain', 'Pendulum': 'pendulum', 'Broadside': 'broadside',
     'Command': 'buff_e', 'Last Light': 'lastlight', 'Flutter': 'wind_e', 'Beam Sweep': 'glare',
-    'Lens Flare': 'flare', 'Glint': 'glare', 'Swallow': 'swallow',
+    'Lens Flare': 'flare', 'Glint': 'glare', 'Swallow': 'swallow', 'Firecracker': 'spark',
 }
 
 ENEMY_ART_FX = {   # (enemy, Art) -> script: a boss's own version of a shared Art (EnemyArtFxTable)

@@ -159,6 +159,28 @@ who looks. Glimmer power 22 -> 30: at 22 it was Fight +10% for 3 LP, so Fight wo
 out is a plank walk from the stair to the south edge; the Flats strip by the trench ends in a reef shelf, not an
 invisible wall. Halvard cargo (`halvard_lines`), Flats boulders/coral/anchors/crates/posts, and harbour gear answer A.
 Osk's lucky-lantern line plays once; Durrow knows Osk joined.
+p04 (Dec 17, Gallow to the Bilge Queen): 475 Fights to 10 Arts in 63 fights; at the Queen "none of the arts made any
+difference compared to just spamming fight", and two Firecrackers rode along unregistered as an attack ("my loss
+aversion prevents me from using items like that for experimentation, and nothing suggested she was weak to fire").
+Now: a Ship Rat under half HP gnaws a **Firecracker** (enemy Art, `self` target, its ai2's first entry: the Brine
+Slime's Tonic pattern) and it goes off in its own face as a fire weak hit, so the item's name is seen as a bang;
+the Queen and the Barnacle Lurker are weak to light too (Glimmer, now power 30, does ~2x Fight on them and shows
+the weak flash), the Queen has ~55% more HP (Fight-and-Tonic is the slow way); Beacon/Brace cut magic hits on a
+hero by 1/4 (defence buffs barely touched her Tidal Rush); her Tidal Rush has its own heavier FX (`tidal_e`).
+Battle menus: each member's last command, Art/item and foe are remembered for the rest of the fight
+(`BTM_*`), the target bar shows a foe's level and HP, and X/Y/Select on the target cursor is **Look**: one observed
+line per enemy (`tools/data/enemy_look.py`, e.g. "Lamp oil drips from her plates. / She recoils from your light.")
+that hints, never instructs, and costs no turn. The victory panel waits for a press.
+p04 round 2 (John's notes, Dec 17: a Persona-like "brute force is a fool's errand", found weaknesses kept for you,
+an easy-fight music cue, and an auto battle on L): while Look is open the bar reads "Weak: Light   Resists: ?":
+every element (and plain Fight) that has hit a kind of foe is remembered (`KNOWN`, saved with the file outside
+the checksum) and only what has been found is shown ("none" once all six elements were tried). Armoured foes
+(resist `phys`: Barnacle Lurker, the barnacle/reef/coral knights, Magma/Trench Crab, Coral/Glass Golem, Gear
+Sentinel) take half from plain Fight with the dull resisted tink; elemental physical Arts (Undertow) go through.
+Holding **L** lets the party fight on its own (BtAutoCommand: heal Arts on an ally under 1/3, a Tonic under 1/4,
+else the Art the party has *found* the foe weak to, else a free physical Art not known resisted, else Fight);
+let go and the next menu is yours. A random fight the party outlevels by 6+ (average levels, not a story fight)
+plays **Skirmish** (`skirmish.mml`), a light reed-and-pizzicato battle theme, in place of the battle theme.
 
 ### C. Specific redesigns
 

@@ -391,7 +391,7 @@ class Play:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
         from enemies import FORMATIONS
         self.BOSS_SONGS = {S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in FORMATIONS if f.get('song')}
-        self.FIGHT = {S['SONG_BATTLE'], S['SONG_BATTLE2']} | self.BOSS_SONGS
+        self.FIGHT = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_SKIRMISH']} | self.BOSS_SONGS
         self.stats = {'battles': 0, 'won': 0, 'tonics': 0, 'inn': 0, 'mend': 0}
         self.shots = []
         self.t0 = time.time()
@@ -452,6 +452,16 @@ class Play:
                 break
             d.tap('down', after=10)
         d.tap('a', after=24)
+
+    def list_to(self, idx):
+        """In an open battle Arts/Item list, move the cursor to row idx. The list opens on the entry this
+        member picked last (battle command memory, playtest p04), so rows are absolute, never taps from 0."""
+        d = self.d
+        for _ in range(40):
+            c = d.r16('bt_cursor')
+            if c == idx:
+                return
+            d.tap('down' if c < idx else 'up', after=10)
 
     def auto_equip(self):
         """Equip the best weapon and armour in the bag for each member, the way a
@@ -617,12 +627,11 @@ class Play:
                     pass                                                             # revive/rescue/cure/buff
                 elif len(hurt) >= 2 and who == 0 and lp >= 24 and self.lv(0) >= 26:
                     self.command(1)                                                  # Arts: Lighthouse
-                    for _ in range(5):                                               # (6th: party heal,
-                        d.tap('down', after=12)                                      # as a player would)
-                    d.tap('a', after=24); d.tap('a', after=24)
+                    self.list_to(5)                                                  # (6th: party heal,
+                    d.tap('a', after=24); d.tap('a', after=24)                       # as a player would)
                     self.stats['mend'] += 1
                 elif hurt and who == 0 and lp >= 4:
-                    self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Arts: Mend
+                    self.command(1); self.list_to(1); d.tap('a', after=24)             # Arts: Mend
                     for _ in range((hurt[0] - me) % size):
                         d.tap('down', after=12)
                     d.tap('a', after=24)
@@ -645,20 +654,18 @@ class Play:
                     self.command(4)                                                  # Run (never offered in a boss or story fight: BFL_NOFLEE): no heals left,
                     self.stats['runs'] = self.stats.get('runs', 0) + 1               # everyone under 35%
                 elif who == 0 and lp >= 4 and self.form_name() == 'hoarfrost':
-                    self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Mend on the foe:
+                    self.command(1); self.list_to(1); d.tap('a', after=24)             # Mend on the foe:
                     d.tap('left', after=12); d.tap('a', after=24)                      # a heal burns it
                     self.stats['mend'] += 1
                 elif who == 0 and lp >= 12:
-                    self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Glimmer
+                    self.command(1); self.list_to(0); d.tap('a', after=24); d.tap('a', after=24)  # Glimmer
                 elif who == 1 and not d.r16('b_status', 2 * me) & 0x0008:
-                    self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Undertow (0 LP)
+                    self.command(1); self.list_to(0); d.tap('a', after=24); d.tap('a', after=24)  # Undertow (0 LP)
                 elif who == 2 and lp >= 10:
-                    self.command(1)                                                   # Blaze (4th art)
-                    for _ in range(3):
-                        d.tap('down', after=12)
+                    self.command(1); self.list_to(3)                                  # Blaze (4th art)
                     d.tap('a', after=24); d.tap('a', after=24)
                 elif who == 2 and lp >= 3:
-                    self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Spark
+                    self.command(1); self.list_to(0); d.tap('a', after=24); d.tap('a', after=24)  # Spark
                 else:
                     self.command(0); d.tap('a', after=24)                             # Fight
                 acted_at = f
@@ -853,8 +860,7 @@ class Play:
 
         def art(downs, target=None):
             self.command(1)
-            for _ in range(downs):
-                d.tap('down', after=12)
+            self.list_to(downs)
             d.tap('a', after=24)
             if target is not None:
                 for _ in range((target - me) % size):
@@ -895,8 +901,7 @@ class Play:
         shows owned consumables in id order)."""
         d, S = self.d, self.S
         owned = [i for i in range(1, 50) if d.r8('inventory', i) > 0]
-        for _ in range(owned.index(item_id) if item_id in owned else 0):
-            d.tap('down', after=10)
+        self.list_to(owned.index(item_id) if item_id in owned else 0)
 
     def field_heal(self, pct=60):
         """Out of battle: a Deep / Strong Tonic or Tonic from the field menu (Items), else Mira's Mend (Arts),

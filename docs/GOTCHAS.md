@@ -314,6 +314,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   lamp, and the catch script's own niche was in reach, so the party was caught again and again.
 
 ## Testing traps
+- Battle lists and the foe cursor open on each member's last pick (command memory, playtest p04): a bot must move
+  to an absolute row (`Play.list_to(row)` reads `bt_cursor`), never tap Down n times from the top. Ally targets
+  still start on the acting member.
+- Random fights the party outlevels by 6+ play `SONG_SKIRMISH`, not `SONG_BATTLE`: a tool that detects fights by
+  the song must include it (playkit `FIGHT`, play_ch1, fx_shots, bd_shots, test_battle_target do).
+- Holding L in battle starts the auto battle: a bot that holds L (or a recording replayed with it) skips menus.
 - The player walks 12 frames a cell (was 8) since ONBOARDING C9: a bot that counts frames per step must wait for
   `actor_move` to reach 0, not a fixed 8 frames.
 - An NPC with move `face` turns at random every 1-2 s: a sheet whose facings are different drawings animates for

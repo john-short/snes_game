@@ -2726,7 +2726,7 @@ BtSay:
 -
  jsr BtFrame
  lda pad_pressed
- bit #PAD_A
+ bit #PAD_A | PAD_B
  beq -
  jsr BtSfxCursor
  lda #1
