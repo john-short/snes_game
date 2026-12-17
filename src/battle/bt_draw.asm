@@ -1189,6 +1189,17 @@ BtUpdateEnemyPals:
  lda #33
 +
  sta t5
+ lda bt_ntargets           ; several struck at once (Blaze, Hailfall on the Warden arms): 10/32 then 6/32 toward
+ cmp #2                   ; white with the hue kept (BtLighten); all four arms 3/4 white read as flat cream
+ bcc +                    ; silhouettes (Ch8 art r36, 3/3)
+ lda t5
+ cmp #33
+ lda #6
+ bcc ++
+ lda #10
+++
+ sta t5
++
  jsr BtWhitenEnemyPal
  bra @next
 @restore:
