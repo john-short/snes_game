@@ -88,6 +88,8 @@ FX_HURTT = $7E8F88                     ; FxHurtTint scratch (3 words)
 BT_ELFX = $7E8F8E                      ; the hit's element match (bt_action BtElemScale): 1 weak, 2 resisted
 FX_WAVEHB = FX_WAVEH & $FFFF                 ; (DB = $7E)
 W_RAYS = 3                            ; FxShapes index of FxShRays (battle_fx.py W_RAYS)
+W_OVAL = 5                            ; FxShOval (battle_fx.py W_OVAL)
+FX_WP3 = $7E9A02                      ; the window's third parameter (the oval's centre line)
 P4 = pal_buf + (128 + 4 * 16) * 2     ; OBJ palette 4 in the palette shadow           ; windows never reach the status box
 
 ; scratch names
@@ -842,8 +844,8 @@ FxHurtTint:
  bcs +
  jmp @off
 +
- ldy #1                  ; frames 1-2: half way to white (the impact)
- cmp #15
+ ldy #1                  ; frames 1-3: 3/8 of the way to white (the impact; FX review r20 P1-3: 1/4 for 2
+ cmp #14                  ; frames still read as a light hit)
  bcs +
  ldy #2                  ; frames 3-6: a warm red cast on the hero's own shading
 +
@@ -892,11 +894,19 @@ FxHurtTint:
  lsr a                   ; and Pell/Tamsin read as flat pink silhouettes (sprite review r5 P1-3); the red
  and #$1CE7              ; casts were flat red before that (FX reviews r3, r4)
  sta.l FX_HURTT+2
+ lda.l FX_HURTT           ; ... less c/8 too, + 11: 3/8 of the way (r20)
+ lsr a
+ lsr a
+ lsr a
+ and #$0C63
+ clc
+ adc.l FX_HURTT+2
+ sta.l FX_HURTT+2
  lda.l FX_HURTT
  sec
  sbc.l FX_HURTT+2
  clc
- adc #$1CE7
+ adc #$2D6B
  bra @put
 @red:
  lda.l FX_HURTT          ; frames 3-6: an eighth of the way to white (c - c/8 + 3), easing off the impact. The
@@ -944,6 +954,32 @@ FxHurtTint:
 @done:
  ply
  plx
+ rtl
+
+; A MISS goes up over a hero: the small particles still floating (a lullaby's notes, chips) end now, so the label
+; reads on its own (FX review r19 P1-3: four MISS stacked with the notes and Zs). Keeps A, X, Y.
+FxQuietSmallL:
+ php
+ AI16
+ pha
+ phx
+ ldx #0
+-
+ lda.l P_T,x
+ beq +
+ lda.l P_FL,x
+ and #$00FF
+ bne +
+ lda #0
+ sta.l P_T,x
++
+ inx
+ inx
+ cpx #FXN*2
+ bne -
+ plx
+ pla
+ plp
  rtl
 
 FxOff:
@@ -1104,7 +1140,7 @@ FxOps:
  .dw FxOpEnd, FxOpWait, FxOpSfx, FxOpPose, FxOpTint, FxOpUntint, FxOpSpawn, FxOpWin
  .dw FxOpWinOff, FxOpQuake, FxOpMosaic, FxOpWave, FxOpHitFlash, FxOpCycle, FxOpFlash, FxOpSub
  .dw FxOpBlend, FxOpPalTint, FxOpShred, FxOpErase, FxOpRect, FxOpFlashSlot, FxOpSink, FxOpShake
- .dw FxOpM7Jolt, FxOpSubscr, FxOpPalSet
+ .dw FxOpM7Jolt, FxOpSubscr, FxOpPalSet, FxOpImpact, FxOpM7Fall
 
 FxOpEnd:
  .ai16
@@ -1255,6 +1291,7 @@ FxOpWin:
  jsr FxArgB
  sta fx_wp2
  jsr FxArgB
+ sta.l FX_WP3
  stz fx_wt
  rts
 
@@ -1281,6 +1318,27 @@ FxOpSubscr:
 ; palset r, g, b, amount (0-32): fx_slot's palette = its colours lerped that far toward the colour, now
 ; (both halves in one frame). Stops a running paltint. battle_fx.py writes a series of these for a fade on
 ; any path (Orla's release, Ch8 art r36: gild her, then fade the gilded colours to black under the blend).
+; impact: the Art's numbers land now, not when the script and its particles are done (FX review r19 P2-1: Tick's
+; and the Pendulum's ~10 frames late). BtFxWait resolves at the flag.
+FxOpImpact:
+ .ai16
+ lda #1
+ sta.l BT_FXIMP
+ rts
+
+; m7fall: Mode 7 only: the plane topples (spins, shrinks and drops out under the windows, as the Prime Lens's
+; death). The Warden's stop ends with it (FX review r19 P1-2: the face stayed whole until the fade).
+FxOpM7Fall:
+ .ai16
+ lda m7_on
+ beq +
+ lda m7_fall
+ bne +
+ lda #1
+ sta m7_fall
++
+ rts
+
 FxOpPalSet:
  .ai16
  stz fx_pn
@@ -1681,11 +1739,12 @@ FxSpawnN:
 FxCentre:
  .ai16
  lda b_x,x
- clc                     ; FX follow a step out of the line (sprite review r4 P1-2: Tamsin's muzzle flash stayed at
- adc b_offx,x            ; her slot; r12 P1-2: Corvane's streak left from his home, not the blade at full reach)
  sta s_x
  cpx #SLOT_ENEMY*2
  bcs +
+ clc                     ; a hero's FX follow its step out of the line (sprite review r4 P1-2: Tamsin's muzzle flash
+ adc b_offx,x            ; stayed at her slot). Not an enemy's: Corvane's streak from his blade at reach ran short
+ sta s_x                 ; and lost to r12's full-length streak from his body, 0/3 (sprite review r13)
  lda b_y,x
  clc
  adc #12
@@ -2406,6 +2465,7 @@ FxQuake:
  beq @nq
  dec fx_qt
  lda fx_qa
+ and #$003F               ; ($40: BG1 only, below)
  ldx fx_qt
  cpx #8
  bcs +
@@ -2420,14 +2480,17 @@ FxQuake:
  inc a
  sta s_x
 @nq:
+ lda fx_vb2
+ bit fx_qa - 1            ; (bit 6 of fx_qa's low byte -> V): a BG1-only quake leaves the backdrop still: the
+ bvs +                    ; sky gradient (ch2, per line) can't move with BG2, and a 3 px shake every turn tore the
+ clc                      ; aurora from it (FX review r19 fix A/B)
+ adc s_x
++
+ sta bg2_vofs
  lda fx_qt
  bne +
  stz fx_qa
 +
- lda fx_vb2
- clc
- adc s_x
- sta bg2_vofs
  lda fx_vb1               ; (the sink is per line: FX_WAVEV, applied by bt_motion's EmBuild)
  clc
  adc s_x
@@ -3023,6 +3086,14 @@ FxWindows:
 @every:
  lda fx_wk                ; the other shapes only grow over their first 8 frames (FxGrow,
  beq +                    ; the column's drop): after that each frame's table would be
+ lda fx_wk                ; (the oval grows for OVAL_N frames)
+ cmp #W_OVAL
+ bne @notoval
+ lda fx_wt
+ cmp #OVAL_N + 2
+ bcs @hold
+ bra @build
+@notoval:
  lda fx_wt                ; the same, so the last one stays up (columns over four
  cmp #10                  ; targets cost ~4 frames' worth of FxSpan a frame)
  bcs @hold
@@ -3097,7 +3168,141 @@ FxWindows:
  rts
 
 FxShapes:
- .dw 0, FxShColumn, FxShBeam, FxShRays, FxShLetter, 0, FxShCone
+ .dw 0, FxShColumn, FxShBeam, FxShRays, FxShLetter, FxShOval, FxShCone
+
+; oval: half-width p1, half-height p2, centred on the first target's x and screen line p3, growing from a
+; point to full size over OVAL_N frames (Orla's release, Ch8 art r38b: the blend opens out from her heart
+; over 24 frames instead of switching on in one)
+OVAL_N = 24
+FxShOval:                ; (s_x/s_y are fx_s+4/+6: its own values live at fx_s+16..22)
+ .ai16
+ lda fx_wt                ; growth 0-255
+ cmp #OVAL_N
+ bcc @g
+ lda #255
+ bra @gs
+@g:
+ sta $4202
+ A8
+ lda #255 / OVAL_N
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+@gs:
+ sta fx_s+16               ; g
+ A8                       ; current half-height = p2 * g / 256
+ sta $4202
+ lda fx_wp2
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ bne +
+ rts                      ; nothing yet
++
+ sta fx_s+18               ; ry
+ A8
+ lda fx_s+16
+ sta $4202
+ lda fx_wp1
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ sta fx_s+20               ; rx
+ lda bt_targets
+ tax
+ lda b_x,x
+ sta fx_s+22               ; cx
+ lda fx_s+18
+ eor #$FFFF
+ inc a
+ sta fx_s+12              ; dy = -ry .. ry
+@line:
+ lda.l FX_WP3
+ and #$00FF
+ clc
+ adc fx_s+12
+ bmi @next                ; above the screen
+ cmp #FX_STAGE_BOT
+ bcs @done
+ sta fx_s+14              ; line
+ lda fx_s+12              ; idx = |dy| * 32 / ry
+ bpl +
+ eor #$FFFF
+ inc a
++
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ sta $4204
+ A8
+ lda fx_s+18
+ sta $4206
+ A16
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ lda $4214
+ cmp #33
+ bcc +
+ lda #32
++
+ tax
+ A8
+ lda.l OvalSq,x           ; half-width = rx * sqrt(1 - (dy/ry)^2)
+ sta $4202
+ lda fx_s+20
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ sta fx_s+8
+ lda fx_s+22
+ sec
+ sbc fx_s+8
+ jsr FxClamp
+ sta s_x
+ lda fx_s+22
+ clc
+ adc fx_s+8
+ jsr FxClamp
+ sta s_y
+ lda fx_s+14
+ jsr FxSpan
+@next:
+ inc fx_s+12
+ lda fx_s+12
+ sec
+ sbc fx_s+18
+ beq @line
+ bmi @line
+@done:
+ rts
+
+OvalSq: .db 255,255,255,254,253,252,250,249,247,245,242,239,236,233,229,225,221,216,211,205,199,192,185,177,169,159,149,137,123,108,89,63,0
 
 ; growth 0-255 over the first 8 frames (a multiplier operand: never 256)
 FxGrow:

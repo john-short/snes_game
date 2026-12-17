@@ -1509,3 +1509,33 @@ merge, since an edit to the same line by two threads keeps both versions.
   short of the front hero too: a blade through Mira to the real target lost 0/3; FxCentre adds b_offx for enemies,
   so thrustshot leaves from the blade and travels on. warden_tick spawns 'tickshot' (gold STAR OR_SHOT; GLOW is green
   and read as a heal) at the first snap, hit2 at the second.
+- Sprite review r13 + FX review r19 (blind A/B 21/21): Corvane thrust is a fixed 22 px again and FxCentre adds
+  b_offx only for heroes (r12's full-length streak from his body beat both "reach the target" and "stop at Mira").
+  Plain enemy blows travel: hit_enemy/hit_beast spawn 'pounceshot' (WIND OR_SHOT) and BtAttackAnim waits 8 frames
+  for it before BtImpact. FxQuake halves its amplitude under 8 frames left, so 'quake 3, 8' was 1 px all through:
+  use 12+ frames. Hero flinch up to 7 px with a 2 px judder (b_hit >= 12, odd frames). Tile lunges arc (tiles before
+  the last a row above the landing row, @step keeps the landing row on the stack). BtWarmEnemyPal: a picture with
+  8+ colours of blue >= 16 glints cool all over (@cool); warm pictures keep the k/8 lift. Enemy Arts on their own side
+  (Rally Cry) call BtEnemyRise (a row up while glowing), not the lunge (its down-step read as knocked down).
+  Volley: emuzzle + volleyshot. FX op 27 'impact' (BT_FXIMP $7E8FA0) resolves an Art's numbers inside BtFxWait
+  (Tick/Pendulum were ~10 f late waiting for the particles); op 28 'm7fall' topples the Mode 7 plane (stop script
+  ends with it). BtWinRest (FX_SLACK 24) sinks foes still standing once a RULE_WIN count is met (the fourth arm).
+  A MISS on a hero calls FxQuietSmallL (ends 8x8 particles: the lullaby notes under the labels). 3-digit right
+  clamp 232.
+- Battle FX scratch: `s_x`/`s_y` (the FxSpan span) ARE `fx_s+4`/`fx_s+6`. A window shape that keeps its own values in
+  fx_s+0..6 has them overwritten by its first span (W_OVAL keeps its own at fx_s+16..22).
+- Inserting code with a `+` label before existing code can steal an earlier `beq +` (asar `+` = the nearest forward
+  one): the FxWindows oval check briefly sent every dissolve down the shapes' hold path. Name new labels.
+- FX quake amplitude bit 6 (battle_fx.py QB1 = $40) = BG1 only: every backdrop's sky gradient is a per-line colour 0
+  HDMA (ch2, run-length table from ROM) that can't follow a BG2 VOFS shake, so a 3 px BG2 quake tore aurora/sky
+  edges from it. The every-turn hit quakes (hit_enemy, hit_beast, volley) use QB1; big quakes still move BG2.
+  FX_SLACK dims with palset (<= 12/32) while it sinks and shreds: a full paltint to near-black read as a flat
+  silhouette. The brown oval on the beach at the back crab's feet is painted in the beach backdrop (seen in any
+  beach fight with that spot empty), not a leap artefact.
+- FX review r20 / Ch8 art r39 (blind A/B 17/18): hero hurt flash is 3/8 white for 3 frames, then the 1/8 cast
+  (FxHurtTint; 1/4 for 2 frames read as a light hit). Enemy blows spawn 'hitbig' (3 clustered IMPACTs). MISS
+  popups wait 9 frames each and an older MISS (16+ frames) hides once a newer one is up (BtDrawPopups), so a
+  party-wide miss ripples instead of a 2x2 block (14 apart lost 0/3 as slow). tickshot = 3 stars on one line
+  (5 spread stars hid the target; 1 star read as nothing). m7_fall skips its spin for the Warden (bflags 4): the
+  plane holds the whole room. BtWinRest clears BF_ALIVE after FX_SLACK (the floor shadow is drawn for the living);
+  FX_SLACK has no shred (its stripes read as scanline tears).

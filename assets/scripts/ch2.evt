@@ -75,6 +75,8 @@ script f_mawline
   text "Osk: The way my grandmother did, when the Mawline was a reef and the Varrin dived it for pearls."
   move 12 right2 face_right
   pose 12 kneel
+  # r31: the side kneel read as standing at 1x (3/3): 4 px lower on his heels
+  nudge 12 4
   text "Osk crouches at the edge and counts under his breath, watching the dark water."
   sfx rumble
   shake 20
@@ -91,6 +93,7 @@ script f_mawline
   copytile 72 30 71 51
   copytile 73 30 71 51
   wait 20
+  nudge 12 -4
   pose 12 none
   face 12 down
   text "Mira[surprised]: Stones! Under the water, the whole time?"

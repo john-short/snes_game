@@ -502,9 +502,17 @@ BtActArt:
  ; wind-up and strike poses). A physical enemy Art once ran BtAttackAnim first too: since its plain hit grew a
  ; thrown shot and a spark (PR 226/236) that was a whole plain attack with no number before the Art (FX review
  ; r13 P2-8: the Hook Arm's Pendulum threw a bob and sparked on a hero, then swung)
+ lda #0
+ sta.l BT_FXIMP
  jsr BtCastAnim
+ lda.l BT_FXIMP           ; (2: its 'impact' op resolved it already)
+ cmp #2
+ beq +
 @go:
  jsr BtResolveAll
++
+ lda #0
+ sta.l BT_FXIMP
  jmp BtActionEnd
 
 StrNoLP:     .db "Not enough LP!", 0
@@ -851,6 +859,67 @@ BtActionEnd:
  jsr BtDrawStatus
  rts
 
+; A win-rule fight (RULE_WIN: the Warden's arms, three of four) whose count is now down: the foes still standing
+; go slack and sink out (FX_SLACK) before the last line (FX review r19 P2-4: the Hook Arm stood through Orla's line
+; and the fade, read as a leftover). Keeps X.
+BtWinRest:
+ .ai16
+ phx
+ lda bt_rule
+ and #RULE_WIN
+ beq @out
+ sta t0
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_PRESENT | BF_ALIVE
+ cmp #BF_PRESENT
+ bne +
+ dec t0
+ beq @rest
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ bra @out
+@rest:
+ ldx #SLOT_ENEMY*2
+@e:
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @n
+ lda b_flags,x
+ and #BF_GONE
+ bne @n
+ stx fx_slot
+ phx
+ lda #1
+ sta bt_ntargets
+ txa
+ sta bt_targets
+ lda #FX_SLACK
+ jsl FxHitScript
+ jsl FxStart
+ jsr BtFxWait
+ plx
+ lda b_flags,x
+ and #BF_GONE
+ bne +
+ jsr BtEraseEnemy
++
+ lda b_flags,x            ; down now: its floor shadow (drawn for the living) goes too (Ch8 art r39 P1)
+ and #~BF_ALIVE
+ sta b_flags,x
+@n:
+ inx
+ inx
+ cpx #NB*2
+ bne @e
+@out:
+ plx
+ rts
+
 ; Bosses killed by this action die now, one at a time, each with its own
 ; sequence (battle_fx.py BOSS_DEATH: sink, burn, shatter, ghost, blown, generic).
 BtBossDeaths:
@@ -882,6 +951,7 @@ BtBossDeaths:
  bne +
  jsr BtEraseEnemy
 +
+ jsr BtWinRest             ; (the arms' fourth goes before the third's last line)
  ; a boss's last line (enemies.py last=: the Warden's arms)
  lda b_id,x
  asl a
@@ -1060,8 +1130,9 @@ BtAttackAnim:
  lda b_flags,x
  and #BF_BEAST
  beq +
- lda #FX_HIT_BEAST
- bra ++
+ lda #FX_HIT_BEAST        ; a claw streak flies to the one it strikes (sprite review r13 P1-4: the number popped
+ ldy #8                   ; on a hero it never reached), the claw marks there 8 frames on
+ bra +++
 +
  lda b_id,x              ; an enemy's own plain-attack effect (EnemyHitTable: id, FX_*): guns fire a muzzle
  phx                     ; flash and smoke, the Warden arms throw (sprite review r9: their blows reached no one)
@@ -1089,7 +1160,9 @@ BtAttackAnim:
  bra +++
 @nogun:
  plx
- lda #FX_HIT_ENEMY
+ lda #FX_HIT_ENEMY        ; (its blow travels too: 8 frames, FX['hit_enemy'])
+ ldy #8
+ bra +++
 ++
  ldy #0
 +++
@@ -1128,7 +1201,16 @@ BtCastAnim:
  ; the peak and the caster eases back while it plays. Mode 7 bosses move on their own plane.
  lda m7_on
  bne @m7cast
+ lda bt_ntargets          ; an Art on its own side (Rally Cry, heals): it rises and glows in place (FX review r19
+ beq +                    ; P2-2: the lunge's forward-and-down step read as the captain knocked down)
+ lda bt_targets
+ cmp #SLOT_ENEMY*2
+ bcc +
+ jsr BtEnemyRise
+ bra ++
++
  jsr BtEnemyLunge        ; (no white blinks first: white is a hit, FX review r13 P1-1; every enemy moves now)
+++
  ldx bt_cur
 @m7cast:
  lda b_arg,x
@@ -1213,9 +1295,9 @@ BtEnemyLunge:
  ldx bt_cur
  lda #2                  ; ... and the drawn thrust
  jsr BtEnemyPose
- jsr BtReachX            ; sprite review r12 P1-2: as far as the front hero allows (the streak goes on to the
- sta t7                  ; target)
--
+ lda #22                 ; a 22 px thrust; the streak (thrustshot) runs from the blade to the one he strikes.
+ sta t7                  ; Reaching to the real target (through Mira) lost 0/3 (r12 A/B), stopping at Mira with
+-                        ; a short streak lost 0/3 (sprite review r13): r12's long streak it is
  ldx bt_cur
  lda t7
  sec
@@ -1254,49 +1336,6 @@ BtEnemyLunge:
  bne -
  rts
 
-; A = the b_offx at which bt_cur's picture comes within 20 px of the front hero's centre, within 22-100 (22:
-; the old fixed thrust). Sprite review r12 P1-2 asked for the thrust to reach the real target, but a blade that went
-; through Mira to reach Osk lost a blind A/B 0/3: the thrust stops at the front and the streak (thrustshot, from the
-; blade now: FxCentre adds b_offx) carries on to the target. Keeps X = bt_cur.
-BtReachX:
- .ai16
- ldx bt_cur
- lda #$7FFF
- sta t0
- ldy #0
--
- lda b_flags,y
- beq +
- lda b_x,y
- cmp t0
- bcs +
- sta t0
-+
- iny
- iny
- cpy #SLOT_ENEMY*2
- bne -
- lda b_w,x
- asl a
- asl a
- clc
- adc b_x,x
- adc #20
- sta t6
- lda t0
- sec
- sbc t6
- bmi @fixed
- cmp #22
- bcc @fixed
- cmp #101
- bcc +
- lda #100
-+
- rts
-@fixed:
- lda #22
- rts
 
 ; Battle FX review r13 P1-1 (PR 244's two white blinks read as the attacker being hit, 3/3, and the lunge won a
 ; blind A/B 9/9): an enemy sharing its rows with a neighbour can't scroll, so it steps out of its own BG1 cells
@@ -1345,30 +1384,69 @@ BtEnemyTileLunge:
  ply                      ; (the cap off the stack)
  ldx bt_cur
  pha                      ; reach (1-6)
+ lda.l BT_TLDYN
+ pha                      ; landing row (reach now at 3,s)
  lda #0                   ; FX review r14 P1-2a (16 px read small on back-row foes): out a tile a frame, the
 @step:                    ; one before the last held two (an ease into the strike)
- pha                      ; tile (reach now at 3,s)
+ pha                      ; tile (landing row at 3,s, reach at 5,s)
+ cmp 5,s                  ; sprite review r13 P1-4 (the second attack had no leap): a leap, the tiles before the
+                          ; last a row above the landing row
+ lda 3,s
+ bcs +
+ dec a
++
+ sta.l BT_TLDYN
+ lda 1,s
  ldx bt_cur
  jsr BtEnemyCells
  jsr BtFrame
  pla
  inc a
  pha
- cmp 3,s
+ cmp 5,s
  bne +
  jsr BtFrame
 +
  pla
- cmp 1,s
+ cmp 3,s
  bcc @step
  beq @step
+ pla                      ; (landing row)
  pla
  ldx bt_cur
  rts
 @reach:                   ; (tiles right, rows down) in order of preference; (1, 0) always ends the list
  ; (r18: reach the party; sprite r12: a foe behind a neighbour stepped 1 tile: it goes over (up) or under it)
- .dw 6, 0, 5, 0, 4, 0, 3, 0, 5, $FFFE, 4, $FFFE, 5, $FFFD, 4, $FFFD, 5, 2, 4, 2, 5, 3, 4, 3
- .dw 3, $FFFE, 3, 2, 3, $FFFD, 3, 3, 2, 0, 3, 1, 2, 1, 2, 2, 2, 3, 1, 0
+ ; (sprite r13: going over, it landed on its partner's head: under it, toward the party, comes first now)
+ .dw 6, 0, 5, 0, 4, 0, 3, 0, 5, 2, 4, 2, 5, 3, 4, 3, 3, 2, 3, 3, 5, $FFFE, 4, $FFFE, 5, $FFFD, 4, $FFFD
+ .dw 3, $FFFE, 3, $FFFD, 2, 0, 3, 1, 2, 1, 2, 2, 2, 3, 1, 0
+
+; bt_cur's tell for an Art on its own side: a foe that steps out of its cells rises a row while it glows, then
+; settles; the rest glow in place.
+BtEnemyRise:
+ .ai16
+ ldx bt_cur
+ jsr BtSharesLines
+ bcc @glow
+ lda.l BT_POSE1,x
+ bne @glow
+ lda #$FFFF
+ sta.l BT_TLDYN
+ lda #0
+ jsr BtEnemyCells
+ jsr BtFrame
+ ldx bt_cur
+ jsr BtWarmTell
+ lda #6
+ jsr BtWait
+ ldx bt_cur
+ lda #0
+ sta.l BT_TLDYN
+ jsr BtEnemyCells
+ rts
+@glow:
+ jsr BtWarmTell
+ rts
 
 ; A = the most tiles enemy X may step right before its picture's right edge comes within 20 px of the front
 ; hero's centre (1-6). Keeps X.
@@ -1576,6 +1654,13 @@ BtFxWait:
  .ai16
 -
  jsr BtFrame
+ lda.l BT_FXIMP
+ cmp #1
+ bne +
+ inc a
+ sta.l BT_FXIMP
+ jsr BtResolveAll
++
  lda fx_on
  bne -
  rts

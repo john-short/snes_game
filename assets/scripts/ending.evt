@@ -276,12 +276,15 @@ script e8_morning
   nudge player -3
   wait 2
   nudge player -3
+  # r31: straight behind her he still read as one sprite over the other (2/3): half a tile to her side
+  nudgex 11 6
   text "Osk crosses the lamp room in two strides and picks Mira up off her feet, and holds on, and doesn't say anything at all for a while, very loudly."
   text "Osk[sad]: ...You promised. Upstairs. And you kept it."
   text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
   nudge player 6
   pose player none
   pose 11 none
+  nudgex 11 -6
   move 11 left down face_right
   music fade
   wait 30

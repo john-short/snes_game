@@ -375,13 +375,21 @@ BtDrawMember:
  beq +
  dec b_hit,x
  lsr a                   ; sprite review r8 P1-2 (a 2 px shake read as no reaction): knocked back and down,
- lsr a                   ; easing home over the 16-frame hit: 5 px back (r9: 6 px pushed Osk over Tamsin;
- inc a                   ; FX review r15 P1-3b: 3 read small) and 3 px down (b_hit / 4 + 1 and / 4)
- cmp #5
- bcc ++
- lda #5
+ cmp #7                  ; easing home over the 16-frame hit: up to 7 px back (r9: 6 px pushed Osk over Tamsin
+ bcc ++                  ; with the old 5-frame ease; FX review r19 P1-1: 5 still read as no flinch) with a
+ lda #7                  ; 2 px judder over its first 4 frames, and 3 px down (b_hit / 2 and / 4)
 ++
  sta t5
+ lda b_hit,x
+ cmp #12
+ bcc ++
+ and #1
+ beq ++
+ lda t5
+ sec
+ sbc #3
+ sta t5
+++
  lda b_hit,x
  lsr a
  lsr a
@@ -706,6 +714,7 @@ BtShowNumberOn:
  bne +
  cpx #SLOT_ENEMY*2
  bcs +
+ jsl FxQuietSmallL
  lda.l MissRowY,x         ; just over each head (FX review r18 P1-2: rows 60-100 put four MISS labels up in the
  clc                      ; sky with the Zs and notes): the heads alternate high/low along the line (Mira,
  adc b_y,x                ; Pell, Osk, Tamsin), and Pell and Tamsin's go 6 px lower so 32-px labels clear
@@ -786,10 +795,10 @@ BtShowNumberOn:
  lda #240
  cpx #100
  bcc ++
- lda #236
+ lda #232                 ; (236 left 3 digits touching the edge on Tamsin, FX review r19 P2-1)
  cpx #1000
  bcc ++
- lda #232
+ lda #228
 ++
  cmp t0
  bcs +
@@ -832,9 +841,14 @@ BtShowNumberOn:
  lda pop_t,y
  cmp #POP_FRAMES - 4
  bcc +
- lda t2
+ lda bt_dmg               ; a MISS waits 9 (FX review r20 P1-2: four MISS at once made a 2x2 block over the
+ cmp #$FFFF               ; heads; they ripple along the party now, each older one leaving as the next comes;
+ lda #5                   ; 14 apart lost a blind A/B 0/3 as slow)
+ bcc ++
+ lda #9
+++
  clc
- adc #5
+ adc t2
  sta t2
 +
  iny
@@ -890,6 +904,36 @@ BtDrawPopups:
  bcc +
  jmp @next
 +
+ pha                      ; a MISS 22+ frames old leaves once a newer MISS is up (the ripple, FX review r20)
+ lda pop_val,x
+ cmp #$FFFF
+ bne @keep
+ lda 1,s
+ cmp #POP_FRAMES - 16
+ bcs @keep
+ phy
+ ldy #0
+-
+ lda pop_val,y
+ cmp #$FFFF
+ bne +
+ lda pop_t,y
+ cmp 3,s
+ bcc +                    ; older (or this one)
+ beq +
+ cmp #POP_FRAMES + 1
+ bcs +                    ; not up yet
+ ply
+ pla
+ jmp @next
++
+ iny
+ iny
+ cpy #16
+ bne -
+ ply
+@keep:
+ pla
  ; bounce: offset from a table for the first 16 frames
  eor #$FFFF
  sec
@@ -1326,6 +1370,28 @@ BtWarmEnemyPal:
  sta t2                  ; the tell's step k (1-3)
  jsr BtEnemyPalPtr
  sty t6
+ ldy #2                  ; a mostly light, cool picture (8+ of its 15 colours with blue >= 16) glints cool all over:
+ lda #0                  ; its darker stripes going gold beside a cyan body read as two palettes (sprite review r13)
+ pha
+-
+ lda [ptr0],y
+ and #$4000              ; blue >= 16: a light, cool colour
+ beq ++
+ lda 1,s
+ inc a
+ sta 1,s
+++
+ iny
+ iny
+ cpy #32
+ bne -
+ lda 1,s
+ cmp #8
+ lda #0
+ bcc +
+ dec a
++
+ sta 1,s                 ; $FFFF: cool
  ldy #2
 @col:
  lda [ptr0],y
@@ -1354,6 +1420,8 @@ BtWarmEnemyPal:
  lda t7                  ; near-black (outlines): kept
  bra @put
 +
+ lda 1,s
+ bne @cool
  lda t4
  ora t5
  ora t3
@@ -1388,9 +1456,7 @@ BtWarmEnemyPal:
  bne -
  bra @pack
 @bright:
- ; a light colour: lifted toward white by k/8 of its distance (blue k/16), red +k more: a faint warm glow (sprite
- ; review r12 P1-3: the gold lean of r18 turned the pale Frost Hares lime, a flat cast 3/3; 3k/16 read as a yellow
- ; cut-out). The hop before it carries the tell.
+ ; a light colour on a warm picture: lifted toward white by k/8 (blue k/16), red +k (the r18 gold lean went lime)
  lda t4
  jsr @lift
  lsr a
@@ -1408,6 +1474,28 @@ BtWarmEnemyPal:
  jsr @lift
  lsr a
  lsr a
+ clc
+ adc t3
+ sta t3
+ bra @pack
+@cool:
+ ; a cool picture: a cool glint, blue lifted toward white by k/4 of its distance, green k/8, red k/16 (sprite review
+ ; r13 P1-4: the warm lift read as a flat cream/salmon fill on the Frost Hares, a palette bug)
+ lda t4
+ jsr @lift
+ lsr a
+ lsr a
+ clc
+ adc t4
+ sta t4
+ lda t5
+ jsr @lift
+ lsr a
+ clc
+ adc t5
+ sta t5
+ lda t3
+ jsr @lift
  clc
  adc t3
  sta t3
@@ -1473,6 +1561,7 @@ BtWarmEnemyPal:
  lda #1
  sta pal_dirty
  A16
+ pla                     ; (the cool flag)
  plx
  rts
 
