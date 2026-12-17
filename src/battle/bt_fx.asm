@@ -2458,8 +2458,54 @@ FxQuake:
  sta bg1_vofs
  lda fx_vb2
  sta bg2_vofs
+ lda #0
+ jsl BdQuakeShift
  rts
 +
+ lda bd_on
+ beq @m7
+ ; backdrop fights: the whole scene drops d lines every other 2 frames (d = the amplitude rounded to 4, at
+ ; least 4; halved for the last 8 frames) and BdQuakeShift moves the sky gradient and parallax tables with BG2,
+ ; so the backdrop shakes again without tearing from its sky (FX review r21 P1-2; r19 made it BG1-only)
+ stz s_x
+ lda fx_qt
+ beq @dset
+ dec fx_qt
+ lda fx_qt
+ and #$0002
+ beq @dset
+ lda fx_qa
+ and #$003F
+ ldx fx_qt
+ cpx #8
+ bcs +
+ lsr a
++
+ clc
+ adc #2
+ and #$007C
+ bne +
+ lda #4
++
+ cmp #16
+ bcc +
+ lda #16
++
+ sta s_x
+@dset:
+ lda s_x
+ pha
+ jsl BdQuakeShift
+ pla
+ eor #$FFFF
+ inc a
+ sta s_x
+ lda fx_vb2
+ clc
+ adc s_x
+ sta bg2_vofs
+ bra @bg1
+@m7:
  stz s_x
  lda fx_qt
  beq @nq
@@ -2481,12 +2527,13 @@ FxQuake:
  sta s_x
 @nq:
  lda fx_vb2
- bit fx_qa - 1            ; (bit 6 of fx_qa's low byte -> V): a BG1-only quake leaves the backdrop still: the
- bvs +                    ; sky gradient (ch2, per line) can't move with BG2, and a 3 px shake every turn tore the
- clc                      ; aurora from it (FX review r19 fix A/B)
+ bit fx_qa - 1            ; (bit 6 of fx_qa's low byte -> V): BG1 only
+ bvs +
+ clc
  adc s_x
 +
  sta bg2_vofs
+@bg1:
  lda fx_qt
  bne +
  stz fx_qa
