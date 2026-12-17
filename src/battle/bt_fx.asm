@@ -1098,7 +1098,7 @@ FxOps:
  .dw FxOpEnd, FxOpWait, FxOpSfx, FxOpPose, FxOpTint, FxOpUntint, FxOpSpawn, FxOpWin
  .dw FxOpWinOff, FxOpQuake, FxOpMosaic, FxOpWave, FxOpHitFlash, FxOpCycle, FxOpFlash, FxOpSub
  .dw FxOpBlend, FxOpPalTint, FxOpShred, FxOpErase, FxOpRect, FxOpFlashSlot, FxOpSink, FxOpShake
- .dw FxOpM7Jolt, FxOpSubscr
+ .dw FxOpM7Jolt, FxOpSubscr, FxOpPalSet
 
 FxOpEnd:
  .ai16
@@ -1270,6 +1270,38 @@ FxOpSubscr:
  A8
  sta ts_shadow
  A16
+ rts
+
+; palset r, g, b, amount (0-32): fx_slot's palette = its colours lerped that far toward the colour, now
+; (both halves in one frame). Stops a running paltint. battle_fx.py writes a series of these for a fade on
+; any path (Orla's release, Ch8 art r36: gild her, then fade the gilded colours to black under the blend).
+FxOpPalSet:
+ .ai16
+ stz fx_pn
+ jsr FxArgB
+ sta s_x
+ jsr FxArgB
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ ora s_x
+ sta s_x
+ jsr FxArgB
+ xba
+ asl a
+ asl a
+ ora s_x
+ sta t6
+ jsr FxArgB
+ sta t5
+ lda #2
+ sta fx_s+26
+ lda #32
+ sta fx_s+28
+ ldx fx_slot
+ jsl BtLerpEnemyPalL
  rts
 
 FxOpM7Jolt:

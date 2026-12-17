@@ -1177,7 +1177,7 @@ BtEnemyLunge:
  beq @tiles              ; then strike, held until BtEnemyBack; without poses it steps out of its cells
  lda #1
  jsr BtEnemyPose
- lda #8
+ lda #16                 ; (sprite review r11 P2-5: an 8-frame wind-up didn't read before the throw)
  jsr BtWait
  ldx bt_cur
  lda #2

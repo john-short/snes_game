@@ -327,6 +327,8 @@ script r6_hoarfrost
   text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
   text "It wears a keeper's shape, long coat and hood, but the coat is frost, the hands are ice, and where the face should be is a cold blue glow. Something drinking."
   # sprite review r8 P1-3: it stays seated (turning stood it up on the chair and hid it) until it rises
+  # sprite review r11 (4th round): the head turns, still seated (hoarfrost_field.sit_turn)
+  pose 10 lookup
   text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
   text "Mira[angry]: You're what took her. You're what was in the lamp."
   pose 10 none

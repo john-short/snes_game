@@ -519,15 +519,16 @@ SUNG_CODES = {'o': 3, 'd': 4, 'h': 5, 'H': 6, 'S': 9, 's': 10, 'k': 1, 'w': 13, 
 
 
 def _sung_head_rows(pose):
-    """The map for a singing pose: 0 at rest, 1 the head lifted a pixel with the mouth wider (a held note),
-    2 leaning a pixel back with the eyes closed (BtActSing alternates 1 and 2 while she sings)."""
+    """The map for a singing pose: 0 at rest, 1 a held note (the mouth open wider), 2 eyes closed on the line
+    (BtActSing alternates 1 and 2 while she sings). Ch8 art r36 (3/3: lifting and shifting the head read as
+    glitchy swaps, a profile turn, a glance, a wink): the head stays put, only the mouth and eyes change."""
     rows = [r for r in SUNG_HEAD]
     if pose == 1:
-        rows = rows[1:] + [rows[-1]]
-        rows = [r.replace('sssmmmmsss', 'ssmmmmmmss') if 'mmmm' in r else r.replace('sssmmssss', 'sssmmmmss') for r in rows]
+        rows = [r.replace('sssmmmmsss', 'ssmmmmmmss') if 'mmmm' in r else r.replace('sssmmssss', 'ssmmmmsss') for r in rows]
     elif pose == 2:
-        rows = [(r[1:] + ' ') for r in rows]
-        rows = [r.replace('kw', 'ss').replace('kk', 'kk') for r in rows]
+        rows = [r.replace('kw', 'ss') for r in rows]                 # the lids down: the lower lash row stays
+        rows = [r.replace('mmmm', 'smms') if 'mmmm' in r else r.replace('mm', 'ss') if 'Ssss' in r and 'mm' in r else r
+                for r in rows]
     return rows
 
 
@@ -700,6 +701,9 @@ def _warden_arm(kind, pose=0):
         end = min(X - _ARM_MID + 62, _ARM_MID + 62 - X)
         if end < 6:
             half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))
+        pe = min(x, _ARM_W - 1 - x)          # Ch8 art r36 (2/3: once the others fell, a lone arm's stretch of the
+        if pe < 7:                           # mantle was a hard dark box): each stretch is a plate whose ends
+            half *= 0.45 + 0.55 * math.sqrt(1 - ((7 - pe) / 7.0) ** 2)   # taper, so a lone one ends softly
         top, bot = int(round(yc - half)), min(_ARM_H - 1, int(round(yc + half)))
         for y in range(top, bot + 1):
             t = (y - top) / max(1, bot - top)
@@ -745,16 +749,32 @@ def _warden_arm(kind, pose=0):
         # against its spin for the wind-up, then forward)
         # Ch8 art r26 (the gold wheel sank into the gold gears behind it): copper teeth, a dark iron rim and
         # bright brass spokes, so its value stands apart from the room's brass
-        for k in range(14):
-            a_ = 0.1 + turn + k * 2 * math.pi / 14
-            p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, [6, 7, 8])
-        p.blob(cx, cy, R, R, [1, 2, 3, 4])
-        p.blob(cx, cy, R - 3.2, R - 3.2, [1, 1])
-        for k in range(6):
-            a_ = 0.3 + turn + k * math.pi / 3
-            for w_ in (-0.06, 0.06):
-                p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 14)
-        p.blob(cx, cy, 3.4, 3.4, [10, 11]); p.set(cx, cy, 12)
+        if pose == 2:
+            # sprite review r11 P2-5 (3/3: the cog "just spawns" and the wheel stays on the arm while it flies):
+            # on the throw the wheel has left the arm, only the bare axle and its red core are left
+            ax_, ay_ = sx + 3, yb - 52 + lift
+            p.blob(ax_, ay_, 3.0, 3.0, BR, rim=2)                   # the empty hub on the rod's end
+            p.blob(ax_, ay_, 1.5, 1.5, [10, 11]); p.set(ax_, ay_, 12)
+        else:
+            for k in range(14):
+                a_ = 0.1 + turn + k * 2 * math.pi / 14
+                p.blob(cx + math.cos(a_) * (R + 1.1), cy + math.sin(a_) * (R + 1.1), 1.7, 1.7, [6, 7, 8])
+            p.blob(cx, cy, R, R, [1, 2, 3, 4])
+            p.blob(cx, cy, R - 3.2, R - 3.2, [1, 1])
+            for k in range(6):
+                a_ = 0.3 + turn + k * math.pi / 3
+                for w_ in (-0.06, 0.06):
+                    p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 14)
+            p.blob(cx, cy, 3.4, 3.4, [10, 11]); p.set(cx, cy, 12)
+            if pose == 1:
+                # r11: the spin-up reads at 1x: bright arcs chasing round the rim, the spokes blurred to a disc
+                p.blob(cx, cy, R - 3.4, R - 3.4, [2, 3])
+                p.blob(cx, cy, 3.4, 3.4, [10, 11, 12])
+                for k in range(3):
+                    a0 = k * 2 * math.pi / 3
+                    for t in range(7):
+                        a_ = a0 + t * 0.12
+                        p.set(round(cx + math.cos(a_) * (R + 3.2)), round(cy + math.sin(a_) * (R + 3.2)), 14 if t > 3 else 13)
     elif kind == 'frost':                                           # Claw Arm: low, a wide open steel hand
         el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 3, yb - 28), (sx - 1, yb - 46)),
                   ((sx - 1, yb - 22), (sx + 4, yb - 32))][pose]       # r8: rears up, then rakes down and in
@@ -788,7 +808,8 @@ def _warden_arm(kind, pose=0):
         # at rest, swung back 40 degrees for the wind-up, reeled up short and out for the strike
         # r28: inside its own columns (the swing back read as reaching over the Claw): hanging, drawn up and
         # back, flung out and up
-        top = [(24.0, yb - 43), (21.5, yb - 52), (26.0, yb - 57)][pose]   # r30: less swing back (touched the Claw)
+        top = [(24.0, yb - 43), (18.5, yb - 57), (26.0, yb - 57)][pose]   # r30: less swing back (touched the Claw);
+        # r11 P2-5 (the hook didn't pull back before it threw): hauled up and back hard for the wind-up
         n = int(math.hypot(top[0] - 24.5, top[1] - jt[1] - 3))
         for k in range(n):
             x = 24.5 + (top[0] - 24.5) * k / n
