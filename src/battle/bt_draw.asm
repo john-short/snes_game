@@ -1388,24 +1388,45 @@ BtWarmEnemyPal:
  bne -
  bra @pack
 @bright:
- lda t5                  ; green + 3k, red + 2k, blue x3/4: toward a light gold (FX review r18 P2-4: red x1.5
- clc                      ; on the red crabs and the beetle read weaker than the old flat orange; contrast is in
- adc t2                   ; green, the channel a red picture lacks)
- adc t2
- adc t2
- sta t5
+ ; a light colour: lifted toward white by k/8 of its distance (blue k/16), red +k more: a faint warm glow (sprite
+ ; review r12 P1-3: the gold lean of r18 turned the pale Frost Hares lime, a flat cast 3/3; 3k/16 read as a yellow
+ ; cut-out). The hop before it carries the tell.
  lda t4
+ jsr @lift
+ lsr a
  clc
- adc t2
+ adc t4
  adc t2
  sta t4
+ lda t5
+ jsr @lift
+ lsr a
+ clc
+ adc t5
+ sta t5
  lda t3
+ jsr @lift
  lsr a
  lsr a
- eor #$FFFF
- sec
+ clc
  adc t3
  sta t3
+ bra @pack
+@lift:                    ; A = (31 - c) * k / 4 (k = t2, 1-3)
+ eor #$FFFF
+ sec
+ adc #31
+ sta t0
+ ldx t2
+ lda #0
+-
+ clc
+ adc t0
+ dex
+ bne -
+ lsr a
+ lsr a
+ rts
 @pack:
  lda t4
  cmp #32
@@ -1945,6 +1966,31 @@ BtKillEnemy:
 ; status window (rows 19-26, cols 8-30) and command box (cols 1-7): inside the
 ; TV-safe area (no frame on row 27 or col 31)
 ; ---------------------------------------------------------------------------
+; The status window's frame only (BtInit, screen off): BtDrawStatus fills it once the picture is up.
+BtStatusShell:
+ .ai16
+ phx
+ phy
+ lda #VRAM_BG3_TILES + (VWF_TILE0 + BTH_TILE) * 8   ; the header and row canvases' tiles blank (screen off): they
+ ldx #(BTS_TILE + BTS_W * BTS_H - BTH_TILE) * 16     ; are mapped a frame before their first upload lands
+ jsr BtVramFillFF                                    ; ($FF = the canvas blank, as VwfClear fills it)
+ lda #8
+ sta t0
+ lda #BTS_WROW
+ sta t1
+ lda #23
+ sta t2
+ lda #8
+ sta t3
+ jsl DrawWindow
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ ply
+ plx
+ rts
+
 BtDrawStatus:
  .ai16
  phx

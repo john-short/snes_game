@@ -1213,16 +1213,28 @@ BtEnemyLunge:
  ldx bt_cur
  lda #2                  ; ... and the drawn thrust
  jsr BtEnemyPose
- ldy #5
+ jsr BtReachX            ; sprite review r12 P1-2: as far as the front hero allows (the streak goes on to the
+ sta t7                  ; target)
 -
- lda b_offx,x
+ ldx bt_cur
+ lda t7
+ sec
+ sbc b_offx,x
+ bmi +
+ cmp #12
+ bcc +
+ lda #12                 ; 12 px a frame
++
  clc
- adc #6
+ adc b_offx,x
  sta b_offx,x
  jsr BtFrame
- dey
- bne -
+ ldx bt_cur
+ lda b_offx,x
+ cmp t7
+ bmi -
  rts
+
 @minor:
  ldy #4
 -
@@ -1242,6 +1254,50 @@ BtEnemyLunge:
  bne -
  rts
 
+; A = the b_offx at which bt_cur's picture comes within 20 px of the front hero's centre, within 22-100 (22:
+; the old fixed thrust). Sprite review r12 P1-2 asked for the thrust to reach the real target, but a blade that went
+; through Mira to reach Osk lost a blind A/B 0/3: the thrust stops at the front and the streak (thrustshot, from the
+; blade now: FxCentre adds b_offx) carries on to the target. Keeps X = bt_cur.
+BtReachX:
+ .ai16
+ ldx bt_cur
+ lda #$7FFF
+ sta t0
+ ldy #0
+-
+ lda b_flags,y
+ beq +
+ lda b_x,y
+ cmp t0
+ bcs +
+ sta t0
++
+ iny
+ iny
+ cpy #SLOT_ENEMY*2
+ bne -
+ lda b_w,x
+ asl a
+ asl a
+ clc
+ adc b_x,x
+ adc #20
+ sta t6
+ lda t0
+ sec
+ sbc t6
+ bmi @fixed
+ cmp #22
+ bcc @fixed
+ cmp #101
+ bcc +
+ lda #100
++
+ rts
+@fixed:
+ lda #22
+ rts
+
 ; Battle FX review r13 P1-1 (PR 244's two white blinks read as the attacker being hit, 3/3, and the lunge won a
 ; blind A/B 9/9): an enemy sharing its rows with a neighbour can't scroll, so it steps out of its own BG1 cells
 ; instead: back one tile (6 f), then three tiles at the party (r14), held until BtEnemyBack. Its cells
@@ -1249,7 +1305,10 @@ BtEnemyLunge:
 BtEnemyTileLunge:
  .ai16
  ldx bt_cur
- lda #$FFFF
+ jsr BtTileCap            ; (the step may not reach into the front hero: the 6-tile step put a Frost Hare on Mira)
+ pha
+ lda #$FFFF               ; sprite review r12 P1-3 (a flat tint in place, no hop, 3/3): it hops, back a tile and
+ sta.l BT_TLDYN           ; up a row, while it glows
  jsr BtEnemyCells
  jsr BtFrame              ; its rows go up alone: with the tell's first palette in the same vblank the NMI ran
  ldx bt_cur               ; past it, a 6-line black strip at the top (FX review r16-r18 P2)
@@ -1263,12 +1322,17 @@ BtEnemyTileLunge:
  lda.l @reach,x
  cmp #1
  beq +                    ; the last choice: 1 tile, no row change
+ cmp 1,s
+ beq @ok
+ bcs @skip                ; past the cap
+@ok:
  phy
  ldx bt_cur
  jsr BtEnemyFits
  ply
  cmp #0
  beq ++
+@skip:
  iny
  iny
  iny
@@ -1278,8 +1342,9 @@ BtEnemyTileLunge:
  tyx
  lda.l @reach,x
 +
+ ply                      ; (the cap off the stack)
  ldx bt_cur
- pha                      ; reach (1-3)
+ pha                      ; reach (1-6)
  lda #0                   ; FX review r14 P1-2a (16 px read small on back-row foes): out a tile a frame, the
 @step:                    ; one before the last held two (an ease into the strike)
  pha                      ; tile (reach now at 3,s)
@@ -1301,7 +1366,55 @@ BtEnemyTileLunge:
  ldx bt_cur
  rts
 @reach:                   ; (tiles right, rows down) in order of preference; (1, 0) always ends the list
- .dw 6, 0, 5, 0, 4, 0, 3, 0, 5, 2, 4, 2, 5, 3, 4, 3, 2, 0, 3, 1, 2, 1, 3, 2, 2, 2, 3, 3, 2, 3, 1, 0   ; (r18: reach the party; a foe behind a neighbour steps out under it)
+ ; (r18: reach the party; sprite r12: a foe behind a neighbour stepped 1 tile: it goes over (up) or under it)
+ .dw 6, 0, 5, 0, 4, 0, 3, 0, 5, $FFFE, 4, $FFFE, 5, $FFFD, 4, $FFFD, 5, 2, 4, 2, 5, 3, 4, 3
+ .dw 3, $FFFE, 3, 2, 3, $FFFD, 3, 3, 2, 0, 3, 1, 2, 1, 2, 2, 2, 3, 1, 0
+
+; A = the most tiles enemy X may step right before its picture's right edge comes within 20 px of the front
+; hero's centre (1-6). Keeps X.
+BtTileCap:
+ .ai16
+ phy
+ lda #$7FFF
+ sta t0
+ ldy #0
+-
+ lda b_flags,y
+ beq +                    ; (a fallen hero still lies there)
+ lda b_x,y
+ cmp t0
+ bcs +
+ sta t0
++
+ iny
+ iny
+ cpy #SLOT_ENEMY*2
+ bne -
+ lda b_w,x
+ asl a
+ asl a
+ clc
+ adc b_x,x
+ adc #20
+ sta t1
+ lda t0
+ sec
+ sbc t1
+ bmi @one
+ lsr a
+ lsr a
+ lsr a
+ beq @one
+ cmp #7
+ bcc +
+ lda #6
++
+ ply
+ rts
+@one:
+ lda #1
+ ply
+ rts
 
 ; ... and home again, a tile a frame (r18: 6 tiles at 2 frames each dragged the turn).
 BtEnemyTileBack:
@@ -1415,8 +1528,15 @@ BtEnemyBack:
  lda b_offx,x
  cmp #11
  bmi +
+ lsr a                    ; a quarter of the way a frame, 3 px at least (a reach of up to 100 px, r12: 3 px a
+ lsr a                    ; frame took 30 frames home)
+ cmp #3
+ bcs ++
+ lda #3
+++
+ eor #$FFFF
  sec
- sbc #3
+ adc b_offx,x
  sta b_offx,x
  jsr BtFrame
  ldx bt_cur

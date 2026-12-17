@@ -46,7 +46,9 @@ StartBattle:
  sta pal_dirty
  ; quick fade in (15 frames, a brightness step every frame: the shared FadeIn takes 32 at 30 fps, which read
  ; as a long black gap after the entry wipe, FX review r3; 8 frames of 2 steps read abrupt, Ch8 art r32 2/3)
- lda #1
+ ; Ch8 art r38 (~16 black frames after the boss tear, 3/3, 6th round): from brightness 4 (1-3 read as black),
+ ; and the song's upload waits until the picture is up
+ lda #4
 -
  sta inidisp_shadow
  pha
@@ -58,6 +60,10 @@ StartBattle:
  lda #$0F
  sta inidisp_shadow
  A16
+ jsr BtStatusReset       ; the status canvas starts blank: draw every row
+ jsr BtDrawStatus
+ lda.l BT_SONG
+ jsl SpcPlaySong
  jsr BtLoop
  lda spc_song            ; the fanfare fades with the picture, not over 16 more black frames after it
  beq +                   ; (BattleExitToField; FX review r11 P1-4: ~48 f of black to the field)
@@ -427,8 +433,8 @@ BtInit:
  jsl Bg3Clear
  lda #$FFFF
  sta bt_active
- jsr BtStatusReset       ; the status canvas starts blank: draw every row
- jsr BtDrawStatus
+ jsr BtStatusShell       ; the empty status window; its rows are drawn after the fade-in (Ch8 art r38: 5 black
+                         ; frames of VWF text before the picture came up)
  jsr BtHideCommandBox    ; the empty command window from the start (no hole beside the status)
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr EmOn                ; enemy motion (not in Mode 7)
@@ -472,7 +478,7 @@ BtInit:
 +
  lda #SONG_BATTLE
 ++
- jsl SpcPlaySong
+ sta.l BT_SONG           ; started after the fade-in (StartBattle): the upload took 3 black frames (Ch8 art r38)
  rts
 
 ; Carry set for a random fight the party clearly outlevels: average party level >= average foe level + EASY_LV,
@@ -546,6 +552,29 @@ BtEasyFight:
  rts
 
 ; Clear X bytes of VRAM at word address A (screen off), using a fixed-source DMA.
+; BtVramFillFF: same, but fills with $FF (the VWF canvas's blank: window colour 3).
+BtVramFillFF:
+ .ai16
+ sta VMADDL
+ stx DAS0L
+ A8
+ lda #$80
+ sta VMAIN
+ lda #$09
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ A16
+ lda #VwfFillFF & $FFFF
+ sta A1T0L
+ A8
+ lda #^VwfFillFF
+ sta A1B0
+ lda #$01
+ sta MDMAEN
+ A16
+ rts
+
 BtVramClear:
  .ai16
  sta VMADDL
@@ -1191,6 +1220,16 @@ BtEnemyPose:
  ply
  rts
 
+; The first map row a step of enemy X can touch: ty - 3 (0 at the top). Keeps X.
+BtStepRow0:
+ lda b_ty,x
+ sec
+ sbc #3
+ bpl +
+ lda #0
++
+ rts
+
 ; Enemy X's picture drawn A tiles (signed) right of its place (BtEnemyTileLunge, battle FX review r13): its
 ; cells leave the map (by its palette bits), every other present enemy is redrawn at home, then X's idle picture
 ; at the offset, in front; the map goes up in the next vblank. BT_TLDT = A. Keeps X.
@@ -1220,8 +1259,8 @@ BtEnemyCells:
  sta b_y,x
  lda.l BT_TLDYN
  sta.l BT_TLDY
- ; X's rows: clear its cells across the whole row width (h rows + the 2 it may have stepped down)
- lda b_ty,x
+ ; X's rows: clear its cells across the whole row width (its h rows and the 3 above and below a step may reach)
+ jsr BtStepRow0
  asl a
  asl a
  asl a
@@ -1231,13 +1270,13 @@ BtEnemyCells:
  tay                     ; shadow offset of the first row
  lda b_h,x
  clc
- adc #4
+ adc #7
  asl a
  asl a
  asl a
  asl a
  asl a
- sta t0                  ; cells to look at ((h + 4) rows of 32: a step reaches 3 rows down)
+ sta t0                  ; cells to look at ((h + 7) rows of 32: a step reaches 3 rows up or down)
  txa
  lsr a
  sec
@@ -1295,13 +1334,13 @@ BtEnemyCells:
  ; uploads ran the NMI past vblank, a 1-3 line black bar at the top on step frames (FX review r14 P2-3)
  plx
  phx
- lda b_ty,x
+ jsr BtStepRow0
  asl a
  asl a
  asl a
  asl a
  asl a
- pha                      ; ty * 32 (words)
+ pha                      ; first row * 32 (words)
  clc
  adc #VRAM_BG1_MAP
  sta dmaq_arg_vaddr
@@ -1316,13 +1355,13 @@ BtEnemyCells:
  A16
  lda b_h,x
  clc
- adc #4                   ; (h + 4 rows: a step down reaches 3 below)
+ adc #7                   ; (h + 7 rows: a step reaches 3 above or below)
  asl a
  asl a
  asl a
  asl a
  asl a
- asl a                    ; (h + 2) * 64 bytes
+ asl a                    ; (h + 7) * 64 bytes
  sta dmaq_arg_len
  jsl DmaQueueVram
  plx
