@@ -41,7 +41,7 @@ _UNUSED = {
 GROUP = {
     'inn': 'quiet', 'veilinn': 'quiet', 'sorrow': 'quiet', 'solenne': 'quiet', 'mystery': 'quiet',
     'title': 'title',
-    'battle': 'battle',
+    'battle': 'battle', 'skirmish': 'battle',
     'boss': 'boss', 'proctor': 'boss', 'engine': 'boss', 'bellwraith': 'boss', 'frigate': 'boss',
     'tower_boss': 'boss', 'argus': 'boss', 'hoarfrost': 'boss',
     'flood': 'scene', 'keeper': 'scene', 'corvane': 'scene', 'siege': 'scene', 'tamsin': 'scene',

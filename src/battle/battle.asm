@@ -166,6 +166,12 @@ BtInit:
  stz m7_on
  lda #0                  ; no pre-rolled misses (FX RAM is not cleared below)
  sta.l BT_MISSM
+ ldx #BTM_END - BTM_CMD - 2  ; each member's command memory starts empty (bt_menu.asm BTM_*)
+-
+ sta.l BTM_CMD,x
+ dex
+ dex
+ bpl -
  ; clear battle RAM (keeping the formation number)
  lda bt_form
  pha
@@ -298,6 +304,11 @@ BtInit:
  lda #SONG_BOSS
  bra ++
 +
+ jsr BtEasyFight          ; the party far over the foes: the light Skirmish theme says so (playtest p04)
+ bcc +
+ lda #SONG_SKIRMISH
+ bra ++
++
  lda #F_CH5_END          ; from Chapter 6 on, the late random-battle theme (audio r4 P2-5)
  jsl TestFlag
  beq +
@@ -307,6 +318,76 @@ BtInit:
  lda #SONG_BATTLE
 ++
  jsl SpcPlaySong
+ rts
+
+; Carry set for a random fight the party clearly outlevels: average party level >= average foe level + EASY_LV,
+; not a story fight (Run refused). Foe levels are in b_luck (BtSetupEnemy).
+EASY_LV = 6
+BtEasyFight:
+ .ai16
+ lda bt_bflags
+ and #BFL_NOFLEE
+ bne @no
+ stz t0                   ; foe level sum, count
+ stz t1
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_PRESENT
+ beq +
+ lda b_luck,x
+ clc
+ adc t0
+ sta t0
+ inc t1
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ lda t1
+ beq @no
+ jsl Div16                ; t0 = average foe level
+ lda t0
+ clc
+ adc #EASY_LV
+ sta t4
+ stz t2                   ; party level sum, count
+ stz t3
+ ldx #0
+-
+ lda b_flags,x
+ and #BF_PRESENT
+ beq +
+ phx
+ lda b_id,x
+ jsl CharOffset
+ lda chars+CHR_LEVEL,x
+ and #$00FF
+ plx
+ clc
+ adc t2
+ sta t2
+ inc t3
++
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ lda t3
+ beq @no
+ lda t2
+ sta t0
+ lda t3
+ sta t1
+ jsl Div16
+ lda t0
+ cmp t4
+ bcc @no
+ sec
+ rts
+@no:
+ clc
  rts
 
 ; Clear X bytes of VRAM at word address A (screen off), using a fixed-source DMA.
@@ -2198,8 +2279,7 @@ BtVicPanel:
  ldx #0
  jsl SpcSfx
 +
- lda #150                 ; the blinking down arrow, as on the level-up cards (FX review r11 P2-2: the panel held
- jsr VpPromptWait         ; ~3 s with no prompt)
+ jsr VpPromptWait         ; the blinking down arrow, as on the level-up cards (FX review r11 P2-2); waits for A/B
  ; a page for each member who levelled
  ldx #0
 @lv:
@@ -2913,23 +2993,18 @@ VpLevelPage:
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
- lda #120                 ; 2 s, or A/B (held 180 f with nothing to say so: FX review r10 P2-2)
- jsr VpPromptWait
+ jsr VpPromptWait         ; until A/B (playtest p04 #4)
  rts
 
-; BtWaitOrButton with a blinking down arrow in the panel's bottom-right cell (col 29, row 8: canvas tile 195,
+; Wait for A/B with a blinking down arrow in the panel's bottom-right cell (col 29, row 8: canvas tile 195,
 ; right of any card text), put back to its canvas tile at the end.
 VP_PROMPT_TILE = VWF_TILE0 + 6*28 + 27
 VpPromptWait:
  .ai16
- phx
- jsr BtSpeedScale
- tax
+ phx                      ; it waits for a press (playtest p04 #4: the panel closed by itself when the jingle
+ ldx #12                  ; ended, before he had read it); presses in the first 12 frames are ignored, so a tap
 -
- jsr BtFrame
- lda pad_pressed
- and #PAD_A | PAD_B
- bne +
+ jsr BtFrame              ; that skipped the count doesn't close the page as well
  lda bt_frame
  and #$000F
  bne ++
@@ -2937,9 +3012,14 @@ VpPromptWait:
  and #$0010
  jsr VpPromptCell
 ++
+ txa
+ beq +
  dex
- bne -
+ bra -
 +
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ beq -
  lda #0
  jsr VpPromptCell
  plx

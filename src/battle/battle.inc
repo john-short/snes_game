@@ -134,6 +134,14 @@ POSE_FOLLOW = 12                     ; follow-through after the hit
 POSE_VICTORY2 = 13                   ; victory pump (BtMemberPose alternates it with POSE_VICTORY)
 PAL_HURT = 5                         ; sprite palette 5: grey digits for resisted hits (was the red hurt palette)
 PAL_DIGIT_GREY = PAL_HURT
+; Command memory (playtest p04 #13: picking the same move and foe every turn was tedious, so he hit whoever
+; the cursor started on). Long WRAM, a word per party slot (index = member * 2), cleared by BtInit:
+BTM_CMD = $7EA648            ; command row picked last (Run is not kept)
+BTM_ART = $7EA650            ; Art id + 1 picked last (0 none)
+BTM_ITEM = $7EA658           ; item id + 1 picked last (0 none); must follow BTM_ART by 8 (BtListMemX)
+BTM_FOE = $7EA660            ; foe slot * 2 aimed at last (0 none): the cursor starts there, or on the next
+BTM_END = $7EA668            ; living foe after it (BtNextFoe0)
+
 PAL_FX = 6                           ; sprite palette for green digits / effects
 
 .virtual $1800

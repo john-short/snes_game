@@ -314,6 +314,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   lamp, and the catch script's own niche was in reach, so the party was caught again and again.
 
 ## Testing traps
+- Battle lists and the foe cursor open on each member's last pick (command memory, playtest p04): a bot must move
+  to an absolute row (`Play.list_to(row)` reads `bt_cursor`), never tap Down n times from the top. Ally targets
+  still start on the acting member.
+- Random fights the party outlevels by 6+ play `SONG_SKIRMISH`, not `SONG_BATTLE`: a tool that detects fights by
+  the song must include it (playkit `FIGHT`, play_ch1, fx_shots, bd_shots, test_battle_target do).
+- Holding L in battle starts the auto battle: a bot that holds L (or a recording replayed with it) skips menus.
 - The player walks 12 frames a cell (was 8) since ONBOARDING C9: a bot that counts frames per step must wait for
   `actor_move` to reach 0, not a fixed 8 frames.
 - An NPC with move `face` turns at random every 1-2 s: a sheet whose facings are different drawings animates for
@@ -1313,6 +1319,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - FxEntry must test map_flags for dark (4) and night (8), not only TMW: a `dim` dark map (wreck_flood) has no TMW
   mask, so it took the iris path, the iris took the lantern's windows and the whole deck lit up as it closed
   (John's playtest p04 note 25). Dark and night maps keep the mosaic fade with the lantern circle on.
+- A paltint run all the way to one colour flattens a picture into a silhouette (Ch8 art r34: the arm shatter's
+  30-frame lerp to pale blue). Give the lerp more frames than the effect lasts so it stops part way and keeps 2-3
+  tones. Particles from OR_TGT sit around FxCentre (Orla's chest): keep dy >= 12 and short rises off her face.
 - bd_shatter's closing 'flash' (every layer, OBJ and windows too) milked the whole screen pale (Ch8 art r33): use a
   short ADD_STAGE tint that untints over ~10 f for a cold burst instead.
 - A hit's HP rows go up a frame after its impact (BT_STDEF $7E8F98, drawn in BtFrame after WaitFrame): the status

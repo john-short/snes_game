@@ -401,6 +401,16 @@ def main():
             L.append(f'EnemyLast{i}:')
             L.append(' .db ' + ', $0A, '.join('"' + x.replace('"', "'") + '"' for x in parts) + ', 0')
 
+    # what Mira sees when she looks at a foe (X/Y/Select on the target cursor, playtest p04 #7; enemy_look.py)
+    import enemy_look
+    L.append('EnemyLook:')
+    L.append(' .dw ' + ', '.join(f'EnemyLook{i} & $FFFF' for i in range(len(EN.ENEMIES))))
+    for i, e in enumerate(EN.ENEMIES):
+        parts = enemy_look.look_line(e).split('\n')
+        assert len(parts) <= 2 and all(len(x) <= 38 for x in parts), e['name']
+        L.append(f'EnemyLook{i}:')
+        L.append(' .db ' + ', $0A, '.join('"' + x.replace('"', "'") + '"' for x in parts) + ', 0')
+
     # formations
     def song_id(name):          # SONG_* numbers from the soundbank (built before us)
         for line in open(os.path.join(ROOT, 'build', 'audio', 'audio.inc')):
