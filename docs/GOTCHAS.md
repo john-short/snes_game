@@ -1349,11 +1349,16 @@ merge, since an edit to the same line by two threads keeps both versions.
 - The Warden face's plain hit is FX_HIT_WARDEN (22: brass 'eyeshot' shards fly to the target, then hit2 + quake).
 - The backdrop unpacks under the entry wipe (BdPreStart in BtTransition, BdPreStep each wipe frame between LZR
   tokens while the V counter is below 205, BdPreUpload DMAs it in BtLoadBackdrop): black before a fight went
-  19 -> 14 frames (random), 25 -> 17 (Corvane), 26 -> 19 (Warden arms). Read the V counter with long addresses
+  19 -> 14 frames (random), 25 -> 17 (Corvane), 26 -> 19 (Warden arms) with the backdrop alone. Read the V counter with long addresses
   ($002137/$00213F/$00213D): DBR is the stream's ROM bank mid-decode. Anything that must run in the wipe's frames
   needs time left: FxTear's per-line multiply took ~190 lines a frame (no time at all for the preload), so it
-  reads FxTearSin (sin * amp / 128 per amplitude row) and ends at line ~85. Left in the black: status panel
-  glyphs ~4-5 f, song upload 1-5 f, enemy picture unpacks 1.5-4 f, 2 settle frames.
+  reads FxTearSin (sin * amp / 128 per amplitude row) and ends at line ~85. The formation's enemy pictures and
+  attack poses queue after the backdrop (BDP_E jobs into $7EDF00-$7EFFEF and the idle VWF canvas $7EB000-$7EC7FF);
+  LzrUpload serves a finished job with one DMA (BdPreHit). StartBattle zeroes BDP_ED after BtInit: field tilesets
+  go through LzrUpload too. Black now 13 f random, 16 Corvane, 17 Warden arms. Left: status panel glyphs ~4-5 f,
+  song upload 1-5 f, 2 settle frames.
+- An enemy hit flash with 2+ targets (bt_ntargets) lifts 10/32 then 6/32 toward white through BtLighten (hue and
+  shading kept): Blaze/Hailfall turned all four Warden arms 3/4 white, flat cream silhouettes (Ch8 art r36).
 - Admiral Corvane's plain thrust is FX_HIT_CORVANE (23, EnemyHitTable, arrival 8): his pose points at the front
   hero, so a cut flies from the sabre tip (thrustshot dx 38, dy -4) to whoever he strikes.
 - A physical enemy Art goes through BtCastAnim only. It used to run BtAttackAnim first, which since PR 226/236 is a

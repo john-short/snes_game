@@ -404,6 +404,11 @@ LzrUpload:
  php
  AI16
  sta t3                         ; VRAM word address of the next chunk
+ jsr BdPreHit                   ; unpacked under the entry wipe: one DMA
+ bcc +
+ plp
+ rtl
++
  phb
  lda #$7F54                     ; mvn: opcode, destination bank $7F
  sta.l LZR_STUB
@@ -555,6 +560,17 @@ BDP_V0   = BDP+24               ; V counter when this step began
 BDP_NB   = BDP+26               ; 1 = no time budget
 BDP_LIT  = BDP+28               ; literal stub: mvn dst,src ; rtl
 BDP_MAT  = BDP+32               ; match stub: mvn dst,dst ; rtl
+BDP_NJ   = BDP+36               ; enemy picture jobs queued
+BDP_J    = BDP+38               ; job being decoded
+BDP_ED   = BDP+40               ; jobs fully decoded (LzrUpload serves these from WRAM: BdPreHit)
+BDP_PA   = BDP+42               ; next free byte in region A
+BDP_PB   = BDP+44               ; ... region B
+BDP_E    = BDP+48               ; 8 jobs x 8 bytes: stream address, stream bank, WRAM address (bank $7E), bytes
+BDP_EMAX = 8
+BDP_RA   = $DF00                ; region A $7EDF00-$7EFFEF, after the map
+BDP_RAE  = $FFF0
+BDP_RB   = $B000                ; region B: the VWF canvas $7EB000-$7EC7FF (idle until BtDrawStatus, after the enemies)
+BDP_RBE  = $C800
 BDP_C1   = $7EC800              ; tile chunk 1 (backdrops are <= 20448 bytes: <= 4080 here)
 BDP_MAP  = $7ED800              ; map (1792 bytes)
 BDP_VMAX = 205                  ; stop before this line (vblank at 225; one token is ~10 lines at most)
@@ -593,8 +609,183 @@ BdPreStart:
  lda battle_bg
  inc a
  sta.l BDP_BG
+ ; then the formation's enemy pictures (and their attack poses), as far as WRAM allows
+ lda #0
+ sta.l BDP_NJ
+ sta.l BDP_J
+ sta.l BDP_ED
+ lda #BDP_RA
+ sta.l BDP_PA
+ lda #BDP_RB
+ sta.l BDP_PB
+ lda bt_form
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t2                         ; record offset
+ tax
+ lda.l FormationTable,x
+ and #$00FF
+ sta t1                         ; enemies left
+@en:
+ lda t1
+ bne +
  plp
  rtl
++
+ ldx t2
+ lda.l FormationTable+4,x       ; enemy id
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l EnemyTable+EN_GFX,x
+ and #$00FF
+ pha
+ jsr BdPreAddGfx
+ pla
+ asl a
+ tax
+ lda.l EnemyPoseTable,x         ; wind id (lo), thrust id (hi) (BtPlacePoses)
+ pha
+ and #$00FF
+ beq +
+ jsr BdPreAddGfx
+ lda 1,s
+ xba
+ and #$00FF
+ jsr BdPreAddGfx
++
+ pla
+ lda t2
+ clc
+ adc #3
+ sta t2
+ dec t1
+ bra @en
+
+; A = enemy picture id: queue its LZR tiles for the preload unless queued, the table is full or WRAM is.
+; Keeps t1, t2.
+BdPreAddGfx:
+ .ai16
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l EnemyGfxTable,x
+ sta t4
+ lda.l EnemyGfxTable+2,x
+ and #$00FF
+ sta t5
+ lda.l EnemyGfxTable+3,x
+ sta t6                         ; bytes
+ lda.l BDP_NJ
+ cmp #BDP_EMAX
+ bcs @no
+ asl a
+ asl a
+ asl a
+ sta t7                         ; new entry's offset
+ ldx #0
+-
+ cpx t7
+ bcs @new
+ lda.l BDP_E,x
+ cmp t4
+ bne +
+ lda.l BDP_E+2,x
+ cmp t5
+ beq @no                        ; already queued
++
+ txa
+ clc
+ adc #8
+ tax
+ bra -
+@new:
+ lda.l BDP_PA
+ clc
+ adc t6
+ bcs @tryb
+ cmp #BDP_RAE
+ bcs @tryb
+ lda.l BDP_PA
+ sta t3
+ clc
+ adc t6
+ sta.l BDP_PA
+ bra @put
+@tryb:
+ lda.l BDP_PB
+ clc
+ adc t6
+ bcs @no
+ cmp #BDP_RBE + 1
+ bcs @no
+ lda.l BDP_PB
+ sta t3
+ clc
+ adc t6
+ sta.l BDP_PB
+@put:
+ ldx t7
+ lda t4
+ sta.l BDP_E,x
+ lda t5
+ sta.l BDP_E+2,x
+ lda t3
+ sta.l BDP_E+4,x
+ lda t6
+ sta.l BDP_E+6,x
+ lda.l BDP_NJ
+ inc a
+ sta.l BDP_NJ
+@no:
+ rts
+
+; LzrUpload's shortcut: [ptr0] was decoded under the wipe (job < BDP_ED): one DMA from WRAM to VRAM word
+; address t3. Carry set = done.
+BdPreHit:
+ .ai16
+ lda.l BDP_ED
+ beq @no
+ ldx #0
+ ldy #0
+-
+ lda.l BDP_E,x
+ cmp ptr0
+ bne +
+ lda ptr0+2
+ and #$00FF
+ cmp.l BDP_E+2,x
+ bne +
+ lda.l BDP_E+6,x
+ sta t0
+ lda.l BDP_E+4,x
+ sta ptr0
+ lda #$007E
+ sta ptr0+2
+ lda t3
+ jsl VramUploadNow
+ sec
+ rts
++
+ txa
+ clc
+ adc #8
+ tax
+ iny
+ tya
+ cmp.l BDP_ED
+ bcc -
+@no:
+ clc
+ rts
 
 ; A = current V counter (0-261). Long addresses: DBR may be a ROM bank here.
 BdPreLine:
@@ -619,7 +810,7 @@ BdPreStep:
 @top:
  lda.l BDP_ST
  dec a
- cmp #2                         ; stage 1 (tiles) or 2 (map)
+ cmp #3                         ; stage 1 (tiles), 2 (map) or 3 (enemy pictures)
  bcc +
  jmp @out
 +
@@ -640,10 +831,12 @@ BdPreStep:
  cmp #$0000
  bne @hdr
  lda.l BDP_ST
+ cmp #3
+ beq @jobdone
  inc a
  sta.l BDP_ST
  cmp #2
- bne @top                       ; 3: done
+ bne @jobstart                  ; 3: the enemy pictures
  lda.l BDP_MX
  sta.l BDP_X
  lda.l BDP_MB
@@ -652,9 +845,45 @@ BdPreStep:
  ora t0
  sta.l BDP_BK
  bra @top
+@jobdone:
+ lda.l BDP_J
+ inc a
+ sta.l BDP_J
+ sta.l BDP_ED
+@jobstart:
+ lda.l BDP_J
+ cmp.l BDP_NJ
+ bcc +
+ lda #4                         ; all done
+ sta.l BDP_ST
+ jmp @top
++
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l BDP_E,x
+ sta.l BDP_X
+ lda.l BDP_E+2,x
+ sta t0
+ xba
+ ora t0
+ sta.l BDP_BK
+ lda.l BDP_E+4,x
+ sta.l BDP_Y
+ lda #0
+ sta.l BDP_END
+ jmp @top
 @hdr:
  sta t0                         ; output bytes
  lda.l BDP_ST
+ cmp #3
+ bne +
+ lda.l BDP_Y                    ; a picture's chunks follow each other
+ tay
+ lda #$007E
+ bra @dset
++
  cmp #2
  beq @dmap
  lda.l BDP_K
@@ -789,6 +1018,8 @@ BdPreStep:
  sta.l BDP_END
  txa
  sta.l BDP_X
+ tya
+ sta.l BDP_Y
  jmp @top
 @save:
  txa
