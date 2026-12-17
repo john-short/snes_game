@@ -1045,7 +1045,18 @@ BtEnemyCells:
  sta b_x,x
  pla
  sta.l BT_TLDT
- ; X's rows: clear its cells across the whole row width
+ lda.l BT_TLDYN           ; and down by BT_TLDYN rows (FX review r16 P1-1: a step forward-and-down clears the
+ sec                      ; neighbour's rows, so it gets its reach back); b_y follows
+ sbc.l BT_TLDY
+ asl a
+ asl a
+ asl a
+ clc
+ adc b_y,x
+ sta b_y,x
+ lda.l BT_TLDYN
+ sta.l BT_TLDY
+ ; X's rows: clear its cells across the whole row width (h rows + the 2 it may have stepped down)
  lda b_ty,x
  asl a
  asl a
@@ -1055,12 +1066,14 @@ BtEnemyCells:
  asl a
  tay                     ; shadow offset of the first row
  lda b_h,x
+ inc a
+ inc a
  asl a
  asl a
  asl a
  asl a
  asl a
- sta t0                  ; cells to look at (h rows of 32)
+ sta t0                  ; cells to look at ((h + 2) rows of 32)
  txa
  lsr a
  sec
@@ -1085,6 +1098,7 @@ BtEnemyCells:
  bne -
  ; the others at home
  stz ptr2                 ; @draw mode 0: write every cell
+ stz ptr3                 ; ... no row offset
  ldx #SLOT_ENEMY*2
 -
  txa
@@ -1109,6 +1123,8 @@ BtEnemyCells:
  phx
  lda #1
  sta ptr2
+ lda.l BT_TLDY
+ sta ptr3
  lda.l BT_TLDT
  jsr @draw
  ; only X's rows go up (the others changed nowhere else): the whole 2 KB map on top of the frame's other
@@ -1135,12 +1151,14 @@ BtEnemyCells:
  sta dmaq_arg_src+2
  A16
  lda b_h,x
+ inc a
+ inc a                    ; (h + 2 rows: a step down reaches 2 below)
  asl a
  asl a
  asl a
  asl a
  asl a
- asl a                    ; h * 64 bytes
+ asl a                    ; (h + 2) * 64 bytes
  sta dmaq_arg_len
  jsl DmaQueueVram
  plx
@@ -1180,6 +1198,8 @@ BtEnemyCells:
  adc t6
  sta t2                  ; this row's first column
  lda b_ty,x
+ clc
+ adc ptr3                ; rows down (BtEnemyCells' mover only)
  asl a
  asl a
  asl a
@@ -1249,6 +1269,10 @@ BtEnemyFits:
  ldy #2
  sty ptr2
  stz ptr2+2
+ pha
+ lda.l BT_TLDYN           ; at the rows it would step down to
+ sta ptr3
+ pla
  jsr BtEnemyCells@draw
  lda ptr2+2
  ply
@@ -1561,6 +1585,7 @@ BtLoop:
  bcs @over
  bra @round
 @over:
+ jsr BtCapFlush
  lda bt_result
  bne +
  lda bt_rule

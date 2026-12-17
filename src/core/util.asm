@@ -463,10 +463,7 @@ FadeEmberPale:
  tax
  lda pal_buf,x
  and #$001F
- sta t2                   ; red
- asl a
- adc t2                   ; 3 red
- sta t2
+ jsr PaleT2               ; 3 red (2.5 in the dark tail)
  lda pal_buf,x
  and #$03E0
  lsr a
@@ -484,6 +481,14 @@ FadeEmberPale:
  lda pal_buf,x
  sec
  sbc #$0400               ; blue - 1
+ sta pal_buf,x
++
+ lda inidisp_shadow       ; art r36: in the dark tail the dial's colours lose their blue (a last blue 1 read
+ and #$000F               ; dusty rose-brown at brightness 2 once the green came down)
+ cmp #6
+ bcs +
+ lda pal_buf,x
+ and #$83FF
  sta pal_buf,x
 +
  iny
@@ -511,10 +516,7 @@ FadeEmberPale:
  and #$001F
  cmp #16
  bcc @onext
- sta t2
- asl a
- adc t2
- sta t2                   ; 3 red
+ jsr PaleT2               ; 3 red (2.5 in the dark tail)
  lda pal_buf,x            ; art r31 (the hand's pale edge dimmed rose-taupe, hue 13, while the dial lines stayed
  and #$7C00               ; amber, 2/3): blue drops 2 a step while it is over half the green, so pale colours
  xba                      ; end amber like the dial
@@ -567,6 +569,28 @@ FadeEmberPale:
  lda #1
  sta pal_dirty
  plp
+ rts
+
+; FadeEmberPale's bar: t2 = 3 red (green over 3/4 of red loses one), or 2.5 red once brightness is under 6 (art r35
+; review: the lines went khaki at steps 11-13, g/r 0.73 at brightness 2, 2/3), so the last steps settle amber (5/8).
+; A = red (A16); uses t3.
+PaleT2:
+ .ai16
+ sta t3
+ asl a
+ adc t3
+ sta t2
+ lda inidisp_shadow
+ and #$000F
+ cmp #6
+ bcs +
+ lda t3
+ lsr a
+ eor #$FFFF
+ sec
+ adc t2
+ sta t2
++
  rts
 
 ; one off the green and blue of pal_buf colour X (A16)

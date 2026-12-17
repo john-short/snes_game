@@ -80,8 +80,8 @@ that overflows is reported by the assembler.
 | `$7EB000-$C7FF` | VWF canvas buffer (`VWF_MAX_TILES` 384 tiles x 16 bytes; was `$7E7000`, 256 tiles) |
 | `$7EA500-$A57F` | file screen: OBJ palettes 4-7 saved while the party faces borrow them (`FS_PALSAVE`) |
 | `$7EA580-$A5DF` | menus: face slots (`MF_X/Y/CT/CH/ID`, 4 words each from `$A580`), `MV_XOFF` `$A5A8`, `MV_CAPN` `$A5AA`, `MV_CAP` `$A5AC`, `MV_CAPBUF` `$A5B0` (16 bytes), `MW_BUF` `$A5C0` (32 bytes, `MnPrintWrapPx`) |
-| `$7EA600-$A667` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646`; command memory `BTM_CMD/ART/ITEM/FOE` `$A648-$A667` (battle.inc, cleared by BtInit) |
-| `$7EA680-$A77F` | `KNOWN` (128 bytes, what the party found out about each enemy: element bits, bit 6 Fight; saved at slot +`$6FC`) and `LOOK_BUF` `$A700` (game.inc) |
+| `$7EA600-$A66B` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646`; command memory `BTM_CMD/ART/ITEM/FOE` `$A648-$A667`, `SAY_TALL` `$A668` (4-line Look page), `AUTO_TAG` `$A66A` (battle.inc/game.inc, all cleared by BtInit) |
+| `$7EA680-$A7BF` | `KNOWN` (128 bytes, what the party found out about each enemy: element bits, bit 6 Fight; saved at slot +`$6FC`) and `LOOK_BUF` `$A700` (`LOOK_LEN` 192 bytes, game.inc) |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 | `$7FC000-$7FFFFF` | LzrUpload's buffer: one 16 KB chunk of a tileset's tiles while a map loads, and of battle art (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
@@ -389,7 +389,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   hub's glow, sunburst and chapter band breathe (art r22: the whole dial stepping every 4 frames read as a strobe);
   at `HOLD_END` (120) the breath stops full, so the fade never freezes a dim inner disc (art r23) (`clk_rise` is the hold timer,
   cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 7 frames a step, not 2 (art r25: 112 f; art r35: `FadeTailF` by brightness, 8 frames at brightness 2 and 1 so the
-  darkest steps linger instead of dropping to black),
+  darkest steps linger instead of dropping to black; art r36: under brightness 6 FadeEmberPale's bar is green over 5/8
+  of red, not 3/4 (`PaleT2`), and the dial's bloom colours lose their blue, so the last lines end amber-brown, not khaki),
   while `clk_bsv` is set, and every fourth step `FadeEmber` (util.asm) takes one off the green and blue of the
   bloom's bright colours (BloomTab, red >= 20; art r23: the dark ground going red read as a disc, every second step
   ended blood red), all the bloom colours once brightness is under 7 and every sprite colour, blue two a time (art r25: plum near

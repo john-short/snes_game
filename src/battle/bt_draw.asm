@@ -19,6 +19,13 @@ BtFrame:
  jsl FxTick
  jsr BtDrawSprites
  jsl WaitFrame
+ lda.l BT_CAPHIDE         ; a deferred caption close (BtActionEnd)
+ beq +
+ dec a
+ sta.l BT_CAPHIDE
+ bne +
+ jsr MsgHide
++
  lda.l BT_STDEF           ; a hit's HP rows, a frame after its impact (BtResolve, FX review r15 P2-3)
  beq +
  lda #0
@@ -401,6 +408,22 @@ BtDrawMember:
  lda b_status,x           ; asleep: a z drifts up from the head, over and over (r9 P1-2)
  and #ST_SLEEP
  beq @nz
+ ldy #0                   ; ... not while a number or MISS is up over this hero (FX review r16 P2-1: they piled up)
+-
+ lda pop_t,y
+ beq +
+ lda pop_x,y
+ sec
+ sbc b_x,x
+ clc
+ adc #20
+ cmp #40
+ bcc @nz
++
+ iny
+ iny
+ cpy #16
+ bne -
  lda t1
  pha
  lda bt_frame
@@ -685,6 +708,15 @@ BtShowNumberOn:
  sta t1                   ; Tamsin's labels 14 px apart, and they stacked while rising): Mira and Osk on the
  bra @ovskip              ; upper row, Pell and Tamsin (between them, in front) 20 px lower
 +
+ cpx #SLOT_ENEMY*2        ; a hit on several heroes: fixed staggered rows too (FX review r15 P2-5 / r16 P2-2:
+ bcs +                    ; Toll's "1" beside "17" read as "1 17"); neighbours in x are 18-20 px apart in y
+ lda bt_ntargets
+ cmp #2
+ bcc +
+ lda.l NumRowY,x
+ sta t1
+ bra @ovskip
++
  ; past any live number it would cover: multi-target hits on enemies standing
  ; close printed "763763" (FX review r5); up to 3 rows
  phy
@@ -942,6 +974,8 @@ BtDrawPopups:
  sta t0
  rts
 
+NumRowY:                  ; numbers on several heroes, slot order Mira, Osk, Pell, Tamsin (x order M P O T)
+ .dw 96, 98, 116, 118
 MissRowY:                 ; hero slot order Mira, Osk, Pell, Tamsin (PartyPosX 160, 212, 186, 238)
  .dw 60, 100, 80, 60      ; (r15 P2-1: 72,72,92,92 had Pell's and Tamsin's labels abut): neighbours in x
                           ; (Mira, Pell, Osk, Tamsin, 26 px apart) 20 px apart in y
@@ -1615,6 +1649,15 @@ BtLerpEnemyPalL:
 @c:
  lda [ptr0],y
  sta t4                  ; source colour
+ and #$6318              ; a near-black colour (every channel < 8) is never lifted toward a brighter one: the
+ bne @lerp               ; shatter's frost turned the Blade Arm's dark plinth into a pale box (Ch8 art r34/r35)
+ lda t6
+ and #$6318
+ beq @lerp
+ lda t4
+ sta t3
+ bra @put
+@lerp:
  stz t3                  ; result
  sty t2
  ldx #0                  ; shift 0, 5, 10
@@ -1627,6 +1670,7 @@ BtLerpEnemyPalL:
  inx
  cpx #15
  bne -
+@put:
  phy
  tya
  clc
@@ -2290,7 +2334,28 @@ BtHideCommandBox:
  lda #8
  sta t3
  jsl DrawWindow
+ lda pad_held             ; L held (auto battle): the box says so (FX review r16 P2-4)
+ and #PAD_L
+ beq +
+ jsr BtAutoTag
++
  rts
+
+; "Auto" in the command box, on the command canvas (BTC_KEY = StrAutoTag, so the menu redraws in full after).
+BtAutoTag:
+ .ai16
+ lda bt_rule
+ and #RULE_SING
+ bne +
+ lda #1
+ sta.l AUTO_TAG
+ lda #$FFFF
+ jsr BtCmdCanvas
+ lda #0
+ sta.l AUTO_TAG
++
+ rts
+StrAutoTag: .db $0A, $0A, "Auto", 0
 
 BtDrawCommandBox:
  .ai16
@@ -2401,6 +2466,11 @@ BtCmdCanvas:
 ; ptr0 = the command list for this battle (the Warden's song: Mira's only command).
 BtCmdText:
  .ai16
+ lda.l AUTO_TAG
+ beq +
+ LPTR StrAutoTag, ptr0
+ rts
++
  LPTR StrCommands, ptr0
  lda bt_rule
  and #RULE_SING
@@ -2630,6 +2700,8 @@ MsgShow:
  .ai16
  phx
  phy
+ lda #0                   ; the box is (still) up: no deferred close
+ sta.l BT_CAPHIDE
  ; the text first, uploaded, then the window and the canvas map in one go: drawn
  ; the other way round the box sat empty for 2-4 frames (FX review r4)
  ; (no wait for a pending map upload: that frame showed the old caption cleared, a 1-2 frame gap between
@@ -2646,6 +2718,9 @@ MsgShow:
  eor #$FFFF
  sec
  adc #224                ; canvas width - text width
+ bpl +
+ lda #0                  ; too wide: start at the left edge (the canvas clips) rather than off the canvas
++
  lsr a
  sta vwf_x
  lda #4
@@ -2685,6 +2760,7 @@ MsgShow:
 ; tallest picture in the game, on every page of the song.
 BtSay:
  .ai16
+ jsr BtCapFlush
  phx
  phy
  lda ptr0
@@ -2703,6 +2779,13 @@ BtSay:
  sta vwf_y
  lda #13
  sta vwf_pitch
+ lda.l SAY_TALL           ; the Look page: four lines (name, found, two observed) at an 11 px pitch
+ beq +
+ lda #3
+ sta vwf_y
+ lda #11
+ sta vwf_pitch
++
  pla
  sta ptr0+2
  pla
@@ -2746,18 +2829,37 @@ BtSay:
 @canvas:
  lda #2
  sta t0
- lda #BTS_WROW + 2
- sta t1
  lda #28
  sta t2
+ lda.l SAY_TALL
+ bne +
+ lda #BTS_WROW + 2
+ sta t1
  lda #4
  sta t3
+ rts
++
+ lda #BTS_WROW + 1        ; 6 rows: 168 tiles, still under the command canvas (168-)
+ sta t1
+ lda #6
+ sta t3
+ rts
+
+; A caption whose close BtActionEnd deferred closes now (a hero's turn, a boss exit, the battle's end).
+BtCapFlush:
+ .ai16
+ lda.l BT_CAPHIDE
+ beq +
+ jsr MsgHide
++
  rts
 
 MsgHide:
  .ai16
  phx
  phy
+ lda #0
+ sta.l BT_CAPHIDE
  stz m7_top
  lda #1
  sta t0
