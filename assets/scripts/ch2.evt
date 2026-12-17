@@ -628,9 +628,10 @@ script go_durrow
   # from straight below him his tall sprite hid her head (review r9): step aside, then one step down, so a clear
   # tile shows between them from any side (review r23: from the side she stood pressed to him and the lamp)
   standoff
-  move player down face_up
-  # he turns to her (review r25: he faced the camera while she spoke from his right; his desk is on his left)
-  face self right
+  # two rows back, across the floor from him (review r26: at his shoulder by the desk corner, 3/3, and the turn
+  # was too small to read)
+  move player down2 face_up
+  face self down
   # Durrow's desk sits right under the top box edge: talk in a bottom box (review r21)
   boxtop off
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
@@ -654,11 +655,12 @@ joined:
 thanks:
   # not under his chin (review r8): step aside when she talked from below (review r22: t0 stack)
   standoff
-  move player down face_up
-  # Osk beside her on the open floor: following her in he stopped on the side table's stool (review r11)
-  setpos osk 10 7
+  move player down2 face_up
+  # Osk on her other side of the floor, the three in a triangle (review r11: on the stool; r26: Mira at Durrow's
+  # shoulder)
+  setpos osk 7 7
   face osk up
-  face self right
+  face self down
   boxtop off
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."

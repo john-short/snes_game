@@ -1481,14 +1481,19 @@ script q6_corvane
   close
   sky off
   emote player excl 40
-  face 12 left
+  # he comes across the gallery to her for the argument (cutscene review r24-r26: he said it all from ~6 tiles)
+  walk 12 up3 face_up
   text "Corvane: Five."
+  walkwait
+  face player down
   text "Mira takes her eye from the glass. Nobody says anything. The rain is very loud."
   text "Corvane: Every tower you light, keeper, the Warden takes a star to pay for it. It has been eating them for a hundred years: slowly, once, one a decade, and now a little faster every year. I capped the lamps because a dry sea can be crossed. A dark sky cannot be relit."
   text "Mira[angry]: You said that at the fort. Word for word."
   text "Corvane: I've had nineteen years to get the words right, keeper. They haven't changed because they're true."
   emote 10 anger 40
+  walk 10 up3 face_up
   text "Pell[angry]: You don't know that. Nobody knows that. Stars aren't lamps. You've watched one star go out, once, through one glass, in a storm..."
+  walkwait
   text "Corvane: I've watched forty go out in nineteen years, Master Quine. I keep a log. You may read it, if you like. I'd be glad of a second pair of eyes that wasn't a frightened midshipman's."
   text "Mira[angry]: The water's coming back. On the Skerry reef. It's coming back for the Varrin. You saw it."
   text "Corvane: I did. A hand's width a day. In a month the Varrin will float. In a year, your father's harbour. It is a good thing you've done, keeper. I don't say it isn't."
@@ -1497,7 +1502,7 @@ script q6_corvane
   text "Corvane: How many stars is a tide worth, keeper?"
   text "He goes down the stair without looking back. Somewhere below, a marine calls the gallery to attention, out of a habit older than any of them."
   pan player 2
-  move 12 left3 down4
+  move 12 left3 down7
   hide 12
   music keeper
   text "Tamsin[sad]: ...He meant it. All of it. He always means it. That's the worst of him."
