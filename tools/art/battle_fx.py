@@ -557,7 +557,8 @@ TEMPLATES = [
     # light
     T('glim_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=14, vy=-4, flags=F_BLINK),
     # Orla's release (Ch8 art r29: a star sat on her chin): the same glints, kept on her robe below the face
-    T('release_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=8, dy=14, vy=-4, flags=F_BLINK),
+    # (r33 P2: one or two still drifted up onto her face: lower and slower)
+    T('release_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=6, dy=18, vy=-2, flags=F_BLINK),
     # the song's kept lights leave Orla as warm round motes from her body (the '+' STARS at her feet read as loose
     # sparkles under her, Ch8 art r23 / sprite thread)
     # (Ch8 art r27: pale gold kept lights rising from her chest and head, no red ember pixels on the dress)
@@ -588,6 +589,7 @@ TEMPLATES = [
     T('fireball', OR_SHOT, 'FIREBALL', 2, 2, 14),
     T('emberfly', OR_SHOT, 'EMBER', 2, 2, 16, count=4, stagger=2, ry=4, flags=F_SMALL),
     T('fireburst', OR_TGT, 'FLAME', 4, 2, 18, count=4, stagger=2, rx=10, ry=6, vy=-14),
+    T('burn_up', OR_FEET, 'FLAME', 4, 2, 20, count=5, stagger=2, rx=10, vy=-26, rvx=4),   # the heal column catching fire
     T('flamecol', OR_FEET, 'FLAME', 4, 2, 26, count=6, stagger=3, rx=14, dy=-6, vy=-26, rvy=8),
     T('embers', OR_FEET, 'EMBER', 2, 2, 34, count=8, stagger=3, rx=16, vy=-30, rvx=6, rvy=12, flags=F_SMALL | F_BLINK),
     T('smokeup', OR_TGT, 'SMOKE', 2, 6, 24, count=2, stagger=8, rx=10, vy=-10, flags=F_ONCE),
@@ -1069,7 +1071,10 @@ FX['burn'] = S(   # a heal on an undead foe (BtHeal): the light sears it. No gre
     # mechanics captions): flames and embers rise off it with a hiss, then BtDealDamage's gold weakness number, hit
     # flash and recoil, as any fire hit (FX review r14 P1-3: the green number turning gold still read as a heal
     # hurting an ally; r13: the white sparkles read as a hit)
-    ('sfx', 'SIZZLE'), ('tint', ADD_STAGE, CW_ALL, 8, 3, 0, 3), ('spawn', 'fireburst'), ('spawn', 'embers'),
+    # (FX review r15 P2-6: it read as a separate fire hit: the heal's green motes rise on, then flames climb the same
+    # column from its feet, so the light visibly turns to fire)
+    ('spawn', 'heal_up'), ('wait', 8), ('sfx', 'SIZZLE'), ('spawn', 'burn_up'),
+    ('tint', ADD_STAGE, CW_ALL, 8, 3, 0, 3), ('wait', 6), ('spawn', 'fireburst'), ('spawn', 'embers'),
     ('wait', 8), ('untint', 10), ('wait', 4), ('end',))
 FX['phase'] = S(   # a boss turns to its half-HP moves (BtPhaseSignal): the stage swells red while it shudders
     # (r12 P1-4: the white flash read as a hit with a missing number, 3 of 3)
@@ -1116,7 +1121,10 @@ FX['bd_shatter'] = S(   # ice / glass: freezes pale, cracks, bursts into shards
     # (Ch8 art r20: the 2 full-white frames still read as a white-out on the Warden's Claw/Blade Arms: one
     # mid-tone frame now, then the soft pulse)
     ('flash', 14, 1), ('wait', 1), ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1),
-    ('rect', 'hailbreak', 6, 2), ('flash', 8, 6), ('wait', 41), ('end',))   # (20 x 10 f whited the stage: r10)
+    # (20 x 10 f whited the stage: r10; Ch8 art r33 P2, 3/3: 8 x 6 f on every layer still milked the whole screen
+    # pale: a cold stage lift now, heroes and windows untouched, easing out over 10 f)
+    ('rect', 'hailbreak', 6, 2), ('tint', ADD_STAGE, CW_ALL, 4, 5, 7, 1), ('wait', 2), ('untint', 10),
+    ('wait', 39), ('end',))
 FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into wisps
     ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),

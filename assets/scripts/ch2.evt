@@ -782,7 +782,7 @@ done:
 script w_shrine
   text "A ship's lantern hangs from a beam, and against all reason its wick is still alight."
   cast osk
-  text "Osk[happy]: Varrin hang one in every hold they salvage. For luck. Teo's been here."
+  text "Osk: Varrin hang one in every hold they salvage. For luck. Teo's been here."
   if HUMMED -> rest
   setflag HUMMED
   emote player music 70
@@ -838,7 +838,7 @@ script w_manifest
   setflag READ_MANIFEST
   text "The captain's table has slid against the hull with everything still on it.\pA chart, dividers, and a ledger whose red wax seal is already broken."
   text "The last page has been torn out along the stitching. Not long ago: the torn edge is still white."
-  text "Osk[angry]: Teo. He came in here for the manifest. And he got it, the idiot."
+  text "Osk[sad]: Teo. He came in here for the manifest. And he got it, the idiot."
   end
 again:
   text "The captain's ledger, its last page torn out."
