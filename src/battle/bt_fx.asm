@@ -1675,12 +1675,11 @@ FxSpawnN:
 FxCentre:
  .ai16
  lda b_x,x
+ clc                     ; FX follow a step out of the line (sprite review r4 P1-2: Tamsin's muzzle flash stayed at
+ adc b_offx,x            ; her slot; r12 P1-2: Corvane's streak left from his home, not the blade at full reach)
  sta s_x
  cpx #SLOT_ENEMY*2
  bcs +
- clc                     ; a hero's FX follow its step out of the line (sprite review r4 P1-2:
- adc b_offx,x            ; Tamsin's muzzle flash stayed at her slot and landed on the hero beside her)
- sta s_x
  lda b_y,x
  clc
  adc #12

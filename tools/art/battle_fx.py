@@ -588,6 +588,7 @@ TEMPLATES = [
     T('cogshot', OR_SHOT, 'COG', 1, 2, 12, dy=-30),   # dy: from the wheel at the arm's top, not its post (sprite review r10)
     T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
     T('eyeshot', OR_SHOT, 'GSHARD', 2, 2, 12, count=3, stagger=2, ry=6),
+    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=3, stagger=3, ry=3),   # Tick: pulses from the face to the target (sprite r12 P1-1)
     T('thrustshot', OR_SHOT, 'WIND', 1, 2, 8, count=2, stagger=1, ry=2, dx=38, dy=-4),   # Corvane's sabre: from the tip
     T('hookswing', OR_SHOT, 'BOB', 1, 2, 14, dy=-10),   # straight at its target (sprite review r10: an
     # OR_CASTER throw with vx=+160 was mirrored for an enemy caster and flew off screen left; -160 fell short)
@@ -606,7 +607,7 @@ TEMPLATES = [
     T('hailbreak', OR_TGT, 'CRYSTAL', 3, 2, 12, count=4, stagger=4, rx=8, ry=8, flags=F_ONCE),   # (rx/ry 16/14 left
     # crystals off thin targets: stray glints by the Warden arms, Ch8 art r32)
     T('flakes', OR_TGT, 'FLAKE', 1, 2, 40, count=8, stagger=2, rx=20, ry=20, vy=6, rvx=8, flags=F_SMALL | F_BLINK),
-    T('breath', OR_CASTER, 'FLAKE', 1, 2, 30, count=10, stagger=2, ry=10, vx=-70, rvy=10, flags=F_SMALL),
+    T('breath', OR_CASTER, 'FLAKE', 1, 2, 30, count=10, stagger=2, ry=4, vx=-70, rvy=10, dx=-20, dy=-10, flags=F_SMALL),   # from the mouth (front, upper: sprite r12)
     # storm
     T('wind', OR_TGT, 'WIND', 1, 2, 18, count=4, stagger=2, rx=8, ry=18, dx=-48, vx=96, rvx=16),
     T('leaves', OR_TGT, 'STARS', 1, 2, 22, count=5, stagger=2, ry=16, dx=-30, vx=72, vy=-6, rvy=10, flags=F_SMALL),
@@ -963,9 +964,11 @@ FX['corvane_rally'] = S(
 # gets its own move of the face instead (m7jolt), so they stop sharing one look (FX review r4 P2-8). The
 # mosaic/tint ops stay for the Warden outside Mode 7.
 FX['warden_tick'] = S(   # the Clock ticks: two snaps of the face, a hand's twitch each way, the picture skips
+    # (sprite review r12 P1-1: nothing travelled to the target, 3/3: the first tick sends gold pulses that arrive with
+    # the second, which lands with a spark)
     ('sfx', 'SWING'), ('m7jolt', 30, 4, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2),
-    ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 4), ('wait', 6), ('sfx', 'SWING'),
-    ('m7jolt', 40, -5, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('hitflash', 10),
+    ('quake', 2, 4), ('spawn', 'tickshot'), ('wait', 4), ('mosaic', 0, 4), ('untint', 4), ('wait', 10), ('sfx', 'SWING'),
+    ('m7jolt', 40, -5, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('spawn', 'hit2'), ('hitflash', 10),
     ('shake', 10), ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
 FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it, then the blow (no 'flash': Mode 7
     # fights have no stage-only colour math, so a flash whitens the windows too)

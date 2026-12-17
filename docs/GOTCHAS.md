@@ -1490,3 +1490,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - BtEnemyPose rewrites the enemy's BG1 shadow cells, then queues the map. A big picture (sung Orla) rewritten
   mid-frame could be caught half done by an earlier queued BG1 upload: one frame showed half the old pose (a
   wink, an off-centre mouth, Ch8 art r37). It now waits for a vblank first, so the rewrite ends in one frame.
+- Sprite review r12 enemy turns (blind A/B 12/15): BtEnemyTileLunge opens with a hop (BtEnemyCells -1 tile, BT_TLDYN
+  -1 row, one frame) before BtWarmTell; @reach also tries rows UP (-2/-3: a foe behind a neighbour leaps over it, its
+  shadow stays on the ground) and BtStepRow0 (ty-3) .. h+7 rows are cleared and uploaded. BtTileCap caps the step 20 px
+  short of the front hero's centre (the 6-tile step put a Frost Hare on Mira). Bright colours in BtWarmEnemyPal lift
+  toward white by k/8 (blue k/16), red +k: the r18 gold lean turned pale foes lime. Boss thrusts (BtReachX) stop 20 px
+  short of the front hero too: a blade through Mira to the real target lost 0/3; FxCentre adds b_offx for enemies,
+  so thrustshot leaves from the blade and travels on. warden_tick spawns 'tickshot' (gold STAR OR_SHOT; GLOW is green
+  and read as a heal) at the first snap, hit2 at the second.
