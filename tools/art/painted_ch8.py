@@ -686,7 +686,8 @@ def _warden_arm(kind, pose=0):
     pose (sprite review r8 P1-1, the arms only blinked): 0 at rest, 1 the wind-up, 2 the strike, each inside the
     arm's own 4 columns (the arms stand side by side): the wheel turns and its piston drives, the claw rears and
     rakes, the hook swings back and up, the sword tilts back then cuts forward. painted.POSES; BtEnemyLunge."""
-    pal = _pal([INK] + ['#1c140e', '#3e2c18', '#6c4c26'] + _ARM_LIMB[kind] +
+    pal = _pal([INK] + ['#24180e', '#5a3c1e', '#a07038'] +   # r37: lighter, warmer mantle (it read as a dark box)
+               _ARM_LIMB[kind] +
                ['#801c0c', '#e04010', '#ffb070'] + ['#d09a30', '#fff080', '#f8f8ff'])
     MN = [2, 3, 4]                       # the mantle
     M = [5, 6, 7, 8, 9]                  # this limb's material
@@ -710,6 +711,10 @@ def _warden_arm(kind, pose=0):
             c = MN[2] if t < 0.25 else MN[1] if t < 0.65 else MN[0]
             if X % 6 == 0:
                 c = MN[0] if t > 0.15 else MN[1]
+            elif X % 6 == 1 and 0.1 < t < 0.7:   # Ch8 art r37 (the Claw's base still a dark block, 3/3): each plate
+                c = MN[2]                        # has a lit bevel beside its seam and a gilt top edge
+            if y == top and half > 2:
+                c = 13
             p.set(x, y, c)
         if half > 2:
             p.set(x, int(round(yc + 1)), 11 if X % 12 == 2 else 10)
@@ -735,7 +740,7 @@ def _warden_arm(kind, pose=0):
         p.set(round(x), round(y), 12)
     j1 = (sx, yb - 7)
     if kind == 'brass':                                             # Wheel Arm: copper piston, brass wheel
-        lift = (0, 9, -8)[pose]          # the piston draws down, then drives up (sprite r10: a bigger wind-up)
+        lift = (0, 16, -8)[pose]   # Ch8 art r37 (wind-ups small at 1x, 3/3): 9 -> 16          # the piston draws down, then drives up (sprite r10: a bigger wind-up)
         top = (sx + 1, yb - 36 + lift)
         p.tube([j1, top], 5.6, 5.0, M, rim=8)
         for t in (0.3, 0.65):
@@ -776,13 +781,13 @@ def _warden_arm(kind, pose=0):
                         a_ = a0 + t * 0.12
                         p.set(round(cx + math.cos(a_) * (R + 3.2)), round(cy + math.sin(a_) * (R + 3.2)), 14 if t > 3 else 13)
     elif kind == 'frost':                                           # Claw Arm: low, a wide open steel hand
-        el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 3, yb - 28), (sx - 1, yb - 46)),
+        el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 4, yb - 33), (sx - 3, yb - 55)),   # r37: rears higher
                   ((sx - 1, yb - 22), (sx + 4, yb - 32))][pose]       # r8: rears up, then rakes down and in
         p.tube([j1, el], 6.0, 5.0, M, rim=8)
         p.tube([el, wr], 4.8, 4.0, M, rim=8)
         collar(*el)
-        hx, hy = [(15, yb - 41), (14, yb - 49), (18, yb - 35)][pose]
-        sp = (1.0, 1.15, 0.6)[pose]                                # talons fan wide, then close on the rake
+        hx, hy = [(15, yb - 41), (12, yb - 60), (18, yb - 35)][pose]
+        sp = (1.0, 1.3, 0.6)[pose]                                # talons fan wide, then close on the rake
         fan = ([(0, -3), (1, -12), (4, -19), (8, -22)],                                   # r23: the fan
                [(3, -1), (8, -3), (12, -3), (14, 0)],                                      # stays inside
                [(1, 3), (4, 9), (8, 13), (11, 13)])                                        # its columns
@@ -808,7 +813,7 @@ def _warden_arm(kind, pose=0):
         # at rest, swung back 40 degrees for the wind-up, reeled up short and out for the strike
         # r28: inside its own columns (the swing back read as reaching over the Claw): hanging, drawn up and
         # back, flung out and up
-        top = [(24.0, yb - 43), (18.5, yb - 57), (26.0, yb - 57)][pose]   # r30: less swing back (touched the Claw);
+        top = [(24.0, yb - 43), (15.5, yb - 68), (26.0, yb - 57)][pose]   # r37: hauled higher, right up to the crane   # r30: less swing back (touched the Claw);
         # r11 P2-5 (the hook didn't pull back before it threw): hauled up and back hard for the wind-up
         n = int(math.hypot(top[0] - 24.5, top[1] - jt[1] - 3))
         for k in range(n):
@@ -832,7 +837,7 @@ def _warden_arm(kind, pose=0):
         gy = nk[1] - 5
         for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
             p.line(sx - 6, round(gy + dy), sx + 6, round(gy + dy), c)
-        base, tip = (sx + 0.5, gy - 1), [(sx + 1.5, 20), (sx - 5, 23), (sx + 12, 28)][pose]   # r24: the tip clear of
+        base, tip = (sx + 0.5, gy - 1), [(sx + 1.5, 20), (sx - 12, 29), (sx + 12, 28)][pose]   # r24: the tip clear of
         # the message window; r8: it tilts back for the wind-up and cuts forward on the strike
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])
         ux, uy = (tip[0] - base[0]) / L, (tip[1] - base[1]) / L
