@@ -21,9 +21,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Round 2: found weaknesses on the Look bar (`KNOWN` $7EA680, SRAM slot +$6FC "KN" + 128 bytes, outside the
   checksum; NewGameState clears it); armour (`resist='phys'`, bit 6: plain physical hits halved); hold L = auto
   battle (`BtAutoCommand`); Skirmish theme for fights 6+ levels under the party (`BtEasyFight`, `EASY_LV`).
-- FX review r16 fixes: the target bar drops "X: Look", max HP, level, HP in turn until it fits 224 px (long names
-  drew a blank bar); the Look page is a 4-line box (name, "Weak: .. Resists: ..", two observed lines, `LOOK_BUF`,
-  `SAY_TALL`) with the caption hidden; "Auto" shows in the command box while L is held (`BtAutoTag`).
+- FX review r16 fixes: the target bar drops max HP, level, HP, then "X: Look" in turn until it fits 224 px (long
+  names drew a blank bar; r17: keep the Look hint); the Look page is a 4-line box (name, "Weak: .. Resists: ..", two observed lines, `LOOK_BUF`,
+  `SAY_TALL`) with the caption hidden; "Auto" shows in the command box while L is held (`BtAutoTag`). r17: unknown fields read "unknown", the command list is redrawn as soon as Look closes.
 
 ## Main build, Dec 15 (towers art r4 share)
 - Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
