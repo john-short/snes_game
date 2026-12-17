@@ -681,6 +681,7 @@ OPS = {   # name: (code, argument kinds: b = byte, w = word, t = template label)
     'shake': (23, 'b'),           # b_shk on every target (frames)
     'm7jolt': (24, 'bbb'),        # Mode 7 only: zoom (+in), angle (signed), ease shift 0-7 (each frame loses 1/2^(n+1)); 8+ holds
     'subscr': (25, 'b'),          # TS layers (2 = BG2 backdrop) for a CW_SUB tint: BG1 adds onto the backdrop; 0 after
+    'palset': (26, 'bbbb'),       # r, g, b, amount 0-32: the slot's palette lerped that far toward the colour, now
 }
 # shapes for 'win'
 W_COLUMN, W_BEAM, W_RAYS, W_LETTER, W_IRIS, W_CONE = 1, 2, 3, 4, 5, 6
@@ -1160,23 +1161,34 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     # (FX review r15 P2-4: a 10-frame cream flash snapped off at its end: now a stage lift that eases out)
     ('tint', ADD_STAGE, CW_ALL, 6, 6, 5, 2), ('wait', 2), ('untint', 10), ('wait', 20),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
-FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
-    # (Ch8 art r26-r32: a gold palette lerp washed her flat; a mosaic cut to the empty housing; a dark brown lerp
-    # under the coarsest mosaic read as a flat brown slab and the top-down shred after it as a raster tear, r33 3/3.)
-    # Now no mosaic and no shred: a warm glow on her alone (ADD_BG1, the housing never changes), and as the lights
-    # leave her (t=30) she turns to light: the subscreen is the backdrop (subscr 2) and BG1 is added onto it
-    # (CW_SUB), so the housing shows through her; her palette then fades to black over 64 frames, which leaves
-    # exactly the backdrop, and the erase at the end changes nothing on screen.
-    # (Ch8 art r34, 3/3: at the switch her robe added onto the housing's bright brass rail and clamped into a
-    # bright band across her chest: she now dims from t=0 as the lights leave her, so she is ~40% bright when
-    # she turns to light at t=64 and the rail barely lifts; one linear fade, black at t=104)
-    # (sprite review r11 P1-3, 3/3: dimming to black read as decay, brown mud before the dissolve: while her
-    # palette dims, a warm add on her alone rises to meet it, so she goes pale gold light, not brown)
-    ('sfx', 'REVIVE'), ('tint', ADD_BG1, CW_ALL, 12, 8, 3, 64), ('rect', 'release_spk', 12, 4),
-    ('paltint', 0, 0, 0, 104),
-    ('wait', 64), ('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
-    ('rect', 'release_spk', 8, 4), ('rect', 'release_up', 6, 6),
-    ('wait', 44), ('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',))
+def _release():
+    """Orla gives the kept lights back: they rise out of her and she goes, as light (bd_release).
+    History: r26-r32 a gold lerp washed her flat, a mosaic cut to the housing, a dark lerp under mosaic read as a
+    brown slab and the shred after it as a tear; r33 the additive cross-fade (subscr 2 + CW_SUB adds her onto the
+    backdrop, a fade to black leaves exactly the housing); r34 her bright robe clamped on the brass rail into a band,
+    so she dimmed first; r35/r11 the dimming read as brown decay and the grey disc went lilac/khaki/mauve, and the
+    switch still cut (r36). Now (palset steps, battle_fx computes the path): she gilds toward warm light G, 3/4 of
+    the way over 48 frames (every colour, the disc too, goes the same warm way; features still show); then the blend
+    switches on, which barely shows on a bright gilded figure, and the gilded colours fade to black over 64 frames
+    under the blend, so the housing comes up through her light; the erase at the end changes nothing."""
+    G = (30, 24, 14)
+    A = 0.75
+    ops = [('sfx', 'REVIVE'), ('rect', 'release_spk', 12, 4)]
+    for k in range(1, 13):                       # gild: orig -> orig*(1-a) + G*a, a up to A
+        a = A * k / 12
+        ops += [('palset',) + G + (round(32 * a),), ('wait', 4)]
+    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
+            ('rect', 'release_spk', 8, 4), ('rect', 'release_up', 6, 6)]
+    for k in range(1, 17):                       # fade: (orig*(1-A) + G*A) * (1-s) = orig*(1-a2) + C*a2
+        f = 1 - k / 16
+        a2 = 1 - (1 - A) * f
+        C = tuple(min(31, round(A * g * f / a2)) for g in G)
+        ops += [('palset',) + C + (round(32 * a2),), ('wait', 4)]
+    ops += [('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',)]
+    return S(*ops)
+
+
+FX['bd_release'] = _release()
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))
