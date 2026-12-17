@@ -344,6 +344,8 @@ for _k, _t in WIDE_MAX.items():
 POSES = {
     'admiral_boss:navy': ['admiral_boss:navy#1', 'admiral_boss:navy#2'],
     **{f'warden_arm:{k}': [f'warden_arm:{k}#1', f'warden_arm:{k}#2'] for k in ('brass', 'frost', 'iron', 'glass')},
+    # sung Orla (sprite review r11 P1-2: her head never moved): two singing heads, BtActSing alternates them
+    'warden_boss:song': ['warden_boss:song#1', 'warden_boss:song#2'],
 }
 
 

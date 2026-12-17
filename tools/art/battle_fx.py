@@ -1165,7 +1165,9 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # (Ch8 art r34, 3/3: at the switch her robe added onto the housing's bright brass rail and clamped into a
     # bright band across her chest: she now dims from t=0 as the lights leave her, so she is ~40% bright when
     # she turns to light at t=64 and the rail barely lifts; one linear fade, black at t=104)
-    ('sfx', 'REVIVE'), ('tint', ADD_BG1, CW_ALL, 4, 2, 0, 30), ('rect', 'release_spk', 12, 4),
+    # (sprite review r11 P1-3, 3/3: dimming to black read as decay, brown mud before the dissolve: while her
+    # palette dims, a warm add on her alone rises to meet it, so she goes pale gold light, not brown)
+    ('sfx', 'REVIVE'), ('tint', ADD_BG1, CW_ALL, 12, 8, 3, 64), ('rect', 'release_spk', 12, 4),
     ('paltint', 0, 0, 0, 104),
     ('wait', 64), ('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
     ('rect', 'release_spk', 8, 4), ('rect', 'release_up', 6, 6),

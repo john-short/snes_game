@@ -1427,3 +1427,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Playtest start states: merged flags can undo scenes past the tester's stop.** `capture.py --merge-from` copies
   every flag from the end of his recording; flags the bot set after his stop point (cutscene results) get cleared.
   Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").
+- Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
+  the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
+  Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.

@@ -670,6 +670,14 @@ BtActSing:
  lda [ptr0]
  beq @pages_done
  sta ptr0
+ ; sprite review r11 P1-2 (her head never moved while she sang): Orla's singing heads (painted.POSES
+ ; warden_boss:song#1/#2) alternate page by page, the head lifting on a held note, then leaning back
+ lda bt_temp+4
+ and #$0002
+ lsr a
+ inc a
+ ldx #SLOT_ENEMY*2
+ jsr BtEnemyPose
  jsr BtSay
  inc bt_temp+4
  inc bt_temp+4
@@ -688,6 +696,8 @@ BtActSing:
  jsl FxStart
  jsr BtFxWait
  ldx #SLOT_ENEMY*2       ; her colour comes back a step (BtEnemyPalPtr picks the verse's palette)
+ lda #0                  ; (her resting head again)
+ jsr BtEnemyPose
  stz t5
  jsr BtFadeEnemyPal
  ldx bt_cur
