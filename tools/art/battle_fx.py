@@ -580,6 +580,7 @@ TEMPLATES = [
     T('heal_up', OR_FEET, 'MOTE', 2, 3, 30, count=7, stagger=3, rx=10, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
     T('heal_glow', OR_TGT, 'GLOW', 2, 4, 24, count=2, stagger=6, ry=6, flags=F_ONCE),
     T('revive', OR_ABOVE, 'STAR', 2, 2, 30, count=6, stagger=3, rx=8, vy=24, flags=F_BLINK),
+    T('buff_spk', OR_TGT, 'STAR', 2, 2, 22, count=4, stagger=4, rx=10, ry=12, vy=-10, flags=F_BLINK),
     T('buff_up', OR_FEET, 'CHEVRON', 1, 2, 24, count=3, stagger=6, vy=-28, flags=F_BLINK),
     T('debuff', OR_ABOVE, 'CHEVRON', 1, 2, 24, count=3, stagger=6, vy=28, flags=F_BLINK),
     # the Warden's pendulum: the bob swings down out of the face in an arc through its target and up the far
@@ -591,7 +592,8 @@ TEMPLATES = [
     T('cogshot', OR_SHOT, 'COG', 1, 2, 12, dy=-30),   # dy: from the wheel at the arm's top, not its post (sprite review r10)
     T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
     T('eyeshot', OR_SHOT, 'GSHARD', 2, 2, 12, count=3, stagger=2, ry=6),
-    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=3, stagger=2),   # Tick: a trail of stars along one line to the target (r12 P1-1; r20: spread stars hid the target, one star read as nothing)
+    T('tickhead', OR_SHOT, 'IMPACT', 2, 4, 12, count=1),   # Tick: a bright burst leads a close star trail (FX review r21 P1-3: 3 stars read as 2 glints)
+    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=6, stagger=1),   # Tick: a trail of stars along one line to the target (r12 P1-1; r20: spread stars hid the target, one star read as nothing)
     T('thrustshot', OR_SHOT, 'WIND', 1, 2, 8, count=3, stagger=1, ry=3, dx=38, dy=-4),   # Corvane's sabre: from the tip
     T('hookswing', OR_SHOT, 'BOB', 1, 2, 14, dy=-10),   # straight at its target (sprite review r10: an
     # OR_CASTER throw with vx=+160 was mirrored for an enemy caster and flew off screen left; -160 fell short)
@@ -760,8 +762,10 @@ FX['revive'] = S(
     ('flash', 8, 4), ('spawn', 'heal_up'), ('wait', 16), ('untint', 8), ('wait', 8), ('winoff',),
     ('pose', 0), ('end',))
 FX['buff'] = S(
-    ('pose', 4), ('sfx', 'SHIMMER'), ('spawn', 'buff_up'), ('tint', ADD_STAGE, CW_ALL, 4, 4, 1, 6),
-    ('wait', 18), ('untint', 8), ('wait', 8), ('pose', 0), ('end',))
+    # (FX review r21 P2-1, 3/3: the whole-stage warm tint read as a palette glitch on Brace/Rally: the light
+    # stays on the heroes now, chevrons and stars rising round each)
+    ('pose', 4), ('sfx', 'SHIMMER'), ('spawn', 'buff_up'), ('spawn', 'buff_spk'),
+    ('wait', 26), ('wait', 8), ('pose', 0), ('end',))
 FX['debuff'] = S(
     ('pose', 4), ('sfx', 'DARK'), ('spawn', 'debuff'), ('hitflash', 8), ('wait', 22), ('pose', 0), ('end',))
 FX['lull'] = S(
@@ -839,8 +843,10 @@ FX['dark'] = S(
     ('wait', 16), ('hitflash', 10), ('shake', 8), ('wait', 14), ('untint', 10), ('wait', 8),
     ('pose', 0), ('end',))
 FX['drain'] = S(
+    # (FX review r21 P2-2: the number now lands with the hit ('impact'); the orbs then carry the life to the
+    # caster, whose green gain shows as they arrive, BtHitDrain / BT_POPW)
     ('pose', 4), ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 8, 10, 4, 8), ('spawn', 'ink'),
-    ('hitflash', 10), ('wait', 6), ('spawn', 'wisp_in'), ('wait', 22), ('untint', 8), ('wait', 8),
+    ('hitflash', 10), ('impact',), ('wait', 6), ('spawn', 'wisp_in'), ('wait', 22), ('untint', 8), ('wait', 8),
     ('pose', 0), ('end',))
 FX['toll'] = S(
     ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 8, 10, 4, 6), ('wave', 4, 30), ('spawn', 'notes'),
@@ -975,7 +981,7 @@ FX['warden_tick'] = S(   # the Clock ticks: two snaps of the face, a hand's twit
     # (sprite review r12 P1-1: nothing travelled to the target, 3/3: the first tick sends gold pulses that arrive with
     # the second, which lands with a spark)
     ('sfx', 'SWING'), ('m7jolt', 30, 4, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2),
-    ('quake', 2, 4), ('spawn', 'tickshot'), ('wait', 4), ('mosaic', 0, 4), ('untint', 4), ('wait', 10), ('sfx', 'SWING'),
+    ('quake', 2, 4), ('spawn', 'tickhead'), ('spawn', 'tickshot'), ('wait', 4), ('mosaic', 0, 4), ('untint', 4), ('wait', 10), ('sfx', 'SWING'),
     ('m7jolt', 40, -5, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('spawn', 'hit2'), ('impact',), ('hitflash', 10),
     ('shake', 10), ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
 FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it, then the blow (no 'flash': Mode 7
@@ -1013,8 +1019,12 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
     ('sfx', 'CLASH'), ('flashslot', 10), ('m7jolt', 30, 6, 1), ('quake', 4, 12), ('wait', 10),
     ('tint', SUB_STAGE, CW_ALL, 7, 9, 10, 24), ('sfx', 'SWING'), ('m7jolt', 20, -6, 2), ('quake', 3, 10), ('wait', 8),
     ('sfx', 'SWING'), ('m7jolt', 14, 5, 2), ('quake', 3, 10), ('wait', 8), ('sfx', 'SWING'), ('m7jolt', 8, -3, 2),
-    ('quake', 2, 10), ('wait', 10),   # (FX review r20 P2-4: still ~40 f of still dim before the shards) ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 4, 12),
-    ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7fall',), ('rect', 'gshard', 8, 3),
+    ('quake', 2, 10), ('wait', 10),   # (FX review r20 P2-4: still ~40 f of still dim before the shards)
+    # (FX review r21 P1-1: a comment had swallowed the first shard burst, and the room no longer spun: lost 0/3.
+    # The girders tilt and collapse again, with three dense shard bursts)
+    ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('rect', 'bspark', 10, 2), ('quake', 4, 12),
+    ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7fall',), ('rect', 'gshard', 12, 2),
+    ('wait', 6), ('rect', 'gshard', 10, 3), ('rect', 'bspark', 8, 3),
     # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
     ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 30), ('wait', 50), ('end',))   # (r8: ~70 f near-black stall cut)
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
@@ -1145,7 +1155,10 @@ FX['slack'] = S(   # a win-rule fight's foes still standing (the fourth Warden a
     # (a full paltint to near-black left a flat purple silhouette for frames, r19 fix A/B: dims under half way, its
     # shading kept, while it sinks and breaks up from the top)
     ('sfx', 'DISSOLVE'), ('palset', 4, 3, 6, 5), ('wait', 3), ('palset', 4, 3, 6, 9), ('wait', 3), ('palset', 4, 3, 6, 12),
-    ('sink', 40, 28), ('wait', 26), ('erase',), ('end',))   # (no shred: its stripes read as scanline tears, Ch8 art r39)
+    # (Ch8 art r40 P2-4: it sank ~25 px and was erased in one frame, still mostly up: it now sinks its whole
+    # height under the floor line, dimming a little more on the way, before the erase)
+    ('sink', 88, 44), ('wait', 22), ('palset', 4, 3, 6, 15), ('wait', 12), ('palset', 4, 3, 6, 18), ('wait', 12),
+    ('erase',), ('end',))   # (no shred: its stripes read as scanline tears, Ch8 art r39)
 FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the top, white-out
     # (no mosaic or big wave: they act on all of BG1, so living enemies beside it broke into blocks
     # on the gun deck; the white-out leaves BG3 alone so the windows don't wash: review r4 P1)

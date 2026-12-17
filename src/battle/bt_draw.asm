@@ -700,7 +700,8 @@ BtShowNumberOn:
  sta t0
  lda b_y,x
  sec
- sbc #18                 ; (+4 below: the number's top at b_y - 14, on the hero, not floating over: r14 P1-2d,
+ sbc #21                 ; (r21 P1-3: 3 px higher: the bounce settled Tick's "123" into Tamsin's hair, "129")
+                         ; (+4 below: the number's top at b_y - 14, on the hero, not floating over: r14 P1-2d,
                           ; r15 P1-3c: b_y - 22 still sat over the head)
  sta t1
  lda #$FFF0               ; the heroes stand in a staggered line: a number that would cover a neighbour's
@@ -789,16 +790,16 @@ BtShowNumberOn:
  ldx bt_dmg
  cpx #$FFFF
  beq ++                   ; MISS: 16 px each side
- lda #244
+ lda #240                 ; (FX review r21 P1-3: 3 digits at 232 still read as jammed on the edge: 8 px margin)
  cpx #10
  bcc ++
- lda #240
+ lda #236
  cpx #100
  bcc ++
- lda #232                 ; (236 left 3 digits touching the edge on Tamsin, FX review r19 P2-1)
+ lda #228                 ; (236 left 3 digits touching the edge on Tamsin, FX review r19 P2-1)
  cpx #1000
  bcc ++
- lda #228
+ lda #224
 ++
  cmp t0
  bcs +
@@ -856,6 +857,8 @@ BtShowNumberOn:
  cpy #16
  bne -
  lda t2
+ clc
+ adc.l BT_POPW            ; a later beat (Drain's caster heal waits for the orbs to arrive)
  sta pop_t,x
  lda #(PAL_UI << 9) | $3000
  sta pop_pal,x

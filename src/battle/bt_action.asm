@@ -1946,7 +1946,33 @@ BtHitDrain:
  bcc ++
  lda b_mhp,x
 ++
+ sec                      ; HP actually gained, shown over the caster in green when the drain orbs reach it
+ sbc b_hp,x               ; (FX review r21 P2-2, carried 4 rounds: no heal was seen on the caster)
+ beq +
+ bmi +                    ; (HP over max: test fights poke it)
+ tay
+ clc
+ adc b_hp,x
  sta b_hp,x
+ lda bt_dmg
+ pha
+ sty bt_dmg
+ lda #1
+ sta bt_heal
+ stz bt_crit
+ lda #0
+ sta.l BT_ELFX
+ lda #20
+ sta.l BT_POPW
+ lda bt_cur
+ lsr a
+ jsr BtShowNumberOn
+ lda #0
+ sta.l BT_POPW
+ stz bt_heal
+ pla
+ sta bt_dmg
+ rts
 +
  rts
 

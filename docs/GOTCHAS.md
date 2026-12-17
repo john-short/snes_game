@@ -1,3 +1,11 @@
+- FX review r21 (blind A/B vs r20): hit quakes on backdrop fights drop the whole scene d lines (d = amplitude rounded
+  to 4, min 4, every other 2 frames) and BdQuakeShift moves both per-line HDMA tables with BG2: the sky (ch2) runs
+  from a WRAM copy (BD_SKY+5, BdSkyCopy at load) with a d-line top-colour entry put in front, and the parallax (ch1)
+  shows BD_QTBL, the shown table with d copies of line 0 in front (three MVNs, rebuilt only when d or the shown table
+  changes; BdBuild leaves water_ptr alone while BD_QD is set). d stays a multiple of 4 so the sky's colour changes
+  keep off the y%4 window-gradient lines. Mode 7 fights (bd_on 0) keep the old +-a shake. A '#' comment inside a
+  battle_fx.py tuple line silently drops everything after it on that line: FX['stop'] lost its first shard burst
+  that way in r20. Drain shows the caster's gain as a green number BT_POPW (20) frames late, when the orbs arrive.
 # Conventions and gotchas
 
 Add an entry the moment a trap costs you time. Keep each entry to one line: what bites, and what to do.

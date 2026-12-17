@@ -25,6 +25,11 @@ BT_TLDT    = $7E8F96    ; a minor enemy's step-out lunge: its column offset in t
 BT_TLDY    = $7E8F9C    ; the step-out's row offset drawn now (BtEnemyCells), 0 = home
 BT_TLDYN   = $7E8F9E    ; ... and the one the next BtEnemyCells call draws
 BT_FXIMP   = $7E8FA0    ; an Art script's 'impact' op: 1 = resolve now (BtFxWait), 2 = resolved (FX review r19 P2-1)
+BD_QD      = $7E8FA2    ; lines the hit quake drops the backdrop this frame (FxQuake; 0 = none, multiples of 4)
+BD_SHOW    = $7E8FA4    ; the parallax table BdBuild shows (BD_TBL buffer address)
+BD_QKS     = $7E8FA6    ; BD_QTBL was built from this shown table ...
+BD_QKD     = $7E8FA8    ; ... shifted this many lines (0 = not built)
+BT_POPW    = $7E8FAA    ; extra frames before the next number shows (0; BtHitDrain's caster heal)
 BT_CAPHIDE = $7E8F9A    ; frames until the caption closes (BtActionEnd defers MsgHide; MsgShow keeps the box up)
 BT_STDEF   = $7E8F98    ; a hit's HP rows go up next frame (BtResolve -> BtFrame; FX review r15 P2-3)
 BT_HITNOW  = $7E8F92    ; plain attack: resolve at BtAttackAnim's impact frame (BtImpact; FX RAM)

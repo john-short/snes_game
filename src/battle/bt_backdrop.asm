@@ -17,6 +17,8 @@
 ;   (bits 0-1 drift class, 2-3 wobble amplitude, 4-7 wobble phase step).
 ; ---------------------------------------------------------------------------
 BD_TBL = $7E6200             ; = WATER_TBL: free while water_on is parked
+BD_QTBL = $7E7000            ; the shown parallax table shifted down BD_QD lines (FxQuake; 451 bytes)
+BD_SKY = $7E7200             ; a d-line sky entry, then the sky table copy (BdSkyCopy; up to $7E7667)
 
 BtLoadBackdrop:
  .ai16
@@ -68,12 +70,12 @@ BtLoadBackdrop:
  lda #80
  jsl PaletteLoad
  plx
- ; ch2: sky gradient straight from ROM
+ ; ch2: sky gradient, copied from ROM to BD_SKY+5 below (a hit quake shifts it with the backdrop)
  lda.l BackdropTable+11,x
  sta water_cptr
  A8
  lda.l BackdropTable+13,x
- sta $4324
+ sta t6
  lda #$03                ; two registers, each written twice
  sta $4320
  lda #<CGADD
@@ -104,8 +106,10 @@ BtLoadBackdrop:
  sta water_cptr
  A8
  lda.l BackdropTable+19,x
- sta $4324
+ sta t6
 @nodawn:
+ A16
+ jsr BdSkyCopy
  A8
  ; ch1: parallax table in WRAM
  lda #$02                ; one register written twice
@@ -157,6 +161,146 @@ BtLoadBackdrop:
  sta hdmaen_shadow
  A16
  rts
+
+; The sky table (water_cptr, bank t6) to BD_SKY+5 in WRAM: FxQuake drops the backdrop d lines on a hit and
+; puts a d-line entry of the top colour in front (BD_SKY), so the gradient moves with the art (FX review r21 P1-2).
+BdSkyCopy:
+ .ai16
+ phx
+ lda water_cptr
+ sta ptr1
+ lda t6
+ and #$00FF
+ sta ptr1+2
+ ldy #0
+ tyx
+-
+ lda [ptr1],y            ; a fixed 1122 bytes: the longest table (224 one-line entries + the end byte)
+ sta.l BD_SKY+5,x
+ iny
+ iny
+ inx
+ inx
+ cpy #1122
+ bcc -
+ lda #(BD_SKY+5) & $FFFF
+ sta water_cptr
+ A8
+ lda #$7E
+ sta $4324
+ A16
+ lda #0
+ sta.l BD_QD
+ sta.l BD_QKD
+ plx
+ rts
+
+; A hit quake drops the whole backdrop A lines (0 = home; FxQuake, multiples of 4 so the sky's colour changes
+; keep off the window-gradient lines). BG2 moves by VOFS; the two per-line HDMA tables move with it:
+;   ch2 sky: a d-line entry of the top colour put in front of the WRAM copy (BD_SKY);
+;   ch1 parallax: BD_QTBL = the shown table with d copies of line 0 in front (rebuilt when d or the shown table
+;   changes: three MVNs, ~450 bytes). Without them a 3 px BG2 shake tore the aurora/sky edges (FX review r19),
+;   and a BG1-only quake showed nothing on backdrops whose art is all on BG2 (FX review r21 P1-2).
+BdQuakeShift:
+ .ai16
+ ldx bd_on               ; Mode 7 fights own ch1/ch2
+ bne +
+ rtl
++
+ sta.l BD_QD
+ cmp #0
+ bne @shift
+ lda #(BD_SKY+5) & $FFFF
+ sta water_cptr
+ lda.l BD_SHOW
+ sta water_ptr
+ rtl
+@shift:
+ A8
+ sta.l BD_SKY            ; d lines ...
+ lda #0
+ sta.l BD_SKY+1
+ sta.l BD_SKY+2
+ lda.l BD_SKY+5+3        ; ... of the first entry's colour
+ sta.l BD_SKY+3
+ lda.l BD_SKY+5+4
+ sta.l BD_SKY+4
+ A16
+ lda #BD_SKY & $FFFF
+ sta water_cptr
+ lda.l BD_QD
+ cmp.l BD_QKD
+ bne @build
+ lda.l BD_SHOW
+ cmp.l BD_QKS
+ beq @show
+@build:
+ phb
+ lda.l BD_QD
+ asl a
+ sta t6                  ; D2 = 2d bytes
+ ; lines 112..223-d -> second half after the d moved-down lines
+ lda.l BD_SHOW
+ clc
+ adc #226
+ tax
+ lda #(BD_QTBL+226) & $FFFF
+ clc
+ adc t6
+ tay
+ lda #224 - 1
+ sec
+ sbc t6
+ mvn $7E,$7E
+ ; lines 112-d..111 -> top of the second half
+ lda.l BD_SHOW
+ clc
+ adc #225
+ sec
+ sbc t6
+ tax
+ ldy #(BD_QTBL+226) & $FFFF
+ lda t6
+ dec a
+ mvn $7E,$7E
+ ; lines 0..111-d -> first half after d copies of line 0
+ lda.l BD_SHOW
+ inc a
+ tax
+ lda #(BD_QTBL+1) & $FFFF
+ clc
+ adc t6
+ tay
+ lda #224 - 1
+ sec
+ sbc t6
+ mvn $7E,$7E
+ plb
+ lda.l BD_SHOW
+ tax
+ lda.l $7E0001,x         ; line 0's value
+ ldx #0
+-
+ sta.l BD_QTBL+1,x
+ inx
+ inx
+ cpx t6
+ bcc -
+ A8
+ lda #$80 | 112
+ sta.l BD_QTBL
+ sta.l BD_QTBL+225
+ lda #0
+ sta.l BD_QTBL+450
+ A16
+ lda.l BD_QD
+ sta.l BD_QKD
+ lda.l BD_SHOW
+ sta.l BD_QKS
+@show:
+ lda #BD_QTBL & $FFFF
+ sta water_ptr
+ rtl
 
 ; Battle over (screen faded out): channels off, colour 0 and the flood back.
 BdOff:
@@ -363,7 +507,11 @@ BdBuild:
  lda bd_buf
  clc
  adc #BD_TBL & $FFFF
- sta water_ptr
+ sta.l BD_SHOW
+ tax
+ lda.l BD_QD             ; a quake shows BD_QTBL (FxQuake rebuilds it from BD_SHOW)
+ bne @out
+ stx water_ptr
 @out:
  ply
  plx
