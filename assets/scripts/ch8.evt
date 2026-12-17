@@ -557,11 +557,13 @@ notyet:
 # Each init plays the memory and warps back to the statue in the Hall, where k8_init plays the party's answer.
 # ---------------------------------------------------------------------------
 script m8_tobiah
+  # (each memory: `wait 2` before fadein rebuilds the OAM without Mira: r29 saw her in the first dim frame)
   hide player
   tint sepia
   spawn 11 tobiah 16 18 down
   spawn 12 orla 14 18 right
   pose 11 sit
+  wait 2
   fadein
   wait 30
   text "An old man wakes in a chair on a great round floor. Beside him, made of light, stands the young woman from the first statue: not a day older, only tired."
@@ -583,6 +585,7 @@ script m8_liss
   tint sepia
   spawn 11 liss 14 15 down
   pose 11 sit
+  wait 2
   fadein
   wait 40
   text "The Rime Light's lamp room at night, frost on every pane. In the lens, the light burns low and blue. Something in it is drinking."
@@ -613,6 +616,7 @@ script m8_hob
   spawn 12 babybasket 8 8 down
   spawn 11 hob 7 8 right
   pose 11 kneel
+  wait 2
   fadein
   wait 30
   text "Brindle's lamp room at dawn, the sea right up under the harbour wall. On the floor, in a fish basket, a baby with a great deal of hair is trying to eat her own foot."

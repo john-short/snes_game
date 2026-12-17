@@ -147,6 +147,7 @@ script e8_night
   hide player
   music none
   tint night
+  wait 2
   fadein
   wait 40
   text "It's not like sleep. Mira never finds the words for it, afterwards. It's like being the light."
@@ -267,12 +268,17 @@ script e8_morning
   move 11 left3 up2 right face_down
   pose 11 armsup
   pose player armsup
+  # off her feet: her sprite lifted 6 px in front of him (r29: still read as two stacked sprites, 2/3)
+  nudge player -3
+  wait 2
+  nudge player -3
   text "Osk crosses the lamp room in two strides and picks Mira up off her feet, and holds on, and doesn't say anything at all for a while, very loudly."
   text "Osk[sad]: ...You promised. Upstairs. And you kept it."
   text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
+  nudge player 6
   pose player none
   pose 11 none
-  move 11 left face_right
+  move 11 left down face_right
   music fade
   wait 30
   fadeout
@@ -293,6 +299,7 @@ script e8_ep_gallow
   spawn 15 netcrate 12 23 down
   music port
   flood 25
+  wait 2
   fadein
   text "The first spring tide comes a fortnight later, higher than anyone in Brindle can remember. It comes up over the harbour steps and into Rhee's cellar, and nobody minds at all."
   text "Port Gallow."
@@ -332,6 +339,7 @@ script e8_ep_hask
   spawn 12 osk 20 23 down
   music varrin
   flood 24
+  wait 2
   fadein
   text "Hask."
   text "The stilt-town stands in the sea again, the way it was built to, water moving green between the stilts and children diving off the walkways."
@@ -368,6 +376,7 @@ script e8_ep_abbey
   spawn 12 tidewife 15 27 down
   spawn 13 tidewife 25 27 down
   music abbey
+  wait 2
   fadein
   text "The abbey on its rock."
   text "The sea is all round the rock again, grey and quiet, and from the bell tower, all morning, the bells are ringing. Badly. With enormous enthusiasm."
@@ -391,6 +400,7 @@ script e8_ep_road
   spawn 10 elder 24 34 right
   music road
   flood 0
+  wait 2
   fadein
   text "The pilgrim road."
   text "It's under a fathom of water now, and on a calm day you can still see it, the old paving running away green under the boat, all the way to Veil."
@@ -419,6 +429,7 @@ script e8_ep_veil
   pose 14 sit
   pan 23 18 8
   music veil
+  wait 2
   fadein
   text "Veil."
   text "The canals are full and the roofs mostly mended. In the Lantern Square, by the fountain, a young man in a borrowed gown is teaching first-years out of doors: the lecture hall still has a cannonball in it."
@@ -455,6 +466,7 @@ script e8_ep_fort
   spawn 10 tamsin 10 13 up
   music tamsin
   tint night
+  wait 2
   fadein
   text "Fort Corvane, at dusk."
   # up to the signal lamp at 11,6: the beam starts from the lamp, not from bare floor (review r22)
@@ -497,6 +509,7 @@ script e8_ep_roof
   # the sky, and the wide shot left them small and low)
   boxtop on
   pan 17 14 8
+  wait 2
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   walk 11 left3 face_left
