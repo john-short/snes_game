@@ -562,11 +562,13 @@ TEMPLATES = [
     # the song's kept lights leave Orla as warm round motes from her body (the '+' STARS at her feet read as loose
     # sparkles under her, Ch8 art r23 / sprite thread)
     # (Ch8 art r27: pale gold kept lights rising from her chest and head, no red ember pixels on the dress)
-    T('sing_up', OR_TGT, 'LIGHT', 2, 3, 18, count=7, stagger=3, rx=10, ry=6, dy=-14, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
+    # (Ch8 art r34 P2: from dy -14 rising 25 px they glinted on her hair: from the gown now, rising to the chest)
+    T('sing_up', OR_TGT, 'LIGHT', 2, 3, 18, count=7, stagger=3, rx=10, ry=6, dy=12, vy=-16, rvx=4, flags=F_SMALL | F_BLINK),
     T('glim_up', OR_FEET, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
     # Orla's release: the lights rise out of her body, not off the floor (glim_up starts at the picture's feet, which
     # for her is the pedestal's base: Ch8 art r27 P1, two stars sat on the floor below it)
-    T('release_up', OR_TGT, 'STARS', 2, 2, 20, count=8, stagger=2, rx=14, ry=10, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
+    # (Ch8 art r34 P2: rising 37 px from the centre they sat on her head and top-left as she faded: from the gown)
+    T('release_up', OR_TGT, 'STARS', 2, 2, 18, count=8, stagger=2, rx=12, ry=6, dy=16, vy=-14, rvy=4, flags=F_SMALL | F_BLINK),
     T('rad_star', OR_SKY, 'STAR', 2, 2, 20, count=4, stagger=3, rx=28, vy=60, rvx=8, flags=F_BLINK),
     T('starfall', OR_SKY, 'STAR', 2, 1, 24, count=4, stagger=6, rx=24, vx=-20, vy=72, rvx=6, dx=40),
     T('starhit', OR_TGT, 'IMPACT', 3, 2, 10, count=4, stagger=6, rx=16, ry=12, flags=F_ONCE),
@@ -1115,16 +1117,15 @@ FX['bd_burn'] = S(      # fire: flames climb it, it burns away from the feet up
     ('paltint', 31, 10, 2, 30), ('tint', ADD_STAGE, CW_ALL, 10, 3, 0, 20), ('wait', 30),
     ('sfx', 'DISSOLVE'), ('shred', 48, 2), ('rect', 'bsmoke', 8, 5), ('rect', 'bflame', 8, 5),
     ('wait', 50), ('untint', 20), ('cycle', 0), ('wait', 20), ('end',))
-FX['bd_shatter'] = S(   # ice / glass: freezes pale, cracks, bursts into shards
-    ('sfx', 'FROST'), ('paltint', 24, 28, 31, 30), ('flashslot', 30), ('rect', 'bspark', 6, 4),
-    ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('wait', 10),
-    # (Ch8 art r20: the 2 full-white frames still read as a white-out on the Warden's Claw/Blade Arms: one
-    # mid-tone frame now, then the soft pulse)
-    ('flash', 14, 1), ('wait', 1), ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1),
-    # (20 x 10 f whited the stage: r10; Ch8 art r33 P2, 3/3: 8 x 6 f on every layer still milked the whole screen
-    # pale: a cold stage lift now, heroes and windows untouched, easing out over 10 f)
-    ('rect', 'hailbreak', 6, 2), ('tint', ADD_STAGE, CW_ALL, 4, 5, 7, 1), ('wait', 2), ('untint', 10),
-    ('wait', 39), ('end',))
+FX['bd_shatter'] = S(   # ice / glass: frosts over, cracks, bursts into shards
+    # (Ch8 art r34 P1, 3/3: a 30-frame paltint all the way to pale blue plus a 30-frame flash made the arm a flat
+    # pale-blue silhouette that shook for ~10 f, then a cold stage wash broke the warm room. Now the frost goes only
+    # about half way by the burst (80-frame lerp, erased at t=41), so it keeps 2-3 tones; a 4-frame flash to start
+    # and 2 at the burst; no full-screen flash or stage tint: the shards and the quake carry it, the room stays warm)
+    ('sfx', 'FROST'), ('paltint', 20, 24, 31, 80), ('flashslot', 4), ('rect', 'bspark', 6, 4),
+    ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('flashslot', 2), ('wait', 11),
+    ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1), ('rect', 'hailbreak', 6, 2),
+    ('wait', 51), ('end',))
 FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into wisps
     ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
