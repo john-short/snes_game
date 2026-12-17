@@ -774,9 +774,16 @@ BtM7Tick:
  lsr a
  lsr a
  lsr a
+ pha                      ; (the Warden's face, flag 4, FX op m7fall: no spin: the plane holds the whole room,
+ lda bt_bflags            ; and a spin tilted it all, Ch8 art r39 P2; it shrinks and drops away instead)
+ and #$0004
+ bne +
+ lda 1,s
  clc
  adc m7_ang
  sta m7_ang
++
+ pla
  ; zoom out: inv += f * 2
  lda m7_s1
  asl a

@@ -548,6 +548,7 @@ TEMPLATES = [
     # generic hits
     T('hit', OR_TGT, 'IMPACT', 3, 2, 8, ry=4, rx=4, flags=F_ONCE),
     T('hit2', OR_TGT, 'IMPACT', 3, 2, 8, count=2, stagger=3, rx=10, ry=8, flags=F_ONCE),
+    T('hitbig', OR_TGT, 'IMPACT', 3, 2, 10, count=3, stagger=1, rx=7, ry=7, flags=F_ONCE),   # enemy blows' cluster (FX r20 P1-3)
     T('crit', OR_TGT, 'CRIT', 2, 3, 12, flags=F_ONCE),
     T('hitchip', OR_TGT, 'STARS', 2, 2, 12, count=4, vy=-20, ay=4, rvx=26, rvy=12, flags=F_SMALL),
     T('critspk', OR_TGT, 'STARS', 2, 2, 20, count=6, vy=-24, ay=3, rvx=28, rvy=10, flags=F_SMALL),
@@ -590,7 +591,7 @@ TEMPLATES = [
     T('cogshot', OR_SHOT, 'COG', 1, 2, 12, dy=-30),   # dy: from the wheel at the arm's top, not its post (sprite review r10)
     T('rakeshot', OR_SHOT, 'SHARD', 1, 2, 12, count=3, stagger=1, ry=6),
     T('eyeshot', OR_SHOT, 'GSHARD', 2, 2, 12, count=3, stagger=2, ry=6),
-    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=5, stagger=2, ry=3),   # Tick: pulses from the face to the target (sprite r12 P1-1)
+    T('tickshot', OR_SHOT, 'STAR', 2, 2, 12, count=3, stagger=2),   # Tick: a trail of stars along one line to the target (r12 P1-1; r20: spread stars hid the target, one star read as nothing)
     T('thrustshot', OR_SHOT, 'WIND', 1, 2, 8, count=3, stagger=1, ry=3, dx=38, dy=-4),   # Corvane's sabre: from the tip
     T('hookswing', OR_SHOT, 'BOB', 1, 2, 14, dy=-10),   # straight at its target (sprite review r10: an
     # OR_CASTER throw with vx=+160 was mirrored for an enemy caster and flew off screen left; -160 fell short)
@@ -1009,9 +1010,9 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
     # (FX review r19 P1-2: ~70 f of still dim before the shards, and the whole clock stayed until the fade: the
     # ticks are shorter and bigger, and after the shards the face falls away into black)
     ('sfx', 'CLASH'), ('flashslot', 10), ('m7jolt', 30, 6, 1), ('quake', 4, 12), ('wait', 10),
-    ('tint', SUB_STAGE, CW_ALL, 7, 9, 10, 24), ('sfx', 'SWING'), ('m7jolt', 20, -6, 2), ('quake', 3, 10), ('wait', 10),
-    ('sfx', 'SWING'), ('m7jolt', 14, 5, 2), ('quake', 3, 10), ('wait', 12), ('sfx', 'SWING'), ('m7jolt', 8, -3, 2),
-    ('quake', 2, 10), ('wait', 16), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 4, 12),
+    ('tint', SUB_STAGE, CW_ALL, 7, 9, 10, 24), ('sfx', 'SWING'), ('m7jolt', 20, -6, 2), ('quake', 3, 10), ('wait', 8),
+    ('sfx', 'SWING'), ('m7jolt', 14, 5, 2), ('quake', 3, 10), ('wait', 8), ('sfx', 'SWING'), ('m7jolt', 8, -3, 2),
+    ('quake', 2, 10), ('wait', 10),   # (FX review r20 P2-4: still ~40 f of still dim before the shards) ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('quake', 4, 12),
     ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7fall',), ('rect', 'gshard', 8, 3),
     # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
     ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 30), ('wait', 50), ('end',))   # (r8: ~70 f near-black stall cut)
@@ -1076,8 +1077,8 @@ FX['hit_mira'] = S(('spawn', 'hit'), ('end',))
 FX['hit_osk'] = S(('spawn', 'hit2'), ('quake', 1, 6), ('end',))
 FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
 FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
-FX['hit_enemy'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'hit'), ('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', QB1 | 3, 12), ('end',))   # (r19 P1-1: quake 3,8 was 1 px all through: FxQuake halves under 8 frames left)   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
-FX['hit_beast'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'claw'), ('spawn', 'hit'), ('spawn', 'hitchip'), ('quake', QB1 | 3, 12), ('end',))   # (wait = BtAttackAnim's 8 for BF_BEAST)
+FX['hit_enemy'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'hitbig'), ('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', QB1 | 3, 12), ('end',))   # (r19 P1-1: quake 3,8 was 1 px all through: FxQuake halves under 8 frames left)   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
+FX['hit_beast'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'claw'), ('spawn', 'hitbig'), ('spawn', 'hitchip'), ('quake', QB1 | 3, 12), ('end',))   # (wait = BtAttackAnim's 8 for BF_BEAST)
 FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
     ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 7, 4, 0, 2), ('spawn', 'esmoke'), ('spawn', 'hit'),
     ('wait', 2), ('untint', 5), ('end',))
@@ -1143,7 +1144,7 @@ FX['slack'] = S(   # a win-rule fight's foes still standing (the fourth Warden a
     # (a full paltint to near-black left a flat purple silhouette for frames, r19 fix A/B: dims under half way, its
     # shading kept, while it sinks and breaks up from the top)
     ('sfx', 'DISSOLVE'), ('palset', 4, 3, 6, 5), ('wait', 3), ('palset', 4, 3, 6, 9), ('wait', 3), ('palset', 4, 3, 6, 12),
-    ('sink', 24, 24), ('wait', 4), ('shred', 20, 1), ('wait', 22), ('erase',), ('end',))
+    ('sink', 40, 28), ('wait', 26), ('erase',), ('end',))   # (no shred: its stripes read as scanline tears, Ch8 art r39)
 FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the top, white-out
     # (no mosaic or big wave: they act on all of BG1, so living enemies beside it broke into blocks
     # on the gun deck; the white-out leaves BG3 alone so the windows don't wash: review r4 P1)

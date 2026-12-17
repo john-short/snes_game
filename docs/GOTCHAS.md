@@ -1526,3 +1526,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   FX_SLACK dims with palset (<= 12/32) while it sinks and shreds: a full paltint to near-black read as a flat
   silhouette. The brown oval on the beach at the back crab's feet is painted in the beach backdrop (seen in any
   beach fight with that spot empty), not a leap artefact.
+- FX review r20 / Ch8 art r39 (blind A/B 17/18): hero hurt flash is 3/8 white for 3 frames, then the 1/8 cast
+  (FxHurtTint; 1/4 for 2 frames read as a light hit). Enemy blows spawn 'hitbig' (3 clustered IMPACTs). MISS
+  popups wait 9 frames each and an older MISS (16+ frames) hides once a newer one is up (BtDrawPopups), so a
+  party-wide miss ripples instead of a 2x2 block (14 apart lost 0/3 as slow). tickshot = 3 stars on one line
+  (5 spread stars hid the target; 1 star read as nothing). m7_fall skips its spin for the Warden (bflags 4): the
+  plane holds the whole room. BtWinRest clears BF_ALIVE after FX_SLACK (the floor shadow is drawn for the living);
+  FX_SLACK has no shred (its stripes read as scanline tears).
