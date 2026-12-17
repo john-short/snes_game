@@ -456,7 +456,68 @@ BtDrawMember:
  jsl OamPut
  pla
  sta t1
+ bra @nb
 @nz:
+ lda b_status,x           ; blinded: a pair of small stars circles the head (FX review r21 P2-6: the boxed "B"
+ and #ST_BLIND            ; tag alone read as unexplained, 3/3; this shows it on the hero, the tag stays)
+ beq @nb
+ lda t1
+ pha
+ lda bt_frame
+ lsr a
+ lsr a
+ and #$000F
+ phx
+ tax
+ lda.l BlindOrbitX,x
+ and #$00FF
+ sta t0
+ lda.l BlindOrbitY,x
+ and #$00FF
+ plx
+ clc
+ adc t1
+ sec
+ sbc #4
+ sta t1
+ lda t0
+ clc
+ adc b_x,x
+ sec
+ sbc #10                  ; (orbit 0-12: centred on the head)
+ sta t0
+ lda bt_frame
+ lsr a
+ lsr a
+ lsr a
+ and #$0001
+ clc
+ adc #FXT_STARS | (4 << 9) | $3000
+ sta t2
+ lda #0
+ jsl OamPut
+ lda t0                   ; ... and its partner across the circle
+ eor #$FFFF
+ sec
+ adc b_x,x
+ clc
+ adc b_x,x
+ sec
+ sbc #8
+ sta t0
+ lda 1,s
+ sec
+ sbc #4
+ clc
+ adc 1,s
+ sec
+ sbc t1
+ sta t1
+ lda #0
+ jsl OamPut
+ pla
+ sta t1
+@nb:
  ; palette = hero id (BtLoadPal puts the four tinted hero palettes in 0-3);
  ; the hurt flash tints that palette in place (FxHurtTint)
  jsl FxHurtTint
@@ -2495,6 +2556,9 @@ BtsIcon:
  ply
  plx
  rts
+; a small ellipse (x 0-12, y 0-4) for the blind stars, 16 steps
+BlindOrbitX: .db 12, 12, 11, 9, 6, 3, 1, 0, 0, 0, 1, 3, 6, 9, 11, 12
+BlindOrbitY: .db 2, 3, 4, 4, 4, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0, 1
 BtsIconBits: .dw ST_SWALLOW, ST_SLEEP, ST_POISON, ST_BLIND, ST_SILENCE
 BtsIconCode: .dw $82, $81, $80, $84, $85
 

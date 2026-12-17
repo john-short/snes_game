@@ -753,7 +753,9 @@ FX['lighthouse'] = S(
     # saturates and the rays vanish: presentation review r2 P1)
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 3, 1, 0),
     # (r14 P1-4: 11,11,7 in 8 frames read as hard dark boxes as the rays opened, 3/3: lighter, over 16)
-    ('tint', SUB_STAGE, CW_OUT, 7, 7, 4, 16), ('spawn', 'heal_up'), ('wait', 18),
+    # (FX review r21 P2-7, 2/3: on the dark clock stage the dimmed outside still read as a hard dark blob over the
+    # left half: about half as deep, eased in over 20)
+    ('tint', SUB_STAGE, CW_OUT, 4, 4, 2, 20), ('spawn', 'heal_up'), ('wait', 18),
     ('spawn', 'heal_glow'), ('wait', 30), ('untint', 10), ('wait', 10), ('winoff',),
     ('pose', 0), ('end',))
 FX['revive'] = S(
@@ -1024,9 +1026,12 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
     # The girders tilt and collapse again, with three dense shard bursts)
     ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'gshard', 12, 2), ('rect', 'bspark', 10, 2), ('quake', 4, 12),
     ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7fall',), ('rect', 'gshard', 12, 2),
+    # (r21 round 2: the spin bared the plane's black corners and edges ~40 f in: the room fades out under the
+    # subtract tint over 32 f as it topples, so only the falling shards are left by then; OBJ isn't in the math)
+    ('tint', SUB_STAGE, CW_ALL, 31, 31, 31, 32),
     ('wait', 6), ('rect', 'gshard', 10, 3), ('rect', 'bspark', 8, 3),
     # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
-    ('tint', SUB_STAGE, CW_ALL, 15, 19, 21, 30), ('wait', 50), ('end',))   # (r8: ~70 f near-black stall cut)
+    ('wait', 50), ('end',))   # (r8: ~70 f near-black stall cut)
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 # FX review r6 P2-1: a whole-stage 'flash' in a verse lifted everything to flat grey for a frame; the verses swell
 # their own (window) tint instead
@@ -1131,7 +1136,10 @@ FX['phase'] = S(   # a boss turns to its half-HP moves (BtPhaseSignal): the stag
     # colours come back through a 1-frame flashslot's restore)
     # (FX review r18 P2-1: 2/3 saw nothing and the 1-frame restore snapped. A gold glow lost the A/B 2/3 as a palette
     # wash: it stays red, with a shudder, and eases back through palset steps)
-    ('sfx', 'RUMBLE'), ('quake', 2, 16), ('paltint', 31, 6, 2, 48), ('wait', 26),
+    # (FX review r21 P2-3, carried: a 20 f pulse, then ~44 f of empty box: smoke and grit burst off the boss
+    # twice while it holds the heat, with a second rumble, so the beat is filled and reads as it rousing)
+    ('sfx', 'RUMBLE'), ('quake', 4, 16), ('paltint', 31, 6, 2, 48), ('spawn', 'dustbig'), ('wait', 14),
+    ('spawn', 'boomsmoke'), ('sfx', 'RUMBLE'), ('quake', 3, 12), ('wait', 12),
     ('palset', 31, 6, 2, 13), ('wait', 2), ('palset', 31, 6, 2, 10), ('wait', 2), ('palset', 31, 6, 2, 7), ('wait', 2),
     ('palset', 31, 6, 2, 4), ('wait', 2), ('palset', 31, 6, 2, 2), ('wait', 2), ('palset', 31, 6, 2, 0), ('wait', 6),
     ('end',))
@@ -1207,10 +1215,11 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 12),
     # (r7 P2-2: gone in ~18 frames read as underplayed: a slower drop to a knee, dust held, a longer fade)
     ('sfx', 'THUD'), ('sink', 10, 26), ('rect', 'dust', 3, 6), ('quake', 1, 10), ('wait', 30),
-    ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16),
-    # (FX review r15 P2-4: a 10-frame cream flash snapped off at its end: now a stage lift that eases out)
-    ('tint', ADD_STAGE, CW_ALL, 6, 6, 5, 2), ('wait', 2), ('untint', 10), ('wait', 20),
-    ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
+    # (FX review r21 P2-4: the shred squashed him to a 1 px sliver: he pales into light instead (his own colours
+    # lifted toward warm white, never a dark silhouette) and is erased at the top of a soft stage lift)
+    ('rect', 'dust', 2, 6), ('palset', 31, 30, 26, 6), ('wait', 4), ('palset', 31, 30, 26, 12), ('wait', 4),
+    ('palset', 31, 30, 26, 18), ('tint', ADD_STAGE, CW_ALL, 7, 7, 6, 6), ('wait', 4), ('palset', 31, 30, 26, 24),
+    ('wait', 3), ('erase',), ('sink', 0, 1), ('untint', 14), ('wait', 20), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 def _release():
     """Orla gives the kept lights back: they rise out of her and she goes, as light (bd_release).
     History: r26-r32 a gold lerp washed her flat, a mosaic cut to the housing, a dark lerp under mosaic read as a

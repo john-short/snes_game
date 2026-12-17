@@ -2148,6 +2148,7 @@ FxParticles:
  rts
 
 ; Draw every live particle (jsl from BtDrawSprites, under the digits).
+FX_WINCUT = 146            ; the status window's frame starts at line ~152
 FxDraw:
  php
  AI16
@@ -2267,7 +2268,12 @@ FxDraw:
  bcc +
  cmp #-16
  bcc @next
+ bra ++
 +
+ cmp #FX_WINCUT           ; debris falling into the status window drew over its frame (FX review r21 P2-5): a
+ bcc ++                   ; particle whose top is this far down is dropped (OBJ has no per-line clip)
+ jmp @next
+++
  and #$00FF
  sta t1
  phx
