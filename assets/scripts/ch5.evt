@@ -721,11 +721,12 @@ camp2:
   # two rows round the bunk's foot, not one line (review r23: five in a row)
   # r26: the same huddle three tiles west, on the open floor mid-room (in the bunk corner the camera is clamped to
   # the wall, so the group sat jammed in the right corner over half a screen of void, 3/3)
-  setpos player 24 10
+  # r27: still read as a four-sprite clump: spread over the floor on two rows, a clear tile between all
+  setpos player 23 11
   face player right
   party tamsin 0 26 10 left
-  party osk 0 23 11 up
-  party pell 0 25 11 up
+  party osk 0 22 9 right
+  party pell 0 24 9 down
   pose player sit
   pose osk sit
   pose pell sit
@@ -1106,12 +1107,16 @@ script f5_oubliette
   move player right face_right
   pose 10 armsup
   sfx chain
-  wait 30
+  # held for seconds (r27: a 70-frame hug fell between the review's samples)
+  emote player heart 60
+  wait 90
   text "He puts his arms round her, irons scraping, and holds on."
-  wait 20
+  wait 60
   pose 10 none
-  face 10 left
+  # then a row apart on a diagonal, so the facing reads at 1x (r27: a profile turn two tiles apart on one row
+  # still read as side by side)
   move player left face_right
+  move 10 down face_left
   text "Hob: The marines talk. You climbed the Archive, Solenne gave you my letter, and you came over the Shoals into the brightest light there is."
   text "Mira[happy]: You said take a friend. I took three."
   text "Hob: So you did."
@@ -1141,6 +1146,7 @@ script f5_oubliette
   pose 10 none
   face 10 left
   text "Hob: No. You're a keeper. I can hear it in how the marines talk about you."
+  move 10 left face_left
   text "Hob: Come on, then, keeper. Get your old father out of here."
   pose player none
   hide 10

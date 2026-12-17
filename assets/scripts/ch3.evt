@@ -219,11 +219,11 @@ script cl_journal
   # other at the end: a beat every 2-3 boxes (review r25: 8 boxes of one still figure; r26: he stood on the
   # desk's edge at 15,8 and the beats were too small)
   cast osk
-  setpos osk 12 11
+  # r27: his walk during the first box read as drifting across the room during the letter (2/3): he is in place
+  # from the start, still until the snuffers
+  setpos osk 15 11
   face osk up
-  walk osk right3 face_up
   text "The Abbess's daybook lies open on her lectern, pages fat with damp. The last entries are in a small, sharp hand."
-  walkwait
   text "\"A month gone, Admiralty boats came with a writ: famine stores, to be kept dry in our crypt against a hard winter. They paid the abbey well. I gave them the key.\""
   sfx confirm
   emote player dots 30
@@ -620,8 +620,12 @@ script k_abbess
   music sorrow
   # Mira a step back off the bell's mouth, Osk a clear tile beyond her (cutscene review r14-r17: the three of
   # them shoulder to shoulder against the bell)
-  move player down face_left
-  party osk 10 rel 2 0 left
+  # r27: Mira faced the camera through the whole exchange (3/3): she stands a step off, a row below the bell's
+  # mouth, turned to her, Osk behind her, nobody turned to the speaker; she steps in and kneels on "bends close" and
+  # stays down until the end
+  autoface off
+  move player down right face_left
+  party osk 10 rel 1 1 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
   text "Mira[surprised]: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
@@ -633,7 +637,9 @@ script k_abbess
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
   text "Abbess Ilse: Then the first verse is his to give. This one is mine. Listen. This is the verse that holds them."
+  move player left up face_left
   pose player kneel
+  wait 30
   text "Her voice is almost nothing. Mira bends close and learns it, line by line: \"Hold fast the light, and let it go; the sea comes home to those who know.\""
   text "Abbess Ilse: Good. Veil remembers... what the bells forgot."
   pose 1 lie
