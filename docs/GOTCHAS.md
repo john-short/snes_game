@@ -1506,3 +1506,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   short of the front hero too: a blade through Mira to the real target lost 0/3; FxCentre adds b_offx for enemies,
   so thrustshot leaves from the blade and travels on. warden_tick spawns 'tickshot' (gold STAR OR_SHOT; GLOW is green
   and read as a heal) at the first snap, hit2 at the second.
+- Sprite review r13 + FX review r19 (blind A/B 21/21): Corvane thrust is a fixed 22 px again and FxCentre adds
+  b_offx only for heroes (r12's full-length streak from his body beat both "reach the target" and "stop at Mira").
+  Plain enemy blows travel: hit_enemy/hit_beast spawn 'pounceshot' (WIND OR_SHOT) and BtAttackAnim waits 8 frames
+  for it before BtImpact. FxQuake halves its amplitude under 8 frames left, so 'quake 3, 8' was 1 px all through:
+  use 12+ frames. Hero flinch up to 7 px with a 2 px judder (b_hit >= 12, odd frames). Tile lunges arc (tiles before
+  the last a row above the landing row, @step keeps the landing row on the stack). BtWarmEnemyPal: a picture with
+  8+ colours of blue >= 16 glints cool all over (@cool); warm pictures keep the k/8 lift. Enemy Arts on their own side
+  (Rally Cry) call BtEnemyRise (a row up while glowing), not the lunge (its down-step read as knocked down).
+  Volley: emuzzle + volleyshot. FX op 27 'impact' (BT_FXIMP $7E8FA0) resolves an Art's numbers inside BtFxWait
+  (Tick/Pendulum were ~10 f late waiting for the particles); op 28 'm7fall' topples the Mode 7 plane (stop script
+  ends with it). BtWinRest (FX_SLACK 24) sinks foes still standing once a RULE_WIN count is met (the fourth arm).
+  A MISS on a hero calls FxQuietSmallL (ends 8x8 particles: the lullaby notes under the labels). 3-digit right
+  clamp 232.
