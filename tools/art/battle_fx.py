@@ -594,7 +594,8 @@ TEMPLATES = [
     T('iceshot', OR_SHOT, 'SHARD', 1, 2, 14),
     T('icehit', OR_TGT, 'CRYSTAL', 3, 3, 14, flags=F_ONCE),
     T('hail', OR_SKY, 'SHARD', 1, 2, 22, count=6, stagger=3, rx=24, vy=80, rvy=16),
-    T('hailbreak', OR_TGT, 'CRYSTAL', 3, 2, 12, count=4, stagger=4, rx=16, ry=14, flags=F_ONCE),
+    T('hailbreak', OR_TGT, 'CRYSTAL', 3, 2, 12, count=4, stagger=4, rx=8, ry=8, flags=F_ONCE),   # (rx/ry 16/14 left
+    # crystals off thin targets: stray glints by the Warden arms, Ch8 art r32)
     T('flakes', OR_TGT, 'FLAKE', 1, 2, 40, count=8, stagger=2, rx=20, ry=20, vy=6, rvx=8, flags=F_SMALL | F_BLINK),
     T('breath', OR_CASTER, 'FLAKE', 1, 2, 30, count=10, stagger=2, ry=10, vx=-70, rvy=10, flags=F_SMALL),
     # storm
@@ -1138,7 +1139,11 @@ FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her 
     # into blocks over the last 40, and the erase comes once the blocks are near the housing's colour. Every glint
     # (rect spawns + template stagger + life) has ended by t=94; the erase is at t=100.
     ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 4), ('paltint', 10, 6, 3, 70), ('rect', 'release_up', 6, 6),
-    ('wait', 30), ('mosaic', 12, 22), ('wait', 40), ('erase',), ('mosaic', 0, 1),
+    # (battle FX, Ch8 art r32 P1s, 3/3: the last glints, alive to t=80, sat pin-sharp on the first mosaic frames,
+    # and the erase at full mosaic cut straight to the crisp empty housing: the mosaic now starts at t=80, after
+    # every glint; at full mosaic the blocks go row by row from the top down into the housing (shred top down,
+    # ~one block row a frame) before the erase, instead of the whole brown block vanishing in one frame)
+    ('wait', 50), ('mosaic', 12, 22), ('wait', 24), ('shred', 16, 1), ('wait', 18), ('erase',), ('mosaic', 0, 1),
     ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),

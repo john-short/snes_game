@@ -455,8 +455,8 @@ FxIris:
 ; FxTear's burn level per frame (0-20, COLDATA red; green and blue follow): flash, glow, burn
 FxTearBurn:
  ; Ch8 art r29 (navy straight to full red-orange in one frame, 3/3): the flash peaks at 15, not 20, and frames
-; 0-3 ease in from the map's own colour math (FxTear @burnt), so it rises over 4 frames
-.db 12, 14, 15, 15, 14, 12, 10, 8, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 10, 12, 14, 16, 18, 20, 20, 20, 20, 20
+; 0-7 ease in from the map's own colour math (FxTear @burnt), so it rises over 8 frames (r32: 4 still jumped)
+.db 15, 15, 15, 15, 15, 14, 12, 10, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 10, 12, 14, 16, 18, 20, 20, 20, 20, 20
 
 ; boss tear: HOFS per line on ch5 (BG1) and ch6 (BG2), mode 2, from the camera
 FxTear:
@@ -662,9 +662,10 @@ FxTear:
  sta coldata3_shadow
  A16
 @burnt:
- ; frames 0-3: ease from the old colour math, level = (old * (3 - f) + new * (f + 1)) / 4 (Ch8 art r29)
+ ; frames 0-7: ease from the old colour math, level = (old * (7 - f) + new * (f + 1)) / 8 (Ch8 art r29; r32: over
+ ; 4 frames it still read as a one-frame jump to orange, 2/3)
  lda 1,s
- cmp #4
+ cmp #8
  bcs @eased
  sta fx_s+16              ; f
  ldy #0                   ; shadow: coldata, coldata2, coldata3 (red, green, blue)
@@ -692,10 +693,11 @@ FxTear:
  adc fx_s+28
  sta fx_s+28
  iny
- cpy #4
+ cpy #8
  bne @esum
  ply
  lda fx_s+28
+ lsr a
  lsr a
  lsr a
  sta fx_s+18
