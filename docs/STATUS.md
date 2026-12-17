@@ -2375,6 +2375,16 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r24 (review r24 7.6/10 fixes, milestones/cutscene-r24, Dec 17)
+- Dialogue: a speaker's face waits (up to 16 frames) for the box's BG3 map to go up before `FaceShow`: the face's
+  OBJ showed the next frame while a fresh window's map waited on the NMI budget (a portrait with no box, up to 12
+  frames).
+- Save menu: after an overwrite the detail panel is cleared and sent first, then redrawn with `vwf_clr` set so the
+  new text tiles go up before its map (the pool reuses the freed tiles: new map over old glyphs read "Tams in Lv").
+- Meridian top: bottom box from Corvane's kneel line, and he kneels facing the party.
+- Oubliette: the pit Hob goes when Osk and Tamsin start hauling. Tidewives 2-3: Mira steps back (down), not
+  sideways onto Osk. Interlude A tide call: Mira steps up the shore before the others gather (camera clamped).
+
 ## Cutscene staging r23 (review r23 7.6/10 fixes, milestones/cutscene-r23, Dec 17)
 - Finale: `wait 4` before Orla's XII lamp swap and the swap called again under her next box (Ch8 art r33:
   a dark 8x8 by the lamp head in 2 of 5 runs).

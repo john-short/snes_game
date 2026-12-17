@@ -512,11 +512,14 @@ script c7_duel
   battle corvane
   setflag C7_DUEL
   music corvane
+  # the cage is the subject from here: box at the bottom (cutscene review r15: the cage sat under the top box;
+  # r24: still top on the kneel line)
+  boxtop off
+  wait 10
+  face 1 left
   pose 1 kneel
   text "Corvane goes down on one knee by the lamp's cage. His sword lies on the deck where it fell, and he doesn't reach for it."
   text "Corvane: ...Well taught, Hale. I taught you some of that."
-  # the cage is the subject from here: box at the bottom (cutscene review r15: the cage sat under the top box)
-  boxtop off
   text "Behind him, as he lets go of the cage, the lamp's light falls for a moment through the Gate's mouth and down. Something down there turns toward it. Not hungry. Not angry. Turning the way a sleeper turns toward a window."
   sfx bell
   ring 14 12 6
