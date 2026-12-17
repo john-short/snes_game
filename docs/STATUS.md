@@ -2375,6 +2375,17 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r23 (review r23 7.6/10 fixes, milestones/cutscene-r23, Dec 17)
+- Durrow: after `standoff` Mira steps one tile down, so a clear tile shows between them from any side; Osk waits
+  at 10,7 for the Teo thanks.
+- Oubliette: Osk and Tamsin kneel at the grating and haul; Hob's climb happens under a fade and he is at Mira's
+  side when it lifts.
+- Veil doors: Pell is cast for Solenne's greeting. Tidewives: a 10-frame wait (the follower finishes its step)
+  and `standoff` before each talk.
+- Static rooms: the Hask bench is five wide (tools/maps/ch6.py) with a tile between the elders, Osk stands forward
+  and the others behind him, Tamsin steps up on her line; the barracks camp sits in two rows round the bunk's foot;
+  the sickroom gets moves on the lines (Mira to the bed, Pell, Osk, Rhee to the window).
+
 ## Cutscene staging r22 (review r22 7.6/10 fixes, milestones/cutscene-r22, Dec 16)
 - Orla's chair: Mira kneels beside the chair (15,18, facing right), not under it, and later steps into the seat Orla
   left (16,18). Orla rises on "stands up" and walks to the XII lamp during the next line. Osk, Pell and Tamsin step
