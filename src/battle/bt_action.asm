@@ -1244,6 +1244,8 @@ BtEnemyTileLunge:
  ldx bt_cur
  lda #$FFFF
  jsr BtEnemyCells
+ jsr BtFrame              ; its rows go up alone: with the tell's first palette in the same vblank the NMI ran
+ ldx bt_cur               ; past it, a 6-line black strip at the top (FX review r16-r18 P2)
  jsr BtWarmTell           ; FX review r15 P1-1: a warm pulse on its own palette while it draws back (7 f)
  ldx bt_cur               ; r15 P1-2: the longest step that covers no neighbour's cells; r16 P1-1 (a 1-tile
  ldy #0                   ; step read as no lunge, 3/3): when the rows ahead are taken it steps forward AND
@@ -1292,13 +1294,12 @@ BtEnemyTileLunge:
  ldx bt_cur
  rts
 @reach:                   ; (tiles right, rows down) in order of preference; (1, 0) always ends the list
- .dw 3, 0, 2, 0, 3, 1, 2, 1, 3, 2, 2, 2, 1, 0
+ .dw 6, 0, 5, 0, 4, 0, 3, 0, 5, 2, 4, 2, 5, 3, 4, 3, 2, 0, 3, 1, 2, 1, 3, 2, 2, 2, 3, 3, 2, 3, 1, 0   ; (r18: reach the party; a foe behind a neighbour steps out under it)
 
-; ... and home again, a tile every 2 frames.
+; ... and home again, a tile a frame (r18: 6 tiles at 2 frames each dragged the turn).
 BtEnemyTileBack:
  .ai16
 -
- jsr BtFrame
  jsr BtFrame
  ldx bt_cur
  lda.l BT_TLDT

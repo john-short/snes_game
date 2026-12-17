@@ -576,6 +576,8 @@ WaitFrame:
 +
  lda bt_on               ; a Mode 7 battle has em_on 0 and its own ch3 windows:
  bne @nolight            ; the field's light/cloud build must not run there
+ lda light_hold          ; (held by BtShutter: the light stays as it is)
+ bne @nolight
  lda hdmaen_shadow       ; (CloudBuild ate half of every Warden frame, FX review r3)
  and #$08
  beq +
@@ -585,6 +587,8 @@ WaitFrame:
 @nolight:
  lda water_on
  beq +
+ lda light_hold          ; (held by BtShutter)
+ bne +
  jsl WaterBuild          ; flood water follows the camera
  A8
 +
@@ -612,6 +616,8 @@ WaitFrame:
 +
  lda beam_on
  beq +
+ lda light_hold          ; (held by BtShutter: its build took ~200 lines a frame, no time for the preload)
+ bne +
  jsl BeamBuild           ; the yard searchlight
  A8
 +
