@@ -171,7 +171,9 @@ def inn():
     m.set(9, 9, 'barrel'); m.set(8, 9, 'stool')
     m.block(3, 8, [['counter_l', 'counter_taps', 'counter_r']])
     m.set(3, 7, 'keg'); m.set(3, 6, 'books'); m.set(3, 9, 'plant')
-    m.npc(4, 7, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
+    # Corran at the right end of his counter, clear of the kegs (cutscene r31: by the barrel stack, readers took
+    # him for the boy hiding in a barrel)
+    m.npc(5, 7, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
     m.npc(9, 8, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
     m.init = 'vi_init'
     window_light(m)

@@ -106,7 +106,7 @@ try:
     if len(party()) != 3:
         raise GameOver(f'Pell did not join (party {party()})')
     snap('pell joins')
-    go(4, 9); p.talk_through('up')                       # Corran, across his desk: rest
+    go(5, 9); p.talk_through('up')                       # Corran, across his desk: rest
     # ---- Veil: across the square to Solenne's garden door ----
     warp_to(7, 10, 'veil', 'down')
     snap('veil')
