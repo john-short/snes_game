@@ -1450,7 +1450,7 @@ BtTargetName:
  sta bt_tname
  lda #0                   ; the fullest line that fits the 224 px caption: a longer one drew nothing at all
 -                         ; ("Drowned Marine Lv 23 HP 4000/4000 X: Look", FX review r16 P1-2); then drop
- pha                      ; "X: Look", the max HP, the level, in that order
+ pha                      ; the max HP, the level, the HP, "X: Look", in that order
  jsr @build
  LPTR bt_msg, ptr0
  lda #$7E
@@ -1473,9 +1473,9 @@ BtTargetName:
  ldx bt_sel               ; a foe: its level and HP too (playtest p04 #7: no way to tell which foe was
  cpx #SLOT_ENEMY*2        ; stronger, or how hurt)
  bcc @b9
- lda 3,s                  ; (the drop count, under @build's return address)
- cmp #3
- bcs +
+ lda 3,s                  ; (the drop count, under @build's return address): drop the max HP, then
+ cmp #2                   ; the level, then the HP; "X: Look" stays unless the name alone is that long
+ bcs +                    ; (it came and went with the HP digits: FX review r17 P2-1)
  LPTR StrTgtLv, ptr0
  jsr MsgStr
  ldx bt_sel
@@ -1483,24 +1483,24 @@ BtTargetName:
  jsr MsgNum
 +
  lda 3,s
- cmp #4
- bcs @b9
+ cmp #3
+ bcs ++
  LPTR StrTgtHp, ptr0
  jsr MsgStr
  ldx bt_sel
  lda b_hp,x
  jsr MsgNum
  lda 3,s
- cmp #2
- bcs +
+ bne ++
  LPTR StrTgtSlash, ptr0
  jsr MsgStr
  ldx bt_sel
  lda b_mhp,x
  jsr MsgNum
-+
+++
  lda 3,s
- bne @b9
+ cmp #4
+ bcs @b9
  LPTR StrTgtLook, ptr0
  jsr MsgStr
 @b9:
@@ -1552,6 +1552,7 @@ BtLook:
  jsr BtSay
  lda #0
  sta.l SAY_TALL
+ jsr BtDrawCommands       ; the command list back at once, not with the next menu (FX review r17 P2-2)
  stz bt_tname             ; the bar comes back on the next BtTargetName
  rts
 @copy:                    ; [ptr0] to LOOK_BUF+X (zero kept after it); X = the end
@@ -1636,7 +1637,7 @@ BtKnownBar:               ; (appends to bt_msg)
 
 StrKWeak:  .db "Weak:", 0
 StrKRes:   .db "   Resists:", 0
-StrKUnk:   .db " ?", 0
+StrKUnk:   .db " unknown", 0
 StrKNone:  .db " none", 0
 ElemNamePtr: .dw StrEl0, StrEl1, StrEl2, StrEl3, StrEl4, StrEl5, StrEl6
 StrEl0: .db " Light", 0

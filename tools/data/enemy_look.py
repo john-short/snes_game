@@ -44,7 +44,7 @@ LOOK = {
     'Tempest Roc':     'Storm-fed, wings crackling.\nIce rimes its feathers.',
     'Mire Mother':     'A bloated, oily bog-toad.\nShe stinks of marsh gas.',
     'The Prime Lens':  'All light, no shadow.\nIt drinks in every ray.',
-    'Admiral Corvane': 'No tell, no weakness.\nHe has fought this fight before.',
+    'Admiral Corvane': 'He gives nothing away.\nHe has fought this fight before.',
     'The Regulator':   'Wet brass gears, sparking\nwhere they mesh.',
     'The Warden':      'The face is dark.\nIt was made to hold a light.',
     'Orla':            'She is only singing.',
