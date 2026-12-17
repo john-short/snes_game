@@ -4,7 +4,8 @@
 
 BtCommandPhase:
  .ai16
- ldx #0
+ jsr BtCapFlush           ; the last enemy's caption goes as the menu comes up (FX review r18 P2-6: "Marine
+ ldx #0                   ; attacks!" stayed ~18 f over the returning menu)
 @member:
  cpx #NB_PARTY*2
  bcc +

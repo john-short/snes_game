@@ -668,6 +668,8 @@ BtShowNumberOn:
  tax
  lda b_x,x
  sta t0
+ lda t5
+ pha
  lda t3
  pha
  lda #16                  ; overlap step: enemies' numbers move down a row, heroes' up
@@ -704,14 +706,26 @@ BtShowNumberOn:
  bne +
  cpx #SLOT_ENEMY*2
  bcs +
- lda.l MissRowY,x         ; a fixed row per hero (FX review r14 P2-1: rows from each head put Osk's and
- sta t1                   ; Tamsin's labels 14 px apart, and they stacked while rising): Mira and Osk on the
- bra @ovskip              ; upper row, Pell and Tamsin (between them, in front) 20 px lower
+ lda.l MissRowY,x         ; just over each head (FX review r18 P1-2: rows 60-100 put four MISS labels up in the
+ clc                      ; sky with the Zs and notes): the heads alternate high/low along the line (Mira,
+ adc b_y,x                ; Pell, Osk, Tamsin), and Pell and Tamsin's go 6 px lower so 32-px labels clear
+ sta t1
+ bra @ovskip
 +
  ; past any live number it would cover: multi-target hits on enemies standing
- ; close printed "763763" (FX review r5); up to 3 rows
+ ; close printed "763763" (FX review r5); up to 3 rows. A hero's number stays on its own head (r18 P1-2: the
+ ; search lifted Toll's "1" and "17" 50 px off Pell and Tamsin, 0/3; their heads alternate in height along
+ ; the line and a 3-digit number is narrower than the 26 px between them): only a second number on the
+ ; same hero moves, one row
  phy
+ lda #30
+ sta t5                   ; how close in x counts as covering
  ldy #3
+ cpx #SLOT_ENEMY*2
+ bcs @ov
+ lda #8
+ sta t5
+ ldy #1
 @ov:
  ldx #0
 @o:
@@ -724,7 +738,7 @@ BtShowNumberOn:
  eor #$FFFF
  inc a
 +
- cmp #30
+ cmp t5
  bcs @onext
  lda pop_y,x
  sec
@@ -754,16 +768,33 @@ BtShowNumberOn:
 @ovskip:
  pla
  sta t3
+ pla
+ sta t5
  lda t0                   ; whole on screen: MISS spans x-16..x+16, numbers up to 4 digits (r12 P2-1)
  cmp #24
  bcs +
  lda #24
 +
- cmp #225                 ; (232 put Tamsin's 3-digit numbers on the screen's right edge, FX review r14 P2-4)
- bcc +
- lda #224
-+
+ sta t0                   ; the right edge by the label's own width (FX review r18: a flat 224 pulled Tamsin's
+ lda #232                 ; 2-digit numbers 14 px left onto Osk's: "2317"; 232 put 3 digits on the edge, r14 P2-4)
+ ldx bt_dmg
+ cpx #$FFFF
+ beq ++                   ; MISS: 16 px each side
+ lda #244
+ cpx #10
+ bcc ++
+ lda #240
+ cpx #100
+ bcc ++
+ lda #236
+ cpx #1000
+ bcc ++
+ lda #232
+++
+ cmp t0
+ bcs +
  sta t0
++
  lda t1                   ; a hero's number stepped up past the caption box: keep it under (r9)
  bmi +
  cmp #POP_MINY
@@ -965,9 +996,8 @@ BtDrawPopups:
  sta t0
  rts
 
-MissRowY:                 ; hero slot order Mira, Osk, Pell, Tamsin (PartyPosX 160, 212, 186, 238)
- .dw 60, 100, 80, 60      ; (r15 P2-1: 72,72,92,92 had Pell's and Tamsin's labels abut): neighbours in x
-                          ; (Mira, Pell, Osk, Tamsin, 26 px apart) 20 px apart in y
+MissRowY:                 ; added to b_y, hero slot order Mira, Osk, Pell, Tamsin (PartyPosX 160, 212, 186, 238;
+ .dw -18, -18, -12, -12   ; feet 134, 138, 150, 152): rows 93, 97, 115, 117, neighbours in x 18-22 px apart
 PopBounce:
  .db 0, 5, 9, 12, 13, 13, 12, 9, 5, 0, 3, 4, 4, 3, 0, 0
 
@@ -1358,11 +1388,16 @@ BtWarmEnemyPal:
  bne -
  bra @pack
 @bright:
- lda t4                  ; red x1.5 + 3, blue x3/4
- lsr a
+ lda t5                  ; green + 3k, red + 2k, blue x3/4: toward a light gold (FX review r18 P2-4: red x1.5
+ clc                      ; on the red crabs and the beetle read weaker than the old flat orange; contrast is in
+ adc t2                   ; green, the channel a red picture lacks)
+ adc t2
+ adc t2
+ sta t5
+ lda t4
  clc
- adc t4
- adc #3
+ adc t2
+ adc t2
  sta t4
  lda t3
  lsr a
@@ -1420,7 +1455,7 @@ BtWarmEnemyPal:
  plx
  rts
 
-; Enemy X's warm tell over 6 frames, back to its colours after (BtEnemyTileLunge, BtEnemyLunge). Keeps X.
+; Enemy X's warm tell over 4 frames, back to its colours after (BtEnemyTileLunge, BtEnemyLunge). Keeps X.
 BtWarmTell:
  .ai16
  phy
@@ -1445,12 +1480,12 @@ BtWarmTell:
  ply
  ldx bt_cur
  iny
- cpy #7
+ cpy #5
  bne -
  ply
  rts
 @ramp:
- .db 1, 2, 3, 3, 2, 1, 0      ; a swell (dark foes: BtWarmEnemyPal's lift by step; half way to orange read as a ghost)
+ .db 2, 3, 3, 2, 0            ; (r18 P1-1: 7 frames made turns slower than r17) a swell (dark foes: BtWarmEnemyPal's lift by step; half way to orange read as a ghost)
 
 ; Enemy X palette all colours brightened toward white by t5 (32+: plain white).
 BtWhitenEnemyPal:

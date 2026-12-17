@@ -116,20 +116,26 @@ BtTransition:
 +
  jmp BtShutter
 
-; World map, dark and night maps (the lantern or the night light owns the windows and colour math): the screen
-; closes like an eye on the leader's row. HDMA ch7 writes INIDISP per line (HwPause has freed it): black bars
-; come down from the top and up from the bottom, slow then fast (ShutE, as the iris), meet at the leader in
-; 16 frames, map and sprites whole until covered. Brightness 0, never forced blank, on the covered lines.
-; The old mosaic swell read as corrupted graphics (cutscene review r28, 3/3 readers, the fort yard): sprites
-; dropped out and the cobbles smeared into rows. A cascade of 14 thin shutter bands also read as scanline
-; noise, so it is two bars.
+; World map, dark and night maps (the lantern or the night light owns the windows and colour math): a shutter.
+; HDMA ch7 writes INIDISP per line (HwPause has freed it): two black bars start together at the top and bottom
+; edges and close evenly, easing in and out (ShutE), to meet at the screen's middle in 16 frames,
+; each with a 3-line graded edge (brightness 3, 7, 11) so it reads as a shutter, not a cut. Map and sprites stay
+; whole until covered; covered lines are brightness 0, never forced blank.
+; History: the mosaic swell read as corrupted graphics (cutscene review r28, 3/3: sprites dropped out, the
+; cobbles smeared); 14 thin cascading bands read as scanline noise; bars meeting at the leader's row (or half
+; way to it) moved at different speeds, the bottom one visibly first, and met off centre: read as a glitch
+; (cutscene review r29, 3/3).
 SHUT_A = $8C00                    ; two tables in bank $7E (hwfx's ch7 tables, idle after HwPause)
 SHUT_B = $8C80
-SHUT_CY = $7E8CF0                ; the row the bars meet at
-ShutE:                            ; closed fraction per frame (x/256): f*f, then shut
- .db 0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 255
+SHUT_F0 = $7E8CF0                ; frame_count when the shutter began
+ShutE:                            ; closed fraction per frame (x/256): eases in and out, then shut
+ .db 0, 3, 11, 24, 40, 59, 81, 104, 128, 151, 174, 196, 215, 231, 244, 252, 255   ; smoothstep: f*f's last steps
+                                  ; jumped half-open to a sliver (FX review r18 A/B)
 BtShutter:
  .ai16
+ lda #1
+ sta light_hold           ; WaitFrame skips the lantern, beam and water builds: the fort yard's beam took ~200
+                          ; lines a frame, so the shutter stepped at 30 fps and the preload got no time
  A8
  stz $4370                        ; mode 0: one byte a line, written at each entry
  stz $4371                        ; B = $00: INIDISP
@@ -137,31 +143,18 @@ BtShutter:
  sta $4374
  stz mosaic_shadow
  A16
- lda #112                         ; the world map (Mode 7) closes on the middle
- ldx world_on
- bne +
- lda actor_y                      ; the leader's middle on screen
- sec
- sbc cam_y
- clc
- adc #8
- bpl +
- lda #0
-+
- cmp #16
- bcs +
- lda #16
-+
- cmp #208
- bcc +
- lda #208
-+
- clc                              ; halfway to the screen's middle: on the leader's side, but a bar meeting
- adc #112                         ; near the top edge read as the picture sliding off (blind A/B)
- lsr a
- sta.l SHUT_CY
+ lda frame_count
+ sta.l SHUT_F0
  ldx #0
 @f:
+ lda frame_count          ; the step follows the clock, not the loop: where the field's own tables take most of
+ sec                      ; the frame (the fort yard's beam) a step costs 2 frames, and the close still takes 16
+ sbc.l SHUT_F0
+ cmp #16
+ bcc +
+ lda #16
++
+ tax
  phx
  lda.l ShutE,x
  and #$00FF
@@ -178,8 +171,9 @@ BtShutter:
  lda #SHUT_A
 ++
  sta t7
+ tax
  A8
- lda.l SHUT_CY
+ lda #112
  sta $4202
  lda t5
  sta $4203
@@ -191,44 +185,48 @@ BtShutter:
  lda $4216
  xba
  and #$00FF
- sta t3                           ; black above: cy * e / 256
- A8
- lda #224                         ; black below: (224 - cy) * e / 256, the same pace as the top bar (lit = the
- sec                              ; rest: rounding it gave the bottom bar a head start, read as the map shifting)
- sbc.l SHUT_CY
- sta $4202
- lda t5
- sta $4203
- A16
- nop
- nop
- nop
- nop
- lda $4216
- xba
- and #$00FF
- sta t1
+ sta t3                           ; each bar: 112 * e / 256 lines
  lda t5
  cmp #255
  bcc +
- lda #224                         ; the last frame: all black
+ lda #112                         ; the last frame: shut
  sta t3
- stz t1
 +
  lda #224
  sec
  sbc t3
  sec
- sbc t1
- sta t2                           ; lit
- ldx t7
- lda t3
+ sbc t3
+ sta t2                           ; lit between them
+ lda t3                           ; the top bar
  ldy #0
  jsr @emit
+ jsr @edge                        ; its edge (3, 7, 11), when there is room
  lda t2
  ldy t6
  jsr @emit
- lda t1
+ lda t4                           ; the bottom bar's edge (11, 7, 3), with the top one
+ beq +
+ A8
+ lda #1
+ sta.l $7E0000,x
+ lda #11
+ sta.l $7E0001,x
+ lda #1
+ sta.l $7E0002,x
+ lda #7
+ sta.l $7E0003,x
+ lda #1
+ sta.l $7E0004,x
+ lda #3
+ sta.l $7E0005,x
+ A16
+ txa
+ clc
+ adc #6
+ tax
++
+ lda t3
  ldy #0
  jsr @emit
  A8
@@ -246,9 +244,10 @@ BtShutter:
  jsl BdPreStep                    ; the backdrop unpacks in the frame's spare time
  jsl WaitFrame
  plx
- inx
- cpx #17
- bne @f
+ cpx #16
+ beq +
+ jmp @f
++
  A8
  lda hdmaen_shadow                ; ch7 off with the forced blank (its lit entries would lift it)
  and #$7F
@@ -257,6 +256,39 @@ BtShutter:
  sta inidisp_shadow
  A16
  jsl WaitFrame
+ stz light_hold
+ rts
+; the top bar's graded edge: 3 lines (3, 7, 11) taken from the lit band (t2 -= 6 for both edges)
+@edge:
+ stz t4
+ lda t3
+ beq +
+ lda t2
+ cmp #12
+ bcc +
+ sec
+ sbc #6
+ sta t2
+ inc t4
+ A8
+ lda #1
+ sta.l $7E0000,x
+ lda #3
+ sta.l $7E0001,x
+ lda #1
+ sta.l $7E0002,x
+ lda #7
+ sta.l $7E0003,x
+ lda #1
+ sta.l $7E0004,x
+ lda #11
+ sta.l $7E0005,x
+ A16
+ txa
+ clc
+ adc #6
+ tax
++
  rts
 @emit:                            ; A = lines (0 = none, runs of 127 at most), Y = INIDISP value
  cmp #128
@@ -1198,14 +1230,14 @@ BtEnemyCells:
  asl a
  tay                     ; shadow offset of the first row
  lda b_h,x
- inc a
- inc a
+ clc
+ adc #4
  asl a
  asl a
  asl a
  asl a
  asl a
- sta t0                  ; cells to look at ((h + 2) rows of 32)
+ sta t0                  ; cells to look at ((h + 4) rows of 32: a step reaches 3 rows down)
  txa
  lsr a
  sec
@@ -1283,8 +1315,8 @@ BtEnemyCells:
  sta dmaq_arg_src+2
  A16
  lda b_h,x
- inc a
- inc a                    ; (h + 2 rows: a step down reaches 2 below)
+ clc
+ adc #4                   ; (h + 4 rows: a step down reaches 3 below)
  asl a
  asl a
  asl a
