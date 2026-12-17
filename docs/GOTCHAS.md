@@ -856,6 +856,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
   var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
   `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.
+- Battle caption (`MsgShow`) is a 224 px centred canvas: a line wider than that used to compute a negative x and
+  draw **nothing** (blank bar for "Drowned Marine Lv 23 HP 4000/4000 X: Look", FX review r16). `BtTargetName` now
+  drops fields until `VwfStrWidth` fits, and `MsgShow` clamps x to 0. The caption and a `BtSay` page both use the
+  canvas at `vwf_base` 0: while a page is up its tiles overwrite the caption's, so hide the caption (`MsgHide`) first.
 - The title's dusk gradient uses HDMA ch5/ch6 (COLDATA, CGADSUB) and colour math; `MnBegin` turns HDMA back to
   ch4 only, and `TitleBack` turns the gradient on again (`TitleScrimOn`).
 
@@ -1327,6 +1331,22 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A hit's HP rows go up a frame after its impact (BT_STDEF $7E8F98, drawn in BtFrame after WaitFrame): the status
   window's BG3 upload on top of the hurt tint, spark and number ran the impact frame's NMI past vblank (3-line
   black bar at the top, r15 P2-3). Palette routines (BtWarmEnemyPal, BtFadeEnemyPal) clobber Y: save a loop count.
+- Captions close 8 frames late (BT_CAPHIDE $7E8F9A, counted down in BtFrame): BtActionEnd closing the box at
+  once and the next MsgShow opening it showed 1-4 frames of bare band between every enemy action (FX review r16
+  P1). MsgShow cancels the countdown; BtSay, BtBossDeaths and BtLoop @over flush it (BtCapFlush) so a close that
+  must happen (a line, a boss death, victory) still happens at once.
+- Tile steps go forward AND down (BtEnemyTileLunge @reach, tiles right/rows down; BT_TLDYN $7E8F9E): a flat 2-3
+  tile slide read as nothing (r16). BtEnemyCells moves b_y with the rows, clears and uploads h+2 rows. A stepping
+  caster holds 8 frames before stepping back (BtCastAnim) so the Art is seen coming from the stepped spot.
+- Group numbers (bt_ntargets >= 2) use fixed rows (NumRowY 96,98,116,118) and skip the overlap search: the search
+  shoved Toll's four numbers into a ragged pile. The sleep Z hides while a popup is within 20 px of its hero.
+- BtLerpEnemyPalL leaves near-black colours (r,g,b all < 8: `and #$6318` zero) when the target is brighter: a
+  frost lerp on the Claw Arm lifted the empty black around its picture into a pale blue box (Ch8 art r35).
+- FxTear phase steps 1 per line (was 4) and BG2 bends with BG1: 4/line folded the picture into torn strips and
+  BG2 stayed straight, read as a corrupt screen (cutscene review r26). Battle entry black is ~26 frames of forced
+  blank: BtInit loads (backdrop/enemy LZR ~13 f, status/M7 ~5, sprites/song ~5) + FxInit; not hideable without
+  moving the unpack into the tear's frames.
+- The Warden face's plain hit is FX_HIT_WARDEN (22: brass 'eyeshot' shards fly to the target, then hit2 + quake).
 - A physical enemy Art goes through BtCastAnim only. It used to run BtAttackAnim first, which since PR 226/236 is a
   whole plain attack (thrown shot, spark, no number): the Hook Arm's Pendulum threw a bob before swinging (r13).
 - FxMirror negates an OR_CASTER particle's dx/vx when the caster is an enemy: write enemy templates with vx < 0

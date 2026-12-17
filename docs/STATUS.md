@@ -14,13 +14,16 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Victory panel and level-up cards wait for A/B (they closed on a timer as the jingle ended).
 - Command memory per member for the fight: command row (not Run), Art / item, foe (`BTM_*` at `$7EA648`, battle.inc).
   Bots move list cursors with `Play.list_to(row)` (absolute rows; GOTCHAS "Testing traps").
-- Target bar: foe name, level, HP and "X: Look"; Look (X/Y/Select) shows `EnemyLook` (enemy_look.py) via BtSay.
+- Target bar: foe name, level, HP and "X: Look"; Look (X/Y/Select) shows `EnemyLook` (enemy_look.py) via BtSay (r16: in a 4-line page, see below).
 - Arts/items: Glimmer 30 (with the p04 room fixes); Ship Rats gnaw a Firecracker under half HP; Queen weak fire+light, HP 5.6; Barnacle
   Lurker weak light+storm; Hermit King HP 2.3 (the stronger Glimmer made him easier); Beacon/Brace: magic x3/4 on heroes;
   enemy Tidal Rush FX `tidal_e`. boss_balance --human -n 40: Queen 100% 53/16 (dev 90% 50/18), Hermit King 100% 56/39.
 - Round 2: found weaknesses on the Look bar (`KNOWN` $7EA680, SRAM slot +$6FC "KN" + 128 bytes, outside the
   checksum; NewGameState clears it); armour (`resist='phys'`, bit 6: plain physical hits halved); hold L = auto
   battle (`BtAutoCommand`); Skirmish theme for fights 6+ levels under the party (`BtEasyFight`, `EASY_LV`).
+- FX review r16 fixes: the target bar drops "X: Look", max HP, level, HP in turn until it fits 224 px (long names
+  drew a blank bar); the Look page is a 4-line box (name, "Weak: .. Resists: ..", two observed lines, `LOOK_BUF`,
+  `SAY_TALL`) with the caption hidden; "Auto" shows in the command box while L is held (`BtAutoTag`).
 
 ## Main build, Dec 15 (towers art r4 share)
 - Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
