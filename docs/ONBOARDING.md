@@ -165,7 +165,7 @@ aversion prevents me from using items like that for experimentation, and nothing
 Now: a Ship Rat under half HP gnaws a **Firecracker** (enemy Art, `self` target, its ai2's first entry: the Brine
 Slime's Tonic pattern) and it goes off in its own face as a fire weak hit, so the item's name is seen as a bang;
 the Queen and the Barnacle Lurker are weak to light too (Glimmer, now power 30, does ~2x Fight on them and shows
-the weak flash), the Queen has 15% more HP (Fight-and-Tonic is the slow way); Beacon/Brace cut magic hits on a
+the weak flash), the Queen has ~55% more HP (Fight-and-Tonic is the slow way); Beacon/Brace cut magic hits on a
 hero by 1/4 (defence buffs barely touched her Tidal Rush); her Tidal Rush has its own heavier FX (`tidal_e`).
 Battle menus: each member's last command, Art/item and foe are remembered for the rest of the fight
 (`BTM_*`), the target bar shows a foe's level and HP, and X/Y/Select on the target cursor is **Look**: one observed

@@ -116,7 +116,7 @@ ENEMIES = [
     # p04: "none of the arts made any difference compared to just spamming fight" (Glimmer 27 vs Fight 33, Undertow
     # resisted, 2 Firecrackers unused). Now a bilge-dark thing hates light too (Glimmer ~2x Fight, a weak flash on
     # the first cast) and she is tougher, so Fight-and-Tonic is the slow way, Glimmer/Firecrackers the quick one.
-    E('Bilge Queen',  9, 'isopod_boss:bilge', (4.13, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire light', resist='water', boss=True, xp=10, gold=6,
+    E('Bilge Queen',  9, 'isopod_boss:bilge', (5.6, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire light', resist='water', boss=True, xp=10, gold=6,
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----

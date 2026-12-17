@@ -146,10 +146,11 @@ it got HP, not damage; the arms keep the Ch8 builder's softening (Frost Breath t
 the party at L44). The chain reaches the Clock at L43 and the Warden at L45 after the Ch7 encounter fix.
 
 ### Playtest p04 (Dec 17)
-The Bilge Queen is weak to fire and light now and has HP 4.13 (was 3.59); the Hermit King HP 2.3 (was 2.0, Glimmer
-went 22 -> 26). `--human -n 40` on fresh Ch1-2 chain states: Queen 92% wins, 53/26 HP left (dev before: 90%, 50/18),
-fights ~3700 frames (dev ~4040: the bot's Glimmer lands weak); Hermit King 100%, 41/34. A Fight-only player now
-faces 15% more Queen HP; Firecrackers do 180 to her.
+The Bilge Queen is weak to fire and light now and has HP 5.6 (was 3.59); the Hermit King HP 2.3 (was 2.0). Glimmer
+went 22 -> 30 (p04 room thread), so her light weakness made her a 100% 68/62 walkover at 4.13. At 5.6, `--human -n 40`
+on fresh Ch1-2 chain states: Queen 100% wins, 53/16 HP left (dev before p04: 90%, 50/18), ~3400 frames; Hermit King
+100%, 56/39. A Fight-only player faces ~55% more Queen HP than before: Arts and the Firecrackers (180 each) are the
+way through, by design. Firecrackers do 180 to her.
 
 ### Round 3: economy review r2 fixes (Dec 15)
 - `--human` now plays like a player (playkit `Play._human_turn`): raises a KO'd ally (Mira's Restore, else Smelling
