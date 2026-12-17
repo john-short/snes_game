@@ -1017,21 +1017,23 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 # FX review r6 P2-1: a whole-stage 'flash' in a verse lifted everything to flat grey for a frame; the verses swell
 # their own (window) tint instead
+# Ch8 art r38 (3/3, full-window brightness pops at each verse): the swells are about half as strong, warmer
+# (no blue), and ramp in and out over 20-24 frames instead of 4-14, so a verse warms the room instead of popping
 FX['sing1'] = S(
-    ('spawn', 'sing_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24),
-    ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
+    ('spawn', 'sing_up'), ('tint', ADD_STAGE, CW_ALL, 3, 2, 0, 20), ('wait', 24),
+    ('spawn', 'sing_up'), ('wait', 16), ('untint', 20), ('wait', 8), ('end',))
 FX['sing2'] = S(
     # (Ch8 art r27: the W_COLUMN window was a hard-edged box through her face: a soft whole-stage swell)
-    ('tint', ADD_STAGE, CW_ALL, 5, 4, 2, 12), ('spawn', 'sing_up'),
-    ('wait', 26), ('spawn', 'sing_up'), ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
+    ('tint', ADD_STAGE, CW_ALL, 3, 2, 0, 20), ('spawn', 'sing_up'),
+    ('wait', 26), ('spawn', 'sing_up'), ('wait', 16), ('untint', 20), ('wait', 8), ('end',))
 FX['sing3'] = S(
-    ('tint', ADD_STAGE, CW_ALL, 6, 5, 2, 14), ('spawn', 'sing_up'),
-    ('tint', ADD_STAGE, CW_ALL, 8, 6, 3, 4), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
-    ('wait', 20), ('untint', 14), ('wait', 8), ('end',))
+    ('tint', ADD_STAGE, CW_ALL, 4, 3, 0, 20), ('spawn', 'sing_up'),
+    ('tint', ADD_STAGE, CW_ALL, 5, 3, 1, 28), ('wave', 2, 40), ('wait', 20), ('spawn', 'sing_up'),
+    ('wait', 20), ('untint', 24), ('wait', 8), ('end',))
 FX['sing4'] = S(
-    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 8, 6, 2, 16),   # (Ch8 art r26: the 17,14,7 peak
-    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 11, 8, 3, 4),   # washed her out to flat white)
-    ('spawn', 'sing_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
+    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 6, 4, 1, 20),   # (Ch8 art r26: the 17,14,7 peak
+    ('spawn', 'sing_up'), ('wait', 18), ('tint', ADD_STAGE, CW_IN, 8, 6, 2, 12),   # washed her out to flat white)
+    ('spawn', 'sing_up'), ('wait', 26), ('untint', 20), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
     'Glimmer': 'glimmer', 'Mend': 'mend', 'Beacon': 'buff', 'Radiance': 'radiance',
