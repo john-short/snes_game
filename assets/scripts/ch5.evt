@@ -1093,13 +1093,27 @@ script f5_oubliette
   # narrated while Hob walked across open floor)
   pose osk kneel
   pose tamsin kneel
-  # the pit Hob goes as they haul: he read as a man standing on the floor during the rope lines (review r24)
-  hide 1
   sfx chain
   shake 6
+  # r30: hidden before these lines, he vanished and then popped in beside her (3/3, open since r23): he stays in
+  # the pit under the grating, turned up to the rope, and rises on the climb line before the fade covers the rest
+  move 1 left face_up
   text "Osk heaves the grating up off its seat and Tamsin pays a rope down into the dark."
+  nudge 1 -2
+  wait 8
+  nudge 1 -2
+  wait 8
+  nudge 1 -2
+  wait 8
+  nudge 1 -2
   text "Hob comes up it slowly, hand over hand, a candle in a tin cup held in his teeth."
+  nudge 1 -2
+  wait 8
+  nudge 1 -2
+  wait 8
   fadeout
+  nudge 1 12
+  hide 1
   pose osk none
   pose tamsin none
   # at her side, the two facing each other (review r21: straight below her he read as a stacked sprite)
@@ -1108,6 +1122,8 @@ script f5_oubliette
   # steps back so they talk two tiles apart, turned to each other
   setpos player 16 13
   face player right
+  # (the pit Hob was still drawn in the first light frames without it: OAM rebuilt first)
+  wait 2
   fadein
   wait 10
   move player right face_right
