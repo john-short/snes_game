@@ -230,13 +230,17 @@ def _pattern_rows(key, tip, bridge):
         c = p[y + 1]
         if tip and y == 0:
             px = {c: 12}
+        elif tip and y == 1 and not narrow:
+            # art r33 ("tip jog / blunt cap", 2/3): a 2 px row under the point, its gold on the side the line
+            # continues to, so the tip tapers 1-2-3 instead of capping a bridged 3-4 px row
+            px = {c: 12, c + (-1 if p[y + 2] < c else 1): 13}
         elif narrow:
             px = {c: 12, c + 1: 13}
         else:
             px = {c - 1: 13, c: 12, c + 1: 13}
             if bridge:
                 for n in (p[y], p[y + 2]):
-                    if n != c and not (tip and y == 1 and n == p[y]):
+                    if n != c and not (tip and y == 2):
                         px.setdefault(c + 2 * (1 if n > c else -1), 13)
         lo, hi = min(px), max(px)
         px[lo - 1] = INK
@@ -414,7 +418,9 @@ def hour_tab():
         row = [ks.index(k)]
         # art r32: the rows step by exactly k (the strips' own slope), from the true lean at the bottom row, so
         # no strip joint jogs a pixel (round(-yc * ta) per row did, at 15 every few rows)
-        off0 = int(round(-(HOUR_R0 + 4) * ta - 11.5))
+        # art r33 (the hands 1 px apart by the hub at Tick and Tock, 2/3): the spade turns about a point 4 px below
+        # the hub, so at rest it stands 2 px further off the minute hand at XII (and still meets XII at lean 0)
+        off0 = int(round(-(HOUR_R0 + 8) * ta - 11.5))
         for i in range(HOUR_ROWS):
             row.append((off0 - k * i) & 0xFF)
         out += bytes(row)

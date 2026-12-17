@@ -359,7 +359,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   below its point (about 60% of the minute hand), 5 rows of 24 px strips (`HourTab`/`HourChr`, three tiles each, one
   strip set per slope, k -1/0/1), lean `clk_hh` -10..10; the shaft is wider than the minute hand so the spade keeps
   its silhouette. Art r21: the hands never share an axis (six rounds of styling the overlap at XII failed; r20's
-  slotted spade read as a striped pillar): the hour hand leans 0..15 (`HOUR_MIN`/`HOUR_MAX`, strips k 0/1/2) (art r32: inside a strip each row shifts by a whole pixel, floor((y - 3.5) k / 8 + 0.5), and HourTab's rows step by exactly k from the true lean at the bottom row, so the edges never jog at strip joints) and rests
+  slotted spade read as a striped pillar): the hour hand leans 0..15 (`HOUR_MIN`/`HOUR_MAX`, strips k 0/1/2) (art r32: inside a strip each row shifts by a whole pixel, floor((y - 3.5) k / 8 + 0.5), and HourTab's rows step by exactly k from the true lean at the bottom row, so the edges never jog at strip joints; r33: from the true lean 8 px below the hub, 2 px clear of the minute hand at rest) and rests
   at `HOUR_REST` 15 through Tick and Tock, the minute hand passes it in the Tick-Tock snap, and the run brings the
   hour hand to XII three degrees a minute, landing on the last minute as the dial blooms. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and
   the glint at HOUR_TILE 177-223), the player's palette, after the actors (actors in front), minute before hour.
