@@ -387,7 +387,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   every eighth frame between `BLOOM_HOLD` (13) and 16 and the outer ring (BloomTab ring 3) stays full, so only the
   hub's glow, sunburst and chapter band breathe (art r22: the whole dial stepping every 4 frames read as a strobe);
   at `HOLD_END` (120) the breath stops full, so the fade never freezes a dim inner disc (art r23) (`clk_rise` is the hold timer,
-  cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 7 frames a step, not 2 (art r25: 112 f),
+  cleared with `clk_bsv`). The script closes the box and holds ~3 s, and `FadeOut` waits 7 frames a step, not 2 (art r25: 112 f; art r35: `FadeTailF` by brightness, 8 frames at brightness 2 and 1 so the
+  darkest steps linger instead of dropping to black),
   while `clk_bsv` is set, and every fourth step `FadeEmber` (util.asm) takes one off the green and blue of the
   bloom's bright colours (BloomTab, red >= 20; art r23: the dark ground going red read as a disc, every second step
   ended blood red), all the bloom colours once brightness is under 7 and every sprite colour, blue two a time (art r25: plum near

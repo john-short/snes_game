@@ -435,6 +435,12 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r35 (review r34 8.1, milestones/ch8-art-r34/; A/B milestones/ch8-art-fix-r35/ab/): the heart fade's tail
+  is a table (FadeTailF, util.asm): 7 frames a step, 8 at brightness 2 and 1, so the last steps fade instead of
+  dropping 8-2-4 to black (6/6 judge votes; an even-ease try with shorter dark steps split 2/3 each way and was not
+  shipped); the lamp flame cycle's colours sit closer (amber-gold, gold, pale gold) and step every 10 frames, not 7,
+  so the core breathes instead of toggling (3/3 at 4x; 2x too small to call). The right-edge white star in Orla's
+  release (f13984-14040) is Mira's battle cast pose (the light in her raised hand), not a clockfx sprite.
 - Art r34 (review r33 7.6, milestones/ch8-art-r33/; A/B milestones/ch8-art-fix-r34/ab/): lit lamp glass is fixed
   colours (deep orange rim P(5,14), warm gold LBR[3]); only the 3x3 flame core runs the LFL cycle, so the glass no
   longer flashes the cycle's white in the hold (3/3); the slow heart fade's three darkest steps take 3 frames, not 7

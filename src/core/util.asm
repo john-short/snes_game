@@ -378,14 +378,13 @@ FadeOut:
  bra ++
 +
  jsr FadeEmber
- lda inidisp_shadow       ; art r34 (the last steps read muddy brown, 3/3): the three darkest steps go by in 3
- and #$0F                 ; frames, not 7, so the fade doesn't sit in the mud (the steps above keep 7)
- cmp #3
- bcs @slow
- lda #3
- bra ++
-@slow:
- lda #7                   ; (art r25: 96 f read short after the hold: 112)
+ lda inidisp_shadow       ; art r34 (the last steps read muddy brown) took the three darkest steps to 3 frames;
+ and #$0F                 ; art r35 (8, 2, 4 frames read as a drop to black, 3/3): 7 frames
+ xba                      ; (clear B: X may be 16-bit here)
+ lda #0
+ xba
+ tax                      ; a step, 8 at the two darkest (art r35 A/B: dark steps must linger), FadeTailF
+ lda.l FadeTailF,x
 ++
  jsl WaitFrames
  pla
@@ -396,6 +395,8 @@ FadeOut:
  jsl WaitFrame
  plp
  rtl
+
+FadeTailF: .db 4, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7   ; frames per step of the Deep Clock fade, by brightness
 
 ; Ch8 art r21 (the lit dial's fade passed through olive-khaki: dark amber reads olive): each step of the Deep Clock's
 ; slow fade takes one off the green and blue every second step of the dial's bloom colours, so the gold cools to ember brown as it
