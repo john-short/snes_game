@@ -1454,3 +1454,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
   the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
   Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.
+- Battle entry on the world map, dark and night maps is BtShutter (battle.asm), not the mosaic swell: HDMA ch7
+  (freed by HwPause) writes INIDISP per line, black bars close from top and bottom at the same pace (each
+  (edge-to-meet) * f*f/256) on a row halfway between the leader and the screen's middle, 17 frames, then
+  forced blank with ch7 off in the same NMI (its lit entries would lift forced blank). The mosaic dropped the
+  sprites and smeared night cobbles into rows: read as corruption 3/3 (cutscene review r28). Thin cascading
+  bands read as scanline noise, and a bottom bar with a 2-line head start (lit rounded, bottom = the rest) read as
+  the map sliding. Blind A/B vs the mosaic: 6/6. Covered lines are brightness 0, never forced blank.

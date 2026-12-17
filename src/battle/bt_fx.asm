@@ -303,7 +303,7 @@ FxTblInit:
 ; outside it clipped to black by CGWSEL). A = 1 (boss): the whole map tears
 ; into a growing sine (BG1/BG2 HOFS per line on ch5/ch6), the mosaic swells and
 ; it burns out to white. On the world map (Mode 7, ch4-6 busy) and dark maps
-; (the lantern owns the windows) the old mosaic fade is used instead (carry
+; (the lantern owns the windows) BtShutter (battle.asm) is used instead (carry
 ; set on return: the caller does it). Night maps (map flag 8) too: their light owns the colour math.
 ; ---------------------------------------------------------------------------
 FxEntry:

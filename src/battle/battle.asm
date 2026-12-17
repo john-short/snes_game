@@ -92,8 +92,7 @@ StartBattle:
  plp
  rtl
 
-; Field -> battle: FxEntry's wipe, or (world map, dark maps) the map breaks into
-; growing mosaic blocks and fades out.
+; Field -> battle: FxEntry's wipe, or (world map, dark and night maps) BtShutter's bands.
 BtTransition:
  .ai16
  lda #SFX_ENCOUNTER
@@ -115,55 +114,171 @@ BtTransition:
  bcs +
  rts
 +
- ldx #0
--
- txa
- lsr a
- asl a
- asl a
- asl a
- asl a
- ora #$0003              ; BG1 + BG2
+ jmp BtShutter
+
+; World map, dark and night maps (the lantern or the night light owns the windows and colour math): the screen
+; closes like an eye on the leader's row. HDMA ch7 writes INIDISP per line (HwPause has freed it): black bars
+; come down from the top and up from the bottom, slow then fast (ShutE, as the iris), meet at the leader in
+; 16 frames, map and sprites whole until covered. Brightness 0, never forced blank, on the covered lines.
+; The old mosaic swell read as corrupted graphics (cutscene review r28, 3/3 readers, the fort yard): sprites
+; dropped out and the cobbles smeared into rows. A cascade of 14 thin shutter bands also read as scanline
+; noise, so it is two bars.
+SHUT_A = $8C00                    ; two tables in bank $7E (hwfx's ch7 tables, idle after HwPause)
+SHUT_B = $8C80
+SHUT_CY = $7E8CF0                ; the row the bars meet at
+ShutE:                            ; closed fraction per frame (x/256): f*f, then shut
+ .db 0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 255
+BtShutter:
+ .ai16
  A8
- sta mosaic_shadow
+ stz $4370                        ; mode 0: one byte a line, written at each entry
+ stz $4371                        ; B = $00: INIDISP
+ lda #$7E
+ sta $4374
+ stz mosaic_shadow
  A16
- ; the sprites go as the blocks grow (Ch8 art r13: crisp sprites over the mosaic read as a glitch, 3/3);
- ; battle setup turns OBJ back on
- cpx #4
- bcc +
- A8
- lda tm_shadow
- and #$EF
- sta tm_shadow
- A16
-+
- txa
- cmp #8
- bcc +
- ; brightness 15 -> 0 over frames 8-23
- eor #$FFFF
+ lda #112                         ; the world map (Mode 7) closes on the middle
+ ldx world_on
+ bne +
+ lda actor_y                      ; the leader's middle on screen
  sec
- adc #23
- A8
- sta inidisp_shadow
- A16
-+
- phx
+ sbc cam_y
+ clc
+ adc #8
+ bpl +
  lda #0
- jsl BdPreStep
- plx
- jsl WaitFrame
- inx
- cpx #24
- bne -
++
+ cmp #16
+ bcs +
+ lda #16
++
+ cmp #208
+ bcc +
+ lda #208
++
+ clc                              ; halfway to the screen's middle: on the leader's side, but a bar meeting
+ adc #112                         ; near the top edge read as the picture sliding off (blind A/B)
+ lsr a
+ sta.l SHUT_CY
+ ldx #0
+@f:
+ phx
+ lda.l ShutE,x
+ and #$00FF
+ sta t5                           ; closed x/256
+ lda inidisp_shadow
+ and #$000F
+ sta t6                           ; lit lines keep the map's brightness
+ txa
+ and #1
+ beq +
+ lda #SHUT_B
+ bra ++
++
+ lda #SHUT_A
+++
+ sta t7
  A8
+ lda.l SHUT_CY
+ sta $4202
+ lda t5
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ sta t3                           ; black above: cy * e / 256
+ A8
+ lda #224                         ; black below: (224 - cy) * e / 256, the same pace as the top bar (lit = the
+ sec                              ; rest: rounding it gave the bottom bar a head start, read as the map shifting)
+ sbc.l SHUT_CY
+ sta $4202
+ lda t5
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ sta t1
+ lda t5
+ cmp #255
+ bcc +
+ lda #224                         ; the last frame: all black
+ sta t3
+ stz t1
++
+ lda #224
+ sec
+ sbc t3
+ sec
+ sbc t1
+ sta t2                           ; lit
+ ldx t7
+ lda t3
+ ldy #0
+ jsr @emit
+ lda t2
+ ldy t6
+ jsr @emit
+ lda t1
+ ldy #0
+ jsr @emit
+ A8
+ lda #0
+ sta.l $7E0000,x                  ; end
+ lda t7
+ sta $4372                        ; read at the next frame's start
+ lda t7+1
+ sta $4373
+ lda hdmaen_shadow
+ ora #$80
+ sta hdmaen_shadow
+ A16
+ lda #0
+ jsl BdPreStep                    ; the backdrop unpacks in the frame's spare time
+ jsl WaitFrame
+ plx
+ inx
+ cpx #17
+ bne @f
+ A8
+ lda hdmaen_shadow                ; ch7 off with the forced blank (its lit entries would lift it)
+ and #$7F
+ sta hdmaen_shadow
  lda #$80
  sta inidisp_shadow
  A16
  jsl WaitFrame
+ rts
+@emit:                            ; A = lines (0 = none, runs of 127 at most), Y = INIDISP value
+ cmp #128
+ bcc +
+ pha
+ lda #127
+ jsr @emit
+ pla
+ sec
+ sbc #127
+ bra @emit
++
+ cmp #0
+ beq +
  A8
- stz mosaic_shadow
+ sta.l $7E0000,x
+ inx
+ tya
+ sta.l $7E0000,x
+ inx
  A16
++
  rts
 
 ; ---------------------------------------------------------------------------
