@@ -2393,6 +2393,23 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r25 (review r25 7.6/10 fixes, milestones/cutscene-r25, Dec 17)
+- Double fade on map changes (12 of 27 Ch8 cuts, 8 earlier): a map's init script that ends in `fadeout` + `warp`
+  (every epilogue scene) was lit by FieldEnterMap's FadeIn, shown at full brightness for ~50 frames, then faded
+  again by DoWarp. FieldEnterMap now skips its FadeIn while `warp_pending` is set. Checked: one fade per cut on
+  ep_gallow -> ep_hask -> ep_abbey.
+- Osk's kneel (wolf_kneel) drops the head and coat 6 px (was 3): it reads as a crouch at 1x.
+- Save menu overwrite: new `bg3_hold` (game.inc) keeps the NMI from sending the BG3 map while the detail panel is
+  redrawn; its text tiles go up first (VwfSync), then the map with them all in place (no scrambled frames).
+- Interlude A tide call: Mira steps up 3 (Tamsin's feet were cut by the bottom edge).
+- Scene pass (narrated-not-acted, camera line-ups, props, static holds): Teo and Osk start for the ladder during the
+  "hauls him up" line; Osk reads the Abbess's daybook beside Mira and reacts; ep_roof: Tamsin walks on and Imogen
+  turns between letter and Tamsin; Pell crouches into the inn barrel and climbs out; Mother Sallow moved beside the
+  fire (22,26, talk from the left); oubliette: Mira stays standing facing Hob, he sits on his line and stands for
+  the last two; Durrow turns to Mira; Hask: Osk and Mira stand to face the elders (the seated profile read as turned
+  away); keepers' hall: Tobiah's statue line no longer says he sits (the statue stands); ep_hask: no unseen rods,
+  they sit with their feet over the sea; Brindle sickroom: Pell no longer shares Osk's cell on the rug.
+
 ## Cutscene staging r24 (review r24 7.6/10 fixes, milestones/cutscene-r24, Dec 17)
 - Dialogue: a speaker's face waits (up to 16 frames) for the box's BG3 map to go up before `FaceShow`: the face's
   OBJ showed the next frame while a fresh window's map waited on the NMI budget (a portrait with no box, up to 12

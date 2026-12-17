@@ -60,8 +60,8 @@ script a6_tide_call
   text "Osk stops with one foot on the Gristle's runner and doesn't move. He's looking at the sand under the hull."
   text "It's dark. Wet. As they watch, a thread of water comes along a rut in the mud, bright as wire, and fills the print of Mira's boot."
   # a step back up the shore from the water before the others gather round her, off the bottom edge of the
-  # screen (review r24: the camera is clamped at the landing, and the party stood on the last row)
-  move player up2 face_down
+  # screen (review r24: the camera is clamped at the landing, and the party stood on the last row; r25: up 3, Tamsin's feet were cut off)
+  move player up3 face_down
   cast osk pell tamsin
   text "Osk[surprised]: That's not rain."
   text "Pell: Two towers lit. Two basins. Hob said the tide would come back a step for every tower..."

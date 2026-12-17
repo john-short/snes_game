@@ -113,7 +113,13 @@ FieldEnterMap:
 +
  lda #1
  sta stair_lock
+ ; an init script that ended in `fadeout` + `warp` leaves the screen dark for the next map: lighting it here
+ ; showed this map at full brightness for ~50 frames, then DoWarp faded it again (cutscene review r25: a double
+ ; fade on 12 of 27 Ch8 map changes, most epilogue cuts)
+ lda warp_pending
+ bne +
  jsl FadeIn
++
  plp
  rtl
 

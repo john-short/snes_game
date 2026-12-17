@@ -1115,11 +1115,12 @@ script f5_oubliette
   text "Hob: The sea comes home to those who know. She'd have liked that you had it."
   # the two sit side by side on the pit's north rim, above the grating (review r15: beside Mira; r21: mid-floor;
   # r22: three tiles away beside Tamsin, the talk read as staged apart)
+  # r25: both sitting read as a line-up facing the camera (2/3): she stays on her feet, turned to him, and he sits
+  # on the line that says so
   move 10 down face_left
-  pose 10 sit
   move player down face_right
-  pose player sit
   text "Mira: Father. Upstairs there's a picture of a woman in a keeper's coat, wearing this pin, next to Corvane. The Rime Light."
+  pose 10 sit
   text "Hob sits down on the edge of the pit and looks at the candle for a long time."
   text "Hob: Your mother's name was Liss. Liss Tolle. She kept the Rime Light, the farthest north of the five, on the ice at the top of the world."
   text "Hob: Corvane took the supply boat up every spring, a long time ago, before the grey. They were friends. She was friends with everyone."
@@ -1128,7 +1129,10 @@ script f5_oubliette
   text "Mira[sad]: You never told me."
   text "Hob: I stopped going north. I kept to the little lamp at Brindle, the way my mother did, so I'd never have to leave you alone a night. And I kept you out of the lamp room so the light wouldn't take you the way it took her."
   text "Hob: It was a coward's way of keeping. I know that. I knew it every night you sat at the bottom of the stair listening."
+  emote player anger 30
   text "Mira[angry]: I'm not her. And I'm not you."
+  pose 10 none
+  face 10 left
   text "Hob: No. You're a keeper. I can hear it in how the marines talk about you."
   text "Hob: Come on, then, keeper. Get your old father out of here."
   pose player none

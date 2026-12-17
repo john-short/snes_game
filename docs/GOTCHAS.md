@@ -1395,3 +1395,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   TS to 0, so there is no blend by default: `subscr 2` + `tint ADD_BG1, CW_SUB` adds BG1 onto the BG2 backdrop,
   and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
   the figure once; time it with a sparkle burst.
+- An init script that ends in `fadeout` + `warp` leaves the screen dark for the next map; FieldEnterMap must not
+  FadeIn then (it checks `warp_pending`), or the map flashes up at full brightness for ~50 frames before DoWarp
+  fades it again (cutscene review r25: the double fade on most epilogue cuts).
+- Direct page $0000-$01FF is full (the `.assert ... <= $0200` chain in ram.inc): put new NMI flags in the hw block at
+  $1700 (game.inc), as `bg3_hold` is. `bg3_hold` nonzero = the NMI holds the BG3 map back but still sends VWF tiles.
+- `face` clears a pose: in a scene where an actor sits, turn them before `pose ... sit`, never after.

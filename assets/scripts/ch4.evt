@@ -418,9 +418,17 @@ script vi_init
   fadein
   text "The Lamplighter's Rest. The innkeep takes one look at the boy and one at the wolf, and sets out three ciders without a word."
   # the boy goes into the barrel on the line, not before it (review r21: he stood in view after the line)
-  text "The boy folds himself into an empty cider barrel by the beds."
+  # he steps down onto the barrel and crouches into it before the line, so the hiding is seen (review r25: no
+  # boy was ever shown going in)
+  face 2 down
+  wait 10
+  setpos 2 9 9
+  pose 2 kneel
   sfx thud
+  wait 14
   hide 2
+  pose 2 none
+  text "The boy folds himself into an empty cider barrel by the beds."
   text "Then, boots on the step. A rap at the door, hard."
   # Mira steps back from the door so the proctor stands in it, not on her (chain lint)
   move player up face_down
@@ -435,7 +443,13 @@ script vi_init
   move 13 down
   hide 13
   wait 30
+  pose 2 kneel
   show 2
+  wait 14
+  pose 2 none
+  sfx thud
+  setpos 2 9 8
+  face 2 left
   text "The boy climbs out of the barrel, dripping, his pages clutched to his chest."
   text "Boy: That's my third barrel this week. I'm going to smell of apples for the rest of my life. Thank you. Really."
   text "Pell[sad]: Pell Quine. Second-year, Faculty of Natural Philosophy. Former second-year, probably."

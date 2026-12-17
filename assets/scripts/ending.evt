@@ -322,8 +322,9 @@ script e8_ep_hask
   # water two rows below them)
   spawn 10 varrin_elder 18 23 down
   spawn 11 senn 22 23 down
+  # the three sit down at the edge on the line that says so; no fishing (cutscene review r25: "fishing" with no
+  # rods to be seen, 3/3; the bench rail blocks a walk-on from the hut)
   spawn 12 osk 20 23 down
-  pose 12 sit
   music varrin
   flood 24
   fadein
@@ -331,14 +332,15 @@ script e8_ep_hask
   text "The stilt-town stands in the sea again, the way it was built to, water moving green between the stilts and children diving off the walkways."
   pose 10 sit
   pose 11 sit
-  text "On the elders' platform, at the edge over the water, three figures are fishing, badly: Elder Maro, Elder Senn, and Osk Varr."
-  text "Elder Senn: You're holding it wrong."
-  text "Osk[angry]: I'm holding it fine."
-  text "Elder Maro: He's holding it like his father did. His father never caught anything either."
+  pose 12 sit
+  text "On the elders' platform, at the edge over the water, three figures sit with their feet over the sea: Elder Maro, Elder Senn, and Osk Varr."
+  text "Elder Senn: You'll fall in."
+  text "Osk[angry]: I'm a diver."
+  text "Elder Maro: He sits like his father did. His father fell in twice a week."
   text "Osk[happy]: ...I'll take that."
   text "Elder Maro: And the tide? What does it do now? Does it stay?"
   text "Osk[sad]: Don't know."
-  face 12 down
+  wait 20
   text "He looks down at the green water for a while."
   text "Osk[happy]: Don't mind not knowing."
   text "On the tallest stilt in Hask, where there used to be nothing, the elders have hung a lamp. Hask's own light. It's small. It's lit."
@@ -481,7 +483,9 @@ out:
 script e8_ep_roof
   hide player
   spawn 10 imogen 16 13 down
-  party tamsin 11 18 13 left
+  # Tamsin comes along the roof to her while it's told, and the two turn to each other and back to the sky
+  # (cutscene review r25: t1-7 were one identical frame)
+  party tamsin 11 21 13 left
   tint night
   music corvane_box
   # the camera on the pair and the box always up top (cutscene review r13: the box came down over them after
@@ -490,10 +494,15 @@ script e8_ep_roof
   pan 17 14 8
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
-  text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
+  walk 11 left3 face_left
+  text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin comes to wait beside her."
+  walkwait
+  face 10 right
   text "Imogen: He wrote that I'd laugh at it. Because it's crooked."
   text "Tamsin[happy]: Did you?"
+  face 10 down
   text "Imogen: Once. At the bit about the keeper's girl having no manners. Then not."
+  face 10 right
   text "Imogen: Is it true? The P.S.? He used to bring me up here and I could never find the seventh star."
   text "Tamsin[happy]: Let's look."
   # side by side with a tile between, turned out to the sky (review r13: the step left put her on Imogen)
@@ -511,6 +520,7 @@ script e8_ep_roof
   sky off
   boxtop on
   face 11 left
+  face 10 right
   text "Tamsin[sad]: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."
   music fade                # (audio r2 P1: corvane_box hard-cut into home)

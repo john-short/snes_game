@@ -52,7 +52,8 @@ script s6_tolle_init
   text "Rhee: He's himself again. Lady help us all."
   text "Mira[angry]: Nineteen days. Tamsin, you said a fortnight. At the fort, you said he'd reach the Gate in a fortnight."
   text "Tamsin: If the channel held. It didn't. Durrow's men have seen the Meridian's stern lights every night since, in the same place, out in the deep channel. She's aground on a mud bar, waiting for a tide that isn't coming."
-  move 13 up face_right
+  # up the other side of the rug from Osk (cutscene review r25: the two shared a cell on the rug)
+  move 13 right up face_up
   emote 13 anger 40
   text "Pell[angry]: So the only thing slowing him down is the thing he did. There's a word for that. Several. None of them are polite."
   text "Tamsin: He'll dig her off. A ship that size, with that crew, a week. Maybe two. Not more."
@@ -299,10 +300,12 @@ script h6_elder_a
   emote tamsin dots 40
   text "Tamsin[sad]: Lieutenant Tamsin Hale. Late of the Admiralty. I'm the reason the lamps went out in Brindle, if you're keeping count."
   text "Elder Maro: ...Then we have something in common, lieutenant. Sit, all of you. You'll ask your question, Oskar, and we'll answer it. That's owed."
-  pose player sit
-  pose osk sit
+  # Pell and Tamsin sit at the back; Osk stays on his feet facing the bench and Mira at his side (cutscene review
+  # r25: the seated pose is a profile, so four sitting read as a line-up turned away from the elders, 2/3)
   pose pell sit
   pose tamsin sit
+  face player up
+  face osk up
   pose 6 sit
   pose 8 sit
   text "Osk[angry]: On the Mawline cairn there was a keeper's chalk. Hob Tolle's lantern, on the Varrin stones, the night the sea went. He crossed by our road. He had one of our charts. Charts like that don't get lost at cards."

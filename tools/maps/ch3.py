@@ -152,7 +152,7 @@ def court():
     for x in range(18, 22):
         m.warp(x, 37, 'flats', FLATS_FROM_COURT[0], FLATS_FROM_COURT[1], 'left')
     # people
-    m.npc(20, 25, 'sallow', 'down', 'still', 'c_sallow', 'unless IA_STARTED')              # actor 1
+    m.npc(22, 26, 'sallow', 'left', 'still', 'c_sallow', 'unless IA_STARTED')              # actor 1: beside the fire, not over it (cutscene review r25)
     m.npc(14, 31, 'wren', 'down', 'still', 'c_wren', 'unless IA_STARTED')                  # 2: Sister Wren
     m.npc(26, 33, 'tidewife', 'down', 'still', 'c_rest', 'unless IA_STARTED')               # 3: rest in her tent
     m.npc(29, 27, 'tidewife', 'left', 'still', 'c_trader', 'unless IA_STARTED')             # 4: trader
