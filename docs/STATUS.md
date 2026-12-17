@@ -2407,6 +2407,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r27 (review r27 7.6/10 fixes, milestones/cutscene-r27, Dec 17)
+- Gale top: `pan 13 15` + `boxtop off` for the Corvane scene, so the lens and the telescope stay in frame and Osk
+  and Tamsin aren't under a top box (PR 293's cross had the camera low and the lens out of frame).
+- Abbess Ilse's death: `autoface off`; Mira stands a row below the bell's mouth turned to Ilse, steps in and kneels on
+  "bends close" and stays down to the end.
+- Oubliette: the hug is held ~4 s with a heart emote; then the two talk on a diagonal (Hob a row lower), and Hob steps
+  in on his last line.
+- Daybook: Osk is in place from the start (his walk read as drifting during the letter). Barracks camp 2: spread on
+  two rows with a clear tile between all.
+- Rule of thumb from the review: a change must read at 1x over several seconds (a held pose, a 2-tile step, talkers
+  on different rows, an emote on the line); a profile turn or a 70-frame beat doesn't.
+
 ## Cutscene staging r26 (review r26 7.7/10 fixes, milestones/cutscene-r26, Dec 17)
 - Veil Lantern mirrors: `l6_mirror_turn` steps Mira back a tile before the turn (from the cell below, her head
   covered the stand's post and read as a layering error; from above the stand blocks the step).

@@ -19,6 +19,9 @@ StartBattle:
  lda #1
  sta bt_on               ; the NMI leaves ch1/ch2's bank to the battle (world-map fights)
  jsr BtInit
+ lda #0
+ sta.l BDP_ED            ; the preloaded pictures are spent (LzrUpload loads field tilesets too)
+ sta.l BDP_ST
  jsl FxInit
  lda 1,s
  and #$4000              ; a story fight: Run is refused like a boss's (BtCmdRun, BtActRun)
