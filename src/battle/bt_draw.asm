@@ -1945,6 +1945,31 @@ BtKillEnemy:
 ; status window (rows 19-26, cols 8-30) and command box (cols 1-7): inside the
 ; TV-safe area (no frame on row 27 or col 31)
 ; ---------------------------------------------------------------------------
+; The status window's frame only (BtInit, screen off): BtDrawStatus fills it once the picture is up.
+BtStatusShell:
+ .ai16
+ phx
+ phy
+ lda #VRAM_BG3_TILES + (VWF_TILE0 + BTH_TILE) * 8   ; the header and row canvases' tiles blank (screen off): they
+ ldx #(BTS_TILE + BTS_W * BTS_H - BTH_TILE) * 16     ; are mapped a frame before their first upload lands
+ jsr BtVramFillFF                                    ; ($FF = the canvas blank, as VwfClear fills it)
+ lda #8
+ sta t0
+ lda #BTS_WROW
+ sta t1
+ lda #23
+ sta t2
+ lda #8
+ sta t3
+ jsl DrawWindow
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ ply
+ plx
+ rts
+
 BtDrawStatus:
  .ai16
  phx

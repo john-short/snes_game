@@ -625,11 +625,11 @@ FxTear:
  lda 1,s                  ; Ch8 art r26 (the hub ring went olive as the burn dimmed out, 3/3: a gold ring + red,
  cmp #18                  ; dimmed, is dim yellow): over the closing ramp take green and blue away instead, so
  bcs @crim                ; the gold goes red-orange and dims through maroon
- lda fx_s+18              ; Ch8 art r29 (saturated red-orange, 3/3): green 3v/8, blue v/8 (was v/4, 0)
- lsr a
+ lda fx_s+18              ; Ch8 art r29 (saturated red-orange, 3/3): green 3v/8, blue v/8 (was v/4, 0);
+ lsr a                    ; r38 (the red burn, 3/3, now P1): bronze, green v/2
  sta fx_s+30              ; v/8
- clc
- adc fx_s+18
+ lda fx_s+18
+ asl a                    ; v/2
  ora #$40
  A8
  sta coldata2_shadow
@@ -638,12 +638,18 @@ FxTear:
  sta coldata3_shadow
  A16
  bra @burnt
-@crim:
- lda fx_s+16
+@crim:                    ; Ch8 art r38 (the closing ramp read saturated red, 3/3): take red v/4, green and blue
+ lda fx_s+16              ; v/2 away, so the bronze dims as bronze (was red 0, green v, blue v/2)
+ lsr a
  ora #$40
  A8
  sta coldata2_shadow
- lda #$E0                 ; red 0 (coldata_shadow above set it: clear)
+ A16
+ lda fx_s+16
+ lsr a
+ lsr a
+ ora #$20
+ A8
  sta coldata_shadow
  lda fx_s+16
  lsr a

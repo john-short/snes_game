@@ -1490,3 +1490,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - BtEnemyPose rewrites the enemy's BG1 shadow cells, then queues the map. A big picture (sung Orla) rewritten
   mid-frame could be caught half done by an earlier queued BG1 upload: one frame showed half the old pose (a
   wink, an off-centre mouth, Ch8 art r37). It now waits for a vblank first, so the rewrite ends in one frame.
+- Battle entry: the status rows are drawn after the fade-in now (StartBattle). A window's canvas cells get mapped
+  a frame before the canvas tiles' first upload lands, so the tiles must already hold the canvas blank: BtStatusShell
+  fills them with $FF (what VwfClear writes), not 0 (0 is transparent and showed the stage through the window).
+- An ordered line dither of colour math (1 line in 8 per level) does NOT read as a cross-fade at 1x: judges saw
+  scanline tearing (Ch8 art r38, 0/3). Use palette lerps instead.

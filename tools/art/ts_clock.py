@@ -1990,7 +1990,8 @@ def lampstand_decal(lit=False):
     # rim, warm gold); only the 3x3 flame core runs the cycle (the whole glass took the cycle's white one step in three)
     c.rect(5, 5, 11, 8, P(5, 14) if lit else LIRON[0])                         # glass
     if lit:
-        c.rect(7, 6, 7, 6, LBR[3]); c.rect(9, 8, 3, 3, LFL[0])     # (r34: a fixed warm gold, the core flickers)
+        c.rect(7, 6, 7, 6, LBR[3]); c.rect(8, 7, 5, 5, LFL[1]); c.rect(9, 8, 3, 3, LFL[0])   # r38 (static, 3/3): a
+        # 5x5 halo one step behind the core, so the breath covers 25 px, not 9     # (r34: a fixed warm gold, the core flickers)
     else:
         c.rect(6, 6, 2, 3, LIRON[1])                                            # a cold glint on the glass
     for x in (5, 10, 15):
