@@ -176,11 +176,13 @@ script f_east
   text "The flats run east toward a dark smudge on the horizon: the bell tower of the Sunken Abbey."
   cast osk
   text "Osk: A day's walk. Keep the sun on your left and don't stop for anything that clicks."
-  fadeout
-  text "They walk east through the long afternoon, and sleep on the sand in the lee of a dead reef."
-  uncast
+  # r30: the snore exchange played over black (2/3): asked in view, before the walk and the fade
+  emote player question 40
   text "Mira[happy]: Osk? Do Varrin snore?"
   text "Osk: No."
+  fadeout
+  uncast
+  text "They walk east through the long afternoon, and sleep on the sand in the lee of a dead reef."
   text "He does, all night, like a boat dragging her anchor. Mira sleeps anyway."
   text "At first light the abbey is there above them: a black rock in a dry sea, and a drowned town lying bare around its feet."
   warp abbey_court 20 35 up

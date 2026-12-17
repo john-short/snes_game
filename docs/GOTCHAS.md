@@ -891,7 +891,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A walk-up talk from below is a stack too.** The player talks to an NPC from the adjacent tile, so a long talk
   scene plays with her a tile straight under the speaker (review r15: Sallow, the Gale sentry, Brannock, Fenwick).
   Start talk scenes of more than two boxes with `standoff`. chain_lint's "NPC talk" lines are real for those.
-- **`nudge` changes actor_y directly (stage op 23).** Undo it (`nudge A -N`) before any `move`/`walk` of that actor,
+- **`nudge`/`nudgex` change actor_y/actor_x directly (stage ops 23/24).** Undo it (`nudge A -N`) before any `move`/`walk` of that actor,
   or the move ends off the tile grid. `hide player` only clears the sprite at the next DrawActors: put `wait 2`
   before a `fadein` that follows it, or the hidden actor shows in the first dim frame.
 - **Letterbox with the camera clamped at a map edge.** The bands came out uneven (28/16 px at the Rime isle) and read
@@ -1463,7 +1463,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").
 - Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
   the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
-  Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.
+  Her faces (warden_boss:song#1 sorrowful, #2 joyful; painted_ch8.SUNG_FACES patches) are picked per page from
+  bt_action SingFaces, a word table laid out like SingV1-SingV4: add or remove a verse page and SingFaces must match.
   Her body is re-shaded after the paint too (`_paint_sung_body`, final pixels, inside the painted silhouette):
   robe folds as integer ramp steps (a float gradient quantised to 4 colours lost the folds), girdle, sleeves,
   hands under the wrist clamps. Move the clamps or chair arms and SUNG_HANDS_AT must move with them.
@@ -1506,3 +1507,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   short of the front hero too: a blade through Mira to the real target lost 0/3; FxCentre adds b_offx for enemies,
   so thrustshot leaves from the blade and travels on. warden_tick spawns 'tickshot' (gold STAR OR_SHOT; GLOW is green
   and read as a heal) at the first snap, hit2 at the second.
+- Sprite review r13 + FX review r19 (blind A/B 21/21): Corvane thrust is a fixed 22 px again and FxCentre adds
+  b_offx only for heroes (r12's full-length streak from his body beat both "reach the target" and "stop at Mira").
+  Plain enemy blows travel: hit_enemy/hit_beast spawn 'pounceshot' (WIND OR_SHOT) and BtAttackAnim waits 8 frames
+  for it before BtImpact. FxQuake halves its amplitude under 8 frames left, so 'quake 3, 8' was 1 px all through:
+  use 12+ frames. Hero flinch up to 7 px with a 2 px judder (b_hit >= 12, odd frames). Tile lunges arc (tiles before
+  the last a row above the landing row, @step keeps the landing row on the stack). BtWarmEnemyPal: a picture with
+  8+ colours of blue >= 16 glints cool all over (@cool); warm pictures keep the k/8 lift. Enemy Arts on their own side
+  (Rally Cry) call BtEnemyRise (a row up while glowing), not the lunge (its down-step read as knocked down).
+  Volley: emuzzle + volleyshot. FX op 27 'impact' (BT_FXIMP $7E8FA0) resolves an Art's numbers inside BtFxWait
+  (Tick/Pendulum were ~10 f late waiting for the particles); op 28 'm7fall' topples the Mode 7 plane (stop script
+  ends with it). BtWinRest (FX_SLACK 24) sinks foes still standing once a RULE_WIN count is met (the fourth arm).
+  A MISS on a hero calls FxQuietSmallL (ends 8x8 particles: the lullaby notes under the labels). 3-digit right
+  clamp 232.

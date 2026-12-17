@@ -56,7 +56,7 @@ The generator named in each heading is the source of truth: change it and the 65
   8 tint 0 off / 1 sepia / 2 night / 3-6 warm1-4 (full add of a warm colour on BG1 BG2 backdrop, art r10/r11), 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off, at most 7; mode 0 steady, 1 fade (the last star goes after 96 frames), 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
   amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark),
-  19 walk actor steps... $FF (the `move` step bytes; at most 11), 20 walkwait (no args), 21 autoface 0 on / 1 off, 22 standoff (no args: when the triggering actor `scr_actor` is a tile straight above or below the player, she steps one tile left, else right, else back away from it, and turns back toward it; otherwise nothing), 23 nudge actor dy (signed byte: the sprite moves dy px, its tile stays; nudge back before it moves)
+  19 walk actor steps... $FF (the `move` step bytes; at most 11), 20 walkwait (no args), 21 autoface 0 on / 1 off, 22 standoff (no args: when the triggering actor `scr_actor` is a tile straight above or below the player, she steps one tile left, else right, else back away from it, and turns back toward it; otherwise nothing), 23 nudge actor dy (signed byte: the sprite moves dy px, its tile stays; nudge back before it moves), 24 nudgex actor dx (the same sideways)
   (turn-to-speaker, ARCHITECTURE "Turn-to-speaker"; reset when a script ends).
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
@@ -162,7 +162,8 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   fights only: signed zoom-in and turn added to the face, easing back by 1/2^(ease+1) a frame; ease 8+ holds; bt_mode7.asm
   BtM7Tick `m7_fz`/`m7_fa`), `subscr layers` (TS: with `subscr 2` and a `tint ADD_BG1, CW_SUB` the enemy is added onto the
   backdrop, so a `paltint 0 0 0` dissolves it into the backdrop; `subscr 0` after; FxInit clears it). `palset r g b amount` (0-32: the slot's palette lerped that far toward the colour at once; battle_fx.py emits a
-  series of them for a fade on any path, e.g. bd_release). Negative byte arguments are written as their low byte.
+  series of them for a fade on any path, e.g. bd_release). `impact` (27: an Art's numbers land now, BtFxWait resolves at
+  BT_FXIMP; else after the script). `m7fall` (28: Mode 7 plane topples out, as the Prime Lens). Negative byte arguments are written as their low byte.
 - Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
   velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
 - `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/

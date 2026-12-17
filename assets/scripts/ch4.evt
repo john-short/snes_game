@@ -425,22 +425,29 @@ script vi_init
   setpos 2 9 9
   pose 2 kneel
   sfx thud
-  wait 14
+  # r30: hidden before the line, readers took the innkeep for the boy standing in view (3/3): he stays crouched in
+  # the barrel through the line, then ducks under
+  text "The boy folds himself into an empty cider barrel by the beds."
+  sfx thud
   hide 2
   pose 2 none
-  text "The boy folds himself into an empty cider barrel by the beds."
+  wait 20
   text "Then, boots on the step. A rap at the door, hard."
   # Mira steps back from the door so the proctor stands in it, not on her (chain lint)
   move player up face_down
   spawn 13 proctor 7 9 up
   text "Proctor: Proctors of the Academy. We seek a student, Pell Quine, fifteen, fair, in the robe of a second-year. A thief."
+  # the search is acted: he steps in toward the beds and looks the barrels over (r30)
+  move 13 up right face_right
+  emote 13 question 50
   text "Osk[happy]: Only us here. Me, the girl, and my fleas. You're welcome to the fleas."
+  face 13 left
   text "Proctor: ...Varrin. Of course."
   text "Proctor: By order of the Proctor-General, anyone harbouring the thief Quine will be held for the Admiralty Commission."
   emote player anger 40
   text "Mira[angry]: The Admiralty? Since when does the Admiralty run a school?"
   text "Proctor: Since the lights went out, girl. Good evening."
-  move 13 down
+  move 13 left down down
   hide 13
   wait 30
   pose 2 kneel

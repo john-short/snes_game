@@ -24,6 +24,7 @@ BT_MISSM   = $7E8F94    ; plain/physical hits: misses rolled before the animatio
 BT_TLDT    = $7E8F96    ; a minor enemy's step-out lunge: its column offset in tiles, 0 = home (BtEnemyTileLunge)
 BT_TLDY    = $7E8F9C    ; the step-out's row offset drawn now (BtEnemyCells), 0 = home
 BT_TLDYN   = $7E8F9E    ; ... and the one the next BtEnemyCells call draws
+BT_FXIMP   = $7E8FA0    ; an Art script's 'impact' op: 1 = resolve now (BtFxWait), 2 = resolved (FX review r19 P2-1)
 BT_CAPHIDE = $7E8F9A    ; frames until the caption closes (BtActionEnd defers MsgHide; MsgShow keeps the box up)
 BT_STDEF   = $7E8F98    ; a hit's HP rows go up next frame (BtResolve -> BtFrame; FX review r15 P2-3)
 BT_HITNOW  = $7E8F92    ; plain attack: resolve at BtAttackAnim's impact frame (BtImpact; FX RAM)
@@ -374,6 +375,7 @@ FX_HIT_CLAW = 20                     ; the Claw Arm's: frost talons fly and rake
 FX_HIT_HOOK = 21                     ; the Hook Arm's: the hook swings out on its chain
 FX_HIT_WARDEN = 22                   ; the Warden face's: brass shards fly to the target
 FX_HIT_CORVANE = 23                  ; Admiral Corvane's thrust: the cut flies from the sabre tip
+FX_SLACK   = 24                      ; a win-rule fight's foes left standing go slack and sink (BtWinRest)
 FX_CRIT = 6
 FX_ITEM = 7
 FX_BOSS_IN = 8
