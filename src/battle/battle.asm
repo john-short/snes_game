@@ -166,6 +166,12 @@ BtInit:
  stz m7_on
  lda #0                  ; no pre-rolled misses (FX RAM is not cleared below)
  sta.l BT_MISSM
+ ldx #BTM_END - BTM_CMD - 2  ; each member's command memory starts empty (bt_menu.asm BTM_*)
+-
+ sta.l BTM_CMD,x
+ dex
+ dex
+ bpl -
  ; clear battle RAM (keeping the formation number)
  lda bt_form
  pha
@@ -2165,8 +2171,7 @@ BtVicPanel:
  ldx #0
  jsl SpcSfx
 +
- lda #150                 ; the blinking down arrow, as on the level-up cards (FX review r11 P2-2: the panel held
- jsr VpPromptWait         ; ~3 s with no prompt)
+ jsr VpPromptWait         ; the blinking down arrow, as on the level-up cards (FX review r11 P2-2); waits for A/B
  ; a page for each member who levelled
  ldx #0
 @lv:
@@ -2880,23 +2885,18 @@ VpLevelPage:
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
- lda #120                 ; 2 s, or A/B (held 180 f with nothing to say so: FX review r10 P2-2)
- jsr VpPromptWait
+ jsr VpPromptWait         ; until A/B (playtest p04 #4)
  rts
 
-; BtWaitOrButton with a blinking down arrow in the panel's bottom-right cell (col 29, row 8: canvas tile 195,
+; Wait for A/B with a blinking down arrow in the panel's bottom-right cell (col 29, row 8: canvas tile 195,
 ; right of any card text), put back to its canvas tile at the end.
 VP_PROMPT_TILE = VWF_TILE0 + 6*28 + 27
 VpPromptWait:
  .ai16
- phx
- jsr BtSpeedScale
- tax
+ phx                      ; it waits for a press (playtest p04 #4: the panel closed by itself when the jingle
+ ldx #12                  ; ended, before he had read it); presses in the first 12 frames are ignored, so a tap
 -
- jsr BtFrame
- lda pad_pressed
- and #PAD_A | PAD_B
- bne +
+ jsr BtFrame              ; that skipped the count doesn't close the page as well
  lda bt_frame
  and #$000F
  bne ++
@@ -2904,9 +2904,14 @@ VpPromptWait:
  and #$0010
  jsr VpPromptCell
 ++
+ txa
+ beq +
  dex
- bne -
+ bra -
 +
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ beq -
  lda #0
  jsr VpPromptCell
  plx

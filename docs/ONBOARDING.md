@@ -152,6 +152,18 @@ p03 (Dec 16, Flats to Gallow): no-answer spots fixed: the stranded lantern buoy 
 Gristle's hull, the capsized smack, the brig and the launch's rope team (`g_launch`: why they stride and it barely
 moves; its rope animation slowed to a heave). Solo L6 Mira lost too much HP on the Flats (29% after two
 Mudskippers): Mudskipper ATK 0.8, Stranded Eel HP 1.15 / ATK 0.95. A door that looks like a door must open or say why not.
+p04 (Dec 17, Gallow to the Bilge Queen): 475 Fights to 10 Arts in 63 fights; at the Queen "none of the arts made any
+difference compared to just spamming fight", and two Firecrackers rode along unregistered as an attack ("my loss
+aversion prevents me from using items like that for experimentation, and nothing suggested she was weak to fire").
+Now: a Ship Rat under half HP gnaws a **Firecracker** (enemy Art, `self` target, its ai2's first entry: the Brine
+Slime's Tonic pattern) and it goes off in its own face as a fire weak hit, so the item's name is seen as a bang;
+the Queen and the Barnacle Lurker are weak to light too (Glimmer, now power 26, does ~2x Fight on them and shows
+the weak flash), the Queen has 15% more HP (Fight-and-Tonic is the slow way); Beacon/Brace cut magic hits on a
+hero by 1/4 (defence buffs barely touched her Tidal Rush); her Tidal Rush has its own heavier FX (`tidal_e`).
+Battle menus: each member's last command, Art/item and foe are remembered for the rest of the fight
+(`BTM_*`), the target bar shows a foe's level and HP, and X/Y/Select on the target cursor is **Look**: one observed
+line per enemy (`tools/data/enemy_look.py`, e.g. "Lamp oil drips from her plates. / She recoils from your light.")
+that hints, never instructs, and costs no turn. The victory panel waits for a press.
 
 ### C. Specific redesigns
 

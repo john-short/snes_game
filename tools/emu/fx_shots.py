@@ -183,8 +183,11 @@ def main():
                         break
                     tap('down', 8)
                 tap('a', 24)
-                for _ in range(idx):
-                    tap('down', 8)
+                for _ in range(40):            # the list opens on the last pick (command memory): rows are absolute
+                    c = d.r16('bt_cursor')
+                    if c == idx:
+                        break
+                    tap('down' if c < idx else 'up', 8)
                 tap('a', 20); tap('a', 10); rec(20)
                 casts.append(name)
     print('frames', fr[0]); log.close()

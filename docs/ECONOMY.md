@@ -145,6 +145,12 @@ The Warden is bimodal: at +33% attack, 6 of 20 seeds dropped the party under 11%
 it got HP, not damage; the arms keep the Ch8 builder's softening (Frost Breath to all with three arms acting wiped
 the party at L44). The chain reaches the Clock at L43 and the Warden at L45 after the Ch7 encounter fix.
 
+### Playtest p04 (Dec 17)
+The Bilge Queen is weak to fire and light now and has HP 4.13 (was 3.59); the Hermit King HP 2.3 (was 2.0, Glimmer
+went 22 -> 26). `--human -n 40` on fresh Ch1-2 chain states: Queen 92% wins, 53/26 HP left (dev before: 90%, 50/18),
+fights ~3700 frames (dev ~4040: the bot's Glimmer lands weak); Hermit King 100%, 41/34. A Fight-only player now
+faces 15% more Queen HP; Firecrackers do 180 to her.
+
 ### Round 3: economy review r2 fixes (Dec 15)
 - `--human` now plays like a player (playkit `Play._human_turn`): raises a KO'd ally (Mira's Restore, else Smelling
   Salts), frees a swallowed ally with fire (Pell's Blaze, else a Firecracker), uses Sea Salve / Kelp Wrap when two or

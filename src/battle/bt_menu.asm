@@ -92,7 +92,9 @@ BtCommandMenu:
 @menu:
  jsr BtDrawCommands
  stz bt_mcur
- stz bt_cursor
+ ldx bt_member            ; the row this member chose last turn (playtest p04 #13)
+ lda.l BTM_CMD,x
+ sta bt_cursor
  lda pad_held
  and #$0F00               ; d-pad still held (walking when the battle began)
  sta bt_dlock
@@ -165,6 +167,12 @@ BtCommandMenu:
  jmp @loop
 +
  pla
+ cmp #4                   ; remembered for this member's next turn (not Run: a second A would flee again)
+ bcc +
+ lda #0
++
+ ldx bt_member
+ sta.l BTM_CMD,x
  clc
  rts
 @cmds:
@@ -407,13 +415,69 @@ BtListMenu:
  .ai16
  stz bt_cursor
  stz bt_top
+ jsr BtListRecall         ; the cursor starts on the Art / item this member picked last (playtest p04 #13)
  stz pad_latch
  lda #1
  sta pad_buf             ; taps during a slow scroll repaint still count
  jsr BtListMenu2
  php
  stz pad_buf
+ bcs +
+ pha                     ; picked: remember it (id + 1; 0 = nothing yet)
+ jsr BtListMemX
+ pla
+ pha
+ inc a
+ sta.l BTM_ART,x
+ pla
  plp
+ rts
++
+ plp
+ rts
+
+; Command memory: BTM_* in battle.inc.
+
+; X = this member's BTM_ART slot, or its BTM_ITEM slot when the list is items (bt_temp = 1).
+BtListMemX:
+ .ai16
+ lda bt_temp
+ beq +
+ lda #8
++
+ clc
+ adc bt_member
+ tax
+ rts
+
+; bt_cursor / bt_top = the remembered entry's row in bt_list, if it is still there (an item may be used up).
+BtListRecall:
+ .ai16
+ jsr BtListMemX
+ lda.l BTM_ART,x
+ beq @none
+ dec a
+ sta t0
+ ldx #0
+ ldy #0
+-
+ cpy bt_list_n
+ bcs @none
+ lda bt_list,x
+ cmp t0
+ beq +
+ inx
+ inx
+ iny
+ bra -
++
+ sty bt_cursor
+ tya
+ sec
+ sbc #BTL_ROWS-1          ; scrolled so the row is the last visible one, if it is below the first page
+ bcc @none
+ sta bt_top
+@none:
  rts
 
 BtListMenu2:
@@ -893,9 +957,13 @@ BtSelectTarget2:
  cmp #2
  beq @ally
 @foe_start:
- ; one foe: start at the first living enemy
- ldx #SLOT_ENEMY*2
- stx bt_sel
+ ; one foe: start at the foe this member aimed at last (or the next living one after it), else the first
+ ldx bt_member
+ lda.l BTM_FOE,x
+ bne +
+ lda #SLOT_ENEMY*2
++
+ sta bt_sel
  jsr BtNextFoe0
 @foe_loop:
  ldx bt_sel
@@ -944,11 +1012,19 @@ BtSelectTarget2:
  sec
  rts
 +
+ bit #PAD_X | PAD_Y | PAD_SELECT
+ beq +
+ jsr BtLook               ; a look at this foe: costs no turn (playtest p04 #7)
+ jmp @foe_loop
++
+ lda pad_pressed
  bit #PAD_A
  beq @foe_loop
  jsr BtSfxConfirm
  stz cursor_on
+ ldx bt_member
  lda bt_sel
+ sta.l BTM_FOE,x
  lsr a
  clc
  rts
@@ -1048,8 +1124,52 @@ BtTargetName:
  jsr MsgClear
  lda bt_sel
  jsr MsgName
+ ldx bt_sel               ; a foe: its level and HP too (playtest p04 #7: no way to tell which foe was
+ cpx #SLOT_ENEMY*2        ; stronger, or how hurt)
+ bcc ++
+ LPTR StrTgtLv, ptr0
+ jsr MsgStr
+ ldx bt_sel
+ lda b_luck,x             ; an enemy's b_luck is its level (BtSetupEnemy)
+ jsr MsgNum
+ LPTR StrTgtHp, ptr0
+ jsr MsgStr
+ ldx bt_sel
+ lda b_hp,x
+ jsr MsgNum
+ LPTR StrTgtSlash, ptr0
+ jsr MsgStr
+ ldx bt_sel
+ lda b_mhp,x
+ jsr MsgNum
+ LPTR StrTgtLook, ptr0
+ jsr MsgStr
+++
  jsr MsgShow
 +
+ rts
+
+StrTgtLv:    .db "  Lv ", 0
+StrTgtHp:    .db "  HP ", 0
+StrTgtSlash: .db "/", 0
+StrTgtLook:  .db "  X: Look", 0
+
+; What Mira sees in the foe under the cursor (EnemyLook, tools/data/enemy_look.py): a page over the status
+; box until A/B, then back to the cursor with the bar redrawn. No turn passes.
+BtLook:
+ .ai16
+ jsr BtSfxConfirm
+ ldx bt_sel
+ lda b_id,x
+ asl a
+ tax
+ lda.l EnemyLook,x
+ sta ptr0
+ lda #^EnemyLook
+ sta ptr0+2
+ jsr MsgHide
+ jsr BtSay
+ stz bt_tname             ; the bar comes back on the next BtTargetName
  rts
 
 ; Erase the command cursor while another selection is active.

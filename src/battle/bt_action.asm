@@ -1648,6 +1648,7 @@ BtHitPhys:
 BtHitMagic:
  .ai16
  jsr BtMagicBase
+ jsr BtShieldMagic
  jsr BtRandomise
  jsr BtElemScale
  jmp BtDealDamage
@@ -1655,6 +1656,7 @@ BtHitMagic:
 BtHitDrain:
  .ai16
  jsr BtMagicBase
+ jsr BtShieldMagic
  jsr BtRandomise
  jsr BtElemScale
  jsr BtDealDamage
@@ -1670,6 +1672,30 @@ BtHitDrain:
  lda b_mhp,x
 ++
  sta b_hp,x
++
+ rts
+
+; A hero under a defence buff (Beacon, Brace) takes 3/4 of a magic hit. Defence is halved before it is
+; subtracted, so the buff alone barely touched the Bilge Queen's Tidal Rush (93 -> 86): Beacon read as doing
+; nothing (playtest p04). Enemies' buffs (Rally Cry, Command) don't shield them from the party's Arts.
+BtShieldMagic:
+ .ai16
+ ldy bt_temp+2
+ cpy #SLOT_ENEMY*2
+ bcs +
+ lda b_buff,y
+ and #BU_DEF
+ beq +
+ lda bt_dmg
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc bt_dmg
+ bne ++
+ inc a
+++
+ sta bt_dmg
 +
  rts
 

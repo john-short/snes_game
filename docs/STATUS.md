@@ -10,6 +10,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Playtest p04 battle fixes (Dec 17; ONBOARDING.md "p04")
+- Victory panel and level-up cards wait for A/B (they closed on a timer as the jingle ended).
+- Command memory per member for the fight: command row (not Run), Art / item, foe (`BTM_*` at `$7EA648`, battle.inc).
+  Bots move list cursors with `Play.list_to(row)` (absolute rows; GOTCHAS "Testing traps").
+- Target bar: foe name, level, HP and "X: Look"; Look (X/Y/Select) shows `EnemyLook` (enemy_look.py) via BtSay.
+- Arts/items: Glimmer 26; Ship Rats gnaw a Firecracker under half HP; Queen weak fire+light, HP 4.13; Barnacle
+  Lurker weak light+storm; Hermit King HP 2.3 (Glimmer 26 made him easier); Beacon/Brace: magic x3/4 on heroes;
+  enemy Tidal Rush FX `tidal_e`. boss_balance --human -n 40: Queen 92% (dev 90%), Hermit King 100% 41/34.
+
 ## Main build, Dec 15 (towers art r4 share)
 - Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
   olive stripes. The lit ring is only a breath paler than the clear centre, and the thick-fog backdrop FOG_C0 is one

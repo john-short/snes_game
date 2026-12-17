@@ -110,7 +110,7 @@ def item_id(name):
 # ---------------------------------------------------------------------------
 ARTS = [
     # name,          lp, kind,     power, element, target, user, level
-    ('Glimmer',       3, 'dmg',      22, 'light', 'enemy',   0, 1),
+    ('Glimmer',       3, 'dmg',      26, 'light', 'enemy',   0, 1),      # 22 -> 26 (p04: by L9-11 it hit less than Fight)
     ('Mend',          4, 'heal',     45, 'light', 'ally',    0, 3),
     ('Beacon',        6, 'buff',      0, 'light', 'party',   0, 9),      # def up
     ('Radiance',     12, 'dmg',      55, 'light', 'enemies', 0, 15),

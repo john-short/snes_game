@@ -63,6 +63,9 @@ ENEMY_ARTS = [
     ('Tend',         'heal',  40, 'light', 'ally', '-'),     # a drowned monk tends a brother; undead burn (ONBOARDING B5)
     ('Tonic',        'heal',  20, 'none',  'self', '-'),     # a slime gulps a washed-up Tonic (ONBOARDING B3)
     ('Flit',         'status', 0, 'none',  'self', '-'),     # the Roost Bat darts about: does nothing (p02b)
+    ('Firecracker',  'dmg',   26, 'fire',  'self', '-'),     # a hurt Ship Rat gnaws a washed-up one: it goes off in its
+                                                              # face, a weak hit (playtest p04: two Firecrackers carried
+                                                              # to the Queen and never seen as an attack)
 ]
 
 
@@ -91,7 +94,7 @@ ENEMIES = [
     E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20), xp=2.0),
     E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50), xp=2.0),
     # boss 1
-    E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
+    E('Hermit King',  5, 'crab_boss:gold', (2.3, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
 
     # ---- chapter 2: Dry Flats (lv 4-7) ----
@@ -103,11 +106,17 @@ ENEMIES = [
     E('Stranded Eel', 6, 'eel:grey',      (1.15, 0.95, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
     E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
     # the Halvard
-    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
+    # p04: a rat under half HP gnaws a Firecracker at once (a non-boss takes its ai2's first entry once, like the
+    # Brine Slime's Tonic): the item's name and a big fire weak hit, the lesson the Bilge Queen tests
+    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')],
+      ai2=[(1, 'Firecracker'), (6, 'attack'), (2, 'Gnaw')], drop=('Remedy', 16)),
     E('Sea Louse',    7, 'louse:grey',    (1.1, 0.95, 1.2, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
-    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
+    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='light storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),   # light: p04 (Glimmer had no target in the Halvard)
     # boss 2
-    E('Bilge Queen',  9, 'isopod_boss:bilge', (3.59, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
+    # p04: "none of the arts made any difference compared to just spamming fight" (Glimmer 27 vs Fight 33, Undertow
+    # resisted, 2 Firecrackers unused). Now a bilge-dark thing hates light too (Glimmer ~2x Fight, a weak flash on
+    # the first cast) and she is tougher, so Fight-and-Tonic is the slow way, Glimmer/Firecrackers the quick one.
+    E('Bilge Queen',  9, 'isopod_boss:bilge', (4.13, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire light', resist='water', boss=True, xp=10, gold=6,
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
