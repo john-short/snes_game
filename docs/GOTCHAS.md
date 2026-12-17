@@ -1464,3 +1464,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   sprites and smeared night cobbles into rows: read as corruption 3/3 (cutscene review r28). Thin cascading
   bands read as scanline noise, and a bottom bar with a 2-line head start (lit rounded, bottom = the rest) read as
   the map sliding. Blind A/B vs the mosaic: 6/6. Covered lines are brightness 0, never forced blank.
+- BtEnemyPose rewrites the enemy's BG1 shadow cells, then queues the map. A big picture (sung Orla) rewritten
+  mid-frame could be caught half done by an earlier queued BG1 upload: one frame showed half the old pose (a
+  wink, an off-centre mouth, Ch8 art r37). It now waits for a vblank first, so the rewrite ends in one frame.
