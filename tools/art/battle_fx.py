@@ -648,6 +648,7 @@ TEMPLATES = [
     T('bflame', OR_RECT, 'FLAME', 4, 2, 24, count=1, vy=-24),
     T('bshard', OR_RECT, 'SHARD', 2, 2, 30, count=1, vy=-50, ay=6, rvx=40, rvy=20),
     T('gshard', OR_RECT, 'GSHARD', 2, 2, 30, count=1, vy=-50, ay=6, rvx=40, rvy=20),
+    T('bcog', OR_RECT, 'COG', 1, 2, 30, count=1, vy=-44, ay=6, rvx=36, rvy=20),   # Warden arm burst (Ch8 art r37)
     T('bwisp', OR_RECT, 'WISP', 2, 3, 30, count=1, vy=-20, flags=F_BLINK),
     T('bbubble', OR_RECT, 'BUBBLE', 2, 3, 30, count=2, vy=-24, flags=F_SMALL | F_BLINK),
     T('bfeather', OR_RECT, 'STARS', 1, 2, 40, count=2, vx=30, vy=-6, rvx=16, rvy=12, flags=F_SMALL | F_BLINK),
@@ -690,6 +691,7 @@ ADD_STAGE = 0x23     # add: BG1 BG2 backdrop
 ADD_ALL = 0x37       # add: BG1 BG2 BG3 OBJ backdrop
 SUB_STAGE = 0xA3     # subtract: BG1 BG2 backdrop
 ADD_BG1 = 0x21
+ADD_BG1_ONLY = 0x01  # add: BG1 only (Ch8 art r37: the backdrop bit lit a band at Orla's seat line)
 # CGWSEL: $10 = math only inside the colour window, $00 everywhere
 CW_IN = 0x10
 CW_OUT = 0x20        # math only outside the window: dim the stage, the shape keeps its light
@@ -1153,6 +1155,13 @@ FX['bd_shatter'] = S(   # ice / glass: frosts over, cracks, bursts into shards
     ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('flashslot', 2), ('wait', 11),
     ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1), ('rect', 'hailbreak', 6, 2),
     ('wait', 51), ('end',))
+FX['bd_brass'] = S(    # a Warden arm (brass works) breaks: it heats, jars, and bursts into gilt splinters and cogs
+    # (Ch8 art r37 P1, 2-3/3: the arms used bd_shatter, and cyan ice shards after a fire kill broke the warm room;
+    # the frost lerp also took the arm toward a dark blue-grey silhouette. Same beats as bd_shatter, warm all through)
+    ('sfx', 'CLASH'), ('paltint', 31, 20, 8, 80), ('flashslot', 4), ('rect', 'bspark', 6, 4),
+    ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('flashslot', 2), ('wait', 11),
+    ('erase',), ('sfx', 'THUD'), ('rect', 'gshard', 12, 1), ('rect', 'bcog', 4, 3), ('rect', 'bspark', 4, 3),
+    ('wait', 51), ('end',))
 FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into wisps
     ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
@@ -1184,12 +1193,24 @@ def _release():
     for k in range(1, 13):                       # gild: orig -> orig*(1-a) + G*a, a up to A
         a = A * k / 12
         ops += [('palset',) + G + (round(32 * a),), ('wait', 4)]
-    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
-            ('rect', 'release_spk', 8, 4), ('rect', 'release_up', 6, 6)]
-    for k in range(1, 17):                       # fade: (orig*(1-A) + G*A) * (1-s) = orig*(1-a2) + C*a2
+    # r37 (still a cut at the switch, 3/3: the housing came in at about half under a pale disc, a bright band at the
+    # seat line, then the ghost went olive): she blooms on to 92% pale gold W in 8 frames, so her colours are near
+    # the top when the blend switches on and most of the added housing clamps away; the add is BG1 only (the
+    # backdrop bit lit the band); then the light fades along an ember path (green and blue go first: gold, amber,
+    # red-brown, black), so the ghost never passes through olive
+    W, AW = (31, 28, 20), 0.92                 # (a full bloom to white read as a white-out of her whole picture)
+    for k in range(1, 5):
+        b = k / 4
+        a = A + (AW - A) * b
+        X = tuple(min(31, round((G[i] * A + (W[i] * AW - G[i] * A) * b) / a)) for i in range(3))
+        ops += [('palset',) + X + (round(32 * a),), ('wait', 2)]
+    ops += [('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1_ONLY, CW_SUB, 0, 0, 0, 1),
+            ('rect', 'release_spk', 6, 4), ('rect', 'release_up', 6, 5)]
+    for k in range(1, 17):                       # fade: (orig*(1-AW) + W'*AW) * f, W' warming as f falls
         f = 1 - k / 16
-        a2 = 1 - (1 - A) * f
-        C = tuple(min(31, round(A * g * f / a2)) for g in G)
+        a2 = 1 - (1 - AW) * f
+        Wf = (W[0], W[1] * f ** 0.6, W[2] * f ** 1.6)   # ember path: green and blue go first
+        C = tuple(min(31, round(AW * Wf[i] * f / a2)) for i in range(3))
         ops += [('palset',) + C + (round(32 * a2),), ('wait', 4)]
     ops += [('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',)]
     return S(*ops)
@@ -1206,13 +1227,13 @@ FX['bd_blown'] = S(     # birds: thrown about, scatters feathers and tears sidew
 
 DEATH_STYLE = {'generic': 'bd_generic', 'sink': 'bd_sink', 'burn': 'bd_burn', 'shatter': 'bd_shatter',
                'ghost': 'bd_ghost', 'blown': 'bd_blown', 'yield': 'bd_yield', 'release': 'bd_release',
-               'arm': 'bd_arm'}
+               'arm': 'bd_arm', 'brass': 'bd_brass'}
 BOSS_DEATH = {   # enemy name -> style (bosses not listed: generic)
     'Hermit King': 'sink', 'Bilge Queen': 'sink', 'Bellwraith': 'ghost', 'Index Engine': 'generic',
     'Commodore Vash': 'generic', 'Cinder Matron': 'burn', 'The Hoarfrost': 'shatter',
     'Tempest Roc': 'blown', 'Mire Mother': 'sink', 'The Prime Lens': 'shatter', 'The Warden': 'shatter', 'Orla': 'release',
     'Proctor-General': 'ghost', 'Admiral Corvane': 'yield', 'Captain Orme': 'generic',
-    'Wheel Arm': 'arm', 'Hook Arm': 'arm', 'Claw Arm': 'shatter', 'Blade Arm': 'shatter',
+    'Wheel Arm': 'arm', 'Hook Arm': 'arm', 'Claw Arm': 'brass', 'Blade Arm': 'brass',
     'Kestrel Bosun': 'generic',
 }
 STYLE_IDS = list(DEATH_STYLE)

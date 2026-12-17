@@ -1076,6 +1076,15 @@ BtEnemyPose:
  ply
  rts
 +
+ ; Ch8 art r37 (a wink, an off-centre mouth: frames with half the old pose and half the new): the rewrite
+ ; starts just after a vblank, so no queued BG1 map upload can catch the shadow half rewritten
+ lda t1
+ pha
+ jsl WaitFrame
+ pla
+ sta t1
+ lda 1,s
+ tax
  lda b_gfx,x
  sta t2                  ; picture id
  lda b_tile,x

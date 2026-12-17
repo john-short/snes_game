@@ -1444,7 +1444,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
   the figure once; time it with a sparkle burst. Dim the figure first (start the paltint before the switch, r34):
   at full brightness its mid tones add onto any bright backdrop line and clamp into a bright band.
-  the figure once; time it with a sparkle burst.
+  Ch8 art r37: dimming first still showed the switch as a pop (the housing arrived at half over a solid figure).
+  What hides it is the opposite: bloom her to ~92% pale gold just before the switch, so most of the added
+  backdrop clamps away, then fade the light along an ember path (green and blue fall faster) to black; a linear
+  fade of a gold+grey mix passes through olive. A full 100% bloom reads as a white-out of the whole picture.
 - An init script that ends in `fadeout` + `warp` leaves the screen dark for the next map; FieldEnterMap must not
   FadeIn then (it checks `warp_pending`), or the map flashes up at full brightness for ~50 frames before DoWarp
   fades it again (cutscene review r25: the double fade on most epilogue cuts).
@@ -1475,3 +1478,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A caption whose close BT_CAPHIDE deferred must go before the command menu (BtCommandPhase -> BtCapFlush): the
   countdown fired while the Arts list was open and MsgHide's Bg3ClearRect erased the list's top rows (r18 P1-3
   "top row cut"), and the caption's cells showed list glyphs for a frame on open.
+  (freed by HwPause) writes INIDISP per line, black bars close from top and bottom at the same pace (each
+  (edge-to-meet) * f*f/256) on a row halfway between the leader and the screen's middle, 17 frames, then
+  forced blank with ch7 off in the same NMI (its lit entries would lift forced blank). The mosaic dropped the
+  sprites and smeared night cobbles into rows: read as corruption 3/3 (cutscene review r28). Thin cascading
+  bands read as scanline noise, and a bottom bar with a 2-line head start (lit rounded, bottom = the rest) read as
+  the map sliding. Blind A/B vs the mosaic: 6/6. Covered lines are brightness 0, never forced blank.
+- BtEnemyPose rewrites the enemy's BG1 shadow cells, then queues the map. A big picture (sung Orla) rewritten
+  mid-frame could be caught half done by an earlier queued BG1 upload: one frame showed half the old pose (a
+  wink, an off-centre mouth, Ch8 art r37). It now waits for a vblank first, so the rewrite ends in one frame.
