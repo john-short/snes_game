@@ -45,11 +45,15 @@ script s6_tolle_init
   text "Rhee: I have been feeding you broth for three weeks with a spoon, like a baby bird. A big ungrateful bird with a beard."
   emote player heart 50
   text "Hob: Mira. Come where I can see you. I'm told I've been asleep for most of a month and you've been eating my aunt's pies the whole time."
-  move player up face_up
+  move player up face_right
+  # r29: standing at the bedside she read as on the bed (3/3): she kneels by it, and stands up angry at "Nineteen days"
+  pose player kneel
   text "Mira[happy]: Your sister's pies, Father. Rhee's your sister."
   text "Hob: Is she? Explains a great deal."
   move 11 face_up
   text "Rhee: He's himself again. Lady help us all."
+  pose player none
+  move player left face_left
   text "Mira[angry]: Nineteen days. Tamsin, you said a fortnight. At the fort, you said he'd reach the Gate in a fortnight."
   text "Tamsin: If the channel held. It didn't. Durrow's men have seen the Meridian's stern lights every night since, in the same place, out in the deep channel. She's aground on a mud bar, waiting for a tide that isn't coming."
   # up the other side of the rug from Osk (cutscene review r25: the two shared a cell on the rug)
@@ -60,7 +64,8 @@ script s6_tolle_init
   text "Hob: Right. Before she takes the pillows back. You said five towers, on the mud, coming home. I heard that much before I went under. Do you know what you're asking?"
   text "Mira: The Admiral capped every lamp on the sea. You told me the great towers wind the Clock. If they're dark, nothing winds it. So we light them again."
   text "Hob: You light them again. Just like that."
-  move player up face_up
+  # r29: she stays a clear tile off the bed and turns back to him
+  move player face_right
   emote player anger 40
   text "Mira[angry]: Not just like that. That's why I'm asking you."
   wait 30
@@ -1015,6 +1020,8 @@ script k6_relight
   face player down
   pose player sit
   emote player zzz 120
+  # r29: a top box hid the lens cage she sits against (2/3)
+  boxtop off
   text "Mira can't keep her eyes open. She sits down on the warm floor of the lamp room with her back against the lens cage, and the light goes round above her, and she's asleep before she knows it."
   wait 60
   clrflag ELDERS_AWAY

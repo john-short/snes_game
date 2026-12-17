@@ -592,7 +592,8 @@ script m8_liss
   text "Liss: There you are. I don't know what you are. I think something a long way down is hungry, and you're its mouth."
   text "Liss: You can't have the lamp. The Shelf reads by it. But you can have a little of me, if it'll keep you quiet till spring."
   pose 11 none
-  move 11 left3 face_up
+  # r29: she stopped short of the lens (narrated, not shown): right up to its base
+  move 11 left3 up2 face_up
   wait 10
   text "She puts her hands round the lamp like a cold child, and sings to it, very low, the last verse."
   pose 11 armsup
