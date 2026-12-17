@@ -1396,3 +1396,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   and `paltint 0 0 0` then fades the enemy to exactly the backdrop (bd_release). The switch to additive brightens
   the figure once; time it with a sparkle burst. Dim the figure first (start the paltint before the switch, r34):
   at full brightness its mid tones add onto any bright backdrop line and clamp into a bright band.
+  the figure once; time it with a sparkle burst.
+
+- **Playtest start states: merged flags can undo scenes past the tester's stop.** `capture.py --merge-from` copies
+  every flag from the end of his recording; flags the bot set after his stop point (cutscene results) get cleared.
+  Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").

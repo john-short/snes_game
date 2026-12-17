@@ -74,7 +74,9 @@ def _dress(g, w, m, s, lamp, cl):
 
 
 # lamp palette: the fort's fire palette (5) with its flames (6-8, cycled)
-LAMP = ('#100804', '#4a2c10', '#7a5020', '#b08030', '#e0b850', '#f89838', '#f8d070', '#fff4c0',
+# art r35 ("the lamp core toggles on/off in the hold", 2/3): the flame cycle's three colours sit closer (amber-gold,
+# gold, pale gold; were orange, gold, near-white) and step every 10 frames, so the core breathes instead of blinking
+LAMP = ('#100804', '#4a2c10', '#7a5020', '#b08030', '#e0b850', '#f8b450', '#f8d070', '#fce8a8',
         '#1a1a1e', '#3a3a40', '#c03020', '#80d0e0', '#4a6a70', '#e86a20', '#f0f0e0')
 
 DRESS = {
@@ -199,7 +201,7 @@ FACE = [P(6, 8), P(6, 9), P(6, 10), P(6, 11), P(6, 12), P(6, 13), P(6, 14), P(6,
 CYCLES = [(2, 12, 4, 6),     # the conduit pulse along every pipe
           (3, 12, 4, 7),     # gear teeth: a quarter tooth a step (art r7: 20 frames a step read as a strobe)
           (4, 11, 3, 7),     # plinth flames
-          (5, 6, 3, 7)]      # lamp flames
+          (5, 6, 3, 10)]     # lamp flames (art r35: 7 -> 10 frames a step)
 
 
 def _np_canvas(arr):
