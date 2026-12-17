@@ -44,24 +44,30 @@ StartBattle:
  A8
  lda #1
  sta pal_dirty
+ jsl WaitFrame           ; (the clean palette goes up before the picture shows)
  ; quick fade in (15 frames, a brightness step every frame: the shared FadeIn takes 32 at 30 fps, which read
  ; as a long black gap after the entry wipe, FX review r3; 8 frames of 2 steps read abrupt, Ch8 art r32 2/3)
  ; Ch8 art r38 (~16 black frames after the boss tear, 3/3, 6th round): from brightness 4 (1-3 read as black),
  ; and the song's upload waits until the picture is up
+ ; Ch8 art r38b (drawn after the fade, the status text popped in after its window, 3/3; drawn before it, its
+ ; ~5 frames of VWF rendering were 5 more black frames): the NMI steps the fade (BT_AFADE, every vblank, lag
+ ; frames too) while the rows render, so the text comes up partway through the fade-in
  lda #4
--
  sta inidisp_shadow
- pha
- jsl WaitFrame
- pla
- inc a
- cmp #16
- bcc -
- lda #$0F
- sta inidisp_shadow
+ lda #1
+ sta.l BT_AFADE
  A16
  jsr BtStatusReset       ; the status canvas starts blank: draw every row
  jsr BtDrawStatus
+-
+ jsl WaitFrame
+ lda.l BT_AFADE
+ and #$00FF
+ bne -
+ A8
+ lda #$0F
+ sta inidisp_shadow
+ A16
  lda.l BT_SONG
  jsl SpcPlaySong
  jsr BtLoop
@@ -433,7 +439,7 @@ BtInit:
  jsl Bg3Clear
  lda #$FFFF
  sta bt_active
- jsr BtStatusShell       ; the empty status window; its rows are drawn after the fade-in (Ch8 art r38: 5 black
+ jsr BtStatusShell       ; the empty status window; its rows are drawn in StartBattle (Ch8 art r38: 5 black
                          ; frames of VWF text before the picture came up)
  jsr BtHideCommandBox    ; the empty command window from the start (no hole beside the status)
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)

@@ -1520,6 +1520,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   ends with it). BtWinRest (FX_SLACK 24) sinks foes still standing once a RULE_WIN count is met (the fourth arm).
   A MISS on a hero calls FxQuietSmallL (ends 8x8 particles: the lullaby notes under the labels). 3-digit right
   clamp 232.
+- Battle FX scratch: `s_x`/`s_y` (the FxSpan span) ARE `fx_s+4`/`fx_s+6`. A window shape that keeps its own values in
+  fx_s+0..6 has them overwritten by its first span (W_OVAL keeps its own at fx_s+16..22).
+- Inserting code with a `+` label before existing code can steal an earlier `beq +` (asar `+` = the nearest forward
+  one): the FxWindows oval check briefly sent every dissolve down the shapes' hold path. Name new labels.
 - FX quake amplitude bit 6 (battle_fx.py QB1 = $40) = BG1 only: every backdrop's sky gradient is a per-line colour 0
   HDMA (ch2, run-length table from ROM) that can't follow a BG2 VOFS shake, so a 3 px BG2 quake tore aurora/sky
   edges from it. The every-turn hit quakes (hit_enemy, hit_beast, volley) use QB1; big quakes still move BG2.

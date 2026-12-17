@@ -364,6 +364,22 @@ Nmi:
  sta INIDISP
  stz nmi_ready
 @done:
+ ; a battle's fade-in steps here, in lag frames too, while the status rows render (StartBattle, BT_AFADE)
+ lda bt_on               ; (battles only: the field may leave anything at $7E9A04)
+ beq @noaf
+ lda.l $7E9A04           ; (BT_AFADE, battle.inc)
+ beq @noaf
+ lda inidisp_shadow
+ inc a
+ cmp #$0F
+ bcc +
+ lda #0
+ sta.l $7E9A04
+ lda #$0F
++
+ sta inidisp_shadow
+ sta INIDISP
+@noaf:
  ; latch presses every vblank, also in lag frames (a press shorter than a slow
  ; main-loop frame was lost: battle list scrolls dropped 8-frame taps)
 -
