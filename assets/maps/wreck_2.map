@@ -193,6 +193,7 @@ legend:
   ι hv182
   κ hv183
   λ hv184
+  μ hv185
 map:
   ..............................
   ...,:;........................
@@ -203,17 +204,17 @@ map:
   .bGHIJJJKKJJLMyNOJKJJPQJJJRIq.
   .bSTUUUUUUUUVWyXYUUUUUUUUUTUq.
   .bZeeeeeeeee¡¢y£¤eeeeee¥¦eeeq.
-  .brsssssss§v¨©yª«ssssss¬ss®vq.
-  .bGHIJJJJJKJ¯°y±²³IJJJJJJJKJq.
-  .bSTUUUUUUUU´µy¶·TUUUU¸¹ºUUUq.
-  .bZeee»¦eeee¼½y¾¿eeeeÀÁÂÃÄeeq.
-  .brsss¬sssssÅÆyÇÈssssÉÊËÌÍssq.
-  .bGJJJÎJJJJÏÐÑyÒÓJJÔIJJJÕÖJJq.
-  .b×ØÙUUUUUUTÚÛyÜÝUUTUΑΒUUΓUUq.
-  .bΔΕΖeΗΘΙ¦eeΚΛyΜΝeeΞΟΠΡeeeeeq.
-  .brΣΤΥΦΧΨssswxyzAssΩαβsssγvsq.
-  .bGJJJδεJJJJLζηθOJJικJJJJKJJq.
-  ..λλλλλλλλλλλλλλλλλλλλλλλλλλ..
+  .brsssssss§¨©ªy«¬ssssss®ss¯vq.
+  .bGHIJJJJJKK°±y²³´IJJJJJJJKJq.
+  .bSTUUUUUUUUµ¶y·¸TUUUU¹º»UUUq.
+  .bZeee¼¦eeee½¾y¿ÀeeeeÁÂÃÄÅeeq.
+  .brsss®sssssÆÇyÈÉssssÊËÌÍÎssq.
+  .bGJJJÏJJJJÐÑÒyÓÔJJÕIJJJÖ×JJq.
+  .bØÙÚUUUUUUTÛÜyÝΑUUTUΒΓUUΔUUq.
+  .bΕΖΗeΘΙΚ¦eeΛΜyΝΞeeΟΠΡΣeeeeeq.
+  .brΤΥΦΧΨΩssswxyzAssαβγsssδvsq.
+  .bGJJJεζJJJJLηθιOJJκλJJJJKJJq.
+  ..μμμμμμμμμμμμμμμμμμμμμμμμμμ..
   ..............................
   ..............................
 npcs:
@@ -222,8 +223,35 @@ warps:
   4 3 wreck_1 19 8 down
   25 15 wreck_hold 10 4 down
   6 14 wreck_flood 4 5 down
+triggers:
+  12 4 w_gap unless GAP_SEEN
+  12 5 w_gap unless GAP_SEEN
+  12 6 w_gap unless GAP_SEEN
+  12 7 w_gap unless GAP_SEEN
+  12 8 w_gap unless GAP_SEEN
+  12 9 w_gap unless GAP_SEEN
+  12 10 w_gap unless GAP_SEEN
+  12 11 w_gap unless GAP_SEEN
+  12 12 w_gap unless GAP_SEEN
+  12 13 w_gap unless GAP_SEEN
+  12 14 w_gap unless GAP_SEEN
+  12 15 w_gap unless GAP_SEEN
+  12 16 w_gap unless GAP_SEEN
+  12 17 w_gap unless GAP_SEEN
+  12 18 w_gap unless GAP_SEEN
 signs:
   10 9 w_capstan
+  8 5 w_crate
+  9 5 w_crate
+  18 5 w_cannon
+  3 6 w_cannon
+  26 6 w_crate
+  23 8 w_coldlamp
+  26 9 w_barrel
+  3 10 w_cannon
+  11 14 w_barrel
+  19 14 w_sacks
+  25 17 w_crate
 chests:
   26 18 oil_cask 1
 init: w2_init

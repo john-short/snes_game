@@ -83,6 +83,7 @@ def wreck_2():
     m.set(14, 18, 'boom')                               # a fallen spar: the source for the crossing
     m.set(4, 3, 'ladder')
     m.set(10, 9, 'capstan')
+    m.set(11, 9, 'cable'); m.set(12, 9, 'cable')         # its cable leads the eye to the gap and the boom
     for (x, y) in ((22, 12), (23, 12), (24, 13), (3, 15), (4, 16), (3, 16)):
         m.set(x, y, 'bilge')
     for (x, y) in ((6, 17), (7, 17), (20, 17), (21, 16)):

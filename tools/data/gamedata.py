@@ -110,7 +110,7 @@ def item_id(name):
 # ---------------------------------------------------------------------------
 ARTS = [
     # name,          lp, kind,     power, element, target, user, level
-    ('Glimmer',       3, 'dmg',      22, 'light', 'enemy',   0, 1),
+    ('Glimmer',       3, 'dmg',      30, 'light', 'enemy',   0, 1),      # p04: at 22 it was Fight +10% for 3 LP
     ('Mend',          4, 'heal',     45, 'light', 'ally',    0, 3),
     ('Beacon',        6, 'buff',      0, 'light', 'party',   0, 9),      # def up
     ('Radiance',     12, 'dmg',      55, 'light', 'enemies', 0, 15),

@@ -519,6 +519,12 @@ def flats():
     m.set(71, 52, 'stepstone'); m.set(72, 47, 'stepstone')
     m.set(MAWLINE_X[0] - 2, MAWLINE_Y - 1, 'mcairn')          # marks the crossing
     m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
+    # the strip between the hollow and the trench ran off the bottom edge as open mud, so the edge felt like an
+    # invisible wall (playtest p04, 63,55): a low reef shelf closes it, seen from above with its lip
+    for x in range(48, 72):
+        for y in (54, 55):
+            if str(m.get(x, y)).startswith('mud'):
+                m.set(x, y, 'isle')
     # ---- tide pools, salt pans, wet sand ----
     # ---- painted stamps: rock islets and tide pools (tools/art/stamps.py) ----
     # islet_b and islet_c stand twice each: one of each pair is mirrored (tilemap flip bit, no tiles,
@@ -667,7 +673,7 @@ def flats():
         if y == MAWLINE_Y:
             continue
         for x in range(MAWLINE_X[0] - 4, MAWLINE_X[0] + 1):
-            if m.get(x, y) != 'trench' and m.get(x + 1, y) == 'trench':
+            if m.get(x, y) not in ('trench', 'isle') and m.get(x + 1, y) == 'trench':
                 m.trigger(x, y, 'f_bank', 'if TEO_SAVED')
     for y in range(12, 56):
         if m.get(79, y) not in ('isle', 'trench'):
@@ -676,6 +682,15 @@ def flats():
     m.warp(gx, gy - 2, 'gallow_harbour', GALLOW_FROM_FLATS[0], GALLOW_FROM_FLATS[1], 'up')
     m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
     m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
+    # the odd and the man-made answer A (playtest p04: boulders, coral and a crate drew silent presses)
+    lines = {'boulder': 'f_rock', 'coral': 'f_coral', 'staghorn': 'f_coral', 'seafan': 'f_coral', 'spire': 'f_spire',
+             'anchor': 'f_anchor', 'crate': 'f_crate', 'barrel': 'f_crate', 'post': 'f_post', 'cairn': 'f_cairn'}
+    for y in range(m.h):
+        for x in range(m.w):
+            sc = lines.get(str(m.get(x, y)))
+            if sc and any(str(m.get(x + dx, y + dy)).startswith(('mud', 'trail'))
+                          for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))):     # only where Mira can stand by it
+                m.sign(x, y, sc)
     m.init = 'f_init'
     hollow_caps(m)
     mud_pattern(m, 0)
@@ -760,6 +775,14 @@ def gallow_harbour():
         m.sign(x, 14, 'g_hulk')
     for x in range(30, 37):
         m.sign(x, 8, 'g_brig')
+    for (x, y) in ((5, 7), (6, 7)):
+        m.sign(x, y, 'g_gristle')
+    m.sign(7, 6, 'g_mooring')
+    for x in range(0, 4):
+        m.sign(x, 10, 'g_oskgear')
+    m.sign(45, 5, 'g_anchor'); m.sign(46, 5, 'g_anchor')
+    for x in range(40, 43):
+        m.sign(x, 6, 'g_keel')
     for x in range(18, 31):
         m.warp(x, 37 - dy, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
     for x in GALLOW_STAIRS + (14,):                    # up the stairs (and the ladder) to the quay
@@ -879,6 +902,26 @@ def halvard(m):
             m.set(x, y, nm)
 
 
+HALVARD_LINES = {'crate': 'w_crate', 'crate_anchor': 'w_crate', 'crate_tipped': 'w_crate', 'crates': 'w_crate',
+                 'barrel': 'w_barrel', 'barrel_side': 'w_barrel', 'sacks': 'w_sacks', 'cannon': 'w_cannon',
+                 'shotrack': 'w_cannon', 'lantern': 'w_coldlamp', 'hammock': 'w_hammock', 'cot': 'w_cot'}
+
+
+def halvard_lines(m):
+    """The Halvard's loose cargo and fittings answer A (playtest p04: silent presses round the breach and the
+    berth). Cells that already carry a sign keep it."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'art'))
+    import halvard_plan as HP
+    plan = HP.PLANS[m.name]()
+    have = {tuple(map(int, e.split()[:2])) for e in m.signs}
+    for y in range(plan.h):
+        for x in range(plan.w):
+            sc = HALVARD_LINES.get(plan.get(x, y))
+            if sc and (x, y) not in have and any(plan.get(x + dx, y + dy) in ('deck', 'shaft', 'sand')
+                                                 for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))):
+                m.sign(x, y, sc)
+
+
 def wreck_maps():
     # ---- wreck_1: the orlop. In through the breach, up to the cargo hold ----
     m = Map('wreck_1', 'wreck', 24, 28, 'void', music='SONG_WRECK', encounters='wreck', flags='encall',
@@ -893,6 +936,7 @@ def wreck_maps():
     m.npc(13, 25, 'lantern', 'down', 'still', 'w_shrine')            # actor 1
     m.chest(20, 19, 'strong_tonic')
     m.chest(3, 13, 'firecracker', 2)
+    halvard_lines(m)
     m.write()
 
     # ---- wreck_2: the lower deck, split by a hole; the capstan swings the boom ----
@@ -902,11 +946,14 @@ def wreck_maps():
     m.reach_open = [(13, 10), (14, 10), (15, 10)]               # the boom, set by w_capstan (copies 14,18)
     m.warp(4, 3, 'wreck_1', 19, 8, 'down')
     m.sign(10, 9, 'w_capstan')
+    for y in range(4, 19):                                       # the gap's west edge: Osk sizes it up once
+        m.trigger(12, y, 'w_gap', 'unless GAP_SEEN')
     m.warp(25, 15, 'wreck_hold', 10, 4, 'down')
     m.warp(6, 14, 'wreck_flood', 4, 5, 'down')                  # down to the flooded deck
     m.npc(24, 14, 'lantern', 'down', 'still', 'w_shrine')            # actor 1: the last light aboard
     m.chest(26, 18, 'oil_cask')
     m.init = 'w2_init'
+    halvard_lines(m)
     m.write()
 
     # ---- wreck_gun: the gun deck, heeled over; everything loose slid to starboard ----
@@ -918,6 +965,7 @@ def wreck_maps():
         m.warp(35, y, 'wreck_cabin', 1, 7, 'right')
     m.chest(33, 5, 'remedy', 2)
     m.chest(18, 11, 'tonic', 3)
+    halvard_lines(m)
     m.write()
 
     # ---- wreck_cabin: the captain's cabin; the sealed manifest, the capstan bar ----
@@ -929,6 +977,7 @@ def wreck_maps():
     m.npc(3, 5, 'lantern', 'down', 'still', 'w_shrine')               # the captain's own lamp, still lit
     for y in range(6, 9):
         m.warp(0, y, 'wreck_gun', 34, 8, 'left')
+    halvard_lines(m)
     m.write()
 
     # ---- wreck_flood: the flooded deck below; planks between the pools, a side hold ----
@@ -939,6 +988,7 @@ def wreck_maps():
     m.chest(24, 12, 'cutlass')
     m.chest(27, 14, 'harpoon')
     m.chest(13, 14, 'oil_cask')
+    halvard_lines(m)
     m.write()
 
     # ---- wreck_hold: the hold, the mainmast stump, Teo pinned under cargo ----
@@ -947,9 +997,15 @@ def wreck_maps():
     halvard(m)
     m.warp(10, 3, 'wreck_2', 25, 16, 'down')
     m.npc(14, 13, 'teo', 'up', 'still', 'w_teo', 'unless TEO_SAVED')  # actor 1
-    for x in range(3, 19):
-        m.trigger(x, 7, 'w_queen', 'unless QUEEN_DEAD')
+    # the Queen wakes when Mira comes up to the mast stump or to Teo, not two steps off the ladder (playtest p04:
+    # it fired while he was still looking round the hold), so the rest of the hold can be searched first
+    ring = {(x, y) for x in range(8, 12) for y in range(8, 12)} - {(9, 9), (10, 9), (9, 10), (10, 10)}
+    ring |= {(13, 12), (14, 12), (15, 12), (13, 13), (15, 13)}
+    for (x, y) in sorted(ring):
+        m.trigger(x, y, 'w_queen', 'unless QUEEN_DEAD')
+    m.chest(3, 8, 'tonic', 2)                                     # something in the corner for the one who looks
     m.init = 'w_hold_init'
+    halvard_lines(m)
     m.write()
 
 

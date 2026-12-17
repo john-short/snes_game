@@ -11,15 +11,15 @@ legend:
   ; hv2
   ! hv11
   = hv3
-  + hv185
-  * hv186
+  + hv186
+  * hv187
   % hv6
-  & hv187
-  @ hv188
+  & hv188
+  @ hv189
   $ hv18
   ? hv19
   / hv20
-  \ hv189
+  \ hv190
   | hv22
   - hv23
   _ hv24
@@ -31,7 +31,7 @@ legend:
   ) hv30
   [ hv31
   ] hv32
-  { hv190
+  { hv191
   } hv34
   0 hv35
   1 hv36
@@ -41,94 +41,94 @@ legend:
   5 hv14
   6 hv16
   7 hv15
-  8 hv191
-  9 hv192
-  a hv193
-  b hv194
-  c hv195
-  d hv196
-  e hv197
-  f hv198
+  8 hv192
+  9 hv193
+  a hv194
+  b hv195
+  c hv196
+  d hv197
+  e hv198
+  f hv199
   g hv54
   h hv89
   i hv42
-  j hv199
-  k hv200
-  l hv201
-  m hv202
-  n hv203
-  o hv204
-  p hv158
+  j hv200
+  k hv201
+  l hv202
+  m hv203
+  n hv204
+  o hv205
+  p hv159
   q hv95
-  r hv205
+  r hv206
   s hv55
   t hv56
-  u hv206
-  v hv207
-  w hv208
-  x hv209
-  y hv210
-  z hv133
-  A hv101
-  B hv211
+  u hv207
+  v hv208
+  w hv209
+  x hv210
+  y hv211
+  z hv134
+  A hv102
+  B hv212
   C hv70
   D hv73
-  E hv212
-  F hv213
-  G hv214
-  H hv215
-  I hv216
+  E hv213
+  F hv214
+  G hv215
+  H hv216
+  I hv217
   J hv82
   K hv84
-  L hv217
-  M hv218
-  N hv219
-  O hv220
-  P hv221
-  Q hv222
-  R hv223
-  S hv224
-  T hv225
-  U hv226
-  V hv227
-  W hv228
-  X hv229
-  Y hv230
-  Z hv231
-  ¡ hv232
-  ¢ hv233
-  £ hv234
-  ¤ hv235
-  ¥ hv236
-  ¦ hv237
-  § hv238
-  ¨ hv130
-  © hv239
-  ª hv240
-  « hv241
-  ¬ hv242
+  L hv218
+  M hv219
+  N hv220
+  O hv221
+  P hv222
+  Q hv223
+  R hv224
+  S hv225
+  T hv226
+  U hv227
+  V hv228
+  W hv229
+  X hv230
+  Y hv231
+  Z hv232
+  ¡ hv233
+  ¢ hv234
+  £ hv235
+  ¤ hv236
+  ¥ hv237
+  ¦ hv238
+  § hv239
+  ¨ hv131
+  © hv240
+  ª hv241
+  « hv242
+  ¬ hv243
   ® hv74
-  ¯ hv243
-  ° hv244
-  ± hv245
-  ² hv246
-  ³ hv247
-  ´ hv248
-  µ hv249
-  ¶ hv250
-  · hv251
-  ¸ hv252
-  ¹ hv253
-  º hv254
-  » hv255
+  ¯ hv244
+  ° hv245
+  ± hv246
+  ² hv247
+  ³ hv248
+  ´ hv249
+  µ hv250
+  ¶ hv251
+  · hv252
+  ¸ hv253
+  ¹ hv254
+  º hv255
+  » hv256
   ¼ hv59
-  ½ hv256
-  ¾ hv257
-  ¿ hv258
-  À hv259
-  Á hv260
+  ½ hv257
+  ¾ hv258
+  ¿ hv259
+  À hv260
+  Á hv261
   Â hv72
-  Ã hv184
+  Ã hv185
 map:
   ..............................
   ..............................
@@ -150,6 +150,13 @@ map:
   ..............................
 warps:
   4 4 wreck_2 6 15 down
+signs:
+  3 9 w_crate
+  4 9 w_crate
+  27 12 w_crate
+  3 13 w_sacks
+  5 14 w_barrel
+  26 15 w_barrel
 chests:
   24 12 cutlass 1
   27 14 harpoon 1

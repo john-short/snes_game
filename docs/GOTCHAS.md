@@ -1360,3 +1360,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   tile without one never uses a pinned slot. Check with a render that paints palette 7 colours 1-3 magenta.
 - Colour math that includes OBJ (CGADSUB bit 4) whitens every sprite inside the window: a warm beam add of
   `$33` made people standing in the light read as white ghosts. Leave OBJ out (`$23`) unless the sprites should glow.
+
+- **Painted maps near 1024 tiles** (gallow_harbour is): new painted ground must sit on whole 8x8 tiles on the 8-px
+  grid and repeat (a plank walk drawn with a sine wobble and ragged ends cost 50+ unique tiles and broke the build).

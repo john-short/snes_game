@@ -164,6 +164,35 @@ warps:
   35 7 wreck_cabin 1 7 right
   35 8 wreck_cabin 1 7 right
   35 9 wreck_cabin 1 7 right
+signs:
+  6 5 w_cannon
+  11 5 w_cannon
+  16 5 w_cannon
+  21 5 w_cannon
+  26 5 w_cannon
+  31 5 w_cannon
+  16 10 w_crate
+  21 10 w_crate
+  23 10 w_crate
+  3 11 w_barrel
+  4 11 w_sacks
+  6 11 w_barrel
+  9 11 w_barrel
+  12 11 w_crate
+  13 11 w_barrel
+  21 11 w_crate
+  26 11 w_sacks
+  30 11 w_crate
+  31 11 w_crate
+  32 11 w_barrel
+  3 12 w_crate
+  7 12 w_crate
+  11 12 w_crate
+  13 12 w_crate
+  15 12 w_barrel
+  20 12 w_crate
+  24 12 w_barrel
+  29 12 w_crate
 chests:
   33 5 remedy 2
   18 11 tonic 3

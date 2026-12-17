@@ -84,3 +84,6 @@ warps:
 signs:
   8 6 w_manifest
   14 5 w_bar
+  11 10 w_barrel
+  14 10 w_cot
+  12 11 w_crate
