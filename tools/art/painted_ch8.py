@@ -446,23 +446,26 @@ def the_warden(variant='warden'):
     if variant != 'song':
         S(cx + 5, 34, 14)                                           # nose shade
     if variant == 'song':
-        # Ch8 art r31 gave her skin its own colours (9 shade, 10 mid) that warm with the verses; r32 (the r31 open
-        # eyes lost the blind A/B 1-2): the r30 face's features come back in those colours. Closed singing lids with
-        # lashes, dark brows, the far cheek and jaw in shade, a soft chin and nose shade, the open round mouth
+        # Ch8 art r31 gave her skin its own colours (9 shade, 10 mid) that warm with the verses. r32's closed lids
+        # lost the blind A/B 0-3 (r33): the r31 face comes back (open raised eyes with whites and irises, lids,
+        # brows), plus one change, a cheek shadow under the near cheekbone
         for y in range(29, 39):
             S(cx - 4 + (1 if y > 36 else 0), y, 9)                  # far cheek plane
         for x in range(cx - 2, cx + 4):
             S(x, 39, 9)                                             # under the jaw
-        S(cx + 4, 38, 9)                                            # chin shade
-        S(cx + 5, 34, 9)                                            # nose shade
+        S(cx - 3, 30, 9); S(cx - 3, 37, 9)
+        S(cx + 5, 35, 9)                                            # under the nose
+        for y in (34, 35, 36):
+            S(cx + 7, y, 9)                                         # r33: the near cheek shadow
+        S(cx + 6, 36, 9)
         p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 3)
         L(cx - 6, 28, cx - 6, 39, 3); L(cx - 5, 30, cx - 5, 37, 2)
         for ex in (cx + 1, cx + 5):
-            S(ex, 32, 2, 2)                                         # closed lids
-            S(ex + 1, 33, 3)                                        # a lash under each lid's outer end
-            S(ex, 30, 3, 2)                                         # brows
-        S(cx + 4, 36, 3, 1.6); S(cx + 4, 37, 2, 1.6)               # the open mouth
-        S(cx + 3, 35, 13)                                           # a lit lip line above it
+            S(ex, 32, 13, 2)                                        # the white of the eye
+            S(ex + 1, 32, 2); S(ex + 1, 31, 2)                      # the iris, raised (she looks up as she sings)
+            S(ex, 31, 2, 2)                                         # the upper lid
+            S(ex, 30, 3, 2)                                         # the brow
+        S(cx + 4, 37, 2, 1.6); S(cx + 4, 38, 9, 1.6)                # the open mouth, the lip below in shade
     else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     X, Y = T(cx + 1, 18)
@@ -679,7 +682,8 @@ def _warden_arm(kind, pose=0):
                 d = ((X0 + x + 0.5 - _ARM_MID) / 7.5) ** 2 + ((y - vy + 0.5) / 5.0) ** 2
                 if d < 1:
                     p.set(x, y, 12 if d < 0.15 else 11 if d < 0.5 else 10)
-    sx = 11 if kind == 'glass' else 12   # r20: the Blade Arm stands back from Mira (r28: 11, clear of the hook)
+    sx = {'glass': 12, 'frost': 14}.get(kind, 12)   # r20: the Blade Arm stands back from Mira (r28: 11, clear of the
+    # hook); r33 (still crowded, 3/3): the Claw 2 px right, off the wheel; the Blade 1 px right, narrower guard
     yb = _mantle_y(X0 + sx) - _ARM_OFS
     B = _ARM_H - 1
     for (dx0, dx1, w0) in ((-4, -8, 3.0), (4, 6, 2.6)):            # two roots down into the drum's foot
@@ -701,7 +705,7 @@ def _warden_arm(kind, pose=0):
             p.line(sx - 4, round(y), sx + 5, round(y), 5)
         collar(top[0], top[1], 4.6)
         p.tube([top, (sx + 3, yb - 50 + lift)], 2.4, 2.4, [6, 7, 8, 9])  # the bright piston rod
-        cx, cy, R = 18, yb - 63 + lift, 10.0   # r23: inside its own 4 columns, clear of the Claw (r31: 2 px in from
+        cx, cy, R = 17, yb - 62 + lift, 9.0    # r33: 1 px smaller, a gap to the Claw; r23: inside its own 4 columns, clear of the Claw (r31: 2 px in from
         # the screen's left edge, which cut its teeth)
         turn = (0.0, -math.pi / 7, math.pi / 4)[pose]             # r8: the wheel turns a step per frame (r10: back
         # against its spin for the wind-up, then forward)
@@ -718,18 +722,18 @@ def _warden_arm(kind, pose=0):
                 p.line(cx, cy, round(cx + math.cos(a_ + w_) * (R - 2.5)), round(cy + math.sin(a_ + w_) * (R - 2.5)), 14)
         p.blob(cx, cy, 3.4, 3.4, [10, 11]); p.set(cx, cy, 12)
     elif kind == 'frost':                                           # Claw Arm: low, a wide open steel hand
-        el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 4, yb - 28), (sx - 2, yb - 46)),
+        el, wr = [((sx - 3, yb - 24), (sx, yb - 38)), ((sx - 3, yb - 28), (sx - 1, yb - 46)),
                   ((sx - 1, yb - 22), (sx + 4, yb - 32))][pose]       # r8: rears up, then rakes down and in
         p.tube([j1, el], 6.0, 5.0, M, rim=8)
         p.tube([el, wr], 4.8, 4.0, M, rim=8)
         collar(*el)
-        hx, hy = [(13, yb - 41), (11, yb - 49), (16, yb - 35)][pose]
+        hx, hy = [(15, yb - 41), (14, yb - 49), (18, yb - 35)][pose]
         sp = (1.0, 1.15, 0.6)[pose]                                # talons fan wide, then close on the rake
         fan = ([(0, -3), (1, -12), (4, -19), (8, -22)],                                   # r23: the fan
                [(3, -1), (8, -3), (12, -3), (14, 0)],                                      # stays inside
                [(1, 3), (4, 9), (8, 13), (11, 13)])                                        # its columns
         for f in fan:
-            pts = [(min(23, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
+            pts = [(min(25, hx + dx * (1 if dx < 3 else sp)), hy + dy * sp) for dx, dy in f]
             p.tube(pts, 2.6, 1.0, [8, 9, 15], rim=15)               # pale rimed talons, apart from the arm
             p.blob(pts[1][0], pts[1][1], 1.8, 1.8, BR)
             ex, ey = pts[-1]
@@ -772,8 +776,8 @@ def _warden_arm(kind, pose=0):
         collar(*nk, 4.4)
         gy = nk[1] - 5
         for dy, c in ((0, 14), (1, 13), (2, 13), (3, 2)):          # the brass crossguard
-            p.line(sx - 7, round(gy + dy), sx + 7, round(gy + dy), c)
-        base, tip = (sx + 0.5, gy - 1), [(sx + 1.5, 13), (sx - 6, 16), (sx + 13, 22)][pose]   # r24: the tip clear of
+            p.line(sx - 6, round(gy + dy), sx + 6, round(gy + dy), c)
+        base, tip = (sx + 0.5, gy - 1), [(sx + 1.5, 20), (sx - 5, 23), (sx + 12, 28)][pose]   # r24: the tip clear of
         # the message window; r8: it tilts back for the wind-up and cuts forward on the strike
         L = math.hypot(tip[0] - base[0], tip[1] - base[1])
         ux, uy = (tip[0] - base[0]) / L, (tip[1] - base[1]) / L
