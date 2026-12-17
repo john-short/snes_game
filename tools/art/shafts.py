@@ -40,6 +40,30 @@ def beam(w0, w1, length, drift, end=14):
     return rows
 
 
+def beam_pool(w0, w1, length, drift, rx, ry):
+    """A shaft that lands in a pool: beam() narrowing as it falls, then an ellipse rx by ry (2*ry lines tall)
+    centred where the shaft meets the floor, wider than the shaft, so the light reads as lying on the planks
+    (p04 playtest: "why doesn't the light beam cast light on the floor?")."""
+    rows = beam(w0, w1, length, drift, end=1)
+    top = length - ry                     # the pool's top line, relative to the beam top
+    cx = drift
+    out = []
+    for k in range(0, length + ry, 2):
+        span = rows[k // 2] if k // 2 < len(rows) else None
+        t = (k + 1 - length) / ry
+        if abs(t) < 1:
+            hw = rx * math.sqrt(1 - t * t)
+            if hw > 6:                    # a ragged rim, as pool(): the edge dithers instead of a drawn oval
+                hw += (0, 3, 1, 2)[(k // 2) % 4] - 1.5
+            if hw >= 2:
+                e = (int(round(cx - hw)), int(round(cx + hw)))
+                span = e if span is None else (min(span[0], e[0]), max(span[1], e[1]))
+        if span is None:
+            break
+        out.append(span)
+    return out
+
+
 def pool(rx, ry):
     """A lamp's pool of light on a night map: an ellipse rx by ry, its rows
     relative to the top centre (the entry's y is the top of the pool)."""
@@ -92,12 +116,22 @@ BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4,
           'MAP_FORT_GATE': 1, 'MAP_FORT_SEAGATE': 1, 'MAP_SHOALS': 1, 'MAP_KESTREL': 1,
           # the Veil Lantern's light beams (tools/maps/ch6_lantern.py): bright on pale marble
           'MAP_LANTERN_1': 6, 'MAP_LANTERN_2': 6, 'MAP_LANTERN_3': 6, 'MAP_LANTERN_4': 6,   # art r4: brighter, near-white
-          'MAP_GATE_MERIDIAN_TOP': 2}
+          'MAP_GATE_MERIDIAN_TOP': 2,
+          # the Halvard's lit decks: daylight on dark planks
+          'MAP_WRECK_1': 4, 'MAP_WRECK_GUN': 4}
 
 CAUSTIC = _caustic()
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
+    # The Halvard (p04 playtest: the painted dither shafts read as broken streaks and lit no floor). Real
+    # light now: from the breach (cell 8,19) onto the sand drift, and from three gun ports (6, 16, 31 on
+    # row 3) across the gun deck. Each lands as a rounded pool on the planks and lights whoever walks
+    # through it. Window 0 entries sit 400 px apart so one window never holds two shafts on screen.
+    'MAP_WRECK_1': [(136, 320, 0, beam_pool(12, 30, 70, 30, 28, 14))],
+    'MAP_WRECK_GUN': [(104, 64, 0, beam_pool(10, 26, 72, 30, 26, 12)),
+                      (264, 64, 2, beam_pool(10, 26, 72, 30, 26, 12)),
+                      (504, 64, 0, beam_pool(10, 26, 72, 30, 26, 12))],
     # The Reading Room: two of the four lit north windows (x 192-208, 352-368)
     'MAP_ARCHIVE_2': [(200, 26, 0, beam(14, 34, 150, 70)),
                       (360, 26, 2, beam(14, 34, 150, 70))],

@@ -11,15 +11,15 @@ legend:
   ; hv2
   ! hv11
   = hv3
-  + hv185
-  * hv186
+  + hv176
+  * hv177
   % hv6
-  & hv187
-  @ hv188
+  & hv178
+  @ hv179
   $ hv18
   ? hv19
   / hv20
-  \ hv189
+  \ hv180
   | hv22
   - hv23
   _ hv24
@@ -31,7 +31,7 @@ legend:
   ) hv30
   [ hv31
   ] hv32
-  { hv190
+  { hv181
   } hv34
   0 hv35
   1 hv36
@@ -41,94 +41,94 @@ legend:
   5 hv14
   6 hv16
   7 hv15
-  8 hv191
-  9 hv192
-  a hv193
-  b hv194
-  c hv195
-  d hv196
-  e hv197
-  f hv198
-  g hv54
-  h hv89
+  8 hv182
+  9 hv183
+  a hv184
+  b hv185
+  c hv186
+  d hv187
+  e hv188
+  f hv189
+  g hv50
+  h hv80
   i hv42
-  j hv199
-  k hv200
-  l hv201
-  m hv202
-  n hv203
-  o hv204
-  p hv158
-  q hv95
-  r hv205
-  s hv55
-  t hv56
-  u hv206
-  v hv207
-  w hv208
-  x hv209
-  y hv210
-  z hv133
-  A hv101
-  B hv211
-  C hv70
-  D hv73
-  E hv212
-  F hv213
-  G hv214
-  H hv215
-  I hv216
-  J hv82
-  K hv84
-  L hv217
-  M hv218
-  N hv219
-  O hv220
-  P hv221
-  Q hv222
-  R hv223
-  S hv224
-  T hv225
-  U hv226
-  V hv227
-  W hv228
-  X hv229
-  Y hv230
-  Z hv231
-  ¡ hv232
-  ¢ hv233
-  £ hv234
-  ¤ hv235
-  ¥ hv236
-  ¦ hv237
-  § hv238
-  ¨ hv130
-  © hv239
-  ª hv240
-  « hv241
-  ¬ hv242
-  ® hv74
-  ¯ hv243
-  ° hv244
-  ± hv245
-  ² hv246
-  ³ hv247
-  ´ hv248
-  µ hv249
-  ¶ hv250
-  · hv251
-  ¸ hv252
-  ¹ hv253
-  º hv254
-  » hv255
-  ¼ hv59
-  ½ hv256
-  ¾ hv257
-  ¿ hv258
-  À hv259
-  Á hv260
-  Â hv72
-  Ã hv184
+  j hv190
+  k hv191
+  l hv192
+  m hv193
+  n hv194
+  o hv195
+  p hv149
+  q hv86
+  r hv196
+  s hv51
+  t hv52
+  u hv197
+  v hv198
+  w hv199
+  x hv200
+  y hv201
+  z hv124
+  A hv92
+  B hv202
+  C hv63
+  D hv66
+  E hv203
+  F hv204
+  G hv205
+  H hv206
+  I hv207
+  J hv73
+  K hv75
+  L hv208
+  M hv209
+  N hv210
+  O hv211
+  P hv212
+  Q hv213
+  R hv214
+  S hv215
+  T hv216
+  U hv217
+  V hv218
+  W hv219
+  X hv220
+  Y hv221
+  Z hv222
+  ¡ hv223
+  ¢ hv224
+  £ hv225
+  ¤ hv226
+  ¥ hv227
+  ¦ hv228
+  § hv229
+  ¨ hv121
+  © hv230
+  ª hv231
+  « hv232
+  ¬ hv233
+  ® hv67
+  ¯ hv234
+  ° hv235
+  ± hv236
+  ² hv237
+  ³ hv238
+  ´ hv239
+  µ hv240
+  ¶ hv241
+  · hv242
+  ¸ hv243
+  ¹ hv244
+  º hv245
+  » hv246
+  ¼ hv55
+  ½ hv247
+  ¾ hv248
+  ¿ hv249
+  À hv250
+  Á hv251
+  Â hv65
+  Ã hv175
 map:
   ..............................
   ..............................
