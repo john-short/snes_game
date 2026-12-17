@@ -2422,6 +2422,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Gale 2 Pike: a shot (cannon sfx + shake) and emotes before "He fires". Flats: the snore exchange in view before
   the fade. Lantern mirrors: Mira steps down and aside, out of the beam. Lantern Square: Orme off the fountain post.
   Mire relight: bottom box while the lens throws the light. Meridian hold: Tamsin kneels for the coats.
+- Orla's chair (sprite review r13): Mira kneels beside the chair again, faces level, moved 4 px clear of it with the
+  new stage op 24 `nudgex ACTOR DX` (the r29 diagonal put her head at Orla's knees).
 
 ## Cutscene staging r29 (review r29 7.7/10 fixes, milestones/cutscene-r29, Dec 17)
 - Gale top: Corvane walks up two rows into frame before "Seven stars... Count them" (he spoke from under the box).

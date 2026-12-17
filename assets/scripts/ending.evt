@@ -20,9 +20,11 @@ script e8_after
   # right up to the chair and down on one knee facing her (the kneel now has a back view: sprite review r10;
   # review r20: knelt a tile short of the chair)
   # beside the chair, not under it (review r22: kneeling right below, the two sprites merged into one stack)
-  # r29: beside it she still merged with Orla and the chair (3/3): a row lower, on the diagonal
-  move player up4 left face_right
+  # r29: beside it she merged with Orla and the chair (3/3); a row lower (r29) put her head at Orla's knees (sprite
+  # r13, 3/3): beside the chair again, faces level, her sprite 4 px clear of it
+  move player up4 left up face_right
   pose player kneel
+  nudgex player -4
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."
   text "Mira[sad]: That's the whole rite. Somebody comes down every long winter and sits one night in the chair, so you can rest. Nobody's come for a hundred years."
@@ -34,6 +36,7 @@ script e8_after
   text "Osk[angry]: No."
   text "Osk[angry]: Not alone. You said that at the Rime, and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
   pose player none
+  nudgex player 4
   move player face_down
   text "Mira[sad]: I'm not going alone. That's what I worked out. In the hall."
   text "Mira: Father kept me out of the lamp room so nothing would take me. Mother went up on her own and nothing came back. Orla said she'd keep it all herself and look at her."
