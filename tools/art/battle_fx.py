@@ -672,6 +672,7 @@ OPS = {   # name: (code, argument kinds: b = byte, w = word, t = template label)
     'sink': (22, 'bb'),           # px, frames: BG1 lines of fx_slot slide down (needs the motion hook)
     'shake': (23, 'b'),           # b_shk on every target (frames)
     'm7jolt': (24, 'bbb'),        # Mode 7 only: zoom (+in), angle (signed), ease shift 0-7 (each frame loses 1/2^(n+1)); 8+ holds
+    'subscr': (25, 'b'),          # TS layers (2 = BG2 backdrop) for a CW_SUB tint: BG1 adds onto the backdrop; 0 after
 }
 # shapes for 'win'
 W_COLUMN, W_BEAM, W_RAYS, W_LETTER, W_IRIS, W_CONE = 1, 2, 3, 4, 5, 6
@@ -684,6 +685,7 @@ ADD_BG1 = 0x21
 CW_IN = 0x10
 CW_OUT = 0x20        # math only outside the window: dim the stage, the shape keeps its light
 CW_ALL = 0x00
+CW_SUB = 0x02        # add the subscreen (see 'subscr') instead of the fixed colour
 
 SFX = {}
 
@@ -1131,23 +1133,16 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     ('tint', ADD_STAGE, CW_ALL, 6, 6, 5, 2), ('wait', 2), ('untint', 10), ('wait', 20),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
-    # (Ch8 art r28 P1: an even 7,6,4 add lifted the dark clockwork to grey-khaki; red and some green, no blue,
-    # lifts the shadows toward amber instead)
-    # (Ch8 art r26: she washed out to a flat white-yellow shape: a softer stage lift, and the palette lerp runs
-    # over 160 frames so she is only ~40% of the way to gold when she is erased; her features still show)
-    # (Ch8 art r30: the wash was nearly as big as the finale bloom: 4,2,0)
-    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 4, 2, 0, 40), ('rect', 'release_spk', 12, 4),
-    # (Ch8 art r31: the coarsest mosaic cut straight to the bright empty housing) as the lights leave her she dims:
-    # her palette lerps toward a dark warm brown over 70 frames (the housing's own dark), the mosaic gathers her
-    # into blocks over the last 40, and the erase comes once the blocks are near the housing's colour. Every glint
-    # (rect spawns + template stagger + life) has ended by t=94; the erase is at t=100.
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'release_spk', 8, 4), ('paltint', 10, 6, 3, 70), ('rect', 'release_up', 6, 6),
-    # (battle FX, Ch8 art r32 P1s, 3/3: the last glints, alive to t=80, sat pin-sharp on the first mosaic frames,
-    # and the erase at full mosaic cut straight to the crisp empty housing: the mosaic now starts at t=80, after
-    # every glint; at full mosaic the blocks go row by row from the top down into the housing (shred top down,
-    # ~one block row a frame) before the erase, instead of the whole brown block vanishing in one frame)
-    ('wait', 50), ('mosaic', 12, 22), ('wait', 24), ('shred', 16, 1), ('wait', 18), ('erase',), ('mosaic', 0, 1),
-    ('untint', 30), ('wait', 30), ('end',))
+    # (Ch8 art r26-r32: a gold palette lerp washed her flat; a mosaic cut to the empty housing; a dark brown lerp
+    # under the coarsest mosaic read as a flat brown slab and the top-down shred after it as a raster tear, r33 3/3.)
+    # Now no mosaic and no shred: a warm glow on her alone (ADD_BG1, the housing never changes), and as the lights
+    # leave her (t=30) she turns to light: the subscreen is the backdrop (subscr 2) and BG1 is added onto it
+    # (CW_SUB), so the housing shows through her; her palette then fades to black over 64 frames, which leaves
+    # exactly the backdrop, and the erase at the end changes nothing on screen.
+    ('sfx', 'REVIVE'), ('tint', ADD_BG1, CW_ALL, 4, 2, 0, 30), ('rect', 'release_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('subscr', 2), ('tint', ADD_BG1, CW_SUB, 0, 0, 0, 1),
+    ('rect', 'release_spk', 8, 4), ('paltint', 0, 0, 0, 64), ('rect', 'release_up', 6, 6),
+    ('wait', 72), ('erase',), ('untint', 1), ('wait', 2), ('subscr', 0), ('wait', 40), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))

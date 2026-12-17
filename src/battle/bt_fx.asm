@@ -200,6 +200,9 @@ FxInit:
  bne -
  stz fx_on
  stz fx_add
+ A8
+ stz ts_shadow            ; (FxOpSubscr)
+ A16
  stz fx_wk
  stz fx_cyc
  stz fx_flt
@@ -1087,7 +1090,7 @@ FxOps:
  .dw FxOpEnd, FxOpWait, FxOpSfx, FxOpPose, FxOpTint, FxOpUntint, FxOpSpawn, FxOpWin
  .dw FxOpWinOff, FxOpQuake, FxOpMosaic, FxOpWave, FxOpHitFlash, FxOpCycle, FxOpFlash, FxOpSub
  .dw FxOpBlend, FxOpPalTint, FxOpShred, FxOpErase, FxOpRect, FxOpFlashSlot, FxOpSink, FxOpShake
- .dw FxOpM7Jolt
+ .dw FxOpM7Jolt, FxOpSubscr
 
 FxOpEnd:
  .ai16
@@ -1255,6 +1258,18 @@ FxOpWinOff:
 ; Mode 7 jolt: zoom (signed byte, + = in), angle (signed byte), ease shift: added to
 ; the face's offsets (bt_mode7.asm BtM7Tick), which ease back to rest. Repeated small
 ; jolts with a slow ease make a push-in. Nothing outside Mode 7.
+; subscr layers: TS (the subscreen). With a tint whose CGWSEL has $02 the math adds
+; the subscreen instead of the fixed colour: 'subscr' 2 + tint ADD_BG1/CW_SUB puts
+; BG1 over the backdrop additively, so a palette fade to black dissolves the enemy
+; straight into the backdrop (Orla's release, Ch8 art r33). 0 when done.
+FxOpSubscr:
+ .ai16
+ jsr FxArgB
+ A8
+ sta ts_shadow
+ A16
+ rts
+
 FxOpM7Jolt:
  .ai16
  jsr FxArgB
