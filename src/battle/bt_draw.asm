@@ -19,6 +19,12 @@ BtFrame:
  jsl FxTick
  jsr BtDrawSprites
  jsl WaitFrame
+ lda.l BT_STDEF           ; a hit's HP rows, a frame after its impact (BtResolve, FX review r15 P2-3)
+ beq +
+ lda #0
+ sta.l BT_STDEF
+ jsr BtDrawStatus
++
  ply
  plx
  rts
@@ -362,19 +368,19 @@ BtDrawMember:
  beq +
  dec b_hit,x
  lsr a                   ; sprite review r8 P1-2 (a 2 px shake read as no reaction): knocked back and down,
- lsr a                   ; easing home over the 16-frame hit: 3 px back (r9: 6 px pushed Osk over Tamsin)
- cmp #3                  ; and 2 px down (b_hit / 4 and / 6)
+ lsr a                   ; easing home over the 16-frame hit: 5 px back (r9: 6 px pushed Osk over Tamsin;
+ inc a                   ; FX review r15 P1-3b: 3 read small) and 3 px down (b_hit / 4 + 1 and / 4)
+ cmp #5
  bcc ++
- lda #3
+ lda #5
 ++
  sta t5
  lda b_hit,x
  lsr a
  lsr a
- lsr a
- cmp #2
+ cmp #3
  bcc ++
- lda #2
+ lda #3
 ++
  sta t1
 +
@@ -661,7 +667,8 @@ BtShowNumberOn:
  sta t0
  lda b_y,x
  sec
- sbc #26                 ; (+4 below: the number's top at b_y - 22, on the hero, not floating over: r14 P1-2d)
+ sbc #18                 ; (+4 below: the number's top at b_y - 14, on the hero, not floating over: r14 P1-2d,
+                          ; r15 P1-3c: b_y - 22 still sat over the head)
  sta t1
  lda #$FFF0               ; the heroes stand in a staggered line: a number that would cover a neighbour's
  sta t3                  ; goes up a row, over the heads (r4's fixed row down for heroes 2 and 4, and r5's
@@ -936,7 +943,8 @@ BtDrawPopups:
  rts
 
 MissRowY:                 ; hero slot order Mira, Osk, Pell, Tamsin (PartyPosX 160, 212, 186, 238)
- .dw 72, 72, 92, 92
+ .dw 60, 100, 80, 60      ; (r15 P2-1: 72,72,92,92 had Pell's and Tamsin's labels abut): neighbours in x
+                          ; (Mira, Pell, Osk, Tamsin, 26 px apart) 20 px apart in y
 PopBounce:
  .db 0, 5, 9, 12, 13, 13, 12, 9, 5, 0, 3, 4, 4, 3, 0, 0
 
@@ -1243,6 +1251,93 @@ BtFadeEnemyPal:
  cpy #32
  bne -
  bra @dirty
+
+; Enemy X palette warmed (t5 nonzero): red x1.5 + 3, blue x3/4, green kept, so the darks and outlines stay dark
+; (a lerp toward orange lifted them: the foe read as a translucent orange ghost). The attacker's tell before it
+; steps (FX review r15 P1-1: no one could tell which crab acted; white is kept for hits).
+BtWarmEnemyPal:
+ .ai16
+ phx
+ jsr BtEnemyPalPtr
+ sty t6
+ ldy #2
+-
+ lda [ptr0],y
+ sta t7
+ and #$001F
+ sta t4
+ lsr a
+ clc
+ adc t4
+ adc #3
+ cmp #32
+ bcc +
+ lda #31
++
+ sta t4                  ; red
+ lda t7
+ and #$7C00
+ pha
+ lsr a
+ lsr a
+ and #$7C00
+ eor #$FFFF
+ sec
+ adc 1,s                 ; blue - blue/4
+ sta 1,s
+ lda t7
+ and #$03E0
+ ora t4
+ ora 1,s
+ sta 1,s
+ tya
+ clc
+ adc t6
+ tax
+ pla
+ sta pal_buf,x
+ iny
+ iny
+ cpy #32
+ bne -
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ plx
+ rts
+
+; Enemy X's warm tell over 6 frames, back to its colours after (BtEnemyTileLunge, BtEnemyLunge). Keeps X.
+BtWarmTell:
+ .ai16
+ phy
+ ldy #0
+-
+ tyx
+ lda.l @ramp,x
+ and #$00FF
+ sta t5
+ ldx bt_cur
+ phy                     ; (both palette routines use Y)
+ lda t5
+ beq +
+ jsr BtWarmEnemyPal
+ bra ++
++
+ jsr BtFadeEnemyPal      ; t5 = 0: its ROM colours
+++
+ ply
+ phy
+ jsr BtFrame
+ ply
+ ldx bt_cur
+ iny
+ cpy #7
+ bne -
+ ply
+ rts
+@ramp:
+ .db 1, 1, 1, 1, 1, 1, 0      ; (half way read as an orange ghost of it)
 
 ; Enemy X palette all colours brightened toward white by t5 (32+: plain white).
 BtWhitenEnemyPal:

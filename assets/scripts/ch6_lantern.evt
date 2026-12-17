@@ -104,6 +104,8 @@ script l6_gate
   setflag L6_SOLENNE
   # out of the doors to her side, not onto her (chain lint)
   spawn 12 solenne 25 7 left
+  # Pell at her side for Solenne's greeting (review r23: he was hidden behind Mira)
+  cast pell
   text "The great doors of the Academy stand a hand's width open. Solenne slips out between them with a lamp shielded in her sleeve."
   text "Solenne: Pell. Mira. I thought it would be you. Nobody else would sail into this."
   text "Pell[surprised]: Solenne! Is everyone... the students, the stacks?"
@@ -116,6 +118,7 @@ script l6_gate
   text "Solenne: Their captain said as much, by boat, under a white flag. 'Keep Veil dark and Veil stands.'"
   text "Solenne: The Lantern was built to wind the Clock, like the other four. The Index Engine was its catalogue: its cables run all the way up into the dome. The dome's mirrors are still set the way the Engine left them. Wrong."
   text "Solenne: Go up. I'll see to the cellars and follow you when I can. One of my Proctors knows the mirrors. He spent five nights inside the Engine."
+  uncast
   hide 12
 in:
   text "The Academy doors. Beyond them the dome stair climbs into the dark."

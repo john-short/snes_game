@@ -184,6 +184,7 @@ FxInit:
  sta fx_wvt               ; FX_WAVET holds nothing yet
  lda #0
  sta.l BT_TLDT            ; no enemy stepped out of its cells (BtEnemyTileLunge)
+ sta.l BT_STDEF           ; no HP row redraw pending (BtFrame)
  sta.l FX_HURTF
  sta.l FX_HURTF+2
  sta.l FX_HURTF+4
@@ -306,8 +307,9 @@ FxEntry:
  lda world_on
  bne @old
  lda map_flags            ; night maps (the Kestrel's lamp pool): giving the light's windows to the iris lit the
- and #8                   ; whole room for a frame before it closed (cutscene review r9, third round)
- bne @old
+ and #$000C               ; whole room for a frame before it closed (cutscene review r9, third round); dark maps
+ bne @old                 ; too: a 'dim' one has no TMW mask, so the test below missed it and the iris lit the
+                          ; whole wreck deck as it closed (John's playtest p04 note 25)
  A8
  lda hdmaen_shadow
  and #$08

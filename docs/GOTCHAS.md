@@ -1308,6 +1308,19 @@ merge, since an edit to the same line by two threads keeps both versions.
   frames. BtEnemyCells clears its cells by palette bits, redraws every other present enemy at home, then draws it
   at the offset in front, and moves b_x with it (shadow, effect origins). BT_TLDT ($7E8F96) holds the offset.
   White on an enemy is for hits only: the old cast double-blink is gone.
+- FX review r15: the stepping enemy is drawn BEHIND its neighbours (BtEnemyCells @draw mode 1 skips cells holding
+  another enemy's palette bits): writing all its cells put the back marine's empty-looking cells over the Marine
+  Captain's head and torso. BtEnemyFits counts those collisions; BtEnemyTileLunge takes the longest step (3 tiles
+  max) with none. Its tell is BtWarmTell (6 frames of BtWarmEnemyPal: red x1.5+3, blue x3/4, darks kept). A lerp
+  toward orange, even a quarter of the way, lifted the outlines and read as a translucent orange ghost.
+- FxEntry must test map_flags for dark (4) and night (8), not only TMW: a `dim` dark map (wreck_flood) has no TMW
+  mask, so it took the iris path, the iris took the lantern's windows and the whole deck lit up as it closed
+  (John's playtest p04 note 25). Dark and night maps keep the mosaic fade with the lantern circle on.
+- bd_shatter's closing 'flash' (every layer, OBJ and windows too) milked the whole screen pale (Ch8 art r33): use a
+  short ADD_STAGE tint that untints over ~10 f for a cold burst instead.
+- A hit's HP rows go up a frame after its impact (BT_STDEF $7E8F98, drawn in BtFrame after WaitFrame): the status
+  window's BG3 upload on top of the hurt tint, spark and number ran the impact frame's NMI past vblank (3-line
+  black bar at the top, r15 P2-3). Palette routines (BtWarmEnemyPal, BtFadeEnemyPal) clobber Y: save a loop count.
 - A physical enemy Art goes through BtCastAnim only. It used to run BtAttackAnim first, which since PR 226/236 is a
   whole plain attack (thrown shot, spark, no number): the Hook Arm's Pendulum threw a bob before swinging (r13).
 - FxMirror negates an OR_CASTER particle's dx/vx when the caster is an enemy: write enemy templates with vx < 0
