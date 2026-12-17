@@ -183,3 +183,14 @@ def sit(down, side, up):
     _stamp(px, ["oLo", "oLLo"], 12, 14)                # the right hand ...
     _stamp(px, LANTERN, 12, 16)                        # ... and the lantern below it, its blue flame lit
     return px
+
+
+def sit_turn(down, side, up):
+    """Still seated, the hood turned to its left so the cold glow shows in profile ("It turns its head",
+    rime_top: `pose 10 lookup`; sprite review r11, 4th round): the seated frame with the side view's hood and
+    shoulders (LEFT rows 1-11) in place of the back view's, 1 px lower like the rest of the seat."""
+    px = sit(down, side, up)
+    left = _grid(LEFT)
+    for y in range(2, 13):
+        px[y] = left[y - 1][:]
+    return px

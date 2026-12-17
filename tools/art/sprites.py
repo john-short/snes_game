@@ -97,7 +97,8 @@ PALETTES = [
     # (sprite review r3 P1-2: the old all-pale ramp read as a faceless capsule; now the battle figure's
     # mid-blue coat and hood with dark folds, a glowing face in the hood, the brown scarf and a lit lamp)
     P('#c8f0ff', '#8cb4d8', '#5a7ca8', '#34507a', '#7a5034', boots='#1e3050', eyes='#4aa8e8',
-      outline='#101828', skin_d='#78c8f0', clothes_d='#30507c', hair_l='#e0f0fc'),
+      outline='#101828', skin_d='#78c8f0', clothes_d='#30507c', hair_l='#e0f0fc',
+      accent_d='#4a2e1c'),   # (sprite review r11: the chair's panel was dark red under a brown rail: one brown wood)
     # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
     # 28 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
     #   (portrait): a deep sea-teal keeper's coat, gold braid and frogging
