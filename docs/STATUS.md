@@ -450,6 +450,13 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r37 (review r37 7.8, milestones/ch8-art-r37/; A/B milestones/ch8-art-fix-r37/ab/): Orla's release blooms
+  to 92% pale gold over 8 frames before the additive blend switches on (BG1-only add), so the housing comes up out
+  of her light instead of popping in at half (3/3), and the afterglow fades gold, amber, red-brown, black with no
+  olive (3/3); the Claw and Blade Arms die with `bd_brass` (heat tint, gilt splinters and cogs) instead of ice
+  shards (3/3); the arms' mantle is lighter and warmer with plate bevels and a gilt top edge (3/3 on the retry;
+  the bevels alone tied); wind-ups are bigger (wheel lift 16, claw rears higher, hook hauled up to the crane, blade
+  tilted further back; 3/3 on the retry). The seat-line "band" is the housing's brass rail seen through her.
 - Art r36 (review r35 7.9, milestones/ch8-art-r35/; A/B milestones/ch8-art-fix-r36/ab/): the heart fade's dark
   tail (brightness under 6) trims green above 5/8 of red (PaleT2) and drops the dial colours' blue, so the lines
   end amber-brown instead of khaki (2/3); the lamp flame core is half a step wider (amber-gold to pale gold, still
