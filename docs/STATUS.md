@@ -447,6 +447,11 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r36 (review r35 7.9, milestones/ch8-art-r35/; A/B milestones/ch8-art-fix-r36/ab/): the heart fade's dark
+  tail (brightness under 6) trims green above 5/8 of red (PaleT2) and drops the dial colours' blue, so the lines
+  end amber-brown instead of khaki (2/3); the lamp flame core is half a step wider (amber-gold to pale gold, still
+  10 frames a step), between r34's toggle and r35's static (2/3). Lost: a full step wider at 8 frames (read as a
+  blink, 0/3) and green-only tail trimming (left blue, read rose-brown, 0/3).
 - Art r35 (review r34 8.1, milestones/ch8-art-r34/; A/B milestones/ch8-art-fix-r35/ab/): the heart fade's tail
   is a table (FadeTailF, util.asm): 7 frames a step, 8 at brightness 2 and 1, so the last steps fade instead of
   dropping 8-2-4 to black (6/6 judge votes; an even-ease try with shorter dark steps split 2/3 each way and was not
