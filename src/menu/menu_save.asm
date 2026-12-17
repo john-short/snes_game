@@ -12,6 +12,8 @@ SAVE_HDR = 8
 ; of the build that saved), +6 the location name (zero-terminated, at most
 ; FS_NAME_MAX bytes). A file without it (saved before meta existed) shows
 ; "Older save" and the map name of this build for its map id, if in range.
+FS_KNOWN = $6FC                ; "KN", 2 spare, then KNOWN (128 bytes): outside the checksum, so older saves load
+.assert SAVE_LEN + SAVE_HDR <= FS_KNOWN, "save data runs into the KNOWN block"
 FS_META = $7C0
 FS_META_VER = 1
 FS_NAME_MAX = 31
@@ -121,6 +123,20 @@ MnWriteSlot:
  ldy #2
  lda #$4153
  sta [ptr1],y
+ ldy #FS_KNOWN           ; what the party knows about enemies (Look), outside the checksum
+ lda #$4E4B              ; "KN"
+ sta [ptr1],y
+ ldx #0
+ ldy #FS_KNOWN + 4
+ A8
+-
+ lda.l KNOWN,x
+ sta [ptr1],y
+ inx
+ iny
+ cpx #KNOWN_N
+ bne -
+ A16
  rts
 
 ; Load file A into the game state.
@@ -138,6 +154,31 @@ MnReadSlot:
  cpx #SAVE_LEN
  bne -
  A16
+ ldy #FS_KNOWN           ; the enemy knowledge, if this file has it (an older save: nothing known)
+ lda [ptr1],y
+ sta t0
+ ldx #0
+ ldy #FS_KNOWN + 4
+-
+ lda #0
+ ldx t0
+ cpx #$4E4B
+ bne +
+ lda [ptr1],y
++
+ tyx                     ; X = slot offset - (FS_KNOWN + 4) = KNOWN index
+ pha
+ txa
+ sec
+ sbc #FS_KNOWN + 4
+ tax
+ pla
+ A8
+ sta.l KNOWN,x
+ A16
+ iny
+ cpy #FS_KNOWN + 4 + KNOWN_N
+ bne -
  rts
 
 ; Read a word of file m_slot's save data at save-relative offset Y -> A.

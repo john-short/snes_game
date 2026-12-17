@@ -29,7 +29,17 @@ BtCommandPhase:
  sta b_pose,x
  stx bt_active
  jsr BtDrawStatus
+ lda bt_rule              ; (not in the song: Mira's one command is Sing)
+ and #RULE_SING
+ bne +
+ lda pad_held             ; L held: the party fights on its own (playtest p04: trivial repeat fights); let go
+ and #PAD_L               ; and the next member's menu comes up as usual
+ beq +
+ jsr BtAutoCommand
+ bra ++
++
  jsr BtCommandMenu
+++
  ldx bt_member
  stz b_pose,x
  lda #$FFFF
@@ -63,6 +73,315 @@ BtCommandPhase:
  jsr BtDrawStatus
  jsr BtHideCommandBox
  stz cursor_on
+ rts
+
+; ---------------------------------------------------------------------------
+; Auto battle (L held): bt_member picks its own action, carry clear.
+;  1. an ally under a third of their HP: this member's cheapest affordable single heal Art on them (Mend, Field
+;     Dressing), else a Tonic / Strong Tonic if the ally is under a quarter;
+;  2. else the remembered foe (or the next living one): the first affordable damage Art whose element the party
+;     has found the foe weak to (KNOWN), else a free (0 LP) physical Art the foe isn't known to resist
+;     (Undertow, Aim), else Fight.
+; It only uses what the player has found out, so it fights the way they would have.
+; ---------------------------------------------------------------------------
+BtAutoCommand:
+ .ai16
+ jsr MsgClear
+ LPTR StrAuto, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ ; the most hurt living ally under 1/3
+ lda #$FFFF
+ sta t6                   ; slot*2 found
+ ldx #0
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda b_hp,x
+ sta t0
+ asl a
+ clc
+ adc t0                   ; hp*3
+ cmp b_mhp,x
+ bcs +
+ stx t6
++
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ lda t6
+ bmi @attack
+ ldx bt_member
+ lda b_status,x
+ and #ST_SILENCE
+ bne @tonic
+ lda #AK_HEAL
+ sta t7
+ jsr BtAutoArt            ; A = art id of kind t7, target mode 2 (one ally), or $FFFF
+ bmi @tonic
+ sta t0
+ lda t6
+ lsr a
+ bra @art
+@tonic:
+ ldx t6                   ; a Tonic only for someone under a quarter
+ lda b_hp,x
+ asl a
+ asl a
+ cmp b_mhp,x
+ bcs @attack
+ ldy #ITEM_STRONG_TONIC
+ lda inventory,y
+ and #$00FF
+ bne +
+ ldy #ITEM_TONIC
+ lda inventory,y
+ and #$00FF
+ beq @attack
++
+ ldx bt_member
+ tya
+ sta b_arg,x
+ lda t6
+ lsr a
+ sta b_target,x
+ lda #CMD_ITEM
+ sta b_cmd,x
+ clc
+ rts
+@attack:
+ ldx bt_member
+ lda.l BTM_FOE,x
+ bne +
+ lda #SLOT_ENEMY*2
++
+ sta bt_sel
+ jsr BtNextFoe0
+ ldx bt_member
+ lda b_status,x
+ and #ST_SILENCE
+ bne @fight
+ lda #AK_MAGIC
+ sta t7
+ jsr BtAutoArt            ; a damage Art the foe is known weak to
+ bpl @foeart
+ lda #AK_PHYS
+ sta t7
+ jsr BtAutoArt
+ bpl @foeart
+ jsr BtAutoFree           ; a 0-LP physical Art not known resisted
+ bmi @fight
+@foeart:
+ sta t0
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_TARGET,x
+ and #$00FF
+ cmp #1
+ bne +
+ lda #TGT_ALL_ENEMIES
+ bra @art
++
+ lda bt_sel
+ lsr a
+@art:                     ; t0 = art, A = target
+ ldx bt_member
+ sta b_target,x
+ lda t0
+ sta b_arg,x
+ lda #CMD_ART
+ sta b_cmd,x
+ clc
+ rts
+@fight:
+ ldx bt_member
+ lda bt_sel
+ lsr a
+ sta b_target,x
+ lda #CMD_FIGHT
+ sta b_cmd,x
+ clc
+ rts
+
+StrAuto: .db "Auto", 0
+
+; A = the first Art bt_member knows and can afford, of kind t7: a heal (AK_HEAL) aimed at one ally, or a damage Art
+; (AK_MAGIC / AK_PHYS) at one or all foes whose element foe bt_sel is known weak to; $FFFF (N set) if none.
+BtAutoArt:
+ .ai16
+ ldy #0
+-
+ jsr BtAutoKnows
+ bcc @next
+ tya
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_KIND,x
+ and #$00FF
+ cmp t7
+ bne @next
+ lda.l ArtTable+AR_TARGET,x
+ and #$00FF
+ sta t1
+ lda t7
+ cmp #AK_HEAL
+ bne @dmg
+ lda t1
+ cmp #2
+ beq @yes
+ bra @next
+@dmg:
+ lda t1
+ cmp #2
+ bcs @next                ; one foe (0) or all foes (1)
+ lda.l ArtTable+AR_ELEM,x
+ and #$00FF
+ beq @next
+ dec a
+ phx
+ tax
+ lda.l BitMask8,x
+ plx
+ and #$00FF
+ sta t1
+ jsr BtAutoFoeKnown       ; A = found bits & weak mask of the foe
+ and t1
+ beq @next
+@yes:
+ tya
+ rts
+@next:
+ iny
+ cpy #NUM_PARTY_ARTS
+ bcc -
+ lda #$FFFF
+ rts
+
+; A = the first 0-LP physical one-foe Art bt_member knows whose element the foe isn't known to resist, or $FFFF.
+BtAutoFree:
+ .ai16
+ ldy #0
+-
+ jsr BtAutoKnows
+ bcc @next
+ tya
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ bne @next
+ lda.l ArtTable+AR_KIND,x
+ and #$00FF
+ cmp #AK_PHYS
+ bne @next
+ lda.l ArtTable+AR_TARGET,x
+ and #$00FF
+ bne @next
+ lda.l ArtTable+AR_ELEM,x
+ and #$00FF
+ beq @yes
+ dec a
+ phx
+ tax
+ lda.l BitMask8,x
+ plx
+ and #$00FF
+ sta t1
+ phx
+ ldx bt_sel
+ lda b_id,x
+ tax
+ lda #0
+ cpx #KNOWN_N
+ bcs +
+ lda.l KNOWN,x
++
+ plx
+ phx
+ ldx bt_sel
+ and b_resist,x
+ plx
+ and t1
+ bne @next
+@yes:
+ tya
+ rts
+@next:
+ iny
+ cpy #NUM_PARTY_ARTS
+ bcc -
+ lda #$FFFF
+ rts
+
+; A = KNOWN bits & weak mask of foe bt_sel. Keeps X, Y.
+BtAutoFoeKnown:
+ .ai16
+ phx
+ ldx bt_sel
+ lda b_id,x
+ tax
+ lda #0
+ cpx #KNOWN_N
+ bcs +
+ lda.l KNOWN,x
++
+ and #$00FF
+ ldx bt_sel
+ and b_weak,x
+ plx
+ rts
+
+; Carry set if bt_member has learned Art Y and has the LP for it. Keeps Y.
+BtAutoKnows:
+ .ai16
+ phy
+ ldx bt_member
+ lda b_id,x
+ jsl CharOffset           ; X = the character record
+ tya
+ lsr a
+ lsr a
+ lsr a
+ sta t2
+ txa
+ clc
+ adc t2
+ tax
+ lda chars+CHR_ARTS,x
+ sta t2
+ lda 1,s
+ and #$0007
+ tax
+ lda.l BitMask8,x
+ and t2
+ and #$00FF
+ beq @no
+ lda 1,s
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ ldx bt_member
+ cmp b_lp,x
+ beq @yes
+ bcs @no
+@yes:
+ ply
+ sec
+ rts
+@no:
+ ply
+ clc
  rts
 
 ; Command menu for bt_member. Carry set = cancelled (B on the first menu).
@@ -99,6 +418,13 @@ BtCommandMenu:
  and #$0F00               ; d-pad still held (walking when the battle began)
  sta bt_dlock
 @loop:
+ lda pad_held             ; L pressed while the menu is up: auto battle from this member on
+ and #PAD_L
+ beq +
+ jsr BtAutoCommand
+ clc
+ rts
++
  lda bt_cursor
  cmp bt_ccur
  beq +
@@ -1167,10 +1493,92 @@ BtLook:
  sta ptr0
  lda #^EnemyLook
  sta ptr0+2
- jsr MsgHide
+ lda ptr0
+ pha
+ jsr BtKnownBar           ; the bar: the weaknesses and resistances found so far
+ pla
+ sta ptr0
+ lda #^EnemyLook
+ sta ptr0+2
  jsr BtSay
  stz bt_tname             ; the bar comes back on the next BtTargetName
  rts
+
+; Message bar for the Look page: "Weak: Fire Light   Resists: Water" from KNOWN (the elements that have hit this
+; kind of foe) and its masks. A list is "?" until something found, "none" once all 6 elements have been tried.
+BtKnownBar:
+ .ai16
+ jsr MsgClear
+ ldx bt_sel
+ lda b_id,x
+ tax
+ lda #0
+ cpx #KNOWN_N
+ bcs +
+ lda.l KNOWN,x
+ and #$00FF
++
+ sta t4                   ; known bits
+ ldx bt_sel
+ LPTR StrKWeak, ptr0
+ jsr MsgStr
+ ldx bt_sel
+ lda b_weak,x
+ and t4
+ jsr @list
+ LPTR StrKRes, ptr0
+ jsr MsgStr
+ ldx bt_sel
+ lda b_resist,x
+ and t4
+ jsr @list
+ jmp MsgShow
+@list:                    ; A = found bits: their names, else "?" / "none"
+ and #$007F
+ sta t5
+ bne +
+ lda t4
+ and #$003F
+ cmp #$003F
+ beq @none
+ LPTR StrKUnk, ptr0
+ jmp MsgStr
+@none:
+ LPTR StrKNone, ptr0
+ jmp MsgStr
++
+ ldx #0
+-
+ lsr t5
+ bcc ++
+ phx
+ txa
+ asl a
+ tax
+ lda.l ElemNamePtr,x
+ sta ptr0
+ lda #^ElemNamePtr
+ sta ptr0+2
+ jsr MsgStr
+ plx
+++
+ inx
+ lda t5
+ bne -
+ rts
+
+StrKWeak:  .db "Weak:", 0
+StrKRes:   .db "   Resists:", 0
+StrKUnk:   .db " ?", 0
+StrKNone:  .db " none", 0
+ElemNamePtr: .dw StrEl0, StrEl1, StrEl2, StrEl3, StrEl4, StrEl5, StrEl6
+StrEl0: .db " Light", 0
+StrEl1: .db " Fire", 0
+StrEl2: .db " Frost", 0
+StrEl3: .db " Storm", 0
+StrEl4: .db " Water", 0
+StrEl5: .db " Dark", 0
+StrEl6: .db " Fight", 0
 
 ; Erase the command cursor while another selection is active.
 BtMenuCursorHide:

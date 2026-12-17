@@ -1857,9 +1857,23 @@ BtRandomise:
 ; Elemental weakness x2 / resistance x1/2 on target bt_temp+2; guard halves.
 BtElemScale:
  .ai16
+ jsr BtLearnElem          ; the party finds out how this kind of foe takes this hit (Look, playtest p04)
  ldy bt_temp+2
  lda bt_elem
+ bne @elem
+ lda bt_kind              ; a plain physical hit on an armoured foe (resist bit 6, 'phys'): half, and the dull
+ cmp #AK_PHYS             ; resisted tink (Arts and elements are the way through shells)
+ bne @guard
+ lda b_resist,y
+ and #$0040
  beq @guard
+ lda #2
+ sta.l BT_ELFX
+ lsr bt_dmg
+ bne @guard
+ inc bt_dmg
+ bra @guard
+@elem:
  cmp #ELEM_FIRE
  bne +
  cpy #SLOT_ENEMY*2
@@ -1900,6 +1914,38 @@ BtElemScale:
  lda #9999
  sta bt_dmg
 +
+ rts
+
+; KNOWN[enemy id] |= this hit's element bit (bit 6 for a plain physical hit) when the target is an enemy.
+BtLearnElem:
+ .ai16
+ ldy bt_temp+2
+ cpy #SLOT_ENEMY*2
+ bcc @no
+ lda bt_elem
+ beq @phys
+ dec a
+ tax
+ lda.l BitMask8,x
+ bra @set
+@phys:
+ lda bt_kind
+ cmp #AK_PHYS
+ bne @no
+ lda #$0040
+@set:
+ and #$00FF
+ sta t3
+ lda b_id,y
+ tax
+ cpx #KNOWN_N
+ bcs @no
+ A8
+ lda.l KNOWN,x
+ ora t3
+ sta.l KNOWN,x
+ A16
+@no:
  rts
 
 ; The weak/resisted sound for BT_ELFX, on top of the hit's own (onboarding B0). Keeps X.

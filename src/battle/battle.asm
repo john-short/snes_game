@@ -304,6 +304,11 @@ BtInit:
  lda #SONG_BOSS
  bra ++
 +
+ jsr BtEasyFight          ; the party far over the foes: the light Skirmish theme says so (playtest p04)
+ bcc +
+ lda #SONG_SKIRMISH
+ bra ++
++
  lda #F_CH5_END          ; from Chapter 6 on, the late random-battle theme (audio r4 P2-5)
  jsl TestFlag
  beq +
@@ -313,6 +318,76 @@ BtInit:
  lda #SONG_BATTLE
 ++
  jsl SpcPlaySong
+ rts
+
+; Carry set for a random fight the party clearly outlevels: average party level >= average foe level + EASY_LV,
+; not a story fight (Run refused). Foe levels are in b_luck (BtSetupEnemy).
+EASY_LV = 6
+BtEasyFight:
+ .ai16
+ lda bt_bflags
+ and #BFL_NOFLEE
+ bne @no
+ stz t0                   ; foe level sum, count
+ stz t1
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_PRESENT
+ beq +
+ lda b_luck,x
+ clc
+ adc t0
+ sta t0
+ inc t1
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ lda t1
+ beq @no
+ jsl Div16                ; t0 = average foe level
+ lda t0
+ clc
+ adc #EASY_LV
+ sta t4
+ stz t2                   ; party level sum, count
+ stz t3
+ ldx #0
+-
+ lda b_flags,x
+ and #BF_PRESENT
+ beq +
+ phx
+ lda b_id,x
+ jsl CharOffset
+ lda chars+CHR_LEVEL,x
+ and #$00FF
+ plx
+ clc
+ adc t2
+ sta t2
+ inc t3
++
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ lda t3
+ beq @no
+ lda t2
+ sta t0
+ lda t3
+ sta t1
+ jsl Div16
+ lda t0
+ cmp t4
+ bcc @no
+ sec
+ rts
+@no:
+ clc
  rts
 
 ; Clear X bytes of VRAM at word address A (screen off), using a fixed-source DMA.

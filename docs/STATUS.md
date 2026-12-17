@@ -18,6 +18,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Arts/items: Glimmer 26; Ship Rats gnaw a Firecracker under half HP; Queen weak fire+light, HP 4.13; Barnacle
   Lurker weak light+storm; Hermit King HP 2.3 (Glimmer 26 made him easier); Beacon/Brace: magic x3/4 on heroes;
   enemy Tidal Rush FX `tidal_e`. boss_balance --human -n 40: Queen 92% (dev 90%), Hermit King 100% 41/34.
+- Round 2: found weaknesses on the Look bar (`KNOWN` $7EA680, SRAM slot +$6FC "KN" + 128 bytes, outside the
+  checksum; NewGameState clears it); armour (`resist='phys'`, bit 6: plain physical hits halved); hold L = auto
+  battle (`BtAutoCommand`); Skirmish theme for fights 6+ levels under the party (`BtEasyFight`, `EASY_LV`).
 
 ## Main build, Dec 15 (towers art r4 share)
 - Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width

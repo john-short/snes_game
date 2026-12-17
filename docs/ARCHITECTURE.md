@@ -81,6 +81,7 @@ that overflows is reported by the assembler.
 | `$7EA500-$A57F` | file screen: OBJ palettes 4-7 saved while the party faces borrow them (`FS_PALSAVE`) |
 | `$7EA580-$A5DF` | menus: face slots (`MF_X/Y/CT/CH/ID`, 4 words each from `$A580`), `MV_XOFF` `$A5A8`, `MV_CAPN` `$A5AA`, `MV_CAP` `$A5AC`, `MV_CAPBUF` `$A5B0` (16 bytes), `MW_BUF` `$A5C0` (32 bytes, `MnPrintWrapPx`) |
 | `$7EA600-$A667` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646`; command memory `BTM_CMD/ART/ITEM/FOE` `$A648-$A667` (battle.inc, cleared by BtInit) |
+| `$7EA680-$A77F` | `KNOWN` (128 bytes, what the party found out about each enemy: element bits, bit 6 Fight; saved at slot +`$6FC`) and `LOOK_BUF` `$A700` (game.inc) |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 | `$7FC000-$7FFFFF` | LzrUpload's buffer: one 16 KB chunk of a tileset's tiles while a map loads, and of battle art (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |

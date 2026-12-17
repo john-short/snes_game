@@ -391,7 +391,7 @@ class Play:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
         from enemies import FORMATIONS
         self.BOSS_SONGS = {S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in FORMATIONS if f.get('song')}
-        self.FIGHT = {S['SONG_BATTLE'], S['SONG_BATTLE2']} | self.BOSS_SONGS
+        self.FIGHT = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_SKIRMISH']} | self.BOSS_SONGS
         self.stats = {'battles': 0, 'won': 0, 'tonics': 0, 'inn': 0, 'mend': 0}
         self.shots = []
         self.t0 = time.time()

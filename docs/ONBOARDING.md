@@ -164,6 +164,16 @@ Battle menus: each member's last command, Art/item and foe are remembered for th
 (`BTM_*`), the target bar shows a foe's level and HP, and X/Y/Select on the target cursor is **Look**: one observed
 line per enemy (`tools/data/enemy_look.py`, e.g. "Lamp oil drips from her plates. / She recoils from your light.")
 that hints, never instructs, and costs no turn. The victory panel waits for a press.
+p04 round 2 (John's notes, Dec 17: a Persona-like "brute force is a fool's errand", found weaknesses kept for you,
+an easy-fight music cue, and an auto battle on L): while Look is open the bar reads "Weak: Light   Resists: ?":
+every element (and plain Fight) that has hit a kind of foe is remembered (`KNOWN`, saved with the file outside
+the checksum) and only what has been found is shown ("none" once all six elements were tried). Armoured foes
+(resist `phys`: Barnacle Lurker, the barnacle/reef/coral knights, Magma/Trench Crab, Coral/Glass Golem, Gear
+Sentinel) take half from plain Fight with the dull resisted tink; elemental physical Arts (Undertow) go through.
+Holding **L** lets the party fight on its own (BtAutoCommand: heal Arts on an ally under 1/3, a Tonic under 1/4,
+else the Art the party has *found* the foe weak to, else a free physical Art not known resisted, else Fight);
+let go and the next menu is yours. A random fight the party outlevels by 6+ (average levels, not a story fight)
+plays **Skirmish** (`skirmish.mml`), a light reed-and-pizzicato battle theme, in place of the battle theme.
 
 ### C. Specific redesigns
 

@@ -25,14 +25,14 @@ LOOK = {
     'Dune Slime':      'Warm and soft; it would set hard\nin the cold.',
     'Ship Rat':        'Tarry fur. It smells of\nlamp oil and gunpowder.',
     'Sea Louse':       'Plates greased with lamp oil.\nSeawater beads off them.',
-    'Barnacle Lurker': 'Shell-crusted, bred in the dark.\nIt cringes from your lantern.',
+    'Barnacle Lurker': 'Crusted like a hull: blades skid.\nIt cringes from your lantern.',
     'Bilge Queen':     'Lamp oil drips from her plates.\nShe recoils from your light.',
     # Chapter 3
     'Acolyte':         'Its eyes are lost in its hood.\nIt keeps out of the light.',
     'Sexton Beetle':   'A dry, papery carapace.',
     'Bell Imp':        'Bronze skin. It hums like\na struck bell in the damp.',
     'Drowned Monk':    'It isn\'t breathing. It reaches\nfor your light, and burns.',
-    'Barnacle Knight': 'Wet armour, crusted with salt.\nA wave only polishes it.',
+    'Barnacle Knight': 'Wet, barnacled armour: blades skid.\nA wave only polishes it.',
     'Abbey Jelly':     'Seawater runs through it.\nIt crackles in the damp air.',
     'Bellwraith':      'Nothing under the robe breathes.\nThe dark clings to it.',
     # bosses later
@@ -48,6 +48,13 @@ LOOK = {
     'The Regulator':   'Wet brass gears, sparking\nwhere they mesh.',
     'The Warden':      'The face is dark.\nIt was made to hold a light.',
     'Orla':            'She is only singing.',
+    'Reef Knight':     'Coral plate, wet through.\nSteel just scrapes it.',
+    'Coral Knight':    'Coral plate, wet through.\nSteel just scrapes it.',
+    'Magma Crab':      'A shell of cooling rock.\nIt steams; it hates the cold.',
+    'Coral Golem':     'Solid coral. Steel just chips it.\nWet, salt-crusted.',
+    'Trench Crab':     'A deep-sea shell, thick as stone.\nWet; it twitches at thunder.',
+    'Glass Golem':     'Thick glass: blades skate off.\nLight goes right through it.',
+    'Gear Sentinel':   'Iron plate and wet gears.\nSteel only rings on it.',
 }
 
 # first-weakness fallbacks: what you'd notice, not what to do

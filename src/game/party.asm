@@ -473,6 +473,13 @@ NewGameState:
  inx
  cpx #save_end - save_start
  bcc -
+ ldx #KNOWN_N - 2       ; nothing found out about any enemy yet
+-
+ lda #0
+ sta.l KNOWN,x
+ dex
+ dex
+ bpl -
  lda #$FFFF
  sta party
  sta party+2
