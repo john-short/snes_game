@@ -428,10 +428,12 @@ def bunk(seed=0, blanket=OLIVE, kind='made', things=()):
     cv.rect(2, 2, 16, 26, CANVAS[1]); cv.rect(3, 3, 14, 5, LINEN); cv.hline(3, 7, 14, CANVAS[0])
     if kind == 'made':
         cv.rect(2, 10, 16, 18, blanket[0]); cv.hline(2, 10, 16, blanket[1]); cv.hline(2, 11, 16, LINEN)
-    elif kind == 'officer':                                             # Tamsin's: navy, tight, coat folded
-        cv.rect(2, 10, 16, 18, NAVY[1]); cv.hline(2, 10, 16, NAVY[3]); cv.hline(2, 11, 16, LINEN)
-        cv.rect(5, 15, 10, 6, RED[1]); cv.hline(5, 15, 10, RED[2]); cv.set(7, 18, GOLD[1]); cv.set(11, 18, GOLD[1])
-        cv.rect(5, 23, 6, 4, CANVAS[2]); cv.hline(5, 23, 6, D_OUT)
+    elif kind == 'officer':                                             # Tamsin's: tight, her coat folded at the foot
+        # cutscene r32: a navy blanket with a red block read as a locker (2/3); the same olive blanket as the room's
+        # other bunks, the folded navy coat small at the foot
+        cv.rect(2, 10, 16, 18, blanket[0]); cv.hline(2, 10, 16, blanket[1]); cv.hline(2, 11, 16, LINEN)
+        cv.rect(5, 21, 10, 5, NAVY[1]); cv.hline(5, 21, 10, NAVY[3]); cv.set(7, 23, GOLD[1]); cv.set(12, 23, GOLD[1])
+        cv.hline(5, 26, 10, D_OUT)
     elif kind == 'sleeper':
         cv.rect(2, 9, 16, 19, blanket[0]); cv.hline(2, 9, 16, blanket[1])
         K.lit_ellipse(cv, 9 + r.choice((-1, 0, 1)), 5, 3, 2.5, [WOOD[3], WOOD[4], WOOD[5]])

@@ -369,6 +369,8 @@ script l6_relight
   close
   wait 20
   fadewhite 14
+  # under the white: Pell at her side for "gets an arm under hers" (r32: 2-3 tiles off, 3/3)
+  party pell 10 rel 1 0 left
   music relit
   vista lantern
   text "They lift the flame together. The shard takes the light and throws it into the lens, and the lens throws it out over Veil and the dry sea, and the Veil Lantern burns."
@@ -378,10 +380,12 @@ script l6_relight
   wait 40
   text "All down the dome, through the oculus and the mirrors and the prisms, the light runs floor by floor, and every crystal in the building burns white."
   pose player kneel
+  nudgex 10 -5
   emote player dots 50
   text "Again something goes out of Mira along the beam, more than the last time, and the floor tilts gently under her. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
   text "Out past the dome, low in the east, Mira counts the Net. She doesn't want to. Three."
   pose player none
+  nudgex 10 5
   music keeper
   move 12 up3 right face_up
   text "Solenne: Now. While it's burning. Pell, your yacht. Bring me a lamp from it, and a lens blank from the store."
@@ -448,7 +452,13 @@ script l6_frigate
   spawn 12 ambry 25 7 down
   move 12 down2 face_left
   face 11 right
+  # r32: "looks up at the dome" with the dome under a top box (3/3): bottom box, and he turns up to it
+  boxtop off
+  face 12 up
   text "Ambry comes down the Academy steps. His good coat is grey with plaster dust. He stands beside Pell and looks up at the dome, where the light goes round."
+  wait 20
+  face 12 left
+  boxtop auto
   text "Ambry: The offer stands, Quine. The room with the window. When you've finished whatever this is."
   text "Pell[happy]: I'll think about it, sir. When I've finished."
   text "Ambry: ...That's a better answer than I'd have given, at your age."

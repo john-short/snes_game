@@ -473,9 +473,14 @@ wait:
 script c7_qd_init
   if C7_QD -> done
   setflag C7_QD
+  # r32: from the stair (4,15) he stood at the right edge for his line (2/3): the camera crosses to him and back
+  pan 11 13 2
+  boxtop off
   fadein
   text "The quarterdeck. Above the wheel the Meridian's great lamp stands in its brass cage, taller than a man: the stern light of a flagship, lit, and turned down to a coal."
   text "Admiral Corvane stands beside it with his hands behind his back, looking north, where the Gate's mouth breathes cold up out of the dark."
+  close
+  pan player 2
 done:
   end
 
@@ -548,6 +553,8 @@ script c7_duel
   text "Mira[sad]: Admiral."
   text "Corvane: Your mother would have done it sooner."
   text "Corvane: Get off my ship. All of you. Run."
+  # r32: the box held his line up while the camera panned off him (2/3): close it first
+  close
   face 1 up
   sfx fire
   pan 14 6 3
@@ -699,10 +706,14 @@ script c7_drowned
   fadeout
   hide 1
   hide 2
+  # r32: kneeling where she stood, back to the camera, she read as idle away from the coats (3/3): under the fade
+  # she is put a row above the coats (they lie at 7,16 by the bilge), and steps down beside them side-on
+  setpos tamsin 8 15
+  face tamsin down
   fadein
   text "When it's done there is nothing in the bilge but two coats, floating, and the water closing over the place where they stood."
   # r30: narrated over a still Tamsin (2/3): she kneels at the water for the coats and stands for her line
-  move tamsin face_up
+  move tamsin down face_left
   pose tamsin kneel
   text "Tamsin fishes out the coats and wrings them, and folds them, and puts them on a barrel above the waterline."
   pose tamsin none

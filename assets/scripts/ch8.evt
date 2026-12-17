@@ -573,6 +573,9 @@ script m8_tobiah
   text "Tobiah: ...I don't know, Orla."
   pose 11 none
   pose 12 armsup
+  # r32: the arms-up frame alone was too small to read (3/3): she rises onto her toes with it (the warp resets her)
+  nudge 12 -3
+  wait 30
   text "She lifts her hands, the way she did before the Clockwrights."
   text "Orla: Then I'll keep it alone. I always said I could."
   wait 20
@@ -962,7 +965,11 @@ script w8_pell
   if WL_PELL -> done
   ifnot W8_GO_PELL -> hint
   text "The east well is shut with a lid of brass, and on the lid, twelve rings of Clockwright figures, one inside the next, like the rings of a tree."
+  # (the leader is Pell here) r32: his side kneel read as standing at 1x (3/3): lower on his heels, and a thought
+  face player up
   pose player kneel
+  nudge player 4
+  emote player dots 60
   text "Pell kneels and reads, and takes out his notebook, and starts the working on the back page under the six names. By the seventh ring the page is full."
   text "Pell[sad]: It's a sum, all twelve rings together. It would take a week. Solenne could do it in a day."
   text "Pell[sad]: At the fort, the page. I burned it without finishing the translation. I didn't know what it said. I knew what it was for."
@@ -971,6 +978,7 @@ script w8_pell
   sfx puzzle
   text "The lid sinks with a sigh of old air, and somewhere below, a counterweight drops."
   text "Pell[happy]: Huh. I'll write up the working later. ...No. I won't, actually."
+  nudge player -4
   pose player none
   setflag WL_PELL
   call w8_rejoin
