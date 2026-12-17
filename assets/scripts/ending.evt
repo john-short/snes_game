@@ -78,8 +78,13 @@ script e8_after
   walkwait
   setpos 10 21 15
   face 10 left
+  # let the walk and camera settle before the lamp cells swap (Ch8 art r33: a dark 8x8 by the XII lamp head in
+  # 2 of 5 runs, a stale neighbour cell)
+  wait 4
   call tw_clock_heart_lit4
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
+  # the swap again under the box: it only rewrites the same cells, and repairs any that a late upload left stale
+  call tw_clock_heart_lit4
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
   text "Mira[sad]: I know you will."
   boxtop auto

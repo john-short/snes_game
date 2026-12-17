@@ -12,87 +12,87 @@ legend:
   ! hv8
   = hv9
   + hv2
-  * hv263
-  % hv264
-  & hv190
-  @ hv265
-  $ hv266
-  ? hv186
-  / hv187
+  * hv254
+  % hv255
+  & hv181
+  @ hv256
+  $ hv257
+  ? hv177
+  / hv178
   \ hv6
-  | hv188
-  - hv189
+  | hv179
+  - hv180
   _ hv18
-  ~ hv267
-  ^ hv268
-  < hv269
-  > hv270
-  ( hv271
+  ~ hv258
+  ^ hv259
+  < hv260
+  > hv261
+  ( hv262
   ) hv24
   [ hv25
   ] hv26
   { hv27
   } hv28
   0 hv29
-  1 hv272
+  1 hv263
   2 hv39
-  3 hv273
-  4 hv274
-  5 hv275
-  6 hv73
-  7 hv276
-  8 hv277
-  9 hv278
-  a hv279
-  b hv54
-  c hv82
-  d hv84
-  e hv218
-  f hv280
-  g hv281
-  h hv224
-  i hv89
+  3 hv264
+  4 hv265
+  5 hv266
+  6 hv66
+  7 hv267
+  8 hv268
+  9 hv269
+  a hv270
+  b hv50
+  c hv73
+  d hv75
+  e hv209
+  f hv271
+  g hv272
+  h hv215
+  i hv80
   j hv42
-  k hv282
-  l hv95
-  m hv283
-  n hv284
-  o hv205
-  p hv55
-  q hv56
-  r hv102
-  s hv285
-  t hv58
-  u hv59
-  v hv131
-  w hv286
-  x hv70
-  y hv287
-  z hv72
-  A hv74
-  B hv288
-  C hv83
-  D hv289
-  E hv290
-  F hv291
-  G hv292
-  H hv293
-  I hv294
-  J hv216
-  K hv295
-  L hv296
-  M hv297
-  N hv298
-  O hv299
-  P hv300
-  Q hv301
-  R hv302
-  S hv303
-  T hv304
-  U hv305
-  V hv306
-  W hv307
-  X hv185
+  k hv273
+  l hv86
+  m hv274
+  n hv275
+  o hv196
+  p hv51
+  q hv52
+  r hv93
+  s hv276
+  t hv54
+  u hv55
+  v hv122
+  w hv277
+  x hv63
+  y hv278
+  z hv65
+  A hv67
+  B hv279
+  C hv74
+  D hv280
+  E hv281
+  F hv282
+  G hv283
+  H hv284
+  I hv285
+  J hv207
+  K hv286
+  L hv287
+  M hv288
+  N hv289
+  O hv290
+  P hv291
+  Q hv292
+  R hv293
+  S hv294
+  T hv295
+  U hv296
+  V hv297
+  W hv298
+  X hv176
 map:
   ......................
   .........,:;..........

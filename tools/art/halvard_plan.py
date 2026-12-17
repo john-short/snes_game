@@ -55,8 +55,7 @@ def wreck_1():
                    (20, 12), (20, 13)):
         m.set(x, y, 'sand')
     m.breaches.append((8, 19))                          # the breach wall: sand pouring through
-    for (x, y) in ((9, 22), (10, 23), (10, 22), (11, 24)):
-        m.set(x, y, 'shaft')
+    # (the daylight through the breach is a colour-math shaft onto the sand drift: tools/art/shafts.py)
     m.ports += [(16, 3), (6, 3)]
     m.rect(17, 9, 3, 2, 'bilge'); m.set(18, 11, 'bilge')
     for (x, y, t) in ((4, 5, 'crate_anchor'), (5, 5, 'crate_anchor'), (4, 6, 'crates'), (7, 5, 'crate'),
@@ -95,7 +94,7 @@ def wreck_2():
         m.set(x, y, t)
     m.ports.append((10, 3))
     m.breaches.append((22, 3))
-    m.set(22, 4, 'shaft'); m.set(21, 5, 'shaft')
+    # no daylight shaft here: the deck is lantern-dark, and a painted beam the dark swallowed read as noise (p04)
     m.set(25, 15, 'hatch')
     m.set(6, 14, 'hatch')
     return m
@@ -124,8 +123,7 @@ def wreck_gun():
         m.set(x, y, t)
     m.rect(14, 7, 3, 2, 'gap')                          # a gun broke through her deck here
     m.rect(25, 8, 2, 2, 'gap')
-    for (x, y) in ((9, 8), (10, 9), (20, 7), (30, 9), (31, 10)):
-        m.set(x, y, 'shaft')
+    # (daylight from the gun ports at 6, 16 and 31 falls as colour-math shafts: tools/art/shafts.py)
     for (x, y) in ((5, 10), (6, 10), (22, 10), (23, 11)):
         m.set(x, y, 'bilge')
     for (x, y, t) in ((12, 9, 'bones'), (19, 10, 'moult'), (28, 6, 'chain'), (8, 7, 'coil')):
@@ -145,7 +143,7 @@ def wreck_cabin():
     m.set(14, 5, 'seachest')
     m.set(14, 10, 'cot')
     for (x, y, t) in ((4, 10, 'bones'), (11, 10, 'barrel_side'), (12, 11, 'crate_tipped'),
-                      (6, 9, 'chain'), (10, 5, 'shaft'), (15, 8, 'sand')):
+                      (6, 9, 'chain'), (15, 8, 'sand')):
         m.set(x, y, t)
     return m
 

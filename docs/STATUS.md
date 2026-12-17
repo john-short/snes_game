@@ -2376,6 +2376,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   FX / HW showcase thread as stage sub-ops 13+).
 
 ## Cutscene staging r23 (review r23 7.6/10 fixes, milestones/cutscene-r23, Dec 17)
+- Finale: `wait 4` before Orla's XII lamp swap and the swap called again under her next box (Ch8 art r33:
+  a dark 8x8 by the lamp head in 2 of 5 runs).
 - Durrow: after `standoff` Mira steps one tile down, so a clear tile shows between them from any side; Osk waits
   at 10,7 for the Teo thanks.
 - Oubliette: Osk and Tamsin kneel at the grating and haul; Hob's climb happens under a fade and he is at Mira's

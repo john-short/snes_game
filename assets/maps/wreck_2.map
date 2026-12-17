@@ -185,36 +185,27 @@ legend:
   α hv174
   β hv175
   γ hv176
-  δ hv177
-  ε hv178
-  ζ hv179
-  η hv180
-  θ hv181
-  ι hv182
-  κ hv183
-  λ hv184
-  μ hv185
 map:
   ..............................
   ...,:;........................
   ..!=+*%&:&@&:&$&:&$&:&?&:&$;..
   ../\|-_~^<>()[]{}0123456789a..
-  .bcdefgggggghijklgggmnopggggq.
-  .brssssstuvswxyzAsBvCDEFssssq.
-  .bGHIJJJKKJJLMyNOJKJJPQJJJRIq.
-  .bSTUUUUUUUUVWyXYUUUUUUUUUTUq.
-  .bZeeeeeeeee¡¢y£¤eeeeee¥¦eeeq.
-  .brsssssss§¨©ªy«¬ssssss®ss¯vq.
-  .bGHIJJJJJKK°±y²³´IJJJJJJJKJq.
-  .bSTUUUUUUUUµ¶y·¸TUUUU¹º»UUUq.
-  .bZeee¼¦eeee½¾y¿ÀeeeeÁÂÃÄÅeeq.
-  .brsss®sssssÆÇyÈÉssssÊËÌÍÎssq.
-  .bGJJJÏJJJJÐÑÒyÓÔJJÕIJJJÖ×JJq.
-  .bØÙÚUUUUUUTÛÜyÝΑUUTUΒΓUUΔUUq.
-  .bΕΖΗeΘΙΚ¦eeΛΜyΝΞeeΟΠΡΣeeeeeq.
-  .brΤΥΦΧΨΩssswxyzAssαβγsssδvsq.
-  .bGJJJεζJJJJLηθιOJJκλJJJJKJJq.
-  ..μμμμμμμμμμμμμμμμμμμμμμμμμμ..
+  .bcdefgggggghijklgggggggggggm.
+  .bnooooopqrostuvwoxroyrooooom.
+  .bzABCCCDDCCEFuGHCDCCDCCCCIBm.
+  .bJKLLLLLLLLMNuOPLLLLLLLLLKLm.
+  .bQeeeeeeeeeRSuTUeeeeeeVWeeem.
+  .bnoooooooXYZ¡u¢£oooooo¤oo¥rm.
+  .bzABCCCCCDD¦§u¨©ªBCCCCCCCDCm.
+  .bJKLLLLLLLL«¬u®¯KLLLL°±²LLLm.
+  .bQeee³Weeee´µu¶·eeee¸¹º»¼eem.
+  .bnooo¤ooooo½¾u¿ÀooooÁÂÃÄÅoom.
+  .bzCCCÆCCCCÇÈÉuÊËCCÌBCCCÍÎCCm.
+  .bÏÐÑLLLLLLKÒÓuÔÕLLKLÖ×LLØLLm.
+  .bÙÚÛeÜÝΑWeeΒΓuΔΕeeΖΗΘΙeeeeem.
+  .bnΚΛΜΝΞΟooostuvwooΠΡΣoooΤrom.
+  .bzCCCΥΦCCCCEΧΨΩHCCαβCCCCDCCm.
+  ..γγγγγγγγγγγγγγγγγγγγγγγγγγ..
   ..............................
   ..............................
 npcs:

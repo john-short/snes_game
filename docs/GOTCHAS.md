@@ -1310,6 +1310,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   Captain's head and torso. BtEnemyFits counts those collisions; BtEnemyTileLunge takes the longest step (3 tiles
   max) with none. Its tell is BtWarmTell (6 frames of BtWarmEnemyPal: red x1.5+3, blue x3/4, darks kept). A lerp
   toward orange, even a quarter of the way, lifted the outlines and read as a translucent orange ghost.
+- FxEntry must test map_flags for dark (4) and night (8), not only TMW: a `dim` dark map (wreck_flood) has no TMW
+  mask, so it took the iris path, the iris took the lantern's windows and the whole deck lit up as it closed
+  (John's playtest p04 note 25). Dark and night maps keep the mosaic fade with the lantern circle on.
+- bd_shatter's closing 'flash' (every layer, OBJ and windows too) milked the whole screen pale (Ch8 art r33): use a
+  short ADD_STAGE tint that untints over ~10 f for a cold burst instead.
 - A hit's HP rows go up a frame after its impact (BT_STDEF $7E8F98, drawn in BtFrame after WaitFrame): the status
   window's BG3 upload on top of the hurt tint, spark and number ran the impact frame's NMI past vblank (3-line
   black bar at the top, r15 P2-3). Palette routines (BtWarmEnemyPal, BtFadeEnemyPal) clobber Y: save a loop count.
