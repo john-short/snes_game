@@ -311,6 +311,8 @@ clk_rb:        .res 2
 clk_lv:        .res 2      ; the hub's bloom level now (it leads; the outer rings follow it, BL_HIST)
 clk_bsv:       .res 2      ; nonzero: the dial's colours are saved in BL_SNAP (clk_tbl, free in the heart: no tick there)
 clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
+light_hold:    .res 2      ; nonzero: WaitFrame skips LightBuild (BtShutter: the lantern's flicker rebuilt its table
+                           ; every frame, ~150 lines, and the battle preload on top ran the shutter at 30 fps)
 stage_ram_end:
 .endv
 .assert script_ram_end <= $0F00, "script RAM overflows into stage RAM"

@@ -912,10 +912,10 @@ FX['cannon'] = S(   # muzzle flash at the barrel, a warm (not white) add, a kick
 FX['crush'] = S(
     ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('quake', 3, 14), ('hitflash', 10),
     ('wait', 18), ('end',))
-FX['bite'] = S(
-    ('sfx', 'CLAW'), ('spawn', 'claw'), ('hitflash', 8), ('wait', 18), ('end',))
+FX['bite'] = S(   # (FX review r18 P1-1: 18 f of claw marks before the number read as dead air; a jolt on the bite)
+    ('sfx', 'CLAW'), ('spawn', 'claw'), ('hitflash', 8), ('quake', 3, 8), ('wait', 8), ('end',))
 FX['sting'] = S(
-    ('sfx', 'CLAW'), ('spawn', 'hit'), ('spawn', 'ink'), ('hitflash', 8), ('wait', 18), ('end',))
+    ('sfx', 'CLAW'), ('spawn', 'hit'), ('spawn', 'ink'), ('hitflash', 8), ('quake', 2, 8), ('wait', 8), ('end',))
 FX['rewind'] = S(
     ('sfx', 'SHIMMER'), ('mosaic', 6, 10), ('spawn', 'heal_up'), ('wait', 16), ('mosaic', 0, 10),
     ('wait', 12), ('end',))
@@ -1061,7 +1061,7 @@ FX['hit_mira'] = S(('spawn', 'hit'), ('end',))
 FX['hit_osk'] = S(('spawn', 'hit2'), ('quake', 1, 6), ('end',))
 FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
 FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
-FX['hit_enemy'] = S(('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', 1, 6), ('end',))   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
+FX['hit_enemy'] = S(('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', 3, 8), ('end',))   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
 FX['hit_beast'] = S(('spawn', 'claw'), ('spawn', 'hitchip'), ('end',))
 FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
     ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 7, 4, 0, 2), ('spawn', 'esmoke'), ('spawn', 'hit'),
@@ -1102,7 +1102,11 @@ FX['phase'] = S(   # a boss turns to its half-HP moves (BtPhaseSignal): the stag
     # (FX review r17 P2-4: the whole stage sunset red for ~28 f read as a palette glitch, 3/3, third round: only the
     # boss heats, part way toward red-orange (paltint over more frames than it runs keeps its shading), then its own
     # colours come back through a 1-frame flashslot's restore)
-    ('sfx', 'RUMBLE'), ('paltint', 31, 8, 2, 56), ('wait', 26), ('paltint', 0, 0, 0, 0), ('flashslot', 1), ('wait', 8),
+    # (FX review r18 P2-1: 2/3 saw nothing and the 1-frame restore snapped. A gold glow lost the A/B 2/3 as a palette
+    # wash: it stays red, with a shudder, and eases back through palset steps)
+    ('sfx', 'RUMBLE'), ('quake', 2, 16), ('paltint', 31, 6, 2, 48), ('wait', 26),
+    ('palset', 31, 6, 2, 13), ('wait', 2), ('palset', 31, 6, 2, 10), ('wait', 2), ('palset', 31, 6, 2, 7), ('wait', 2),
+    ('palset', 31, 6, 2, 4), ('wait', 2), ('palset', 31, 6, 2, 2), ('wait', 2), ('palset', 31, 6, 2, 0), ('wait', 6),
     ('end',))
 FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enemy's Cannon criticals on the
     # party washed the screen near-white and strobed per target (Ch7 tower art r4, photosensitivity)

@@ -1338,8 +1338,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Tile steps go forward AND down (BtEnemyTileLunge @reach, tiles right/rows down; BT_TLDYN $7E8F9E): a flat 2-3
   tile slide read as nothing (r16). BtEnemyCells moves b_y with the rows, clears and uploads h+2 rows. A stepping
   caster holds 8 frames before stepping back (BtCastAnim) so the Art is seen coming from the stepped spot.
-- Group numbers go through the same staggered overlap search as single ones (FX review r17 P1): the fixed rows
-  (NumRowY) put Toll's numbers flat at body height on the sprites. The search lifts some a row up; they stay apart. The sleep Z hides while a popup is within 20 px of its hero.
+- A hero's number sits on its own head (b_y - 18) with no overlap search (FX review r18 P1-2, A/B 3/3): the fixed
+  rows of r16 sat flat on the bodies and the r17 search lifted Toll's "1"/"17" 50 px off Pell and Tamsin. The heads
+  alternate high/low along the line (feet 134/150/138/152 in x order Mira, Pell, Osk, Tamsin) and 3 digits fit the
+  26 px between them; only a second number on the same hero (within 8 px) moves up one row. The right clamp is per
+  width (244 - 4 per digit, MISS 232): a flat 224 pulled Tamsin's 2-digit numbers onto Osk's ("2317"). MISS uses
+  MissRowY as offsets from b_y (-18/-12), not sky rows. Digits are 6x13 (battle_obj.py TALL rows) in the 8x16 cells. The sleep Z hides while a popup is within 20 px of its hero.
 - BtLerpEnemyPalL leaves near-black colours (r,g,b all < 8: `and #$6318` zero) when the target is brighter: a
   frost lerp on the Claw Arm lifted the empty black around its picture into a pale blue box (Ch8 art r35).
 - FxTear phase steps 1 per line (was 4) and BG2 bends with BG1: 4/line folded the picture into torn strips and
@@ -1455,9 +1459,19 @@ merge, since an edit to the same line by two threads keeps both versions.
   the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
   Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.
 - Battle entry on the world map, dark and night maps is BtShutter (battle.asm), not the mosaic swell: HDMA ch7
-  (freed by HwPause) writes INIDISP per line, black bars close from top and bottom at the same pace (each
-  (edge-to-meet) * f*f/256) on a row halfway between the leader and the screen's middle, 17 frames, then
-  forced blank with ch7 off in the same NMI (its lit entries would lift forced blank). The mosaic dropped the
-  sprites and smeared night cobbles into rows: read as corruption 3/3 (cutscene review r28). Thin cascading
-  bands read as scanline noise, and a bottom bar with a 2-line head start (lit rounded, bottom = the rest) read as
-  the map sliding. Blind A/B vs the mosaic: 6/6. Covered lines are brightness 0, never forced blank.
+  (freed by HwPause) writes INIDISP per line; two black bars start together, close evenly to the screen's middle
+  (ShutE smoothstep, 16 frames by frame_count so a lag frame skips a step instead of stretching the close), each
+  with a 3-line graded edge (brightness 3, 7, 11); then forced blank with ch7 off in the same NMI (its lit entries
+  would lift forced blank). History: the mosaic read as corruption (cutscene r28, 3/3); thin cascading bands read
+  as scanline noise; bars meeting at/near the leader's row moved at different speeds and read as a glitch (r29,
+  3/3); f*f's last steps jumped half-open to a sliver (r18 A/B). light_hold (game.inc stage block) makes WaitFrame
+  skip LightBuild, BeamBuild and WaterBuild during it: the fort yard's beam took ~200 lines a frame, so the shutter
+  stepped at 30 fps and the preload got nothing (black 26 -> 18 f). A/B 6/6 (r17), 3/3 (r18).
+- FX review r18 enemy turns: BtEnemyTileLunge reaches up to 6 tiles (@reach 6..3 straight, then 5/4 tiles 2-3 rows
+  down, then the old list); BtEnemyCells clears and uploads h+4 rows. The back-step's rows go up a frame before the
+  tell's first palette (same vblank: 6-line black strip). Tell 4 frames (2,3,3,2); bright colours lift green +3k,
+  red +2k (gold on red foes; red x1.5 read weak). TileBack 1 frame a tile. bite/sting: wait 8 + quake (18 f of claw
+  marks before the number read as dead air); hit_enemy quake 3,8. FX['phase'] eases out with palset steps.
+- A caption whose close BT_CAPHIDE deferred must go before the command menu (BtCommandPhase -> BtCapFlush): the
+  countdown fired while the Arts list was open and MsgHide's Bg3ClearRect erased the list's top rows (r18 P1-3
+  "top row cut"), and the caption's cells showed list glyphs for a frame on open.

@@ -2,7 +2,7 @@
 """Battle sprite graphics: damage digits, MISS, target cursor, sparkle and slash.
 
 Tile layout (OBJ tile numbers, 16 per row; the file starts at tile 128):
-  128-140 tops of digits 0-9, M I S | 144-156 their bottom halves (8x12 glyphs)
+  128-140 tops of digits 0-9, M I S | 144-156 their bottom halves (8x15 glyphs)
   160 cursor (16x16) | 162/164/166/168 sparkle | 170/172/174 slash
   204 active-member marker (16x16, row 4)
   192/193/194 ground shadow left / middle / right (8x8)
@@ -40,13 +40,25 @@ DIGITS = {   # 6x10 bold glyphs (outlined to 8x12)
 OUTLINE, MAIN, SHADE, Y1, Y2, Y3, C1, C2, SHADOW = 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 
+TALL = (1, 4, 7)   # rows doubled: 6x10 -> 6x13 (FX review r18 P1-1: enemy-to-hero digits read tiny at 1x)
+
+
+def tall(rows):
+    out = []
+    for i, r in enumerate(rows):
+        out.append(r)
+        if i in TALL:
+            out.append(r)
+    return out
+
+
 def glyph(ch, heal=False):
-    """8x16 cell: glyph at (1,1), outlined; top tile row 0-7, bottom 8-15."""
+    """8x16 cell: glyph at (1,1), outlined (8x15); top tile row 0-7, bottom 8-15."""
     g = Canvas(8, 16)
-    for y, r in enumerate(DIGITS[ch]):
+    for y, r in enumerate(tall(DIGITS[ch])):
         for x, p in enumerate(r):
             if p == '#':
-                g.set(1 + x, 1 + y, MAIN if y < 5 else SHADE)
+                g.set(1 + x, 1 + y, MAIN if y < 6 else SHADE)
     g.outline(OUTLINE)
     # second outline pass on the bottom/right for a drop shadow
     for y in range(15, 0, -1):
