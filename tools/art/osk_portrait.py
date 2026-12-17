@@ -90,12 +90,16 @@ def pixels():
 # Near eye: rows 20-22, columns 20-23; far eye row 22, columns 31-32; brow
 # row 19; mouth line row 32, lower jaw row 33.
 OSK_EXPR = {
-    'happy': [(20, 20, 'cccc'), (21, 20, 'ckkc'), (22, 20, 'kccb'), (23, 21, 'bb'), (22, 31, 'kk'), (21, 31, 'kk'),
-              (31, 23, 'k'), (33, 24, 'kPPPPPPkk'), (34, 24, 'dkkkkkk')],
+    # happy: eyes open under a lifted brow, mouth corner curled up, jaw dropped in an open smile (p04: the old
+    # closed-eye squint over a pink strip read as "what is this expression?").
+    'happy': [(19, 20, 'cccc'), (18, 20, 'bbbb'), (31, 23, 'kk'), (32, 23, 'k'),
+              (33, 24, 'kkPPPPPkk'), (34, 25, 'kkkkkkk')],
     'sad': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 18, 'aabc'), (18, 21, 'aaa'), (17, 23, 'aa'), (21, 20, 'kkkk'), (22, 20, 'kYYc'), (23, 20, 'bbb'), (22, 31, 'kY'),
             (32, 22, 'kk'), (33, 21, 'kk'), (31, 33, 'kc'), (32, 33, 'c')],
     'angry': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 20, 'bbcc'), (20, 19, 'bkkkkkk'), (21, 24, 'k'), (24, 23, 'dd'), (25, 25, 'dd'), (26, 27, 'd'),
-              (31, 24, 'kkkkkkkk'), (32, 24, 'kwkkkkwkkk'), (33, 24, 'kkwkkwkkk'), (34, 25, 'kkkkk'), (22, 30, 'kkY')],
+              # stern closed mouth, lip lifted over one fang (p04: the black box with two teeth read as a
+              # broken mouth, and a full snarl was too much for his dry lines)
+              (22, 30, 'kkY'), (31, 28, 'kk'), (32, 30, 'k'), (33, 29, 'kwwk'), (33, 24, 'k')],
     'surprised': [(17, 20, 'aaaa'), (18, 19, 'cccccc'), (19, 19, 'ckkkkc'), (20, 19, 'kwYYwk'), (21, 19, 'kwYkwk'),
                   (22, 20, 'kkkk'), (21, 31, 'kk'), (22, 30, 'wYY'), (32, 24, 'kkkkkkkkkk'),
                   (33, 24, 'kkkkkkkkk'), (34, 24, 'kPPPPkk'), (35, 25, 'kkkkk')],
