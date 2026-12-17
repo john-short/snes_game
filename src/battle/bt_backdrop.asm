@@ -537,7 +537,8 @@ LzrUpload:
 ; below BDP_VMAX), or to the end (A = 1). Output: tile chunk 0 at $7FC000 (LZR_BUF, idle while no map loads),
 ; chunk 1 at BDP_C1, the map at BDP_MAP; BtLoadBackdrop then only DMAs them (screen off).
 ; ---------------------------------------------------------------------------
-BDP      = $7EA780              ; state, in free bank $7E RAM after LOOK_BUF (ARCHITECTURE RAM map)
+BDP      = $7EA7C0              ; state, in free bank $7E RAM after LOOK_BUF ($A700 + LOOK_LEN; ARCHITECTURE RAM map)
+.assert LOOK_BUF + LOOK_LEN <= BDP, "LOOK_BUF runs into the backdrop preload state"
 BDP_ST   = BDP+0                ; 0 none, 1 tiles, 2 map, 3 done
 BDP_X    = BDP+2                ; stream address
 BDP_BK   = BDP+4                ; stream bank | bank << 8

@@ -75,8 +75,9 @@ def _dress(g, w, m, s, lamp, cl):
 
 # lamp palette: the fort's fire palette (5) with its flames (6-8, cycled)
 # art r35 ("the lamp core toggles on/off in the hold", 2/3): the flame cycle's three colours sit closer (amber-gold,
-# gold, pale gold; were orange, gold, near-white) and step every 10 frames, so the core breathes instead of blinking
-LAMP = ('#100804', '#4a2c10', '#7a5020', '#b08030', '#e0b850', '#f8b450', '#f8d070', '#fce8a8',
+# gold, pale gold; were orange, gold, near-white) and step every 10 frames, so the core breathes instead of blinking;
+# art r36 ("now reads static", 3/3): half a step wider (8 frames a step and a full step wider read as a blink, 0/3)
+LAMP = ('#100804', '#4a2c10', '#7a5020', '#b08030', '#e0b850', '#f8ac48', '#f8d070', '#fdeeb0',
         '#1a1a1e', '#3a3a40', '#c03020', '#80d0e0', '#4a6a70', '#e86a20', '#f0f0e0')
 
 DRESS = {

@@ -856,6 +856,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
   var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
   `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.
+- Battle caption (`MsgShow`) is a 224 px centred canvas: a line wider than that used to compute a negative x and
+  draw **nothing** (blank bar for "Drowned Marine Lv 23 HP 4000/4000 X: Look", FX review r16). `BtTargetName` now
+  drops fields until `VwfStrWidth` fits, and `MsgShow` clamps x to 0. The caption and a `BtSay` page both use the
+  canvas at `vwf_base` 0: while a page is up its tiles overwrite the caption's, so hide the caption (`MsgHide`) first.
 - The title's dusk gradient uses HDMA ch5/ch6 (COLDATA, CGADSUB) and colour math; `MnBegin` turns HDMA back to
   ch4 only, and `TitleBack` turns the gradient on again (`TitleScrimOn`).
 
@@ -1432,3 +1436,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Playtest start states: merged flags can undo scenes past the tester's stop.** `capture.py --merge-from` copies
   every flag from the end of his recording; flags the bot set after his stop point (cutscene results) get cleared.
   Pass `--since <his stop point>` so those are kept (docs/PLAYTEST.md "Start points from the bots").
+- Sung Orla's head is a hand map (painted_ch8.SUNG_HEAD) pasted after the paint at SUNG_HEAD_AT, in final pixels:
+  the_warden is painted at WARDEN_SCALE (1.1), so a head drawn through Paint gets resampled (the eyes merged).
+  Her singing poses (warden_boss:song#1/#2, painted.POSES) are swapped page by page in BtActSing.

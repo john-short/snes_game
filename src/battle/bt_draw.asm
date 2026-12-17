@@ -2334,7 +2334,28 @@ BtHideCommandBox:
  lda #8
  sta t3
  jsl DrawWindow
+ lda pad_held             ; L held (auto battle): the box says so (FX review r16 P2-4)
+ and #PAD_L
+ beq +
+ jsr BtAutoTag
++
  rts
+
+; "Auto" in the command box, on the command canvas (BTC_KEY = StrAutoTag, so the menu redraws in full after).
+BtAutoTag:
+ .ai16
+ lda bt_rule
+ and #RULE_SING
+ bne +
+ lda #1
+ sta.l AUTO_TAG
+ lda #$FFFF
+ jsr BtCmdCanvas
+ lda #0
+ sta.l AUTO_TAG
++
+ rts
+StrAutoTag: .db $0A, $0A, "Auto", 0
 
 BtDrawCommandBox:
  .ai16
@@ -2445,6 +2466,11 @@ BtCmdCanvas:
 ; ptr0 = the command list for this battle (the Warden's song: Mira's only command).
 BtCmdText:
  .ai16
+ lda.l AUTO_TAG
+ beq +
+ LPTR StrAutoTag, ptr0
+ rts
++
  LPTR StrCommands, ptr0
  lda bt_rule
  and #RULE_SING
@@ -2692,6 +2718,9 @@ MsgShow:
  eor #$FFFF
  sec
  adc #224                ; canvas width - text width
+ bpl +
+ lda #0                  ; too wide: start at the left edge (the canvas clips) rather than off the canvas
++
  lsr a
  sta vwf_x
  lda #4
@@ -2750,6 +2779,13 @@ BtSay:
  sta vwf_y
  lda #13
  sta vwf_pitch
+ lda.l SAY_TALL           ; the Look page: four lines (name, found, two observed) at an 11 px pitch
+ beq +
+ lda #3
+ sta vwf_y
+ lda #11
+ sta vwf_pitch
++
  pla
  sta ptr0+2
  pla
@@ -2793,11 +2829,19 @@ BtSay:
 @canvas:
  lda #2
  sta t0
- lda #BTS_WROW + 2
- sta t1
  lda #28
  sta t2
+ lda.l SAY_TALL
+ bne +
+ lda #BTS_WROW + 2
+ sta t1
  lda #4
+ sta t3
+ rts
++
+ lda #BTS_WROW + 1        ; 6 rows: 168 tiles, still under the command canvas (168-)
+ sta t1
+ lda #6
  sta t3
  rts
 

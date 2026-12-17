@@ -90,6 +90,7 @@ BtAutoCommand:
  LPTR StrAuto, ptr0
  jsr MsgStr
  jsr MsgShow
+ jsr BtAutoTag
  ; the most hurt living ally under 1/3
  lda #$FFFF
  sta t6                   ; slot*2 found
@@ -1445,34 +1446,64 @@ BtTargetName:
  lda bt_sel
  inc a
  cmp bt_tname
- beq +
+ beq @done
  sta bt_tname
+ lda #0                   ; the fullest line that fits the 224 px caption: a longer one drew nothing at all
+-                         ; ("Drowned Marine Lv 23 HP 4000/4000 X: Look", FX review r16 P1-2); then drop
+ pha                      ; "X: Look", the max HP, the level, in that order
+ jsr @build
+ LPTR bt_msg, ptr0
+ lda #$7E
+ sta ptr0+2
+ jsl VwfStrWidth
+ cmp #221
+ pla
+ bcc +
+ inc a
+ cmp #5
+ bcc -
++
+ jsr MsgShow
+@done:
+ rts
+@build:                   ; 3,s = how many fields to drop (0-4)
  jsr MsgClear
  lda bt_sel
  jsr MsgName
  ldx bt_sel               ; a foe: its level and HP too (playtest p04 #7: no way to tell which foe was
  cpx #SLOT_ENEMY*2        ; stronger, or how hurt)
- bcc ++
+ bcc @b9
+ lda 3,s                  ; (the drop count, under @build's return address)
+ cmp #3
+ bcs +
  LPTR StrTgtLv, ptr0
  jsr MsgStr
  ldx bt_sel
  lda b_luck,x             ; an enemy's b_luck is its level (BtSetupEnemy)
  jsr MsgNum
++
+ lda 3,s
+ cmp #4
+ bcs @b9
  LPTR StrTgtHp, ptr0
  jsr MsgStr
  ldx bt_sel
  lda b_hp,x
  jsr MsgNum
+ lda 3,s
+ cmp #2
+ bcs +
  LPTR StrTgtSlash, ptr0
  jsr MsgStr
  ldx bt_sel
  lda b_mhp,x
  jsr MsgNum
++
+ lda 3,s
+ bne @b9
  LPTR StrTgtLook, ptr0
  jsr MsgStr
-++
- jsr MsgShow
-+
+@b9:
  rts
 
 StrTgtLv:    .db "  Lv ", 0
@@ -1480,11 +1511,28 @@ StrTgtHp:    .db "  HP ", 0
 StrTgtSlash: .db "/", 0
 StrTgtLook:  .db "  X: Look", 0
 
-; What Mira sees in the foe under the cursor (EnemyLook, tools/data/enemy_look.py): a page over the status
-; box until A/B, then back to the cursor with the bar redrawn. No turn passes.
+; What Mira sees in the foe under the cursor: a page over the status box until A/B, then back to the cursor
+; with the bar redrawn. No turn passes. The page: the foe's name, what the party has found ("Weak: Light
+; Resists: ?", KNOWN), then its observed lines (EnemyLook, tools/data/enemy_look.py), in LOOK_BUF. The caption
+; is hidden meanwhile: the page's canvas reuses its tiles (it showed the page cut off: FX review r16 P2-3).
 BtLook:
  .ai16
  jsr BtSfxConfirm
+ jsr MsgClear
+ lda bt_sel
+ jsr MsgName
+ LPTR StrKNl, ptr0
+ jsr MsgStr
+ jsr BtKnownBar
+ LPTR bt_msg, ptr0
+ lda #$7E
+ sta ptr0+2
+ ldx #0
+ jsr @copy
+ lda #$0A
+ sta.l LOOK_BUF,x
+ inx
+ phx
  ldx bt_sel
  lda b_id,x
  asl a
@@ -1493,22 +1541,42 @@ BtLook:
  sta ptr0
  lda #^EnemyLook
  sta ptr0+2
- lda ptr0
- pha
- jsr BtKnownBar           ; the bar: the weaknesses and resistances found so far
- pla
- sta ptr0
- lda #^EnemyLook
+ plx
+ jsr @copy
+ jsr MsgHide
+ lda #1
+ sta.l SAY_TALL
+ LPTR LOOK_BUF, ptr0
+ lda #^LOOK_BUF
  sta ptr0+2
  jsr BtSay
+ lda #0
+ sta.l SAY_TALL
  stz bt_tname             ; the bar comes back on the next BtTargetName
  rts
+@copy:                    ; [ptr0] to LOOK_BUF+X (zero kept after it); X = the end
+ ldy #0
+ A8
+-
+ lda [ptr0],y
+ sta.l LOOK_BUF,x
+ beq +
+ inx
+ iny
+ cpx #LOOK_LEN - 1
+ bcc -
+ lda #0
+ sta.l LOOK_BUF,x
++
+ A16
+ rts
 
-; Message bar for the Look page: "Weak: Fire Light   Resists: Water" from KNOWN (the elements that have hit this
+StrKNl: .db $0A, 0
+
+; The Look page's found line: "Weak: Fire Light   Resists: Water" from KNOWN (the elements that have hit this
 ; kind of foe) and its masks. A list is "?" until something found, "none" once all 6 elements have been tried.
-BtKnownBar:
+BtKnownBar:               ; (appends to bt_msg)
  .ai16
- jsr MsgClear
  ldx bt_sel
  lda b_id,x
  tax
@@ -1531,8 +1599,7 @@ BtKnownBar:
  ldx bt_sel
  lda b_resist,x
  and t4
- jsr @list
- jmp MsgShow
+ jmp @list
 @list:                    ; A = found bits: their names, else "?" / "none"
  and #$007F
  sta t5

@@ -423,62 +423,18 @@ def the_warden(variant='warden'):
         (a0, b0), (a1, b1) = T(x0, y0), T(x1, y1)
         p.line(a0, b0, a1, b1, c)
 
-    if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
+    if variant != 'song':        # (the sung head is a hand-drawn map pasted after the paint: SUNG_HEAD)
         X, Y = T(cx + 1, 32)
-        p.blob(X, Y, 7.2 * k, 8.7 * k, [3, 3])                     # r6: a soft edge, not a dark mask ring (r8: warm
-        # brass, fixed like the face, so she stands off the cream dial at every verse)
-    # sprite review r8 P2-5 (the verse tint turned her face blue, then beige): the sung face is painted in the
-    # colours the verses leave alone, warm cream lit pale gold, so only the robe changes; r25: no strands over it
-    # Ch8 art r26 (the face had little contrast on the cream dial): a dark brass edge, a pale gold face shaded
-    # warm on the far side, dark lids, brows and mouth
-    X, Y = T(cx + 1, 32)
-    p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13] if variant != 'song' else [9, 10, 10, 10], rim=6 if variant != "song" else 10)
-    # sprite review r10 (sung: face and hair the same gold): her hair is dark bronze when sung, the face stays gold
-    HA, HB, HL = (5, 4, 6) if variant != 'song' else (3, 2, 4)
-    p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], HA)
-    for kk in range(4 if variant != 'song' else 3):                 # brass-wire hair falling behind, lit strands
-        x0 = cx - 5 + kk * 2 if variant != 'song' else cx - 7 + kk
-        L(x0, 26, x0 - 4, 42, HB if kk % 2 else HA)
-    L(cx - 4, 25, cx + 5, 24, HL); S(cx - 6, 30, HL)
-    if variant == 'warden':                                         # the Warden: eyes open, cold
-        p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
-        p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
-    if variant != 'song':
+        p.blob(X, Y, 6.5 * k, 8 * k, [14, 12, 13], rim=6)
+        p.poly([T(*q) for q in [(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)]], 5)
+        for kk in range(4):                                         # brass-wire hair falling behind, lit strands
+            x0 = cx - 5 + kk * 2
+            L(x0, 26, x0 - 4, 42, 4 if kk % 2 else 5)
+        L(cx - 4, 25, cx + 5, 24, 6); S(cx - 6, 30, 6)
+        if variant == 'warden':                                     # the Warden: eyes open, cold
+            p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
+            p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
         S(cx + 5, 34, 14)                                           # nose shade
-    if variant == 'song':
-        # Ch8 art r31 gave her skin its own colours (9 shade, 10 mid) that warm with the verses. r32's closed lids
-        # lost the blind A/B 0-3 (r33): the r31 face comes back (open raised eyes with whites and irises, lids,
-        # brows), plus one change, a cheek shadow under the near cheekbone
-        for y in range(29, 39):
-            S(cx - 4 + (1 if y > 36 else 0), y, 9)                  # far cheek plane
-        for x in range(cx - 2, cx + 4):
-            S(x, 39, 9)                                             # under the jaw
-        S(cx - 3, 30, 9); S(cx - 3, 37, 9)
-        S(cx + 5, 35, 9)                                            # under the nose
-        for y in (34, 35, 36):
-            S(cx + 7, y, 9)                                         # r33: the near cheek shadow
-        S(cx + 6, 36, 9)
-        for x in range(cx + 5, cx + 8):                             # r34 (3/3 "flat"): the jaw line runs up
-            S(x, 38, 9)                                             # the near side
-        for y in (36, 37):
-            S(cx - 3, y, 9)                                         # and the far cheek plane is wider low down
-        p.poly([T(*q) for q in [(cx - 5, 26), (cx + 7, 25), (cx + 6, 28), (cx + 3, 27), (cx, 29), (cx - 3, 28)]], 3)
-        L(cx - 6, 28, cx - 6, 39, 3); L(cx - 5, 30, cx - 5, 37, 2)
-        for ex in (cx + 1, cx + 5):
-            # r34 (3/3 "dot eyes"): drawn in screen pixels, 4 wide: brow, a skin row, the lid with a 2 px iris
-            # under it that carries a catch-light, then white | iris iris | white
-            X, Y = T(ex + 0.5, 32)
-            X, Y = int(round(X)) - 1, int(round(Y))
-            far = ex == cx + 1                                      # the far eye is foreshortened: no inner white
-            for i in range(1 if far else 0, 4):
-                p.set(X + i, Y - 3, 3)                              # the brow
-            if not far:
-                p.set(X, Y - 1, 2); p.set(X, Y, 13)                 # the lid's inner end, the inner white
-            p.set(X + 3, Y - 1, 2)                                  # the lid's outer end
-            p.set(X + 1, Y - 1, 1); p.set(X + 2, Y - 1, 13)         # iris top, the catch-light
-            p.set(X + 1, Y, 1); p.set(X + 2, Y, 1); p.set(X + 3, Y, 13)
-        S(cx + 4, 37, 2, 1.6); S(cx + 4, 38, 9, 1.6)                # the open mouth, the lip below in shade
-    else:
         p.line(cx + 3, 37, cx + 5, 37, 10)
     X, Y = T(cx + 1, 18)
     p.blob(X, Y, 3.4, 2.0, BR)                                      # a keeper's lamp-crown
@@ -522,7 +478,71 @@ WARDEN_PEND_H = 34
 PENDULUM = {}
 
 
-def _warden_picture(variant):
+# Sung Orla's head (sprite review r11 P1, 3/3: the bronze-haired near-profile read as a different woman from her
+# blonde, braided field sprite and portrait; the face read flat): hand-drawn in screen pixels, pasted over the
+# painted picture at SUNG_HEAD_AT. A 3/4 head like the portrait: blonde hair (brass 5, lit 6, shade 4) parted and
+# swept right, the braid down her right side, dark brass edge (3) against the pewter dial, skin 9/10 (the verses
+# warm them), dark irises with a catch-light, brows, a nose shadow and the open singing mouth.
+# o 3 edge, d 4, h 5, H 6 hair, S 9 / s 10 skin, k 1 iris, w 13 catch-light, m 2 mouth; ' ' = the dial (15).
+SUNG_HEAD_AT = (45, 19)
+SUNG_HEAD = [
+    "        oooooooo        ",
+    "      oohhHHHHhhoo      ",
+    "     ohhHHHHHHHHhho     ",
+    "    ohhHHHhhhhHHHhho    ",
+    "   ohhHHhhhhhhhhHHhho   ",
+    "   ohHhhhddddddhhhHhho  ",
+    "   ohhhhdsssssshhhhhho  ",
+    "  ohhhhdssssssssddhhho  ",
+    "  ohhhdSsssssssssssddo  ",
+    "  ohhhdSsddssssdddsso   ",
+    "  ohhdSsssssssssssssso  ",
+    "  ohhdSskwsssssskwssso  ",
+    " ohhhdSskksssssskksssso ",
+    " ohdhdSsssssssSsssssso  ",
+    " ohhhdSSssssssSSsssso   ",
+    " odhhodSsssssssssssso   ",
+    " ohddodSsssmmmmsssso    ",
+    " odhhoodSsssmmssssSo    ",
+    " ohddo odSssssssSSo     ",
+    " odhho  oSSsssSSoo      ",
+    " ohddo   ooSSSoo        ",
+    " odhho    oSSo          ",
+    " ohddo    oSSo          ",
+    " odhho    oSso          ",
+    "  ohdo   oSsSo          ",
+]
+# the braid's continuation over her right shoulder, below the map: (x, y, colour)
+SUNG_BRAID = [(x, y, c) for y in range(44, 53) for x, c in (((46 + (y - 44) // 4, 3), (47 + (y - 44) // 4, 4 if y % 2 else 5),
+              (48 + (y - 44) // 4, 5 if y % 2 else 6), (49 + (y - 44) // 4, 3)))]
+SUNG_CODES = {'o': 3, 'd': 4, 'h': 5, 'H': 6, 'S': 9, 's': 10, 'k': 1, 'w': 13, 'm': 2, ' ': 15}
+
+
+def _sung_head_rows(pose):
+    """The map for a singing pose: 0 at rest, 1 the head lifted a pixel with the mouth wider (a held note),
+    2 leaning a pixel back with the eyes closed (BtActSing alternates 1 and 2 while she sings)."""
+    rows = [r for r in SUNG_HEAD]
+    if pose == 1:
+        rows = rows[1:] + [rows[-1]]
+        rows = [r.replace('sssmmmmsss', 'ssmmmmmmss') if 'mmmm' in r else r.replace('sssmmssss', 'sssmmmmss') for r in rows]
+    elif pose == 2:
+        rows = [(r[1:] + ' ') for r in rows]
+        rows = [r.replace('kw', 'ss').replace('kk', 'kk') for r in rows]
+    return rows
+
+
+def _paste_sung_head(c, pose=0):
+    x0, y0 = SUNG_HEAD_AT
+    for j, r in enumerate(_sung_head_rows(pose)):
+        for i, ch in enumerate(r):
+            if 0 <= x0 + i < c.w and 0 <= y0 + j < c.h:
+                c.px[y0 + j][x0 + i] = SUNG_CODES[ch]
+    for x, y, col in SUNG_BRAID:
+        if c.px[y][x]:
+            c.px[y][x] = col
+
+
+def _warden_picture(variant, pose=0):
     """The Warden / Orla held, 100+ px (Ch8 art r2): the chair picture re-painted at WARDEN_SCALE, the case
     pendulum on a strip below it; bt_motion swings the strip (PENDULUM)."""
     import painted_ch1
@@ -532,6 +552,8 @@ def _warden_picture(variant):
         top, pal = the_warden(variant)
     finally:
         painted_ch1.PAINT_SCALE[0] = 1.0
+    if variant == 'song':
+        _paste_sung_head(top, pose)
     ys = [y for y in range(top.h) if any(top.px[y])]
     y1 = ys[-1] + 1
     xs = [x for x in range(top.w) if any(top.px[y][x] for y in range(top.h))]
@@ -552,8 +574,8 @@ def warden_boss():
     return c, pal
 
 
-def orla_held():
-    c, pal, pivot = _warden_picture('song')
+def orla_held(pose=0):
+    c, pal, pivot = _warden_picture('song', pose)
     return c, pal
 
 
@@ -832,6 +854,8 @@ PAINTED_CH8 = {
     'engine_boss:governor': regulator,
     'warden_boss:clock': warden_boss,
     'warden_boss:song': orla_held,
+    'warden_boss:song#1': lambda: orla_held(1),
+    'warden_boss:song#2': lambda: orla_held(2),
     'wisp:stray': stray_wisp,
     'golem:cog': stray_cog,
     'robed:lost': lost_keeper,

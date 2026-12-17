@@ -14,13 +14,16 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Victory panel and level-up cards wait for A/B (they closed on a timer as the jingle ended).
 - Command memory per member for the fight: command row (not Run), Art / item, foe (`BTM_*` at `$7EA648`, battle.inc).
   Bots move list cursors with `Play.list_to(row)` (absolute rows; GOTCHAS "Testing traps").
-- Target bar: foe name, level, HP and "X: Look"; Look (X/Y/Select) shows `EnemyLook` (enemy_look.py) via BtSay.
+- Target bar: foe name, level, HP and "X: Look"; Look (X/Y/Select) shows `EnemyLook` (enemy_look.py) via BtSay (r16: in a 4-line page, see below).
 - Arts/items: Glimmer 30 (with the p04 room fixes); Ship Rats gnaw a Firecracker under half HP; Queen weak fire+light, HP 5.6; Barnacle
   Lurker weak light+storm; Hermit King HP 2.3 (the stronger Glimmer made him easier); Beacon/Brace: magic x3/4 on heroes;
   enemy Tidal Rush FX `tidal_e`. boss_balance --human -n 40: Queen 100% 53/16 (dev 90% 50/18), Hermit King 100% 56/39.
 - Round 2: found weaknesses on the Look bar (`KNOWN` $7EA680, SRAM slot +$6FC "KN" + 128 bytes, outside the
   checksum; NewGameState clears it); armour (`resist='phys'`, bit 6: plain physical hits halved); hold L = auto
   battle (`BtAutoCommand`); Skirmish theme for fights 6+ levels under the party (`BtEasyFight`, `EASY_LV`).
+- FX review r16 fixes: the target bar drops "X: Look", max HP, level, HP in turn until it fits 224 px (long names
+  drew a blank bar); the Look page is a 4-line box (name, "Weak: .. Resists: ..", two observed lines, `LOOK_BUF`,
+  `SAY_TALL`) with the caption hidden; "Auto" shows in the command box while L is held (`BtAutoTag`).
 
 ## Main build, Dec 15 (towers art r4 share)
 - Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
@@ -447,6 +450,11 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r36 (review r35 7.9, milestones/ch8-art-r35/; A/B milestones/ch8-art-fix-r36/ab/): the heart fade's dark
+  tail (brightness under 6) trims green above 5/8 of red (PaleT2) and drops the dial colours' blue, so the lines
+  end amber-brown instead of khaki (2/3); the lamp flame core is half a step wider (amber-gold to pale gold, still
+  10 frames a step), between r34's toggle and r35's static (2/3). Lost: a full step wider at 8 frames (read as a
+  blink, 0/3) and green-only tail trimming (left blue, read rose-brown, 0/3).
 - Art r35 (review r34 8.1, milestones/ch8-art-r34/; A/B milestones/ch8-art-fix-r35/ab/): the heart fade's tail
   is a table (FadeTailF, util.asm): 7 frames a step, 8 at brightness 2 and 1, so the last steps fade instead of
   dropping 8-2-4 to black (6/6 judge votes; an even-ease try with shorter dark steps split 2/3 each way and was not
@@ -2398,6 +2406,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r26 (review r26 7.7/10 fixes, milestones/cutscene-r26, Dec 17)
+- Veil Lantern mirrors: `l6_mirror_turn` steps Mira back a tile before the turn (from the cell below, her head
+  covered the stand's post and read as a layering error; from above the stand blocks the step).
+- `sky off` (StSkyOff) now calls DrawActors at once: the box that opens next waits frames without a ScriptFrame, so
+  the scene showed with no actors for 2 frames (ep_roof).
+- Daybook: Osk walks up beside the desk (not on its edge), recoils at the snuffers, the two turn at the end.
+- Oubliette: Mira steps into Hob's hug, then they talk two tiles apart, turned to each other, on the row above the
+  barrel; Osk starts a tile west so he kneels clear of the barrel.
+- Durrow: Mira stands two rows back across the floor (Osk on her other side in the second visit), he faces her.
+- Gale top: Corvane crosses the gallery to Mira after the count; Pell comes up for his line; Corvane leaves down 7.
+- Meridian (c7_m_lt): `autoface off`, Brask faces Tamsin, Mira faces Brask (turn-to-speaker showed him her back).
+- Barracks camp 2: the huddle three tiles west, mid-room (the bunk corner is against the clamped camera edge).
 
 ## Cutscene staging r25 (review r25 7.6/10 fixes, milestones/cutscene-r25, Dec 17)
 - Double fade on map changes (12 of 27 Ch8 cuts, 8 earlier): a map's init script that ends in `fadeout` + `warp`
