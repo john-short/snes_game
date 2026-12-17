@@ -701,6 +701,7 @@ ADD_BG1_ONLY = 0x01  # add: BG1 only (Ch8 art r37: the backdrop bit lit a band a
 CW_IN = 0x10
 CW_OUT = 0x20        # math only outside the window: dim the stage, the shape keeps its light
 CW_ALL = 0x00
+QB1 = 0x40           # quake amplitude flag: BG1 only (the backdrop's per-line sky can't follow BG2)
 CW_SUB = 0x02        # add the subscreen (see 'subscr') instead of the fixed colour
 
 SFX = {}
@@ -907,7 +908,7 @@ FX['broadside'] = S(
     ('wait', 10), ('spawn', 'boomsmoke'), ('wait', 14), ('cycle', 0), ('pose', 0), ('end',))
 FX['volley'] = S(   # (FX review r19 P1-1: the marines' shots had no projectile: a muzzle flash, then shots fly)
     ('sfx', 'MUSKET'), ('spawn', 'emuzzle'), ('spawn', 'volleyshot'), ('wait', 8), ('sfx', 'THUD'), ('spawn', 'hit2'),
-    ('hitflash', 8), ('quake', 3, 12), ('wait', 16), ('end',))
+    ('hitflash', 8), ('quake', QB1 | 3, 12), ('wait', 16), ('end',))
 # a gun fires (the Meridian's Long Guns, the fort's guns; towers r1 showcase #10): the muzzle flash as a warm
 # cone window from the gun, the shock running down the screen as a per-line BG1 ripple (enemy-motion hook),
 # a quake, a short white flash, smoke. ~40 frames
@@ -1075,8 +1076,8 @@ FX['hit_mira'] = S(('spawn', 'hit'), ('end',))
 FX['hit_osk'] = S(('spawn', 'hit2'), ('quake', 1, 6), ('end',))
 FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
 FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
-FX['hit_enemy'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'hit'), ('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', 3, 12), ('end',))   # (r19 P1-1: quake 3,8 was 1 px all through: FxQuake halves under 8 frames left)   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
-FX['hit_beast'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'claw'), ('spawn', 'hit'), ('spawn', 'hitchip'), ('quake', 3, 12), ('end',))   # (wait = BtAttackAnim's 8 for BF_BEAST)
+FX['hit_enemy'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'hit'), ('spawn', 'hit2'), ('spawn', 'hitchip'), ('quake', QB1 | 3, 12), ('end',))   # (r19 P1-1: quake 3,8 was 1 px all through: FxQuake halves under 8 frames left)   # (r18: 1 px read as no shake at 1x)   # (r17 P1-1: a tiny spark, no weight: two sparks and a jolt)   # (FX review r15 P1-3b: chips fly off)
+FX['hit_beast'] = S(('spawn', 'pounceshot'), ('wait', 8), ('spawn', 'claw'), ('spawn', 'hit'), ('spawn', 'hitchip'), ('quake', QB1 | 3, 12), ('end',))   # (wait = BtAttackAnim's 8 for BF_BEAST)
 FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
     ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 7, 4, 0, 2), ('spawn', 'esmoke'), ('spawn', 'hit'),
     ('wait', 2), ('untint', 5), ('end',))
@@ -1139,8 +1140,10 @@ def boss_common_end():
 
 FX['slack'] = S(   # a win-rule fight's foes still standing (the fourth Warden arm) go slack and sink into the dark
     # when the rest are down (FX review r19 P2-4: the Hook Arm stood through Orla's line and the fade)
-    ('sfx', 'DISSOLVE'), ('paltint', 2, 1, 3, 24), ('wait', 16), ('sink', 24, 24), ('shred', 20, 1), ('wait', 22),
-    ('erase',), ('end',))
+    # (a full paltint to near-black left a flat purple silhouette for frames, r19 fix A/B: dims under half way, its
+    # shading kept, while it sinks and breaks up from the top)
+    ('sfx', 'DISSOLVE'), ('palset', 4, 3, 6, 5), ('wait', 3), ('palset', 4, 3, 6, 9), ('wait', 3), ('palset', 4, 3, 6, 12),
+    ('sink', 24, 24), ('wait', 4), ('shred', 20, 1), ('wait', 22), ('erase',), ('end',))
 FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the top, white-out
     # (no mosaic or big wave: they act on all of BG1, so living enemies beside it broke into blocks
     # on the gun deck; the white-out leaves BG3 alone so the windows don't wash: review r4 P1)

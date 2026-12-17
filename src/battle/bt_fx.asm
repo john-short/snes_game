@@ -2454,6 +2454,7 @@ FxQuake:
  beq @nq
  dec fx_qt
  lda fx_qa
+ and #$003F               ; ($40: BG1 only, below)
  ldx fx_qt
  cpx #8
  bcs +
@@ -2468,14 +2469,17 @@ FxQuake:
  inc a
  sta s_x
 @nq:
+ lda fx_vb2
+ bit fx_qa - 1            ; (bit 6 of fx_qa's low byte -> V): a BG1-only quake leaves the backdrop still: the
+ bvs +                    ; sky gradient (ch2, per line) can't move with BG2, and a 3 px shake every turn tore the
+ clc                      ; aurora from it (FX review r19 fix A/B)
+ adc s_x
++
+ sta bg2_vofs
  lda fx_qt
  bne +
  stz fx_qa
 +
- lda fx_vb2
- clc
- adc s_x
- sta bg2_vofs
  lda fx_vb1               ; (the sink is per line: FX_WAVEV, applied by bt_motion's EmBuild)
  clc
  adc s_x
