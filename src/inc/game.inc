@@ -339,6 +339,12 @@ mt_buf:        .res 16*MT_SLOTS
 mt_buf_end:
 .endv
 .assert mt_buf_end <= $1700, "mt_buf overflows into hw vars"
+KNOWN = $7EA680                   ; what the party has found out about each enemy (index = enemy id, 128 bytes): bit n =
+                                  ; element n (light fire frost storm water dark) has hit one, bit 6 = Fight has.
+                                  ; Look shows the weaknesses / resistances found (playtest p04). Saved outside the
+                                  ; checksum (menu_save.asm FS_KNOWN), cleared by NewGameState.
+KNOWN_N = 128
+LOOK_BUF = $7EA700                ; the Look page's text, built in battle (128 bytes)
 CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
 .assert save_end - save_start <= $800, "checkpoint buffer too small"
 

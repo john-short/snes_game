@@ -27,7 +27,7 @@ S = d.sym
 import playkit  # noqa: E402
 reading = playkit.Reading(d.e, S)
 playkit._READING[0] = reading
-FIGHT_SONGS = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_BOSS']}
+FIGHT_SONGS = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_SKIRMISH'], S['SONG_BOSS']}
 stats = {'battles': 0, 'won': 0, 'lost': 0, 'tonics': 0, 'inn': 0, 'frames0': 0}
 fights = playkit.Fights(d, FIGHT_SONGS, stats, n.map_name)
 shots = []
@@ -48,6 +48,15 @@ def snap(tag):
 
 
 GameOver = playkit.GameOver
+
+
+def list_to(idx):
+    """Battle Arts/Item list: cursor to row idx (the list opens on the last pick: command memory)."""
+    for _ in range(40):
+        c = d.r16('bt_cursor')
+        if c == idx:
+            return
+        d.tap('down' if c < idx else 'up', after=10)
 
 
 def command(row):
@@ -97,17 +106,19 @@ def battle_once():
             heal_at = 55 if n.map_name().startswith('gull') else 40   # no inn down there
             if h * 100 < mh * heal_at and lp >= 4 and lv() >= 3:
                 command(1)                 # Arts
-                d.tap('down', after=12)    # Mend
+                list_to(1)                 # Mend
                 d.tap('a', after=24)
                 d.tap('a', after=24)       # on Mira
                 stats['mend'] = stats.get('mend', 0) + 1
             elif h * 100 < mh * heal_at and d.r8('inventory', S['ITEM_TONIC']) > 0:
                 command(2)                 # Item
-                d.tap('a', after=24)       # Tonic (first item)
+                list_to([i for i in range(1, 50) if d.r8('inventory', i)].index(S['ITEM_TONIC']))
+                d.tap('a', after=24)       # Tonic
                 d.tap('a', after=24)       # on Mira
                 stats['tonics'] += 1
             elif lp >= 7:
                 command(1)                 # Arts: Glimmer (light; bats are weak to it)
+                list_to(0)
                 d.tap('a', after=24)
                 d.tap('a', after=24)       # first enemy
             else:

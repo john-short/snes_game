@@ -4,7 +4,7 @@ Stats derive from a level and per-enemy multipliers so the whole game can be
 rebalanced from the curves below (see tools/data/balance.py for the simulator).
 """
 
-ELEMENTS = ['light', 'fire', 'frost', 'storm', 'water', 'dark']
+ELEMENTS = ['light', 'fire', 'frost', 'storm', 'water', 'dark', 'phys']   # 'phys' (bit 6): resist only = armour, Fight does half
 
 
 def emask(names):
@@ -63,6 +63,9 @@ ENEMY_ARTS = [
     ('Tend',         'heal',  40, 'light', 'ally', '-'),     # a drowned monk tends a brother; undead burn (ONBOARDING B5)
     ('Tonic',        'heal',  20, 'none',  'self', '-'),     # a slime gulps a washed-up Tonic (ONBOARDING B3)
     ('Flit',         'status', 0, 'none',  'self', '-'),     # the Roost Bat darts about: does nothing (p02b)
+    ('Firecracker',  'dmg',   26, 'fire',  'self', '-'),     # a hurt Ship Rat gnaws a washed-up one: it goes off in its
+                                                              # face, a weak hit (playtest p04: two Firecrackers carried
+                                                              # to the Queen and never seen as an attack)
 ]
 
 
@@ -91,7 +94,7 @@ ENEMIES = [
     E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20), xp=2.0),
     E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50), xp=2.0),
     # boss 1
-    E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
+    E('Hermit King',  5, 'crab_boss:gold', (2.3, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
 
     # ---- chapter 2: Dry Flats (lv 4-7) ----
@@ -103,11 +106,17 @@ ENEMIES = [
     E('Stranded Eel', 6, 'eel:grey',      (1.15, 0.95, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
     E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
     # the Halvard
-    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
+    # p04: a rat under half HP gnaws a Firecracker at once (a non-boss takes its ai2's first entry once, like the
+    # Brine Slime's Tonic): the item's name and a big fire weak hit, the lesson the Bilge Queen tests
+    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')],
+      ai2=[(1, 'Firecracker'), (6, 'attack'), (2, 'Gnaw')], drop=('Remedy', 16)),
     E('Sea Louse',    7, 'louse:grey',    (1.1, 0.95, 1.2, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
-    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
+    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='light storm', resist='water phys', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),   # light: p04 (Glimmer had no target in the Halvard)
     # boss 2
-    E('Bilge Queen',  9, 'isopod_boss:bilge', (3.59, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
+    # p04: "none of the arts made any difference compared to just spamming fight" (Glimmer 27 vs Fight 33, Undertow
+    # resisted, 2 Firecrackers unused). Now a bilge-dark thing hates light too (Glimmer ~2x Fight, a weak flash on
+    # the first cast) and she is tougher, so Fight-and-Tonic is the slow way, Glimmer/Firecrackers the quick one.
+    E('Bilge Queen',  9, 'isopod_boss:bilge', (5.6, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire light', resist='water', boss=True, xp=10, gold=6,
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
@@ -115,7 +124,7 @@ ENEMIES = [
     E('Sexton Beetle', 9, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 16)),
     E('Bell Imp',     9,  'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
     E('Drowned Monk', 10, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge'), (1, 'Tend')], drop=('Smelling Salts', 40)),
-    E('Barnacle Knight', 11, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Barnacle Knight', 11, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water phys', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
     E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2
     E('Bellwraith',   12, 'wraith_boss:bell', (2.8, 1.0, 1.15, 1.15, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
@@ -126,7 +135,7 @@ ENEMIES = [
     E('Mire Ray',     15, 'ray:mire',      (1.05, 0.85, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 16)),
     E('Silt Louse',   15, 'louse:silt',    (1.0, 0.9, 1.2, 0.6, 0.8, 0.9), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30)),
     E('Pilgrim Shade', 15, 'ghost:pilgrim', (0.85, 0.8, 0.8, 0.9, 1.2, 1.0), weak='light', resist='dark water', undead=True, ai=[(3, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
-    E('Reef Knight',  16, 'knight:reef',   (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Reef Knight',  16, 'knight:reef',   (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water phys', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
     E('Inkling',      16, 'slime:ink',    (1.0, 0.9, 0.8, 1.1, 1.1, 0.9), weak='light fire', resist='dark', ai=[(3, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 16)),
     E('Book Moth',    16, 'moth:paper',   (0.8, 0.85, 0.7, 1.0, 1.0, 1.5), weak='fire', ai=[(4, 'attack'), (1, 'Screech'), (1, 'Flutter')], drop=('Lamp Oil', 20)),
     E('Proctor',      17, 'robed:proctor', (1.1, 1.0, 1.1, 1.0, 1.1, 1.0), weak='dark storm', ai=[(3, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
@@ -141,7 +150,7 @@ ENEMIES = [
     # ---- chapter 5: the Shoals and Fort Corvane (the bots arrive L24 and the yard's only fights are the beam's, so xp 1.0: ~5 fights a level, L24 -> ~28; PLAN_CH5-8.md 2) ----
     E('Shoal Ray',    21, 'ray:night',     (1.05, 0.9, 1.0, 1.0, 1.0, 1.05), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 16), xp=1.0),
     E('Brine Louse',  21, 'louse:brine',   (1.0, 0.9, 1.25, 0.6, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30), xp=1.0),
-    E('Coral Knight', 22, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 20), xp=1.0),
+    E('Coral Knight', 22, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water phys', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 20), xp=1.0),
     E('Shoal Shark',  23, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=1.25),
     E('Marine',       23, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=1.0),
     E('Watch Hound',  22, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16), xp=1.0),
@@ -160,9 +169,9 @@ ENEMIES = [
 
     # ---- chapter 6: the five towers (lv 18-28) ----
     # Ember Reef
-    E('Magma Crab',   26, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Deep Tonic', 24)),
+    E('Magma Crab',   26, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire phys', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Deep Tonic', 24)),
     E('Salamander',   26, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Storm Jar', 30)),
-    E('Coral Golem',  27, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Sea Salve', 20)),
+    E('Coral Golem',  27, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water phys', ai=[(3, 'attack'), (1, 'Crush')], drop=('Sea Salve', 20)),
     E('Cinder Matron', 28, 'matron_boss:fire', (4.5, 1.15, 1.25, 0.72, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Cinder Scale', 256)),
     # Frost Spire
@@ -195,7 +204,7 @@ ENEMIES = [
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Tidal Rush'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (2, 'Swallow'), (1, 'Regrow')], drop=('Reed Ring', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
     E('Prism Wisp',   33, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
-    E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
+    E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light phys', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
     E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 8)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
     E('The Prime Lens', 36, 'crystal_boss:glass', (3.92, 1.1, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
@@ -216,7 +225,7 @@ ENEMIES = [
 
     # ---- chapter 7: Seabed Gate (lv 38-41: the party comes down at 39-41) ----
     E('Abyss Angler', 38, 'angler:abyss', (1.25, 0.9, 1.1, 0.85, 1.1, 1.0), weak='light', resist='water dark', ai=[(4, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
-    E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8)),
+    E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water phys', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8)),
     E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
     E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
     E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 8)),
@@ -234,7 +243,7 @@ ENEMIES = [
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(3, 'attack'), (1, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
-    E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8), xp=0.55),
+    E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), resist='phys', weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8), xp=0.55),
     E('Clock Wisp',   41, 'wisp:clock',   (0.8, 0.9, 1.1, 1.0, 1.5, 1.5), weak='light', resist='dark', ai=[(2, 'attack'), (2, 'Tick')], drop=('Oil Cask', 70), xp=0.55),
     E('Pendulum',     42, 'pendulum:brass', (1.1, 1.1, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(3, 'attack'), (1, 'Pendulum')], drop=('Tide Draught', 8), xp=0.55),
     E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 4), xp=0.55),

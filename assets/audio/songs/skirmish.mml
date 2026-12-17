@@ -1,0 +1,54 @@
+#title Skirmish
+; The random-battle theme when the party clearly outlevels the foes (playtest p04: the tester asked for a cue that
+; a fight is going to be easy, as some RPGs give). BtPickSong plays it for a non-boss, non-story fight when the
+; party's average level is 6+ over the foes'. F major, 4/4, 144 bpm, light: reed tune over pizzicato and a
+; brushed kit, no brass. 16-bar loop (A: F Dm Bb C F Am Bb-C F, B: Bb F Gm C Bb F Gm-C F), one bar of kit in.
+#tempo 144
+#gain -0.4
+#echo 2 30 24 18 1
+#slot battle
+#sfxvoices 6 7
+#ch 1
+@reed v88 p10 o4 l8 q7 E1 V24,6,30
+r1
+L
+c4 f a g4 f4 | a4. g f4 d4 | d4 f b- a4 g4 | g2 e4 r4 |
+c4 f a > c4 < a4 | e4 g a g4 e4 | f4 d4 e4 g4 | f2. r4 |
+d4 f4 b-4 a g | a2 f4 c4 | b-4 a4 g4 d4 | e2. r4 |
+d4 f4 b-4 > d4 < | > c4 < a4 f4 a4 | g4 b-4 a4 g4 | f2. r4
+#ch 2
+@pizz v92 p10 o2 l4
+r1
+L
+f > c < f > c < | d a d a | < b- > f < b- > f | c g c g |
+f > c < f > c < | a > e < a > e < | < b- > f c g | f > c < f2 |
+< b- > f < b- > f | f > c < f > c < | g > d < g > d < | c g c g |
+< b- > f < b- > f | f > c < f > c < | g > d < c g | f > c < f2
+#ch 3
+@pizz v58 p4 o4 l8
+r1
+L
+r a r a r a r a | r f r f r f r f | r d r d r d r d | r e r e r e r e |
+r a r a r a r a | r e r e r e r e | r d r d r e r e | r a r a r4 a4 |
+r d r d r d r d | r a r a r a r a | r b- r b- r b- r b- | r g r g r g r g |
+r d r d r d r d | r a r a r a r a | r b- r b- r g r g | r a r a r4 a4
+#ch 6
+@strings q8 v34 p16 o4 l1 E1
+r1
+L
+c d d e c c d c | d c d c d c d c
+#ch 4
+@kick v70 p10 o3 l8
+r1
+L
+[c4 r4 c4 r4]16
+#ch 5
+@snare v46 p11 o5 l8
+r4 c4 r4 c c
+L
+[r4 c4 r4 c4]15 r4 c4 c c c c
+#ch 7
+@hihat v40 p6 o5 l8
+[v40 c v24 c]4
+L
+[v40 c v24 c]64
