@@ -450,6 +450,13 @@ What changed and why: docs/ECONOMY.md.
   tip tapers 1-2-3 px under its point (no bridge on the tip's third row) 3/3; the hour spade turns about a point 8 px
   below the hub, so at rest it stands 2 px further off the minute hand at XII (2/3). Lost: Escapement light pools with
   mottle off (1/3: the plates' tone variation read better than the pools; clock_esc has 22 tiles free with mottle).
+- Art r38 (review r38 7.8, milestones/ch8-art-r38/; A/B milestones/ch8-art-fix-r38/ab/): boss battle entry
+  holds black about 8 frames, not 16 (3/3): the song starts and the status rows draw after the fade-in (BtInit
+  draws only the empty window; its canvas tiles are pre-filled with the $FF blank), the fade-in starts at
+  brightness 4, and the heart's burn goes bronze, not crimson. Sung verses warm the room at half strength over
+  20-28 frames instead of popping (3/3); the lit lamp has a 5x5 halo one step behind its 3x3 core (3/3). Lost:
+  release as a line-dither cross-fade (read as a scanline glitch, 0/3; the r37 bloom stays) and a hotter orange
+  blade heat (read pinker, 0/3). Open: the status text comes in a frame after the window (all 3 judges noted it).
 - Art r37 (review r37 7.8, milestones/ch8-art-r37/; A/B milestones/ch8-art-fix-r37/ab/): Orla's release blooms
   to 92% pale gold over 8 frames before the additive blend switches on (BG1-only add), so the housing comes up out
   of her light instead of popping in at half (3/3), and the afterglow fades gold, amber, red-brown, black with no
