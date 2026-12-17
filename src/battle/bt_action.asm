@@ -785,7 +785,8 @@ BtActionEnd:
  .ai16
  phx
  phy
- ldy #24                  ; (36 left 30-40 still frames after every plain hit: FX review r14 P1-2)
+ ldy #16                  ; (36 left 30-40 still frames after every plain hit: FX review r14 P1-2; 24 still
+                          ; left 32-40 once the attacker was home, r15 P1-3a)
  ldx #SLOT_ENEMY*2        ; a boss about to die: 18 frames on the number, not 36 (he stood idle ~35 frames
 -                         ; after the killing number: FX review r6 P2-4)
  lda b_fmode,x
@@ -1080,7 +1081,7 @@ BtAttackAnim:
  lda #4                   ; hit-stop: it holds the blow a moment before it draws back (FX review r14 P1-2b)
  jsr BtWait
  jsr BtEnemyBack          ; and back (the lunge), 5 px a frame
- lda #5
+ lda #2                   ; (5: FX review r15 P1-3a, 32-40 still frames once it was home)
  jsr BtWait
  rts
 
@@ -1199,6 +1200,7 @@ BtEnemyLunge:
  jsr BtFrame
  dey
  bne -
+ jsr BtWarmTell           ; FX review r15 P1-1: coiled, it glows warm before the thrust
  ldy #5
 -
  lda b_offx,x
@@ -1219,25 +1221,40 @@ BtEnemyTileLunge:
  ldx bt_cur
  lda #$FFFF
  jsr BtEnemyCells
- lda #6
- jsr BtWait
- ldx bt_cur               ; FX review r14 P1-2a (16 px read small on back-row foes): three tiles out, the
- lda #0                   ; first two a frame each, the last after two (an ease into the strike)
- jsr BtEnemyCells
- jsr BtFrame
- ldx bt_cur
- lda #1
- jsr BtEnemyCells
- jsr BtFrame
- ldx bt_cur
- lda #2
- jsr BtEnemyCells
- jsr BtFrame
- jsr BtFrame
- ldx bt_cur
+ jsr BtWarmTell           ; FX review r15 P1-1: a warm pulse on its own palette while it draws back (7 f)
+ ldx bt_cur               ; r15 P1-2: the longest step (3 tiles at most) that covers no neighbour's cells
  lda #3
+-
+ cmp #2
+ bcc +
+ pha
+ jsr BtEnemyFits
+ tay
+ pla
+ cpy #0
+ beq +
+ dec a
+ bra -
++
+ pha                      ; reach (1-3)
+ lda #0                   ; FX review r14 P1-2a (16 px read small on back-row foes): out a tile a frame, the
+@step:                    ; one before the last held two (an ease into the strike)
+ pha                      ; tile (reach now at 3,s)
+ ldx bt_cur
  jsr BtEnemyCells
  jsr BtFrame
+ pla
+ inc a
+ pha
+ cmp 3,s
+ bne +
+ jsr BtFrame
++
+ pla
+ cmp 1,s
+ bcc @step
+ beq @step
+ pla
  ldx bt_cur
  rts
 
@@ -1927,7 +1944,8 @@ BtDealDamage:
 ++
  lda bt_dmg
  jsr BtApplyDamageTo
- jsr BtDrawStatus
+ lda #1                   ; the HP rows next frame (BtFrame): with the hurt tint, the spark and the number
+ sta.l BT_STDEF           ; on the impact frame the NMI ran past vblank, a 3-line black top bar (FX r15 P2-3)
  ; secondary status (enemy arts with damage + status)
  lda bt_stat
  beq +
